@@ -1,9 +1,10 @@
-import AuthHeader from "@/components/auth/header";
+
+import "@/app/style/auth.css";
 
 export default function RegisterLayout({ children }) {
   return (
     <div className="login-container">
-      <AuthHeader />
+      
       {children}
     </div>
   );

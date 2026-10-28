@@ -1,0 +1,1043 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* =========================================
+   1. GLOBAL RESET
+========================================= */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+body {
+  color: #294b9b;
+  background: #f3f5f8;
+}
+
+/* =========================================
+   2. PAGE BACKGROUND
+========================================= */
+main {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background: #f3f5f8;
+}
+
+/* =========================================
+   3. LOGIN PAGE WHITE CARD
+========================================= */
+main:has(.login-form) {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #f3f5f8;
+}
+
+main:has(.login-form)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(500px, calc(100% - 40px));
+  min-height: 600px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Login header inside the page */
+main:has(.login-form) .auth-header {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Login form */
+main:has(.login-form) .login-form {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  min-height: auto;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* =========================================
+   4. HEADER COMPONENT
+========================================= */
+.auth-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 0 0 17px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.auth-header .logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  margin: 0 0 5px;
+}
+
+.auth-header .title {
+  margin: 0;
+  color: #294b9b;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.auth-header .subtitle {
+  margin: 0;
+  color: #71809c;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* =========================================
+   5. LOGIN / REGISTER TABS
+========================================= */
+.auth-switch-container {
+  width: 100%;
+  max-width: 360px;
+  height: 40px;
+  padding: 4px;
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #c9d8ff;
+  border-radius: 30px;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.18);
+}
+
+.auth-switch-container a {
+  flex: 1;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #294b9b;
+  font-weight: 400;
+  text-decoration: none;
+  border-radius: 25px;
+  transition: background 0.2s ease;
+}
+
+.auth-switch-container .auth-switch-button-login {
+  background: #f5f6f8;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+.auth-switch-container a:hover {
+  background: #f5f6f8;
+}
+
+/* =========================================
+   6. LOGIN FORM
+========================================= */
+.login-form {
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.login-form > label {
+  display: block;
+  margin: 0 0 5px;
+  color: #294b9b;
+  font-weight: 500;
+}
+
+.login-input {
+  width: 100%;
+  height: 31px;
+  margin: 0 0 11px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  background: #f1f3f6;
+  color: #26344d;
+  font-family: inherit;
+}
+
+.login-input::placeholder {
+  color: #7b8493;
+}
+
+.login-input:focus {
+  border-color: #294b9b;
+}
+
+/* Password eye button */
+.password-toggle {
+  align-self: flex-end;
+  margin-top: -39px;
+  margin-bottom: 11px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #294b9b;
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Remember Me and Forgot Password */
+.checkbox\&ForgotPass-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 20px;
+}
+
+.checkbox\&ForgotPass-container input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: #294b9b;
+  cursor: pointer;
+}
+
+.checkbox\&ForgotPass-container label {
+  color: #71809c;
+  cursor: pointer;
+}
+
+.forgot-password-link {
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+}
+
+.forgot-password-link a {
+  color: #657eb9;
+  text-decoration: none;
+}
+
+.forgot-password-link a:hover {
+  text-decoration: underline;
+}
+
+/* Login button */
+.login-button {
+  width: 88px;
+  height: 36px;
+  align-self: center;
+  margin: 0 auto 10px;
+  border: none;
+  border-radius: 24px;
+  background: #2f5bb7;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+.login-button:hover {
+  background: #203d83;
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   7. SOCIAL LOGIN ICONS
+========================================= */
+.social-login-text {
+  margin: 0 0 7px;
+  text-align: center;
+  color: #294b9b;
+}
+
+.social-login {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  margin: 0 auto;
+}
+
+.social-button {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.social-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.google-button {
+  color: #4285f4;
+}
+
+.apple-button {
+  color: #000000;
+}
+
+.facebook-button {
+  color: #1877f2;
+}
+
+.social-button:hover {
+  background: transparent;
+  transform: translateY(-2px);
+}
+
+.social-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   8. REGISTER PAGE BACKGROUND
+========================================= */
+main:has(.register-form) {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background: #f3f5f8;
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+/* =========================================
+   9. REGISTER WHITE CARD
+========================================= */
+.register-form {
+  width: 100%;
+  max-width: 750px;
+  min-height: 720px;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 28px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  color: #294b9b;
+}
+
+.register-form * {
+  box-sizing: border-box;
+}
+
+/* Register header */
+.register-form .auth-header {
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.register-form .auth-header .logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  margin: 0 0 5px;
+}
+
+.register-form .auth-header .title {
+  margin: 0;
+  color: #294b9b;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.register-form .auth-header .subtitle {
+  margin: 2px 0 0;
+  color: #71809c;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Register navigation */
+.register-form .auth-switch-container {
+  width: 100%;
+  max-width: 410px;
+  height: 44px;
+  padding: 4px;
+  margin: 14px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  background: #c9d8ff;
+  border-radius: 30px;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.18);
+}
+
+.register-form .auth-switch-container a {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 25px;
+  color: #294b9b;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.register-form .auth-switch-button-register {
+  background: #f5f6f8;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.register-form .auth-switch-container a:hover {
+  color: #1d397d;
+}
+
+/* =========================================
+   10. REGISTER INPUT FIELDS
+========================================= */
+.register-form > label:not([for="terms"]) {
+  margin: 0 0 5px;
+  color: #294b9b;
+  font-weight: 500;
+}
+
+.register-form > .register-input {
+  width: 100%;
+  height: 31px;
+  margin: 0 0 9px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  background: #f1f3f6;
+  color: #26344d;
+  font-family: inherit;
+}
+
+.register-form > .register-input::placeholder {
+  color: #7b8493;
+}
+
+.register-form > .register-input:focus {
+  border-color: #294b9b;
+  background: #ffffff;
+}
+
+/* =========================================
+   11. PASSWORD AND CONFIRM PASSWORD
+========================================= */
+.register-form .password-container {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 31px;
+  column-gap: 16px;
+  row-gap: 5px;
+  margin: 0 0 20px;
+}
+
+.register-form .password-container label {
+  margin: 0;
+  color: #294b9b;
+  font-weight: 500;
+}
+
+.register-form .password-container label[for="password"] {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.register-form .password-container label[for="confirmPassword"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.register-form .password-container #password {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.register-form .password-container #confirmPassword {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.register-form .password-container .register-input {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  margin: 0;
+  padding: 0 30px 0 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  background: #f1f3f6;
+  color: #26344d;
+  font-family: inherit;
+}
+
+.register-form .password-container .register-input:focus {
+  border-color: #294b9b;
+  background: #ffffff;
+}
+
+/* Password eye icons */
+.register-form .password-container .password-toggle {
+  position: relative;
+  z-index: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+  width: 27px;
+  height: 29px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #294b9b;
+  cursor: pointer;
+}
+
+.register-form #password + .password-toggle {
+  grid-column: 1;
+}
+
+.register-form #confirmPassword + .password-toggle {
+  grid-column: 2;
+}
+
+.register-form .password-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* =========================================
+   12. BARANGAY ID PHOTO UPLOAD
+========================================= */
+.register-form .file-upload-container {
+  width: 100%;
+  margin: 0 0 7px;
+}
+
+.register-form .file-upload-container > label {
+  display: block;
+  margin: 0 0 7px;
+  color: #294b9b;
+
+  font-weight: 500;
+}
+
+.register-form .photo-panel {
+  width: 100%;
+  min-height: 100px;
+  margin: 0 0 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed #9aafd9;
+  border-radius: 7px;
+  background: #f5f7fb;
+}
+
+.register-form .photo-placeholder {
+  color: #71809c;
+
+  text-align: center;
+}
+
+.register-form .photo-placeholder p {
+  margin: 2px 0;
+}
+
+.register-form .photo-preview {
+  max-width: 180px;
+  max-height: 120px;
+  object-fit: contain;
+  border: 1px solid #d5ddec;
+  border-radius: 5px;
+}
+
+.register-form .photo-panel button {
+  padding: 7px 16px;
+  border: 1px solid #294b9b;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #294b9b;
+  font-family: inherit;
+
+  cursor: pointer;
+}
+
+.register-form .photo-panel button:hover {
+  background: #e8efff;
+}
+
+/* =========================================
+   13. TERMS AND CONDITIONS
+========================================= */
+.register-form > input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  align-self: center;
+  margin: 0 0 0 -190px;
+  accent-color: #294b9b;
+  cursor: pointer;
+}
+
+.register-form > label[for="terms"] {
+  align-self: center;
+  margin: 13px 0 18px 20px;
+  color: #71809c;
+
+  font-weight: 400;
+  text-align: center;
+}
+
+.register-form > label[for="terms"] a {
+  color: #294b9b;
+  text-decoration: underline;
+}
+
+/* =========================================
+   14. ERROR AND SUCCESS MESSAGES
+========================================= */
+.register-form .error-message {
+  margin: 5px 0 12px;
+  color: #dc2626;
+
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.register-form .success-message {
+  margin: 5px 0 12px;
+  color: #15803d;
+
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   15. CREATE ACCOUNT BUTTON
+========================================= */
+.register-form .register-button {
+  min-width: 100px;
+  min-height: 38px;
+  align-self: center;
+  margin: 0 auto 14px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 24px;
+  background: #2f5bb7;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+  transition: background 0.2s ease;
+}
+
+.register-form .register-button:hover {
+  background: #203d83;
+}
+
+.register-form .register-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   REGISTER LAYOUT
+   FORM FIELDS LEFT - BARANGAY ID RIGHT
+========================================= */
+@media (min-width: 601px) {
+  .register-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    column-gap: 26px;
+    align-content: center;
+    align-items: start;
+  }
+
+  /* Header stays centered across the top */
+  .register-form > .auth-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  /* LEFT: Full Name */
+  .register-form > label[for="fullname"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .register-form > #fullname {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  /* LEFT: Email */
+  .register-form > label[for="email"] {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .register-form > #email {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
+  /* LEFT: Phone Number */
+  .register-form > label[for="phoneNumber"] {
+    grid-column: 1;
+    grid-row: 6;
+  }
+
+  .register-form > #phoneNumber {
+    grid-column: 1;
+    grid-row: 7;
+  }
+
+  /* LEFT: Password and Confirm Password */
+  .register-form > .password-container {
+    grid-column: 1;
+    grid-row: 8;
+    width: 100%;
+    margin-bottom: 12px;
+    column-gap: 10px;
+  }
+
+  /* RIGHT: Barangay ID label */
+  .register-form > .file-upload-container {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 7px;
+  }
+
+  /* RIGHT: Barangay ID upload panel */
+  .register-form > .photo-panel {
+    grid-column: 2;
+    grid-row: 3 / span 6;
+    width: 100%;
+    min-height: 180px;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    align-self: stretch;
+    background: #f1f3f6;
+    border: 1px dashed #9aafd9;
+    border-radius: 7px;
+  }
+
+  .register-form .photo-placeholder {
+    width: 150px;
+    min-height: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f1f3f6;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .register-form .photo-preview {
+    width: 100%;
+    max-width: 2000px;
+    max-height: 180px;
+    object-fit: contain;
+  }
+
+  /* BOTTOM: Terms and Conditions */
+  .register-form > input[type="checkbox"] {
+    grid-column: 1 / -1;
+    grid-row: 9;
+    justify-self: center;
+    margin: 8px 0 0;
+  }
+
+  .register-form > label[for="terms"] {
+    grid-column: 1 / -1;
+    grid-row: 10;
+    justify-self: center;
+    margin: 0 0 12px;
+  }
+
+  /* Error and success messages */
+  .register-form > .error-message,
+  .register-form > .success-message {
+    grid-column: 1 / -1;
+    grid-row: 11;
+  }
+
+  /* Create Account button */
+  .register-form > .register-button {
+    grid-column: 1 / -1;
+    grid-row: 12;
+    justify-self: center;
+    margin: 0 auto 10px;
+  }
+}
+
+/* =========================================
+   REGISTER - TERMS AND CONDITIONS CHECKBOX
+========================================= */
+.register-form > input#terms[type="checkbox"] {
+  grid-column: 1 / -1;
+  grid-row: 9;
+  justify-self: center;
+  align-self: center;
+  margin: 0 0 0 -175px;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.register-form > label[for="terms"] {
+  grid-column: 1 / -1;
+  grid-row: 9;
+  justify-self: center;
+  align-self: center;
+  margin: 0 0 0 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* =========================================
+   BARANGAY ID PHOTO PREVIEW FIX
+   Does not change any font sizes
+========================================= */
+.register-form .photo-panel {
+  width: 100%;
+  min-height: 250px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  background: #f1f3f6;
+  border: 1px dashed #9aafd9;
+  border-radius: 7px;
+}
+
+.register-form .photo-panel .photo-placeholder {
+  width: 100%;
+  height: 200px;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #f1f3f6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.register-form .photo-panel .photo-preview {
+  display: block;
+  width: 100%;
+  height: 200px;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  box-sizing: border-box;
+  background: #f1f3f6;
+  border: none;
+  border-radius: 8px;
+}
+
+.register-form .photo-panel button {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   16. FINAL FIX: LOGIN / REGISTER TABS
+   Keep this section at the bottom
+========================================= */
+
+/* Default style for both tabs */
+.auth-switch-container a,
+.register-form .auth-switch-container a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #294b9b;
+  background: transparent;
+  border: none;
+  border-radius: 25px;
+  box-shadow: none;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* LOGIN PAGE: Login is active */
+main:has(.login-form)
+.auth-switch-container .auth-switch-button-login {
+  background: #ffffff;
+  color: #294b9b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* LOGIN PAGE: Register is inactive */
+main:has(.login-form)
+.auth-switch-container .auth-switch-button-register {
+  background: transparent;
+  color: #294b9b;
+  box-shadow: none;
+}
+
+/* REGISTER PAGE: Register is active */
+main:has(.register-form)
+.auth-switch-container .auth-switch-button-register {
+  background: #ffffff;
+  color: #294b9b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* REGISTER PAGE: Login is inactive */
+main:has(.register-form)
+.auth-switch-container .auth-switch-button-login {
+  background: transparent;
+  color: #294b9b;
+  box-shadow: none;
+}
+
+/* Hover styling */
+.auth-switch-container a:hover,
+.register-form .auth-switch-container a:hover {
+  color: #294b9b;
+}
+
+main:has(.login-form)
+.auth-switch-button-login:hover,
+main:has(.register-form)
+.auth-switch-button-register:hover {
+  background: #ffffff;
+}
+
+main:has(.login-form)
+.auth-switch-button-register:hover,
+main:has(.register-form)
+.auth-switch-button-login:hover {
+  background: transparent;
+}
+
+
+
+/* Align Terms and Conditions checkbox and text */
+.register-form > input[type="checkbox"]#terms {
+  position: static !important;
+  vertical-align: middle !important;
+  margin: 0 7px 0 0 !important;
+  transform: none !important;
+}
+
+.register-form > label[for="terms"] {
+  display: inline-block !important;
+  position: static !important;
+  vertical-align: middle !important;
+  line-height: 1.4 !important;
+  margin: 0 0 25px 0 !important;
+  transform: none !important;
+}
