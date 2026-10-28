@@ -59,42 +59,38 @@ async function handleFacebookLogin() {
         setFacebookLoading(false);
     }
 }
-
 async function handleSubmit(event) {
     event.preventDefault();
 
     const supabase = createClient();
 
+    setError("");
+
     if (!email.trim() || !password) {
-        alert("Please enter your email and password.");
+        setError("Please enter your email and password.");
         return;
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+    const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
         password,
     });
+
     if (error) {
         setError(error.message);
-
-        if (error.code === "email_not_confirmed") {
-            alert("Please verify your email before logging in.");
-        } else {
-            alert("Login failed: " + error.message);
-        }
-
         return;
     }
+
     router.push("/resident");
-    
-}
+    router.refresh();
+}   
     
 
 
 // Main statement for the LoginPage component
   return (
     <main>
-                <form className="login-form">
+                <form className="login-form" onSubmit={handleSubmit}>
 
                     {/* Here is the Contents inside the login form */}
                     {/* Email */}
@@ -142,7 +138,7 @@ async function handleSubmit(event) {
                     {/* Login Button */}
                     <button 
                     type="submit" 
-                    onClick={handleSubmit}
+                    
                     className="login-button">
                         Login
                     </button>
