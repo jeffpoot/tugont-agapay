@@ -5,6 +5,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { faClock as faClockRegular } from "@fortawesome/free-regular-svg-icons";
 import { createClient } from "@/lib/supabase/client";
+import AuthHeader from "@/components/auth/header";
+
 
 export default function RegisterPage() {
   const [fullName, setFullname] = useState("");
@@ -162,6 +164,7 @@ export default function RegisterPage() {
   return (
     <main>
       <form className="register-form" onSubmit={handleRegister}>
+        <AuthHeader />
         {/* Full Name */}
         <label htmlFor="fullname">Full Name</label>
         <input

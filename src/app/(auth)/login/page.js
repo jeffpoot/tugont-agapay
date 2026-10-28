@@ -7,6 +7,7 @@ import Image from "next/image";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { faFacebook } from "@fortawesome/free-brands-svg-icons";
 import { useRouter } from "next/navigation";
+import AuthHeader from "@/components/auth/header";
 
 
 export default function LoginPage() {
@@ -90,8 +91,8 @@ async function handleSubmit(event) {
 // Main statement for the LoginPage component
   return (
     <main>
-                <form className="login-form" onSubmit={handleSubmit}>
-
+                <form className="login-form">
+                    <AuthHeader />
                     {/* Here is the Contents inside the login form */}
                     {/* Email */}
                     <label htmlFor="email">Email</label>

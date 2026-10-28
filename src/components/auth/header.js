@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import "@/app/style/auth.css";
 
 export default function AuthHeader() {
     return (
