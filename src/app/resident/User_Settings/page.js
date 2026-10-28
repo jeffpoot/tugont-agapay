@@ -2,13 +2,14 @@
 import Image from "next/image";
 
 export default function UserSettings(){
+
     return(
         <main>
             {/*Resident User Settings Container */}
             <div className="Resident-UserSettings-container">
                 <h1>User Settings</h1>
 
-                {/**/}
+                {/*Resident Account Profile*/}
                 <div className="Resident-Account-Profile">
                     <h2>Account Information</h2>
                     <Image
@@ -29,6 +30,14 @@ export default function UserSettings(){
                     </p>
                 </div>
 
+                {/*Top Right Container*/}
+                <div className="Resident-Top-Account-Information-Container">
+                    <div>
+                        <h2>Full Name</h2>
+                      
+                                          
+                    </div>
+                </div>
             </div>
         </main>
     );

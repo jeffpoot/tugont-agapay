@@ -76,7 +76,7 @@ export default function CreateDisaster(){ // funtion name will change per page
                     {/* Time & Date Container */}
                     <div className="Disaster-time&date-container">
                         {/* Time & Date */}
-                        <label>
+                        <label> 
                             Time & Date
                         </label>
                         <input

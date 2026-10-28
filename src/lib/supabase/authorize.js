@@ -2,10 +2,41 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-export async function requireRole(allowedRoles) {
+// For protected admin pages and other role-restricted pages.
+export async function requireRole(allowedRoles = []) {
   const supabase = await createClient();
 
-  // Check the actual authenticated user.
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    redirect("/login");
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    redirect("/unauthorized");
+  }
+
+  if (!allowedRoles.includes(profile.role)) {
+    redirect("/unauthorized");
+  }
+
+  return { user, profile };
+}
+
+// For resident pages.
+// Any authenticated user can access, including pending residents.
+export async function requireResident() {
+  const supabase = await createClient();
+
   const {
     data: { user },
     error,
@@ -15,21 +46,5 @@ export async function requireRole(allowedRoles) {
     redirect("/login");
   }
 
-  // Find their profile using the Auth user UUID.
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profileError || !profile) {
-    redirect("/unauthorized");
-  }
-
-  // Check whether their role is permitted.
-  if (!allowedRoles.includes(profile.role)) {
-    redirect("/unauthorized");
-  }
-
-  return { user, profile };
+  return { user };
 }

@@ -9,6 +9,7 @@ import { faFacebook } from "@fortawesome/free-brands-svg-icons";
 import { useRouter } from "next/navigation";
 import AuthHeader from "@/components/auth/header";
 
+
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -59,35 +60,31 @@ async function handleFacebookLogin() {
         setFacebookLoading(false);
     }
 }
-
 async function handleSubmit(event) {
     event.preventDefault();
 
     const supabase = createClient();
 
+    setError("");
+
     if (!email.trim() || !password) {
-        alert("Please enter your email and password.");
+        setError("Please enter your email and password.");
         return;
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+    const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
         password,
     });
+
     if (error) {
         setError(error.message);
-
-        if (error.code === "email_not_confirmed") {
-            alert("Please verify your email before logging in.");
-        } else {
-            alert("Login failed: " + error.message);
-        }
-
         return;
     }
+
     router.push("/resident");
-    
-}
+    router.refresh();
+}   
     
 
 
@@ -142,7 +139,7 @@ async function handleSubmit(event) {
                     {/* Login Button */}
                     <button 
                     type="submit" 
-                    onClick={handleSubmit}
+                    
                     className="login-button">
                         Login
                     </button>

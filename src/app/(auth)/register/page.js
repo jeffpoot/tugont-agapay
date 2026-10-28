@@ -3,6 +3,7 @@
 import { useRef,useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+import { faClock as faClockRegular } from "@fortawesome/free-regular-svg-icons";
 import { createClient } from "@/lib/supabase/client";
 import AuthHeader from "@/components/auth/header";
 
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const [fullName, setFullname] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [address, setAdress] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -19,7 +21,7 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-
+  
   const fileInputRef = useRef(null);
   const [brgy_id_photo, setBrgyIdPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
@@ -28,12 +30,14 @@ export default function RegisterPage() {
     fullName.trim() !== "" &&
     email.trim() !== "" &&
     phoneNumber.trim() !== "" &&
+    address.trim() !== "" &&
     password.trim() !== "" &&
     confirmPassword.trim() !== "" &&
     brgy_id_photo !== null &&
     termsAccepted;
 
   async function handleRegister(event) {
+    
     event.preventDefault();
 
     setError("");
@@ -75,11 +79,12 @@ export default function RegisterPage() {
 
       // Step 2: Save registration details to resident_profile
       const { error: profileError } = await supabase
-        .from("resident_profile")
+        .from("resident_profiles")
         .insert({
           user_id: data.user.id,
           full_name: fullName.trim(),
           email: email.trim(),
+          address: address.trim(),
           phone_number: phoneNumber.trim(),
         });
 
@@ -109,6 +114,7 @@ export default function RegisterPage() {
       setEmail("");
       setPhoneNumber("");
       setPassword("");
+      setAddress("");
       setConfirmPassword("");
       setTermsAccepted(false);
     } catch (err) {
@@ -195,6 +201,18 @@ export default function RegisterPage() {
           required
         />
 
+        {/* Address */}
+        <label htmlFor="address">Address</label>
+        <input
+          id="address"
+          type="text"
+          placeholder="Enter your address"
+          className="register-input"
+          value={address}
+          onChange={(e) => setAdress (e.target.value)}
+          required
+        /> 
+
         {/* Password Container */}
         <div className="password-container">
           <label htmlFor="password">Password</label>
@@ -215,6 +233,7 @@ export default function RegisterPage() {
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             <FontAwesomeIcon icon={showPassword ? faEye : faEyeSlash} />
+           
           </button>
 
           <label htmlFor="confirmPassword">Confirm Password</label>

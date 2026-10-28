@@ -1,4 +1,5 @@
 
+
 import "@/app/style/auth.css";
 
 export default function RegisterLayout({ children }) {
