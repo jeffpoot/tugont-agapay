@@ -1,9 +1,13 @@
-import ResidentHeader from "@/components/resident/header/ResidentHeader"
-import { requireRole } from "@/lib/supabase/authorize";
+import ResidentHeader from "@/components/resident/header/ResidentHeader";
+import { requireResident } from "@/lib/supabase/authorize";
+import { connection } from "next/server";
+
+export const instant = false; 
 export default async function ResidentLayout({ children }) {
-  await requireRole(["resident"]);
+  await connection();
+  await requireResident();
   
-  return ( 
+  return (
     <div>
       <ResidentHeader />
       {children}
