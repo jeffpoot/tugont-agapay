@@ -1,8 +1,9 @@
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
 export async function proxy(request) {
-  let supabaseResponse = NextResponse.next({
+  const supabaseResponse = NextResponse.next({
     request,
   });
 
@@ -19,10 +20,6 @@ export async function proxy(request) {
             request.cookies.set(name, value);
           });
 
-          supabaseResponse = NextResponse.next({
-            request,
-          });
-
           cookiesToSet.forEach(({ name, value, options }) => {
             supabaseResponse.cookies.set(name, value, options);
           });
@@ -31,7 +28,22 @@ export async function proxy(request) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const isResidentRoute =
+    request.nextUrl.pathname === "/resident" ||
+    request.nextUrl.pathname.startsWith("/resident/");
+
+  if (isResidentRoute) {
+    const { data, error } = await supabase.auth.getClaims();
+
+    if (error || !data?.claims?.sub) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", request.nextUrl.pathname);
+
+      return NextResponse.redirect(loginUrl);
+    }
+  } else {
+    await supabase.auth.getClaims();
+  }
 
   return supabaseResponse;
 }

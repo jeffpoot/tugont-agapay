@@ -8,43 +8,64 @@ export async function GET(request) {
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/resident";
 
-  // Allow only safe, local redirect paths.
+  // Prevent redirects to external websites.
   const safeNext =
     next.startsWith("/") && !next.startsWith("//")
       ? next
       : "/resident";
 
-  if (code) {
-    const cookieStore = await cookies();
-
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
-          },
-        },
-      }
+  const redirectToLogin = (reason) => {
+    return NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent(reason)}`
     );
+  };
 
-    const { error } =
-      await supabase.auth.exchangeCodeForSession(code);
-
-    if (!error) {
-      return NextResponse.redirect(`${origin}${safeNext}`);
-    }
-
-    console.error("Google authentication callback failed:", error.message);
+  if (!code) {
+    return redirectToLogin("auth_callback_failed");
   }
 
-  return NextResponse.redirect(
-    `${origin}/login?error=auth_callback_failed`
+  const cookieStore = await cookies();
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        },
+      },
+    }
   );
+
+  // Exchange the OAuth code for an authenticated session.
+  const { error: exchangeError } =
+    await supabase.auth.exchangeCodeForSession(code);
+
+  if (exchangeError) {
+    console.error(
+      "OAuth callback failed:",
+      exchangeError.message
+    );
+
+    return redirectToLogin("auth_callback_failed");
+  }
+
+  // Confirm that authentication succeeded.
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return redirectToLogin("auth_callback_failed");
+  }
+
+  // Do not reject users based on resident verification status.
+  return NextResponse.redirect(`${origin}${safeNext}`);
 }
