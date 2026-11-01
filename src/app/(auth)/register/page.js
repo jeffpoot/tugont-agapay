@@ -1,12 +1,12 @@
+
 "use client";
 
-import { useRef,useState } from "react";
+import { useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { faClock as faClockRegular } from "@fortawesome/free-regular-svg-icons";
 import { createClient } from "@/lib/supabase/client";
 import AuthHeader from "@/components/auth/header";
-
 
 export default function RegisterPage() {
   const [fullName, setFullname] = useState("");
@@ -21,7 +21,7 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
-  
+
   const fileInputRef = useRef(null);
   const [brgy_id_photo, setBrgyIdPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
@@ -37,14 +37,15 @@ export default function RegisterPage() {
     termsAccepted;
 
   async function handleRegister(event) {
-    
     event.preventDefault();
 
     setError("");
     setSuccess("");
 
     if (!isFormValid) {
-      setError("Please complete all fields and accept the Terms and Conditions.");
+      setError(
+        "Please complete all fields and accept the Terms and Conditions."
+      );
       return;
     }
 
@@ -65,6 +66,7 @@ export default function RegisterPage() {
           data: {
             full_name: fullName.trim(),
             phone_number: phoneNumber.trim(),
+            address: address.trim(),
           },
         },
       });
@@ -77,39 +79,16 @@ export default function RegisterPage() {
         throw new Error("The account could not be created.");
       }
 
-      // Step 2: Save registration details to resident_profile
-      const { error: profileError } = await supabase
-        .from("resident_profiles")
-        .insert({
-          user_id: data.user.id,
-          full_name: fullName.trim(),
-          email: email.trim(),
-          address: address.trim(),
-          phone_number: phoneNumber.trim(),
-        });
-
-      
-        if (profileError) {
-          console.error("Resident profile insertion error:", {
-            message: profileError.message,
-            code: profileError.code,
-            details: profileError.details,
-            hint: profileError.hint,
-          });
-
-          setError(
-            `Profile save failed: ${profileError.message} (Code: ${profileError.code})`
-          );
-
-          return;
-        }
+      // Step 2: Resident profile is created automatically
+      // by your existing handle_new_resident() database trigger.
+      // No manual INSERT is needed here.
 
       // Step 3: Show success message
       setSuccess(
         "Registration successful! Please check your email to verify your account."
       );
 
-      // Clear the form after successful registration
+      // Step 4: Clear the form after successful registration
       setFullname("");
       setEmail("");
       setPhoneNumber("");
@@ -117,12 +96,24 @@ export default function RegisterPage() {
       setAddress("");
       setConfirmPassword("");
       setTermsAccepted(false);
+      setBrgyIdPhoto(null);
+      setPhotoPreview("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
     } catch (err) {
+      console.error("Registration error:", err);
       setError(err.message || "Registration failed. Please try again.");
+
     } finally {
       setLoading(false);
     }
   }
+
+  // Barangay ID upload function
+  // Call this after the resident has logged in.
   async function uploadPhoto() {
     if (!brgy_id_photo) {
       alert("Please select a photo first.");
@@ -132,8 +123,10 @@ export default function RegisterPage() {
     const supabase = createClient();
 
     // Get the currently logged-in user
-    const { data: { user }, error: userError } =
-      await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
 
     if (userError || !user) {
       alert("Please log in first.");
@@ -141,30 +134,31 @@ export default function RegisterPage() {
     }
 
     // Create a unique file path
-    const filePath =
-      `${user.id}/${crypto.randomUUID()}-${brgy_id_photo.name}`;
+    const filePath = `${user.id}/${crypto.randomUUID()}-${brgy_id_photo.name}`;
 
     // Upload to Supabase Storage
-      const { data, error } = await supabase.storage
-        .from("Barangay-ID")
-        .upload(filePath, brgy_id_photo, {
-          contentType: brgy_id_photo.type,
-          upsert: false,
+    const { data, error } = await supabase.storage
+      .from("Barangay-ID")
+      .upload(filePath, brgy_id_photo, {
+        contentType: brgy_id_photo.type,
+        upsert: false,
       });
 
-      if (error) {
-        console.error("Photo upload error:", error);
-        alert(error.message);
-        return;
-      }
-
-      alert("Photo uploaded successfully!");
-      console.log("Storage file path:", data.path);
+    if (error) {
+      console.error("Photo upload error:", error);
+      alert(error.message);
+      return;
     }
+
+    alert("Photo uploaded successfully!");
+    console.log("Storage file path:", data.path);
+  }
+
   return (
     <main>
       <form className="register-form" onSubmit={handleRegister}>
         <AuthHeader />
+
         {/* Full Name */}
         <label htmlFor="fullname">Full Name</label>
         <input
@@ -209,9 +203,9 @@ export default function RegisterPage() {
           placeholder="Enter your address"
           className="register-input"
           value={address}
-          onChange={(e) => setAdress (e.target.value)}
+          onChange={(e) => setAdress(e.target.value)}
           required
-        /> 
+        />
 
         {/* Password Container */}
         <div className="password-container">
@@ -233,7 +227,6 @@ export default function RegisterPage() {
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             <FontAwesomeIcon icon={showPassword ? faEye : faEyeSlash} />
-           
           </button>
 
           <label htmlFor="confirmPassword">Confirm Password</label>
@@ -263,25 +256,27 @@ export default function RegisterPage() {
           </button>
         </div>
 
+        {/* Barangay ID Upload */}
         <div className="file-upload-container">
           <label htmlFor="brgyIdPhoto">Upload Barangay ID Photo</label>
-          <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef}
-              hidden
-              onChange={(event) => {
-                const selectedFile = event.target.files?.[0];
 
-                if (selectedFile) {
-                  setBrgyIdPhoto(selectedFile);
-                  setPhotoPreview(URL.createObjectURL(selectedFile));
-                }
-              }}
-            />
+          <input
+            id="brgyIdPhoto"
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            hidden
+            onChange={(event) => {
+              const selectedFile = event.target.files?.[0];
+
+              if (selectedFile) {
+                setBrgyIdPhoto(selectedFile);
+                setPhotoPreview(URL.createObjectURL(selectedFile));
+              }
+            }}
+          />
         </div>
-        
-        
+
         <div className="photo-panel">
           {photoPreview ? (
             <img
@@ -320,11 +315,11 @@ export default function RegisterPage() {
         {error && <p className="error-message">{error}</p>}
         {success && <p className="success-message">{success}</p>}
 
+        {/* Register Button */}
         <button
           type="submit"
           className="register-button"
           disabled={!isFormValid || loading}
-          onClick={uploadPhoto}
         >
           {loading ? "Creating Account..." : "Create Account"}
         </button>
