@@ -203,7 +203,7 @@ export default function RegisterPage() {
           placeholder="Enter your address"
           className="register-input"
           value={address}
-          onChange={(e) => setAdress(e.target.value)}
+          onChange={(e) => setAddress(e.target.value)}
           required
         />
 
