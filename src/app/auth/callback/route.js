@@ -3,69 +3,91 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function GET(request) {
-  const { searchParams, origin } = new URL(request.url);
+    const { searchParams, origin, hash } = new URL(request.url);
 
-  const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/resident";
+    const code = searchParams.get("code");
+    const next = searchParams.get("next") ?? "/resident";
 
-  // Prevent redirects to external websites.
-  const safeNext =
-    next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : "/resident";
+    // Prevent redirects to external websites.
+    const safeNext =
+        next.startsWith("/") && !next.startsWith("//")
+            ? next
+            : "/resident";
 
-  const redirectToLogin = (reason) => {
-    return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(reason)}`
-    );
-  };
+    const redirectToLogin = (reason) => {
+        return NextResponse.redirect(
+            `${origin}/login?auth_error=${encodeURIComponent(reason)}`
+        );
+    };
 
-  if (!code) {
-    return redirectToLogin("auth_callback_failed");
-  }
+    // Handle OAuth errors returned by Supabase.
+    const oauthError = searchParams.get("error");
+    const oauthErrorCode = searchParams.get("error_code");
+    const oauthErrorDescription =
+        searchParams.get("error_description");
 
-  const cookieStore = await cookies();
+    if (oauthError || oauthErrorCode) {
+        console.error("OAuth provider error:", {
+            error: oauthError,
+            errorCode: oauthErrorCode,
+            description: oauthErrorDescription,
+        });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        },
-      },
+        // Only show the registration-specific message for a
+        // confirmed hook rejection.
+        if (oauthErrorCode === "hook_rejected") {
+            return redirectToLogin("google_registration_required");
+        }
+
+        return redirectToLogin("auth_callback_failed");
     }
-  );
 
-  // Exchange the OAuth code for an authenticated session.
-  const { error: exchangeError } =
-    await supabase.auth.exchangeCodeForSession(code);
+    if (!code) {
+        return redirectToLogin("auth_callback_failed");
+    }
 
-  if (exchangeError) {
-    console.error(
-      "OAuth callback failed:",
-      exchangeError.message
+    const cookieStore = await cookies();
+
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        {
+            cookies: {
+                getAll() {
+                    return cookieStore.getAll();
+                },
+                setAll(cookiesToSet) {
+                    cookiesToSet.forEach(({ name, value, options }) => {
+                        cookieStore.set(name, value, options);
+                    });
+                },
+            },
+        }
     );
 
-    return redirectToLogin("auth_callback_failed");
-  }
+    // Exchange the OAuth code for an authenticated session.
+    const { error: exchangeError } =
+        await supabase.auth.exchangeCodeForSession(code);
 
-  // Confirm that authentication succeeded.
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
+    if (exchangeError) {
+        console.error(
+            "OAuth callback failed:",
+            exchangeError.message
+        );
 
-  if (userError || !user) {
-    return redirectToLogin("auth_callback_failed");
-  }
+        return redirectToLogin("auth_callback_failed");
+    }
 
-  // Do not reject users based on resident verification status.
-  return NextResponse.redirect(`${origin}${safeNext}`);
+    // Confirm that authentication succeeded.
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        return redirectToLogin("auth_callback_failed");
+    }
+
+    // Continue to the requested page.
+    return NextResponse.redirect(`${origin}${safeNext}`);
 }
