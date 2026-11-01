@@ -1,52 +1,76 @@
 
 
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+    faBookOpenReader,
+        faRightLong,
+    faFileLines,
+    faCircleQuestion,
+        faAngleRight,
+    faHeadphones,
+    faEnvelope,
+    faPhone,
+    faClock,
+    faLocationDot,
+    faTriangleExclamation
+
+} from "@fortawesome/free-solid-svg-icons";
+
 export default function Help(){
 return(
     <main>
         {/*Resident Help Container Header*/}
         <div className="resident-header-help-container">
             <h1>Help</h1>
-            <h2>Find answers and support</h2>
+            <p>Find answers and support</p>
         </div>
         
         {/* 1st Help Container */}
         <div className="resident-first-help-container">
+            <FontAwesomeIcon icon={faBookOpenReader} />
             <h2>How to Report an Issue</h2>
             <p> A simple step-by-step guide to reporting issues.</p>
         
             {/*1st instruction*/}
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Choose a report type</p>
             </div>
 
             {/*2nd Instruction*/}  
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Enter the required information</p>
             </div> 
 
             {/*3rd Instruction*/}
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Add a photo and location details</p>
             </div> 
 
             {/*4th Instruction*/}
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Review your report</p>
             </div> 
 
             {/*5th Instruction*/}
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Submit your report</p>
             </div> 
 
             {/*6th Instruction*/}
             <div>
+                <FontAwesomeIcon icon={faRightLong} />
                 <p>Track your report</p>
             </div>
         </div>
         
         {/* 2nd Help Container */}
         <div className="resident-second-help-container">
+            <FontAwesomeIcon icon={faFileLines} />
             <h2>Report Status Guide</h2>
             <p>What each status label means</p>
 
@@ -90,47 +114,56 @@ return(
 
         {/*3rd Help Container*/}
         <div className="resident-third-help-container">
+            <FontAwesomeIcon icon={faCircleQuestion} />
             <h2>Frequently Asked Questions</h2>
             <p>Find answers to common questions about our services.</p>
 
             {/*1st FAQ*/}
             <div>
                 <p>How to file a report?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*2nd FAQ*/}
             <div>
                 <p>How to check report status?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*3rd FAQ*/}
             <div>
                 <p>How to edit my report?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*4th FAQ*/}
             <div>
                 <p>How to delete my report?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*5th FAQ*/}
             <div>
                 <p>How to change my password?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*6th FAQ*/}
             <div>
                 <p>How to update my profile information?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*7th FAQ*/}
             <div>
                 <p>What are the report status meanings?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
 
             {/*8th FAQ*/}
             <div>
                 <p>Who can access this system?</p>
+                <FontAwesomeIcon icon={faAngleRight} />
             </div>
         </div>
 
@@ -138,32 +171,38 @@ return(
         <div className="resident-fourth-help-container">
 
             <div>
+                <FontAwesomeIcon icon={faHeadphones} />
                  <h2>Contact Support</h2>
                  <p> For problems with the system</p>             
             </div>
 
             <div>
+                <FontAwesomeIcon icon={faEnvelope} />
                 <h2>Email Support</h2>
                 <p>contact@support.com</p>
             </div>
 
             <div>
+                <FontAwesomeIcon icon={faPhone} />
                 <h2>Phone Support</h2>
                 <p>0000-000-0000</p>
             </div>
 
             <div>
+                <FontAwesomeIcon icon={faClock} />
                 <h2>Support Hours</h2>
                 <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
             </div>
 
             <div>
+                <FontAwesomeIcon icon={faLocationDot} />
                 <h2>Visit Our Office</h2>
                 <p>123 Main Street, City, State 12345</p>
             </div>
 
             {/*Breaker Text*/}
             <div>
+                <FontAwesomeIcon icon={faTriangleExclamation} />
                 <h2>Philippine Emergency Hotlines</h2>
             </div>
 
