@@ -1,8 +1,9 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import MapModal from "@/components/map/page";
+import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
 const complaintCategories = [
     "Infrastructure & Roads",
@@ -60,6 +61,15 @@ export default function RecentReportDetailsModal({
         location: report.location || "",
         incident_datetime: formatDateTime(report.incident_datetime)
     });
+
+    // Map coordinates from the existing report
+    const [selectedCoordinates, setSelectedCoordinates] = useState({
+        latitude: report.latitude ?? null,
+        longitude: report.longitude ?? null
+    });
+
+    const [showMapModal, setShowMapModal] = useState(false);
+    const [locationLoading, setLocationLoading] = useState(false);
 
     // Existing uploaded photos
     const [photos, setPhotos] = useState([]);
@@ -162,13 +172,54 @@ export default function RecentReportDetailsModal({
         }));
     }
 
+    // Save selected map coordinates and identify the address
+    async function handleMapSave(coordinates) {
+        setSelectedCoordinates({
+            latitude: coordinates.latitude,
+            longitude: coordinates.longitude
+        });
+
+        setLocationLoading(true);
+        setError("");
+
+        try {
+            const response = await fetch(
+                `/api/reverse-geocode?lat=${coordinates.latitude}&lon=${coordinates.longitude}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Unable to identify location."
+                );
+            }
+
+            setForm((previous) => ({
+                ...previous,
+                location: data.location
+            }));
+
+        } catch (err) {
+            console.error("Location lookup error:", err);
+
+            setError(
+                "The map pin was saved, but its address could not be identified. You can enter the location manually."
+            );
+
+        } finally {
+            setLocationLoading(false);
+        }
+    }
+
     // Add new photos
     function handleAddPhotos(e) {
         const selectedFiles = Array.from(e.target.files || []);
 
         setError("");
 
-        const remainingSlots = MAX_IMAGES - photos.length - newPhotos.length;
+        const remainingSlots =
+            MAX_IMAGES - photos.length - newPhotos.length;
 
         if (selectedFiles.length > remainingSlots) {
             setError(
@@ -227,6 +278,14 @@ export default function RecentReportDetailsModal({
             return;
         }
 
+        if (
+            selectedCoordinates.latitude === null ||
+            selectedCoordinates.longitude === null
+        ) {
+            setError("Please select the incident location on the map.");
+            return;
+        }
+
         if (form.description.trim().length < 10) {
             setError("Description must contain at least 10 characters.");
             return;
@@ -256,7 +315,7 @@ export default function RecentReportDetailsModal({
             if (authError) throw authError;
             if (!user) throw new Error("Please log in again.");
 
-            // Step 2: Update report information
+            // Step 2: Update report information and map coordinates
             const { data, error: updateError } = await supabase
                 .from("reports")
                 .update({
@@ -264,6 +323,8 @@ export default function RecentReportDetailsModal({
                     category: form.category,
                     description: form.description.trim(),
                     location: form.location.trim(),
+                    latitude: selectedCoordinates.latitude,
+                    longitude: selectedCoordinates.longitude,
                     incident_datetime: incidentDate
                         ? incidentDate.toISOString()
                         : null
@@ -324,7 +385,7 @@ export default function RecentReportDetailsModal({
                 if (attachmentError) throw attachmentError;
             }
 
-            // Step 5: Update parent component and close modal
+            // Step 5: Clean up previews and close modal
             newPhotos.forEach((photo) => {
                 URL.revokeObjectURL(photo.preview);
             });
@@ -485,12 +546,42 @@ export default function RecentReportDetailsModal({
 
                     </section>
 
+                    {/* Map Location Preview */}
                     <section className="report-location-section">
                         <h3>📍 Location</h3>
 
-                        <div className="report-map-placeholder">
-                            Map location will be available soon.
-                        </div>
+                        <button
+                            type="button"
+                            className="report-map-preview"
+                            onClick={() => setShowMapModal(true)}
+                            disabled={!isEditable || loading}
+                        >
+                            <MapPreviewWrapper
+                                latitude={selectedCoordinates.latitude}
+                                longitude={selectedCoordinates.longitude}
+                            />
+
+                            {isEditable && (
+                                <div className="Complaint-map-overlay">
+                                    <span>
+                                        {selectedCoordinates.latitude !== null
+                                            ? "Change Pinned Location"
+                                            : "Select Location on Map"}
+                                    </span>
+                                </div>
+                            )}
+                        </button>
+
+                        {selectedCoordinates.latitude !== null &&
+                            selectedCoordinates.longitude !== null && (
+                                <p className="Complaint-map-selected">
+                                    <span>Location pinned</span>
+                                    <span>
+                                        {selectedCoordinates.latitude.toFixed(6)},
+                                        {selectedCoordinates.longitude.toFixed(6)}
+                                    </span>
+                                </p>
+                            )}
                     </section>
 
                 </div>
@@ -501,7 +592,6 @@ export default function RecentReportDetailsModal({
 
                     <div className="report-photos-list">
 
-                        {/* Existing uploaded photos */}
                         {photos.map((photo) => (
                             <div
                                 className="report-photo-item"
@@ -518,7 +608,6 @@ export default function RecentReportDetailsModal({
                             </div>
                         ))}
 
-                        {/* Newly selected photos */}
                         {newPhotos.map((photo, index) => (
                             <div
                                 className="report-photo-item"
@@ -584,6 +673,10 @@ export default function RecentReportDetailsModal({
                     )}
                 </section>
 
+                {locationLoading && (
+                    <p>Identifying selected location...</p>
+                )}
+
                 {error && (
                     <p className="report-modal-error" role="alert">
                         {error}
@@ -597,7 +690,7 @@ export default function RecentReportDetailsModal({
                             type="button"
                             className="save-report-changes-bttn"
                             onClick={handleSave}
-                            disabled={loading || loadingPhotos}
+                            disabled={loading || loadingPhotos || locationLoading}
                         >
                             {loading ? "Saving..." : "Save Changes"}
                         </button>
@@ -653,6 +746,15 @@ export default function RecentReportDetailsModal({
                         </div>
                     </div>
                 )}
+
+                {/* Map Modal */}
+                <MapModal
+                    isOpen={showMapModal}
+                    onClose={() => setShowMapModal(false)}
+                    latitude={selectedCoordinates.latitude}
+                    longitude={selectedCoordinates.longitude}
+                    onSave={handleMapSave}
+                />
 
             </div>
         </div>
