@@ -1,4 +1,3 @@
-
 export default function RecentReports({ report, onViewDetails, onCancel }) {
     function formatDate(date) {
         return new Date(date).toLocaleDateString("en-PH", {
@@ -25,7 +24,7 @@ export default function RecentReports({ report, onViewDetails, onCancel }) {
                 </span>
 
                 <div className="recent-report-information">
-                    <h3>{report.title}</h3>
+                    <h2>{report.title}</h2>
                     <p>{report.location}</p>
                     <p className="recent-report-description">
                         {report.description}
