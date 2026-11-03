@@ -1,257 +1,312 @@
+
 "use client";
+
 import { createClient } from "@/lib/supabase/client";
-import { useState, useEffect  } from "react";
+import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
-import Image from "next/image";
-import { faGoogle } from "@fortawesome/free-brands-svg-icons";
-import { faFacebook } from "@fortawesome/free-brands-svg-icons";
+import { faGoogle, faFacebook } from "@fortawesome/free-brands-svg-icons";
 import { useRouter } from "next/navigation";
 import AuthHeader from "@/components/auth/header";
-
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
-    const router = useRouter();
+
     const [googleLoading, setGoogleLoading] = useState(false);
-    const [googleError, setGoogleError] = useState(""); 
     const [facebookLoading, setFacebookLoading] = useState(false);
+    const [loginLoading, setLoginLoading] = useState(false);
+
+    const [googleError, setGoogleError] = useState("");
     const [facebookError, setFacebookError] = useState("");
     const [error, setError] = useState("");
-// Handle Google Login Button
-async function handleGoogleLogin() {
-    setGoogleLoading(true);
-    setGoogleError("");
 
-    const supabase = createClient();
+    const router = useRouter();
 
-    const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/resident`,
-        },
-        });
+    // Google Login
+    async function handleGoogleLogin() {
+        if (googleLoading || facebookLoading || loginLoading) return;
 
-    if (error) {
-        setGoogleError(error.message);
-        setGoogleLoading(false);
-    }
-}
+        setGoogleLoading(true);
+        setGoogleError("");
+        setFacebookError("");
+        setError("");
 
-// Handle Facebook Login Button
-async function handleFacebookLogin() {
-    setFacebookLoading(true);
-    setFacebookError("");
+        try {
+            const supabase = createClient();
 
-    const supabase = createClient();
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback?next=/resident`,
+                },
+            });
 
-    const { error } = await supabase.auth.signInWithOAuth({
-        provider: "facebook",
-        options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/resident`,
-        },
-    });
-
-    if (error) {
-        setFacebookError(error.message);
-        alert(error.message);
-        setFacebookLoading(false);
-    }
-}
-async function handleSubmit(event) {
-    event.preventDefault();
-
-    const supabase = createClient();
-
-    setError("");
-
-    if (!email.trim() || !password) {
-        setError("Please enter your email and password.");
-        return;
+            if (error) {
+                setGoogleError(error.message);
+                setGoogleLoading(false);
+            }
+        } catch (err) {
+            console.error("Google login error:", err);
+            setGoogleError("Unable to connect to Google. Please try again.");
+            setGoogleLoading(false);
+        }
     }
 
-    const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-    });
+    // Facebook Login
+    async function handleFacebookLogin() {
+        if (googleLoading || facebookLoading || loginLoading) return;
 
-    if (error) {
-        setError(error.message);
-        return;
+        setFacebookLoading(true);
+        setGoogleError("");
+        setFacebookError("");
+        setError("");
+
+        try {
+            const supabase = createClient();
+
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: "facebook",
+                options: {
+                    redirectTo: `${window.location.origin}/auth/callback?next=/resident`,
+                },
+            });
+
+            if (error) {
+                setFacebookError(error.message);
+                setFacebookLoading(false);
+            }
+        } catch (err) {
+            console.error("Facebook login error:", err);
+            setFacebookError("Unable to connect to Facebook. Please try again.");
+            setFacebookLoading(false);
+        }
     }
 
-    router.push("/resident");
-    router.refresh();
-}   
+    // Email and Password Login
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-//Prevents New users whom hasnt registered yet from creating account through social buttons
-// Detect errors returned from Google OAuth.
-useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const authError = params.get("auth_error");
+        if (loginLoading || googleLoading || facebookLoading) return;
 
-    // Supabase may return OAuth errors in the URL fragment.
-    const fragment = new URLSearchParams(
-        window.location.hash.substring(1)
-    );
+        setError("");
+        setGoogleError("");
+        setFacebookError("");
 
-    const fragmentError = fragment.get("error");
-    const errorDescription = fragment.get("error_description");
+        if (!email.trim() || !password) {
+            setError("Please enter your email and password.");
+            return;
+        }
 
-    if (
-        errorDescription?.includes(
-            "Please register an account before using Google login."
-        )
-    ) {
-        setGoogleError(
-            "This Google account is not registered yet. Please create an account first."
+        setLoginLoading(true);
+
+        try {
+            const supabase = createClient();
+
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password,
+            });
+
+            if (error) {
+                console.error("Normal login error:", error);
+                setError(error.message);
+                return;
+            }
+
+            router.push("/resident");
+            router.refresh();
+
+        } catch (err) {
+            console.error("Unexpected login error:", err);
+            setError("Something went wrong. Please try again.");
+        } finally {
+            setLoginLoading(false);
+        }
+    }
+
+    // OAuth Error Detection
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const authError = params.get("auth_error");
+
+        const fragment = new URLSearchParams(
+            window.location.hash.substring(1)
         );
-    } else if (
-        authError === "google_registration_required"
-    ) {
-        setGoogleError(
-            "This Google account is not registered yet. Please create an account first."
-        );
-    } else if (
-        fragmentError === "access_denied"
-    ) {
-        setGoogleError(
-            "Google sign-in was unsuccessful. Please try again or register first."
-        );
-    } else if (authError === "auth_callback_failed") {
-        setGoogleError(
-            "Google sign-in was unsuccessful. Please try again."
-        );
-    }
 
-    // Remove error parameters after displaying the notification.
-    if (window.location.search || window.location.hash) {
-        window.history.replaceState(
-            {},
-            "",
-            window.location.pathname
-        );
-    }
-}, []);
+        const fragmentError = fragment.get("error");
+        const errorDescription = fragment.get("error_description");
 
+        if (
+            authError === "google_registration_required" ||
+            errorDescription?.includes(
+                "Please register an account before using Google login."
+            )
+        ) {
+            setGoogleError(
+                "This Google account is not registered yet. Please create an account first."
+            );
+        } else if (fragmentError === "access_denied") {
+            setGoogleError(
+                "Google sign-in was unsuccessful. Please try again or register first."
+            );
+        } else if (authError === "auth_callback_failed") {
+            setGoogleError(
+                "Google sign-in was unsuccessful. Please try again."
+            );
+        }
 
-// Main statement for the LoginPage component
-  return (
-    <main>
-    {/* Google Login Error Notification */}
-    {googleError && (
-    <>
-        {/* Blurred background covering the entire screen */}
-        <div
-            className="auth-notification-backdrop"
-            onClick={() => setGoogleError("")}
-            aria-hidden="true"
-        />
+        if (window.location.search || window.location.hash) {
+            window.history.replaceState(
+                {},
+                "",
+                window.location.pathname
+            );
+        }
+    }, []);
 
-        {/* Clear notification box */}
-        <div
-            className="auth-error-notification"
-            role="alert"
-            aria-live="polite"
-        >
-            <strong>Registration Required</strong>
+    return (
+        <main>
+            {/* Google Registration Error Notification */}
+            {googleError && (
+                <>
+                    <div
+                        className="auth-notification-backdrop"
+                        onClick={() => setGoogleError("")}
+                        aria-hidden="true"
+                    />
 
-            <p>{googleError}</p>
+                    <div
+                        className="auth-error-notification"
+                        role="alert"
+                        aria-live="polite"
+                    >
+                        <strong>Registration Required</strong>
 
-            <button
-            type="button"
-            onClick={() => {
-                setGoogleError("");
-                router.push("/register");
-            }}
-            >
-                Go to Registration
-            </button>
+                        <p>{googleError}</p>
 
-            <button
-                type="button"
-                onClick={() => setGoogleError("")}
-            >
-                Dismiss
-            </button>
-            </div>
-        </>
-    )}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setGoogleError("");
+                                router.push("/register");
+                            }}
+                        >
+                            Go to Registration
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setGoogleError("")}
+                        >
+                            Dismiss
+                        </button>
+                    </div>
+                </>
+            )}
 
             <form className="login-form" onSubmit={handleSubmit}>
                 <AuthHeader />
-                {/* Here is the Contents inside the login form */}
+
                 {/* Email */}
                 <label htmlFor="email">Email</label>
-                <input                         
+
+                <input
                     id="email"
-                    type="email" 
-                    placeholder="Enter your email address" 
-                    className="login-input" 
+                    type="email"
+                    placeholder="Enter your email address"
+                    className="login-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
                     required
                 />
-                    
-                {/* Password*/}
+
+                {/* Password */}
                 <label htmlFor="password">Password</label>
-                <input 
-                    id="password"                        
+
+                <input
+                    id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Password" 
-                    className="login-input"//login-input name for css its .login-input
+                    placeholder="Password"
+                    className="login-input"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
                     required
                 />
-                {/* Show Password Toggle */}
+
+                {/* Show Password */}
                 <button
-                    type="button"   
-                    className="password-toggle"//password-toggle name for css its .password-toggle
+                    type="button"
+                    className="password-toggle"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                    <FontAwesomeIcon icon={showPassword ? faEye : faEyeSlash} />
+                >
+                    <FontAwesomeIcon
+                        icon={showPassword ? faEye : faEyeSlash}
+                    />
                 </button>
 
-                {/* Checkbox for Forgot Password and Remember Me */}
+                {/* Remember Me and Forgot Password */}
                 <div className="checkbox&ForgotPass-container">
-                    <input type="checkbox" id="remember-me" name="rememberMe" />
+                    <input
+                        type="checkbox"
+                        id="remember-me"
+                        name="rememberMe"
+                    />
+
                     <label htmlFor="remember-me">Remember Me</label>
-                    <p className="forgot-password-link"><a href="/forgot_password">Forgot password?</a></p>
+
+                    <p className="forgot-password-link">
+                        <a href="/forgot_password">Forgot password?</a>
+                    </p>
                 </div>
-                    
+
+                {/* Normal Login Error */}
+                {error && (
+                    <p className="auth-error-message" role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {/* Facebook Error */}
+                {facebookError && (
+                    <p className="auth-error-message" role="alert">
+                        {facebookError}
+                    </p>
+                )}
+
                 {/* Login Button */}
-                <button 
-                type="submit" 
-                className="login-button">
-                    Login
+                <button
+                    type="submit"
+                    className="login-button"
+                    disabled={loginLoading || googleLoading || facebookLoading}
+                >
+                    {loginLoading ? "Logging in..." : "Login"}
                 </button>
 
-                {/* Social Links */}
-                {/* Google */}
+                {/* Google Login */}
                 <button
                     type="button"
                     onClick={handleGoogleLogin}
-                    disabled={googleLoading}
+                    disabled={googleLoading || facebookLoading || loginLoading}
                 >
-                {/* Google Icon */}
-                <FontAwesomeIcon icon={faGoogle} /> 
+                    <FontAwesomeIcon icon={faGoogle} />
+                    {googleLoading ? " Connecting..." : ""}
                 </button>
-                {/* Facebook */}
-                
+
+                {/* Facebook Login */}
                 <button
-                type="button"
-                onClick={handleFacebookLogin}
-                disabled={facebookLoading}
+                    type="button"
+                    onClick={handleFacebookLogin}
+                    disabled={facebookLoading || googleLoading || loginLoading}
                 >
-                {/* Facebook Icon */}
-                <FontAwesomeIcon icon={faFacebook} />      
+                    <FontAwesomeIcon icon={faFacebook} />
+                    {facebookLoading ? " Connecting..." : ""}
                 </button>
             </form>
-    </main>
-  );
+        </main>
+    );
 }
-
