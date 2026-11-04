@@ -6,11 +6,11 @@
     --text: #3c3c3c;
     --muted: #888888;
     --field: #ececec;
-    --border: #d2d2d2;
+    --border: #d6d6d6;
     --card: #ffffff;
     --page: #f3f4f6;
 }
- 
+
 main {
     width: 100%;
     min-height: 100vh;
@@ -18,54 +18,54 @@ main {
     background: var(--page);
     box-sizing: border-box;
 }
- 
+
 /*---------- PAGE GRID ----------*/
- 
+
 .LeftSidePanel-container:has(> .Complaint-header) {
     display: grid;
     grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
-    
-    /* header, title, category, location, date, description, consent, submit */
-    grid-template-rows: auto 1fr 1fr 1fr 1fr auto auto;
-    column-gap: 37px;
+
+    /* header | title, category, location, date (4 EQUAL rows) | consent | submit */
+    grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto auto;
+    column-gap: 40px;
     width: 100%;
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 0 auto;
 }
- 
+
 .LeftSidePanel-container:has(> .Complaint-header) form {
     display: contents;
 }
- 
-/*header*/
- 
+
+/*---------- LEFT COLUMN ----------*/
+
+/* header */
 .Complaint-header {
     grid-column: 1;
     grid-row: 1;
     position: relative;
-    padding: 12px 24px;
-    border-radius: 8px 8px 0 0;
+    padding: 14px 24px;
+    border-radius: 12px 12px 0 0;
     background: var(--blue);
     color: #ffffff;
 }
- 
+
 .Complaint-header h1 {
     margin: 0;
     padding-left: 32px;
     font-weight: 700;
     line-height: 1.3;
 }
- 
+
 .Complaint-header p {
     margin: 2px 0 0;
     padding-left: 32px;
     opacity: 0.9;
 }
- 
-/* Back button: the word is hidden (still read by screen readers), an arrow is drawn instead */
+
 .complaint-back-bttn {
     position: absolute;
-    top: 12px;
+    top: 14px;
     left: 24px;
     width: 28px;
     height: 28px;
@@ -78,7 +78,7 @@ main {
     white-space: nowrap;
     cursor: pointer;
 }
- 
+
 .complaint-back-bttn::before {
     content: "\2190";
     position: absolute;
@@ -88,8 +88,8 @@ main {
     line-height: 28px;
     text-align: center;
 }
- 
-/*left column: fields (stacked into one white card)*/
+
+/* field groups: IDENTICAL padding on every one = identical spacing */
 .Complaint-title-container,
 .Complaint-category-container,
 .Complaint-location-container,
@@ -100,34 +100,36 @@ main {
     flex-direction: column;
     gap: 6px;
     margin: 0;
-    padding: 0 28px 18px;
+    padding: 22px 46px 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Complaint-title-container {
     grid-row: 2;
-    padding-top: 26px;
 }
- 
+
 .Complaint-category-container {
     grid-row: 3;
 }
- 
+
 .Complaint-location-container {
     grid-row: 4;
+    position: relative;
 }
- 
+
 .Complaint-time\&date-container {
     grid-row: 5;
+    padding-top: 46px;   /* room for the Location note above it */
 }
- 
+
 .Compaint-Description-Container {
     grid-row: 6 / 8;
+    padding-top: 46px;   /* keeps Time & Date -> Description spacing even */
     padding-bottom: 28px;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 12px 12px;
 }
- 
+
 /* labels (with a * for required fields) */
 :is(.Complaint-title-container,
     .Complaint-category-container,
@@ -135,10 +137,11 @@ main {
     .Complaint-time\&date-container,
     .Compaint-Description-Container) label {
     margin: 0;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text);
+    color: #333333;
 }
- 
+
 :is(.Complaint-title-container,
     .Complaint-category-container,
     .Complaint-location-container,
@@ -146,7 +149,7 @@ main {
     .Compaint-Description-Container) label::after {
     content: " *";
 }
- 
+
 /* inputs, select, textarea */
 :is(.Complaint-title-container,
     .Complaint-category-container,
@@ -154,18 +157,19 @@ main {
     .Complaint-time\&date-container,
     .Compaint-Description-Container) :is(input, select, textarea) {
     width: 100%;
-    min-height: 38px;
-    padding: 9px 12px;
+    min-height: 46px;
+    padding: 11px 16px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--field);
     color: var(--text);
     font-family: inherit;
+    font-size: 14px;
     box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
- 
+
 :is(.Complaint-title-container,
     .Complaint-category-container,
     .Complaint-location-container,
@@ -175,14 +179,14 @@ main {
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(36, 63, 135, 0.14);
 }
- 
+
 :is(.Complaint-title-container,
     .Complaint-location-container,
     .Compaint-Description-Container) ::placeholder {
     color: #8a8a8a;
     opacity: 1;
 }
- 
+
 /* category dropdown (custom chevron) */
 .Complaint-category-container select {
     padding-right: 38px;
@@ -190,126 +194,169 @@ main {
     background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23444' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
     cursor: pointer;
 }
- 
+
 .Complaint-category-dropdown:invalid {
     color: #8a8a8a;
 }
- 
+
+/* date & time: calendar icon on the left */
 .Complaint-time\&date-container input {
     color-scheme: light;
     cursor: pointer;
 }
- 
+
+.Complaint-time\&date-container input::-webkit-calendar-picker-indicator {
+    order: -1;
+    margin: 0 10px 0 0;
+    opacity: 0.65;
+    cursor: pointer;
+}
+
+.Complaint-time\&date-container input::-webkit-datetime-edit {
+    padding: 0;
+    color: #6b6b6b;
+}
+
 /* description */
 .Compaint-Description-Container textarea {
     flex: 1;
-    min-height: 145px;
+    min-height: 96px;
     resize: vertical;
-    line-height: 1.45;
+    line-height: 1.5;
 }
- 
+
 .Compaint-Description-Container textarea::placeholder {
     font-style: italic;
 }
- 
-/*guide texts under the fields */
-.Complaint-location-container > p,
+
 .Compaint-Description-Container > p {
     margin: 0;
+    font-size: 12px;
     line-height: 1.35;
     color: var(--muted);
     font-style: italic;
-}
- 
-/* keeps the note under the input */
-.Complaint-location-container > p {
-    order: 3; 
-}
- 
-.Compaint-Description-Container > p {
     text-align: center;
 }
- 
-/*right column, card 1: upload img & map*/
+
+/* Location note: sits just under the input WITHOUT making the row taller,
+   so all four rows stay exactly equal. Also hides the raw "**Note:**" asterisks. */
+.Complaint-location-container > p {
+    margin: 0;
+    font-style: italic;
+    color: var(--muted);
+}
+
+.Complaint-location-container > p:first-child {
+    position: absolute;
+    top: 94px;            /* just under the input; lower number = closer */
+    left: 46px;
+    right: 46px;
+    font-size: 0;
+}
+
+.Complaint-location-container > p:first-child::before {
+    content: "Note: You can manually edit the location field to provide a more specific address or nearby landmark.";
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* "Identifying selected location..." takes the same spot while loading */
+.Complaint-location-container > p:nth-of-type(2) {
+    position: absolute;
+    top: 94px;
+    left: 46px;
+    right: 46px;
+    z-index: 1;
+    background: var(--card);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+/*---------- RIGHT COLUMN, CARD 1: upload + map ----------*/
+
 .Complaint-image-container {
     grid-column: 2;
     grid-row: 1 / 4;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 20px 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(150px, 1fr);   /* drop zone grows to fill the card */
+    grid-auto-rows: auto;
+    row-gap: 8px;
+    padding: 30px 36px 10px;
     border-radius: 12px 12px 0 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
-/* the label is the visible square drop zone */
+
+/* the label is the visible drop zone */
 .Complaint-image-container > label {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    aspect-ratio: 1 / 1;
+    min-height: 0;
     margin: 0;
-    border: 1.5px dashed #6b6b6b;
-    border-radius: 8px;
-    color: transparent; /* hides the original label text (kept for screen readers) */
+    padding-bottom: 20px;
+    border: 1.5px dashed #555555;
+    border-radius: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16'%3E%3Ctext x='70' y='12' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='11' fill='%239a9a9a'%3Eor drag and drop%3C/text%3E%3C/svg%3E") no-repeat center calc(50% + 44px) / 140px 16px;
+    color: transparent;
     line-height: 0;
     cursor: pointer;
     box-sizing: border-box;
 }
- 
+
 .Complaint-image-container > label::before {
     content: "";
-    width: 58px;
-    height: 58px;
-    margin-bottom: 12px;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
     border-radius: 50%;
     background: #d9d9d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='20' height='16' rx='2.5' fill='%23333'/%3E%3Cpath d='M6 20l5-6 4 4 3-3 4 5z' fill='%23d9d9d9'/%3E%3Ccircle cx='10' cy='11' r='2' fill='%23d9d9d9'/%3E%3Ccircle cx='24' cy='23' r='6' fill='%23333' stroke='%23d9d9d9' stroke-width='1.5'/%3E%3Cpath d='M24 20v6M21 23h6' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 34px;
 }
- 
+
 .Complaint-image-container > label::after {
     content: "Click to upload photos";
+    font-size: 14px;
     font-weight: 700;
     line-height: normal;
     color: #2b2b2b;
 }
- 
-/* the real file input is invisible and covers the drop zone (click + drag & drop still work) */
+
+/* the real file input sits in the SAME grid cell as the label, invisible, same size */
 .Complaint-image-container input[type="file"] {
-    position: absolute;
-    top: 20px;
-    left: 20px;
+    grid-area: 1 / 1;
     z-index: 2;
-    width: calc(100% - 40px);
-    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
     margin: 0;
     padding: 0;
     opacity: 0;
     cursor: pointer;
 }
- 
+
 .Complaint-image-container input[type="file"]:disabled {
     cursor: not-allowed;
 }
- 
+
 .Complaint-image-container > p {
     margin: 0;
+    font-size: 12px;
     line-height: 1.3;
     color: #9a9a9a;
     font-style: italic;
     text-align: center;
 }
- 
+
 /* selected image list */
 .Complaint-selected-images {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
- 
+
 .Complaint-selected-image {
     display: flex;
     align-items: center;
@@ -320,15 +367,16 @@ main {
     border-radius: 6px;
     background: var(--page);
     color: var(--text);
+    font-size: 13px;
 }
- 
+
 .Complaint-selected-image span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
- 
+
 .Complaint-selected-image button {
     flex-shrink: 0;
     padding: 4px 9px;
@@ -336,47 +384,49 @@ main {
     border-radius: 4px;
     background: #e0e0e0;
     color: #333333;
+    font-size: 12px;
     cursor: pointer;
     transition: background 0.2s;
 }
- 
+
 .Complaint-selected-image button:hover:not(:disabled) {
     background: #d2d2d2;
 }
- 
-/*map sec*/
+
+
+/* map */
 .Complaint-map-container {
     grid-column: 2;
     grid-row: 4 / 6;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 0 20px 12px;
+    gap: 8px;
+    padding: 10px 36px 14px;
     border-radius: 0 0 12px 12px;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Complaint-map-container::after {
     content: "Tap the map to move the pin";
     margin-top: auto;
+    font-size: 12px;
     line-height: 22px;
     color: #555555;
 }
- 
-/* the map is a button; the map preview inside never steals the click */
+
 .Complaint-map-preview {
     position: relative;
     flex: 1;
-    min-height: 130px;
+    min-height: 140px;
     padding: 0;
-    border: 1px solid #7a7a7a;
+    border: 1px solid #9a9a9a;
     border-radius: 8px;
     background: #e9ecef;
     overflow: hidden;
     cursor: pointer;
 }
- 
+
 .Complaint-map-preview > :not(.Complaint-map-overlay) {
     position: absolute;
     inset: 0;
@@ -384,7 +434,7 @@ main {
     height: 100%;
     pointer-events: none;
 }
- 
+
 .Complaint-map-preview::before {
     content: "Pin the location";
     position: absolute;
@@ -395,9 +445,11 @@ main {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.88);
     color: #444444;
+    font-size: 12px;
     pointer-events: none;
 }
- 
+
+/* MAP PREVIEW HOVER OVERLAY */
 .Complaint-map-overlay {
     position: absolute;
     inset: 0;
@@ -407,38 +459,175 @@ main {
     justify-content: center;
     background: rgba(31, 60, 136, 0.18);
     color: #ffffff;
-    font-weight: 600;
     opacity: 0;
     transition: opacity 0.2s;
     pointer-events: none;
 }
- 
+
 .Complaint-map-overlay span {
     padding: 6px 12px;
     border-radius: 999px;
     background: rgba(31, 60, 136, 0.92);
 }
- 
+
 .Complaint-map-preview:hover .Complaint-map-overlay,
 .Complaint-map-preview:focus-visible .Complaint-map-overlay {
     opacity: 1;
 }
- 
+
 .Complaint-map-preview:focus-visible {
     outline: 3px solid rgba(36, 63, 135, 0.4);
     outline-offset: 2px;
 }
- 
+
 .Complaint-map-selected {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
     margin: 0;
+    font-size: 12px;
     color: #555555;
 }
- 
-/* "Use my current location" sits on top of the map card, bottom-right */
+
+/* MAP MODAL BACKGROUND */
+.MapModal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.55);
+    box-sizing: border-box;
+}
+
+/* MAP MODAL CONTAINER */
+.MapModal-container {
+    display: flex;
+    flex-direction: column;
+    width: 90%;
+    max-width: 1000px;
+    height: 80vh;
+    max-height: 750px;
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* MODAL HEADER */
+.MapModal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.MapModal-header h2,
+.MapModal-header p {
+    margin: 0;
+}
+
+.MapModal-header button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* ACTUAL MAP AREA */
+.MapModal-map {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #d6d6d6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.MapModal-map > div {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+}
+
+/* MAKE LEAFLET FILL MAP AREA */
+.MapModal-map > * {
+    width: 100%;
+    height: 100%;
+}
+
+.MapModal-map .leaflet-container {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0;
+}
+
+/* COORDINATES */
+.MapModal-coordinates {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.MapModal-coordinates p {
+    margin: 0;
+}
+
+/* MODAL BUTTONS */
+.MapModal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+.MapModal-actions button {
+    padding: 10px 18px;
+    border: 1px solid #d6d6d6;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.MapModal-actions button:last-child {
+    border-color: #1f3c88;
+    background: #1f3c88;
+    color: #ffffff;
+}
+
+.MapModal-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* SMALLER SCREENS */
+@media (max-width: 768px) {
+    .MapModal-overlay {
+        padding: 12px;
+    }
+
+    .MapModal-container {
+        width: 100%;
+        height: 85vh;
+        padding: 16px;
+    }
+
+    .MapModal-map {
+        min-height: 250px;
+    }
+}
+
+
+/* "Use my current location" sits on the caption line, bottom-right of the map card */
 .Complaint-current-location-container {
     grid-column: 2;
     grid-row: 4 / 6;
@@ -446,108 +635,156 @@ main {
     display: flex;
     justify-content: flex-end;
     align-self: end;
-    padding: 0 20px 12px;
+    padding: 0 36px 14px;
     box-sizing: border-box;
     pointer-events: none;
 }
- 
+
 .Complaint-current-location-container button {
-    padding: 3px 12px;
+    height: 22px;
+    padding: 0 12px;
     border: 1px solid #5b9bd5;
     border-radius: 20px;
     background: #ffffff;
     color: #2a6fb8;
-    line-height: 16px;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
     cursor: pointer;
     pointer-events: auto;
     transition: background 0.2s;
 }
- 
+
 .Complaint-current-location-container button:hover:not(:disabled) {
     background: #eaf3fc;
 }
- 
-/*right column, card 2: consent & submit*/
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*---------- RIGHT COLUMN, CARD 2: consent + submit ----------*/
+
 .Complaint-consent-container {
     grid-column: 2;
     grid-row: 6;
-    align-self: start;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin: 18px 0 0;
-    padding: 14px 18px 0;
+    margin: 20px 0 0;
+    padding: 16px 18px 10px;
     border-radius: 12px 12px 0 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Complaint-consent-container h3,
 .Complaint-consent-container p,
 .Complaint-consent-container label {
     margin: 0;
     font-style: italic;
 }
- 
+
 .Complaint-consent-container h3 {
+    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
- 
+
 .Complaint-consent-container p {
+    font-size: 12px;
     line-height: 1.5;
     color: #555555;
 }
- 
+
 .Complaint-consent-container label {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 6px;
+    margin-top: 4px;
     color: #444444;
+    font-size: 12px;
+    line-height: 1.4;
     cursor: pointer;
 }
- 
+
 .Complaint-consent-container input[type="checkbox"] {
-    width: 13px;
-    height: 13px;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
     margin: 0;
     accent-color: var(--blue);
     cursor: pointer;
 }
- 
-/* the submit button's white halo completes the consent card */
+
+/* The button itself is the white bottom of the card (no box-shadow trick),
+   and the blue button is drawn inside it, so the card ends exactly with the left card. */
 .Complaint-submit-bttn {
     grid-column: 2;
     grid-row: 7;
-    align-self: start;
-    width: calc(100% - 36px);
-    min-height: 38px;
-    margin: 0 18px 18px;
-    padding: 10px 20px;
+    align-self: stretch;
+    position: relative;
+    z-index: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 60px;
+    margin: 0;
+    padding: 10px 18px 0;
     border: none;
-    border-radius: 6px;
-    background: var(--blue);
+    border-radius: 0 0 12px 12px;
+    background: var(--card);
     color: #ffffff;
     font-family: inherit;
+    font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 0 0 18px var(--card);
+    line-height: 20px;
+    box-sizing: border-box;
     cursor: pointer;
+}
+
+.Complaint-submit-bttn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 40px;
+    z-index: -1;
+    border-radius: 6px;
+    background: var(--blue);
     transition: background 0.2s;
 }
- 
-.Complaint-submit-bttn:hover:not(:disabled) {
+
+.Complaint-submit-bttn:hover:not(:disabled)::before {
     background: var(--blue-dark);
 }
- 
+
 .Complaint-submit-bttn:focus-visible {
     outline: 3px solid rgba(36, 63, 135, 0.45);
     outline-offset: 2px;
 }
- 
-/*message and disabled state */
-.LeftSidePanel-container:has(> .Complaint-header) 
+
+/*---------- messages and disabled state ----------*/
+
+.LeftSidePanel-container:has(> .Complaint-header)
 :is(.error-message, .success-message) {
     grid-column: 1 / -1;
     margin: 16px 0 0;
@@ -556,91 +793,83 @@ main {
     border-radius: 6px;
     line-height: 1.5;
 }
- 
+
 .LeftSidePanel-container:has(> .Complaint-header) .error-message {
     background: #fff0f0;
     border-color: #f0c5c5;
     color: #a52828;
 }
- 
+
 .LeftSidePanel-container:has(> .Complaint-header) .success-message {
     background: #edf8ef;
     border-color: #c4e6cb;
     color: #24763a;
 }
- 
+
 .LeftSidePanel-container:has(> .Complaint-header) button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
- 
+
+/* keep the white card edges solid while the submit button is disabled; only the blue fades */
+.LeftSidePanel-container:has(> .Complaint-header) .Complaint-submit-bttn:disabled {
+    opacity: 1;
+}
+
+.Complaint-submit-bttn:disabled::before {
+    opacity: 0.6;
+}
+
 
 /*DISASTER REPORT*/
-:root {
-    --blue: #1f3c88;
-    --blue-dark: #1b306b;
-    --text: #3c3c3c;
-    --muted: #888888;
-    --field: #ececec;
-    --border: #d2d2d2;
-    --card: #ffffff;
-    --page: #f3f4f6;
-}
- 
-main {
-    width: 100%;
-    min-height: 100vh;
-    padding: 110px 4% 60px;
-    background: var(--page);
-    box-sizing: border-box;
-}
- 
-/*page grid*/
+
+/*---------- PAGE GRID ----------*/
+
 .LeftSidePanel-container:has(> .Disaster-header) {
     display: grid;
     grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
-    
-    /* header, title, category, location, date, description, consent, submit */
-    grid-template-rows: auto 1fr 1fr 1fr 1fr auto auto;
-    column-gap: 37px;
+
+    /* header | title, category, location, date (4 EQUAL rows) | consent | submit */
+    grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto auto;
+    column-gap: 40px;
     width: 100%;
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 0 auto;
 }
- 
+
 .LeftSidePanel-container:has(> .Disaster-header) form {
     display: contents;
 }
- 
-/*header*/
- 
+
+/*---------- LEFT COLUMN ----------*/
+
+/* header */
 .Disaster-header {
     grid-column: 1;
     grid-row: 1;
     position: relative;
-    padding: 12px 24px;
-    border-radius: 8px 8px 0 0;
+    padding: 14px 24px;
+    border-radius: 12px 12px 0 0;
     background: var(--blue);
     color: #ffffff;
 }
- 
+
 .Disaster-header h1 {
     margin: 0;
     padding-left: 32px;
     font-weight: 700;
     line-height: 1.3;
 }
- 
+
 .Disaster-header p {
     margin: 2px 0 0;
     padding-left: 32px;
     opacity: 0.9;
 }
- 
-/* Back button: the word is hidden (still read by screen readers), an arrow is drawn instead */
+
 .Disaster-back-bttn {
     position: absolute;
-    top: 12px;
+    top: 14px;
     left: 24px;
     width: 28px;
     height: 28px;
@@ -653,7 +882,7 @@ main {
     white-space: nowrap;
     cursor: pointer;
 }
- 
+
 .Disaster-back-bttn::before {
     content: "\2190";
     position: absolute;
@@ -663,9 +892,8 @@ main {
     line-height: 28px;
     text-align: center;
 }
- 
-/*left column fields (stacked into one white card)*/
- 
+
+/* field groups: IDENTICAL padding on every one = identical spacing */
 .Disaster-title-container,
 .Disaster-category-container,
 .Disaster-location-container,
@@ -676,34 +904,36 @@ main {
     flex-direction: column;
     gap: 6px;
     margin: 0;
-    padding: 0 28px 18px;
+    padding: 22px 46px 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Disaster-title-container {
     grid-row: 2;
-    padding-top: 26px;
 }
- 
+
 .Disaster-category-container {
     grid-row: 3;
 }
- 
+
 .Disaster-location-container {
     grid-row: 4;
+    position: relative;
 }
- 
+
 .Disaster-time\&date-container {
     grid-row: 5;
+    padding-top: 46px;   /* room for the Location note above it */
 }
- 
+
 .Disaster-Description-Container {
     grid-row: 6 / 8;
+    padding-top: 46px;   /* keeps Time & Date -> Description spacing even */
     padding-bottom: 28px;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 12px 12px;
 }
- 
+
 /* labels (with a * for required fields) */
 :is(.Disaster-title-container,
     .Disaster-category-container,
@@ -711,10 +941,11 @@ main {
     .Disaster-time\&date-container,
     .Disaster-Description-Container) label {
     margin: 0;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text);
+    color: #333333;
 }
- 
+
 :is(.Disaster-title-container,
     .Disaster-category-container,
     .Disaster-location-container,
@@ -722,7 +953,7 @@ main {
     .Disaster-Description-Container) label::after {
     content: " *";
 }
- 
+
 /* inputs, select, textarea */
 :is(.Disaster-title-container,
     .Disaster-category-container,
@@ -730,18 +961,19 @@ main {
     .Disaster-time\&date-container,
     .Disaster-Description-Container) :is(input, select, textarea) {
     width: 100%;
-    min-height: 38px;
-    padding: 9px 12px;
+    min-height: 46px;
+    padding: 11px 16px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--field);
     color: var(--text);
     font-family: inherit;
+    font-size: 14px;
     box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
- 
+
 :is(.Disaster-title-container,
     .Disaster-category-container,
     .Disaster-location-container,
@@ -751,14 +983,14 @@ main {
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(36, 63, 135, 0.14);
 }
- 
+
 :is(.Disaster-title-container,
     .Disaster-location-container,
     .Disaster-Description-Container) ::placeholder {
     color: #8a8a8a;
     opacity: 1;
 }
- 
+
 /* category dropdown (custom chevron) */
 .Disaster-category-container select {
     padding-right: 38px;
@@ -766,127 +998,164 @@ main {
     background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23444' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
     cursor: pointer;
 }
- 
+
 .Disaster-category-dropdown:invalid {
     color: #8a8a8a;
 }
- 
+
+/* date & time: calendar icon on the left */
 .Disaster-time\&date-container input {
     color-scheme: light;
     cursor: pointer;
 }
- 
+
+.Disaster-time\&date-container input::-webkit-calendar-picker-indicator {
+    order: -1;
+    margin: 0 10px 0 0;
+    opacity: 0.65;
+    cursor: pointer;
+}
+
+.Disaster-time\&date-container input::-webkit-datetime-edit {
+    padding: 0;
+    color: #6b6b6b;
+}
+
 /* description */
 .Disaster-Description-Container textarea {
     flex: 1;
-    min-height: 145px;
+    min-height: 96px;
     resize: vertical;
-    line-height: 1.45;
+    line-height: 1.5;
 }
- 
+
 .Disaster-Description-Container textarea::placeholder {
     font-style: italic;
 }
- 
-/* guide text under the fields */
-.Disaster-location-container > p,
+
 .Disaster-Description-Container > p {
     margin: 0;
+    font-size: 12px;
     line-height: 1.35;
     color: var(--muted);
     font-style: italic;
-}
- 
-/* keeps the note under the input */
-.Disaster-location-container > p {
-    order: 3;
-}
- 
-.Disaster-Description-Container > p {
     text-align: center;
 }
- 
-/*right column, card: upload & map*/
+
+/* Location note: sits just under the input WITHOUT making the row taller,
+   so all four rows stay exactly equal. */
+.Disaster-location-container > p {
+    margin: 0;
+    font-style: italic;
+    color: var(--muted);
+}
+
+.Disaster-location-container > p:first-child {
+    position: absolute;
+    top: 94px;            /* just under the input; lower number = closer */
+    left: 46px;
+    right: 46px;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* "Identifying selected location..." takes the same spot while loading */
+.Disaster-location-container > p:nth-of-type(2) {
+    position: absolute;
+    top: 94px;
+    left: 46px;
+    right: 46px;
+    z-index: 1;
+    background: var(--card);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+/*---------- RIGHT COLUMN, CARD 1: upload + map ----------*/
 
 .Disaster-image-container {
     grid-column: 2;
     grid-row: 1 / 4;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 20px 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(150px, 1fr);   /* drop zone grows to fill the card */
+    grid-auto-rows: auto;
+    row-gap: 8px;
+    padding: 30px 36px 10px;
     border-radius: 12px 12px 0 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
-/* the label is the visible square drop zone */
+
+/* the label is the visible drop zone */
 .Disaster-image-container > label {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    aspect-ratio: 1 / 1;
+    min-height: 0;
     margin: 0;
-    border: 1.5px dashed #6b6b6b;
-    border-radius: 8px;
-    color: transparent; /* hides the original label text (kept for screen readers) */
+    padding-bottom: 20px;
+    border: 1.5px dashed #555555;
+    border-radius: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16'%3E%3Ctext x='70' y='12' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='11' fill='%239a9a9a'%3Eor drag and drop%3C/text%3E%3C/svg%3E") no-repeat center calc(50% + 44px) / 140px 16px;
+    color: transparent;
     line-height: 0;
     cursor: pointer;
     box-sizing: border-box;
 }
- 
+
 .Disaster-image-container > label::before {
     content: "";
-    width: 58px;
-    height: 58px;
-    margin-bottom: 12px;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
     border-radius: 50%;
     background: #d9d9d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='20' height='16' rx='2.5' fill='%23333'/%3E%3Cpath d='M6 20l5-6 4 4 3-3 4 5z' fill='%23d9d9d9'/%3E%3Ccircle cx='10' cy='11' r='2' fill='%23d9d9d9'/%3E%3Ccircle cx='24' cy='23' r='6' fill='%23333' stroke='%23d9d9d9' stroke-width='1.5'/%3E%3Cpath d='M24 20v6M21 23h6' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 34px;
 }
- 
+
 .Disaster-image-container > label::after {
     content: "Click to upload photos";
+    font-size: 14px;
     font-weight: 700;
     line-height: normal;
     color: #2b2b2b;
 }
- 
-/* the real file input is invisible and covers the drop zone (click + drag & drop still work) */
+
+/* the real file input sits in the SAME grid cell as the label, invisible, same size */
 .Disaster-image-container input[type="file"] {
-    position: absolute;
-    top: 20px;
-    left: 20px;
+    grid-area: 1 / 1;
     z-index: 2;
-    width: calc(100% - 40px);
-    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
     margin: 0;
     padding: 0;
     opacity: 0;
     cursor: pointer;
 }
- 
+
 .Disaster-image-container input[type="file"]:disabled {
     cursor: not-allowed;
 }
- 
+
 .Disaster-image-container > p {
     margin: 0;
+    font-size: 12px;
     line-height: 1.3;
     color: #9a9a9a;
     font-style: italic;
     text-align: center;
 }
- 
+
 /* selected image list */
 .Disaster-selected-images {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
- 
+
 .Disaster-selected-image {
     display: flex;
     align-items: center;
@@ -897,15 +1166,16 @@ main {
     border-radius: 6px;
     background: var(--page);
     color: var(--text);
+    font-size: 13px;
 }
- 
+
 .Disaster-selected-image span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
- 
+
 .Disaster-selected-image button {
     flex-shrink: 0;
     padding: 4px 9px;
@@ -913,48 +1183,48 @@ main {
     border-radius: 4px;
     background: #e0e0e0;
     color: #333333;
+    font-size: 12px;
     cursor: pointer;
     transition: background 0.2s;
 }
- 
+
 .Disaster-selected-image button:hover:not(:disabled) {
     background: #d2d2d2;
 }
- 
-/*map*/
- 
+
+/* map */
 .Disaster-map-container {
     grid-column: 2;
     grid-row: 4 / 6;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 0 20px 12px;
+    gap: 8px;
+    padding: 10px 36px 14px;
     border-radius: 0 0 12px 12px;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Disaster-map-container::after {
     content: "Tap the map to move the pin";
     margin-top: auto;
+    font-size: 12px;
     line-height: 22px;
     color: #555555;
 }
- 
-/* the map is a button; the map preview inside never steals the click */
+
 .Disaster-map-preview {
     position: relative;
     flex: 1;
-    min-height: 130px;
+    min-height: 140px;
     padding: 0;
-    border: 1px solid #7a7a7a;
+    border: 1px solid #9a9a9a;
     border-radius: 8px;
     background: #e9ecef;
     overflow: hidden;
     cursor: pointer;
 }
- 
+
 .Disaster-map-preview > :not(.Disaster-map-overlay) {
     position: absolute;
     inset: 0;
@@ -962,7 +1232,7 @@ main {
     height: 100%;
     pointer-events: none;
 }
- 
+
 .Disaster-map-preview::before {
     content: "Pin the location";
     position: absolute;
@@ -973,9 +1243,10 @@ main {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.88);
     color: #444444;
+    font-size: 12px;
     pointer-events: none;
 }
- 
+
 .Disaster-map-overlay {
     position: absolute;
     inset: 0;
@@ -985,139 +1256,173 @@ main {
     justify-content: center;
     background: rgba(31, 60, 136, 0.18);
     color: #ffffff;
+    font-size: 12px;
     font-weight: 600;
     opacity: 0;
     transition: opacity 0.2s;
     pointer-events: none;
 }
- 
+
 .Disaster-map-overlay span {
     padding: 6px 12px;
     border-radius: 999px;
     background: rgba(31, 60, 136, 0.92);
 }
- 
+
 .Disaster-map-preview:hover .Disaster-map-overlay,
 .Disaster-map-preview:focus-visible .Disaster-map-overlay {
     opacity: 1;
 }
- 
+
 .Disaster-map-preview:focus-visible {
     outline: 3px solid rgba(36, 63, 135, 0.4);
     outline-offset: 2px;
 }
- 
+
 .Disaster-map-selected {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
     margin: 0;
+    font-size: 12px;
     color: #555555;
 }
- 
-/* "Use my current location": a bare button right after the map card, placed on top of it (bottom-right) */
+
+/* "Use my current location": the bare button right after the map card,
+   placed on the caption line (bottom-right of the map card) */
 .Disaster-map-container + button {
     grid-column: 2;
     grid-row: 4 / 6;
+    z-index: 3;
     align-self: end;
     justify-self: end;
-    margin: 0 20px 12px 0;
-    padding: 3px 12px;
+    height: 22px;
+    margin: 0 36px 14px 0;
+    padding: 0 12px;
     border: 1px solid #5b9bd5;
     border-radius: 20px;
     background: #ffffff;
     color: #2a6fb8;
-    line-height: 16px;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s;
 }
- 
+
 .Disaster-map-container + button:hover:not(:disabled) {
     background: #eaf3fc;
 }
- 
-/*right column, card 2: consent & submit*/
- 
+
+/*---------- RIGHT COLUMN, CARD 2: consent + submit ----------*/
+
 .Disaster-consent-container {
     grid-column: 2;
     grid-row: 6;
-    align-self: start;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin: 18px 0 0;
-    padding: 14px 18px 0;
+    margin: 20px 0 0;
+    padding: 16px 18px 10px;
     border-radius: 12px 12px 0 0;
     background: var(--card);
     box-sizing: border-box;
 }
- 
+
 .Disaster-consent-container h3,
 .Disaster-consent-container p,
 .Disaster-consent-container label {
     margin: 0;
     font-style: italic;
 }
- 
+
 .Disaster-consent-container h3 {
+    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
- 
+
 .Disaster-consent-container p {
+    font-size: 12px;
     line-height: 1.5;
     color: #555555;
 }
- 
+
 .Disaster-consent-container label {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 6px;
+    margin-top: 4px;
     color: #444444;
+    font-size: 12px;
+    line-height: 1.4;
     cursor: pointer;
 }
- 
+
 .Disaster-consent-container input[type="checkbox"] {
-    width: 13px;
-    height: 13px;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
     margin: 0;
     accent-color: var(--blue);
     cursor: pointer;
 }
- 
-/* the submit button's white halo completes the consent card */
+
+/* The button itself is the white bottom of the card (no box-shadow trick),
+   and the blue button is drawn inside it, so the card ends exactly with the left card. */
 .Disaster-submit-bttn {
     grid-column: 2;
     grid-row: 7;
-    align-self: start;
-    width: calc(100% - 36px);
-    min-height: 38px;
-    margin: 0 18px 18px;
-    padding: 10px 20px;
+    align-self: stretch;
+    position: relative;
+    z-index: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 60px;
+    margin: 0;
+    padding: 10px 18px 0;
     border: none;
-    border-radius: 6px;
-    background: var(--blue);
+    border-radius: 0 0 12px 12px;
+    background: var(--card);
     color: #ffffff;
     font-family: inherit;
+    font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 0 0 18px var(--card);
+    line-height: 20px;
+    box-sizing: border-box;
     cursor: pointer;
+}
+
+.Disaster-submit-bttn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 40px;
+    z-index: -1;
+    border-radius: 6px;
+    background: var(--blue);
     transition: background 0.2s;
 }
- 
-.Disaster-submit-bttn:hover:not(:disabled) {
+
+.Disaster-submit-bttn:hover:not(:disabled)::before {
     background: var(--blue-dark);
 }
- 
+
 .Disaster-submit-bttn:focus-visible {
     outline: 3px solid rgba(36, 63, 135, 0.45);
     outline-offset: 2px;
 }
- 
-/*message and disabled state*/
-.LeftSidePanel-container:has(> .Disaster-header) :is(.error-message, .success-message) {
+
+/*---------- messages and disabled state ----------*/
+
+.LeftSidePanel-container:has(> .Disaster-header)
+:is(.error-message, .success-message) {
     grid-column: 1 / -1;
     margin: 16px 0 0;
     padding: 12px 15px;
@@ -1125,21 +1430,2699 @@ main {
     border-radius: 6px;
     line-height: 1.5;
 }
- 
+
 .LeftSidePanel-container:has(> .Disaster-header) .error-message {
     background: #fff0f0;
     border-color: #f0c5c5;
     color: #a52828;
 }
- 
+
 .LeftSidePanel-container:has(> .Disaster-header) .success-message {
     background: #edf8ef;
     border-color: #c4e6cb;
     color: #24763a;
 }
- 
+
 .LeftSidePanel-container:has(> .Disaster-header) button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
- 
+
+/* keep the white card edges solid while the submit button is disabled; only the blue fades */
+.LeftSidePanel-container:has(> .Disaster-header) .Disaster-submit-bttn:disabled {
+    opacity: 1;
+}
+
+.Disaster-submit-bttn:disabled::before {
+    opacity: 0.6;
+}
+
+
+/* =========================================================
+   RESIDENT HELP PAGE
+   ========================================================= */
+
+main:has(> .resident-header-help-container) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: #f3f4f6;
+}
+
+/* ---------- Page header ---------- */
+.resident-header-help-container {
+  width: 100%;
+  max-width: 820px;
+  margin-bottom: 4px;
+}
+
+.resident-header-help-container h1 {
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.resident-header-help-container p {
+  color: #111827;
+  margin-top: 2px;
+}
+
+/* ---------- Shared card style ---------- */
+.resident-first-help-container,
+.resident-second-help-container,
+.resident-third-help-container,
+.resident-fourth-help-container {
+  width: 100%;
+  max-width: 820px;
+  padding: 16px 24px 18px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+/* Card title row: icon + title, subtitle underneath */
+.resident-first-help-container,
+.resident-second-help-container,
+.resident-third-help-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.resident-first-help-container > svg,
+.resident-second-help-container > svg,
+.resident-third-help-container > svg {
+  flex: 0 0 18px;
+  color: #1f3c88;
+}
+
+.resident-first-help-container > h2,
+.resident-second-help-container > h2,
+.resident-third-help-container > h2 {
+  flex: 1 1 calc(100% - 26px);
+  font-weight: 700;
+  color: #1f3c88;
+}
+
+.resident-first-help-container > p,
+.resident-second-help-container > p,
+.resident-third-help-container > p {
+  flex: 0 0 100%;
+  padding-left: 26px;
+  margin-bottom: 10px;
+  color: #4b5563;
+}
+
+/* Everything else spans the full card width */
+.resident-first-help-container > div,
+.resident-second-help-container > table,
+.resident-third-help-container > div {
+  flex: 0 0 100%;
+}
+
+/* ---------- 1st card: How to Report an Issue ---------- */
+.resident-first-help-container {
+  counter-reset: step;
+}
+
+.resident-first-help-container > div {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.resident-first-help-container > div:last-child {
+  border-bottom: none;
+}
+
+/* hide the arrow icon, show a numbered circle instead */
+.resident-first-help-container > div > svg {
+  display: none;
+}
+
+.resident-first-help-container > div::before {
+  content: counter(step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1f3c88;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.resident-first-help-container > div > p {
+  color: #374151;
+}
+
+/* ---------- 2nd card: Report Status Guide ---------- */
+.resident-second-help-container table,
+.resident-second-help-container thead,
+.resident-second-help-container tbody {
+  display: block;
+  width: 100%;
+}
+
+.resident-second-help-container tr {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.resident-second-help-container thead tr {
+  padding: 4px 8px 10px;
+}
+
+.resident-second-help-container tbody tr:last-child {
+  border-bottom: none;
+}
+
+.resident-second-help-container th {
+  text-align: left;
+  font-weight: 700;
+  color: #1f3c88;
+}
+
+.resident-second-help-container td {
+  color: #374151;
+}
+
+/* status pill */
+.resident-second-help-container td:first-child {
+  display: block;
+  width: fit-content;
+  padding: 3px 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* Pending */
+.resident-second-help-container tbody tr:nth-child(1) td:first-child {
+  color: #d97706;
+  background: #fff4e0;
+  border-color: #f5c77e;
+}
+
+/* In Progress */
+.resident-second-help-container tbody tr:nth-child(2) td:first-child {
+  color: #2563eb;
+  background: #e8f1ff;
+  border-color: #a9c8f5;
+}
+
+/* Resolved */
+.resident-second-help-container tbody tr:nth-child(3) td:first-child {
+  color: #16a34a;
+  background: #e6f6ea;
+  border-color: #a6dbb5;
+}
+
+/* Rejected */
+.resident-second-help-container tbody tr:nth-child(4) td:first-child {
+  color: #dc2626;
+  background: #fdeaea;
+  border-color: #f1a9a9;
+}
+
+/* ---------- 3rd card: FAQ ---------- */
+.resident-third-help-container > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.resident-third-help-container > div:last-child {
+  border-bottom: none;
+}
+
+.resident-third-help-container > div:hover {
+  background: #f9fafb;
+}
+
+.resident-third-help-container > div > p {
+  color: #374151;
+}
+
+.resident-third-help-container > div > svg {
+  width: 12px;
+  height: 12px;
+  color: #111827;
+}
+
+/* ---------- 4th card: Contact + Emergency ---------- */
+.resident-fourth-help-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* contact rows (first 5 blocks) */
+.resident-fourth-help-container > div:nth-child(-n + 5) {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 4px;
+}
+
+.resident-fourth-help-container > div:nth-child(-n + 5) > svg {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  color: #1f3c88;
+  width: 16px;
+  height: 16px;
+}
+
+.resident-fourth-help-container > div:nth-child(-n + 5) > h2 {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 700;
+  color: #1f3c88;
+}
+
+.resident-fourth-help-container > div:nth-child(-n + 5) > p {
+  grid-column: 2;
+  grid-row: 2;
+  color: #4b5563;
+}
+
+/* emergency heading (6th block) */
+.resident-fourth-help-container > div:nth-child(6) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 4px;
+}
+
+.resident-fourth-help-container > div:nth-child(6) > svg {
+  color: #dc2626;
+  width: 14px;
+  height: 14px;
+}
+
+.resident-fourth-help-container > div:nth-child(6) > h2 {
+  font-weight: 700;
+  color: #dc2626;
+}
+
+/* hotline rows (7th block onwards) */
+.resident-fourth-help-container > div:nth-child(n + 7) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+  padding: 10px 14px;
+  background: #ececec;
+  border-radius: 3px;
+}
+
+.resident-fourth-help-container > div:nth-child(n + 7) > p:first-child {
+  color: #374151;
+}
+
+.resident-fourth-help-container > div:nth-child(n + 7) > p:last-child {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: #dc2626;
+  text-align: right;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  .resident-first-help-container,
+  .resident-second-help-container,
+  .resident-third-help-container,
+  .resident-fourth-help-container {
+    padding: 14px 16px 16px;
+  }
+
+  .resident-fourth-help-container > div:nth-child(n + 7) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
+
+/* =========================================================
+   RESIDENT 
+   ========================================================= */
+
+.resident-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+/* ---------- Blue top bar ---------- */
+.resident-header .header-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 32px;
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+}
+
+.resident-header .logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.resident-header .header-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.resident-header .title {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.resident-header .subtitle {
+  margin: 2px 0 0;
+  line-height: 1.3;
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+/* ---------- Notification bell (far right of the bar) ---------- */
+.resident-header .notification-button {
+  position: absolute;
+  top: 22px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.resident-header .notification-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.resident-header .notification-button svg.svg-inline--fa {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- White pill navigation ---------- */
+.resident-header .resident-navigation {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(640px, calc(100% - 32px));
+  padding: 8px 14px;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+}
+
+.resident-header .nav-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.resident-header .nav-link svg.svg-inline--fa {
+  width: 14px;
+  height: 14px;
+}
+
+.resident-header .nav-link:hover {
+  background: var(--blue-dark, #1b306b);
+}
+
+/* current page = darker button (Help page) */
+body:has(.resident-header-help-container)
+  .resident-header .nav-link[href="/resident/Help"] {
+  background: var(--blue-dark, #1b306b);
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 700px) {
+  .resident-header .header-top {
+    padding: 12px 16px;
+  }
+
+  .resident-header .subtitle {
+    display: none;
+  }
+
+  .resident-header .notification-button {
+    top: 18px;
+    right: 16px;
+  }
+
+  .resident-header .resident-navigation {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .resident-header .nav-link {
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 10px;
+  }
+}
+
+/* =========================================================
+   RESIDENT HOME PAGE (Recent Complaints / Reports)
+   Scoped to the home page <main> only
+   ========================================================= */
+
+:root {
+  --home-blue: #1f3c88;
+  --home-text: #3c3c3c;
+  --home-muted: #6b6b6b;
+
+  /* put your two photos in /public/images/ (or change these paths) */
+  --complaint-img: url("/images/complaint.jpg");
+  --disaster-img: url("/images/disaster.jpg");
+}
+
+main:has(> .Create_bttn_container) {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 140px 8% 90px;
+  background: #f3f4f6;
+  box-sizing: border-box;
+}
+
+/* footer strip */
+main:has(> .Create_bttn_container)::after {
+  content: "\00A9  2026 TUGON'T AGAPAY";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 0;
+  background: #e8e8e8;
+  color: #666666;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* "New" is the active tab on the home page */
+body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child {
+  background: var(--blue-dark, #1b306b);
+}
+
+/* ---------- Create button cards ---------- */
+.Create_bttn_container {
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  max-width: 1000px;
+  margin: 0 auto 36px;
+}
+
+.Create_bttn_container a {
+  display: block;
+  text-decoration: none;
+}
+
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 380px;
+  height: 100px;
+  padding: 0 40px 0 56%;
+  border: 1px solid var(--home-blue);
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(31, 60, 136, 0.3);
+  color: var(--home-blue);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  overflow: visible;
+  box-sizing: border-box;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.community_complaint_create_bttn:hover,
+.disaster_report_create_bttn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(31, 60, 136, 0.4);
+}
+
+/* photo with slanted right edge */
+.community_complaint_create_bttn::before,
+.disaster_report_create_bttn::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 50%;
+  height: calc(100% + 2px);
+  background-size: cover;
+  background-position: center;
+  clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
+}
+
+.community_complaint_create_bttn::before {
+  background-image: var(--complaint-img);
+  background-color: #8a8f99;
+}
+
+.disaster_report_create_bttn::before {
+  background-image: var(--disaster-img);
+  background-color: #7a7f88;
+}
+
+/* blue "+" circle, centered on the bottom edge */
+.community_complaint_create_bttn::after,
+.disaster_report_create_bttn::after {
+  content: "+";
+  position: absolute;
+  left: calc(50% - 28px);
+  bottom: -28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid #e9ecf5;
+  border-radius: 50%;
+  background: var(--home-blue);
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Blue header bar ---------- */
+.Recent_complaint_report_header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 14px 28px;
+  border-radius: 6px 6px 0 0;
+  background: var(--home-blue);
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.Recent_complaint_report_header h1 {
+  margin: 0 auto 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.Search-container {
+  position: relative;
+  width: 280px;
+}
+
+.Search-container input {
+  width: 100%;
+  height: 32px;
+  padding: 0 34px 0 14px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--home-text);
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.Search-container input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+.Search-container svg {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 14px;
+  height: 14px;
+  color: #333333;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Filters button with funnel icon */
+.recent-filter-bttn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 24px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--home-blue);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recent-filter-bttn::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12L9.5 8v5l-3 1.5V8z' fill='none' stroke='%231f3c88' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.recent-filter-bttn:hover {
+  background: #eef1fa;
+}
+
+/* ---------- Report list panel ---------- */
+.recent-reports-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 22px 3% 28px;
+  border-radius: 0 0 6px 6px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.recent-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recent-reports-message,
+.recent-reports-list > p {
+  margin: 0;
+  padding: 30px 0;
+  color: var(--home-muted);
+  text-align: center;
+}
+
+.recent-reports-list .error-message {
+  color: #a52828;
+}
+
+/* each report card */
+.recent-reports-list > div,
+.recent-reports-list > article,
+.recent-reports-list > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 78px;
+  padding: 14px 170px 14px 22px;
+  border: 1px solid #d0d0d0;
+  border-radius: 10px;
+  background: #f4f4f4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  color: var(--home-text);
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.recent-reports-list > div > *,
+.recent-reports-list > article > * {
+  margin: 0;
+}
+
+/* title (same row as the status pill) */
+.recent-reports-list :is(h2, h3, h4) {
+  margin: 0;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* status pill with icon */
+.recent-reports-list [class*="status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 6px;
+  border: 1px solid #f0a030;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #f08a00;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.recent-reports-list [class*="status"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23f08a00' stroke-width='1.4'/%3E%3Cpath d='M8 4.5V8l2.3 1.4' fill='none' stroke='%23f08a00' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.recent-reports-list [class*="status"][class*="progress" i] {
+  border-color: #9cc3ee;
+  background: #e5f0fc;
+  color: #6aa5e6;
+}
+
+.recent-reports-list [class*="status"][class*="progress" i]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%236aa5e6' stroke-width='1.6' stroke-dasharray='2 2.5'/%3E%3C/svg%3E");
+}
+
+.recent-reports-list [class*="status"][class*="reject" i] {
+  border-color: #e0525b;
+  background: #fde8ea;
+  color: #d63a45;
+}
+
+.recent-reports-list [class*="status"][class*="reject" i]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='9' height='12' rx='1.5' fill='%23d63a45'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.5' fill='%23fde8ea' stroke='%23d63a45' stroke-width='1.3'/%3E%3Cpath d='M9.2 13.8l4.6-4.6' stroke='%23d63a45' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+
+/* location + description lines take a full row */
+.recent-reports-list [class*="location"],
+.recent-reports-list [class*="description"],
+.recent-reports-list [class*="desc"] {
+  flex: 0 0 100%;
+  margin-top: 4px;
+  color: #555555;
+  font-size: 11px;
+}
+
+/* report number / date */
+.recent-reports-list [class*="number"],
+.recent-reports-list [class*="date"],
+.recent-reports-list [class*="meta"] {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  color: #555555;
+  font-size: 11px;
+}
+
+/* action buttons, stacked on the right */
+.recent-reports-list button {
+  position: absolute;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100px;
+  height: 22px;
+  padding: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recent-reports-list button:first-of-type {
+  top: 14px;
+  border: 1px solid #2cb5c8;
+  color: #2cb5c8;
+}
+
+.recent-reports-list button:first-of-type::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z' fill='none' stroke='%232cb5c8' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='2' fill='none' stroke='%232cb5c8' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.recent-reports-list button:first-of-type:hover {
+  background: #e6f8fb;
+}
+
+.recent-reports-list button:nth-of-type(2) {
+  top: 46px;
+  border: 1px solid #e0525b;
+  color: #e0525b;
+  font-weight: 700;
+}
+
+.recent-reports-list button:nth-of-type(2):hover {
+  background: #fdeeef;
+}
+
+/* ---------- Remove report modal ---------- */
+.report-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.report-confirm-modal {
+  width: min(420px, 90%);
+  padding: 24px 26px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  color: var(--home-text);
+}
+
+.report-confirm-modal h3 {
+  margin: 0 0 8px;
+  color: var(--home-blue);
+  font-size: 18px;
+}
+
+.report-confirm-modal p {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-confirm-modal > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.report-confirm-modal button {
+  padding: 8px 16px;
+  border: 1px solid var(--home-blue);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--home-blue);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.report-confirm-modal button:last-child {
+  background: #d63a45;
+  border-color: #d63a45;
+  color: #ffffff;
+}
+
+.report-confirm-modal button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   RESIDENT REPORT HISTORY PAGE
+   Scoped to the Report History <main> only
+   (paste at the very bottom of your CSS file)
+   ========================================================= */
+
+main:has(> .report-history-header) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: start;
+  width: 100%;
+  min-height: 100vh;
+  padding: 140px max(4%, calc((100% - 1000px) / 2)) 90px;
+  background: #f3f4f6;
+  box-sizing: border-box;
+}
+
+/* footer strip */
+main:has(> .report-history-header)::after {
+  content: "\00A9  2026 TUGON'T AGAPAY";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 0;
+  background: #e8e8e8;
+  color: #666666;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* nav: "Report History" is the active (darker) tab on this page */
+body:has(.report-history-header) .resident-header .resident-navigation .nav-link {
+  background: var(--blue, #1f3c88);
+}
+
+body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2) {
+  background: var(--blue-dark, #1b306b);
+}
+
+/* ---------- Blue bar: title (left) ---------- */
+.report-history-header {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  padding: 14px 28px;
+  border-radius: 6px 0 0 0;
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.report-history-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* the design shows only the title */
+.report-history-header p {
+  display: none;
+}
+
+/* ---------- Blue bar: search + Filters (right) ---------- */
+.report-history-search {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px 14px 0;
+  border-radius: 0 6px 0 0;
+  background: var(--blue, #1f3c88);
+  box-sizing: border-box;
+}
+
+.report-history-search input {
+  width: 280px;
+  height: 32px;
+  padding: 0 34px 0 14px;
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #3c3c3c;
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.report-history-search input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* search icon sits inside the input, left of the Filters button */
+.report-history-search svg {
+  position: absolute;
+  top: 50%;
+  right: 155px;
+  width: 14px;
+  height: 14px;
+  color: #333333;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* "Filters" button look (display only, same as the design) */
+.report-history-search::after {
+  content: "Filters";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 32px;
+  padding-left: 18px;
+  border-radius: 8px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12L9.5 8v5l-3 1.5V8z' fill='none' stroke='%231f3c88' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 16px center / 14px;
+  color: #1f3c88;
+  font-size: 12px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* ---------- White list panel ---------- */
+.report-history-container {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 420px;
+  padding: 22px 5% 28px;
+  border-radius: 0 0 6px 6px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.report-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-history-message,
+.report-history-list > p {
+  margin: 0;
+  padding: 30px 0;
+  color: #6b6b6b;
+  text-align: center;
+}
+
+.report-history-list .error-message {
+  color: #a52828;
+}
+
+/* ---------- Report card ---------- */
+.report-history-list > div,
+.report-history-list > article,
+.report-history-list > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  min-height: 78px;
+  padding: 14px 170px 14px 22px;
+  border: 1px solid #d0d0d0;
+  border-radius: 10px;
+  background: #f4f4f4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  color: #3c3c3c;
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.report-history-list > div > *,
+.report-history-list > article > * {
+  margin: 0;
+}
+
+/* title, same row as the status pill */
+.report-history-list :is(h2, h3, h4) {
+  margin: 0;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* status pill with icon */
+.report-history-list [class*="status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 6px;
+  border: 1px solid #f0a030;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #f08a00;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.report-history-list [class*="status"]::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23f08a00' stroke-width='1.4'/%3E%3Cpath d='M8 4.5V8l2.3 1.4' fill='none' stroke='%23f08a00' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.report-history-list [class*="status"][class*="progress" i] {
+  border-color: #9cc3ee;
+  background: #e5f0fc;
+  color: #6aa5e6;
+}
+
+.report-history-list [class*="status"][class*="progress" i]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%236aa5e6' stroke-width='1.6' stroke-dasharray='2 2.5'/%3E%3C/svg%3E");
+}
+
+.report-history-list [class*="status"][class*="reject" i] {
+  border-color: #e0525b;
+  background: #fde8ea;
+  color: #d63a45;
+}
+
+.report-history-list [class*="status"][class*="reject" i]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='9' height='12' rx='1.5' fill='%23d63a45'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.5' fill='%23fde8ea' stroke='%23d63a45' stroke-width='1.3'/%3E%3Cpath d='M9.2 13.8l4.6-4.6' stroke='%23d63a45' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+
+/* location line (pin icon) and description line (bubble icon) */
+.report-history-list [class*="location"],
+.report-history-list [class*="description"],
+.report-history-list [class*="desc"] {
+  flex: 0 0 100%;
+  margin-top: 4px;
+  color: #555555;
+  font-size: 11px;
+}
+
+.report-history-list [class*="location"]::before,
+.report-history-list [class*="description"]::before,
+.report-history-list [class*="desc"]::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.report-history-list [class*="location"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.5S3 9.6 3 6.5a5 5 0 0 1 10 0c0 3.1-5 8-5 8z' fill='none' stroke='%23777' stroke-width='1.3'/%3E%3Ccircle cx='8' cy='6.5' r='1.6' fill='%23777'/%3E%3C/svg%3E");
+}
+
+.report-history-list [class*="description"]::before,
+.report-history-list [class*="desc"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3h10v8H7l-3 2.5V11H3z' fill='none' stroke='%23777' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* date / report number, top center, with calendar icon */
+.report-history-list [class*="number"],
+.report-history-list [class*="date"],
+.report-history-list [class*="meta"] {
+  position: absolute;
+  top: 18px;
+  left: 42%;
+  color: #555555;
+  font-size: 11px;
+}
+
+.report-history-list [class*="number"]::before,
+.report-history-list [class*="date"]::before,
+.report-history-list [class*="meta"]::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3' width='12' height='11' rx='1.5' fill='none' stroke='%23777' stroke-width='1.3'/%3E%3Cpath d='M2 6.5h12M5 1.5v3M11 1.5v3' stroke='%23777' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* action buttons, stacked on the right */
+.report-history-list button {
+  position: absolute;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100px;
+  height: 22px;
+  padding: 0;
+  border-radius: 4px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.report-history-list button:first-of-type {
+  top: 14px;
+  border: 1px solid #2cb5c8;
+  color: #2cb5c8;
+}
+
+.report-history-list button:first-of-type::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z' fill='none' stroke='%232cb5c8' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='2' fill='none' stroke='%232cb5c8' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.report-history-list button:first-of-type:hover {
+  background: #e6f8fb;
+}
+
+.report-history-list button:nth-of-type(2) {
+  top: 46px;
+  border: 1px solid #e0525b;
+  color: #e0525b;
+  font-weight: 700;
+}
+
+.report-history-list button:nth-of-type(2):hover {
+  background: #fdeeef;
+}
+
+/* =========================================================
+   REPORT DETAILS MODAL (editable)
+   Styles for components/modals/RecentReportDetailsModal.jsx
+   Paste at the very bottom of resident.css (after the
+   .report-confirm-* rules).  No JSX changes needed.
+   ========================================================= */
+
+/*---------- OVERLAY + MODAL ----------*/
+
+.report-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;               /* above the fixed header (100) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* 2-column grid:  left = details + photos,  right = map + buttons */
+.report-details-modal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  column-gap: 18px;
+  row-gap: 14px;
+  align-items: start;
+  width: 100%;
+  max-width: 920px;
+  max-height: calc(100vh - 48px);
+  padding: 22px 18px 24px;
+  border-radius: 6px;
+  background: #f4f5f7;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  color: #3c3c3c;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.report-details-modal *,
+.report-details-modal *::before,
+.report-details-modal *::after {
+  box-sizing: border-box;
+}
+
+/* the wrapper disappears so the two cards become grid items */
+.report-modal-content {
+  display: contents;
+}
+
+/* visual order inside the grid (keeps Save/Discard beside the photos) */
+.report-modal-header     { order: 1; }
+.report-readonly-notice  { order: 2; }
+.report-edit-section,
+.report-location-section { order: 3; }
+.report-photos-section   { order: 4; }
+.report-modal-footer     { order: 5; }
+.report-details-modal > p { order: 6; }
+
+/*---------- HEADER ----------*/
+
+.report-modal-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 2px;
+}
+
+.report-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #333333;
+}
+
+.report-modal-header p {
+  margin: 0;
+  font-size: 11px;
+  color: #555555;
+}
+
+.report-back-bttn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin: 1px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--blue, #1f3c88);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.report-back-bttn:hover {
+  transform: translateX(-2px);
+}
+
+/* shown when the report can no longer be edited */
+.report-readonly-notice {
+  grid-column: 1 / -1;
+  padding: 8px 14px;
+  border: 1px solid #a9c8f5;
+  border-radius: 6px;
+  background: #e8f1ff;
+  color: #1f3c88;
+  font-size: 12px;
+}
+
+/*---------- CARDS ----------*/
+
+.report-edit-section,
+.report-location-section {
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.report-edit-section     { grid-column: 1; }
+.report-location-section { grid-column: 2; }
+
+/*---------- STATUS BANNER ----------*/
+
+.report-assignment-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: #fff1e0;
+  color: #333333;
+  font-size: 13px;
+}
+
+.report-assignment-notice span {
+  color: #f08a00;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/*---------- FORM ----------*/
+
+.report-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  column-gap: 24px;
+  align-items: start;
+  padding: 14px 32px 20px;
+}
+
+.report-form-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* every <label> wraps its text + control */
+.report-form-left label,
+.report-form-right label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  color: #222222;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.report-form-left :is(input, select),
+.report-form-right textarea {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  padding: 0 34px 0 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  background: #ececec;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  color: #555555;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.report-form-left select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.report-form-right textarea {
+  height: 130px;
+  padding: 10px 34px 10px 12px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.report-form-left ::placeholder,
+.report-form-right ::placeholder {
+  color: #7d7d7d;
+  opacity: 1;
+}
+
+.report-form-left :is(input, select):focus,
+.report-form-right textarea:focus {
+  border-color: var(--blue, #1f3c88);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(36, 63, 135, 0.14);
+}
+
+/* pencil icon at the right of every field */
+.report-form-left label::after,
+.report-form-right label::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  bottom: 8px;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8l3 3L5 14l-3.6.6L2 11z' fill='%231f3c88'/%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none;
+}
+
+.report-form-right label::after {
+  bottom: 9px;
+}
+
+/* date & time: underlined text, native icon hidden (pencil replaces it) */
+.report-form-left input[type="datetime-local"] {
+  color-scheme: light;
+  text-decoration: underline;
+}
+
+.report-form-left input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 0;
+  width: 30px;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* read-only (not pending): flat grey fields, no pencil */
+.report-details-modal :is(input, select, textarea):disabled {
+  background: #f3f3f3;
+  box-shadow: none;
+  color: #666666;
+  -webkit-text-fill-color: #666666;
+  opacity: 1;
+  cursor: default;
+}
+
+.report-form-left label:has(:disabled)::after,
+.report-form-right label:has(:disabled)::after {
+  display: none;
+}
+
+/*---------- CARD HEADERS (Location / Attached Photos) ----------*/
+
+.report-location-section h3,
+.report-photos-section h3 {
+  margin: 0;
+  padding: 10px 16px;
+  background: #ededed;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  color: #333333;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/*---------- LOCATION / MAP ----------*/
+
+.report-map-preview {
+  position: relative;
+  display: block;
+  width: calc(100% - 20px);
+  height: 255px;
+  margin: 10px;
+  padding: 0;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  background: #e9ecef;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.report-map-preview:disabled {
+  cursor: default;
+}
+
+/* the map fills the button and ignores clicks (the button handles them) */
+.report-map-preview > :not(.Complaint-map-overlay) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* "Change Pinned Location" hover overlay (uses the shared overlay rules) */
+.report-map-preview:hover .Complaint-map-overlay,
+.report-map-preview:focus-visible .Complaint-map-overlay {
+  opacity: 1;
+}
+
+.report-map-preview:focus-visible {
+  outline: 3px solid rgba(36, 63, 135, 0.4);
+  outline-offset: 2px;
+}
+
+.report-location-section .Complaint-map-selected {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: #7a7a7a;
+  font-size: 10px;
+}
+
+/*---------- ATTACHED PHOTOS ----------*/
+
+/* list card (left) + Add Photo card (right), side by side */
+.report-photos-section {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 106px;
+  column-gap: 18px;
+  align-items: stretch;
+}
+
+.report-photos-section h3 {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 8px 16px;
+  border-radius: 6px 6px 0 0;
+}
+
+/* thumbnails scroll sideways */
+.report-photos-list {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 12px 12px 8px;      /* room for the red × that overhangs a corner */
+  border-radius: 0 0 6px 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+/* PREVIEW SIZE: fixed 118 x 88, cropped to fit, never stretched */
+.report-photo-item {
+  position: relative;
+  flex: 0 0 118px;
+  width: 118px;
+  height: 88px;
+  border-radius: 5px;
+  background: #e4e4e4;
+  scroll-snap-align: start;
+}
+
+.report-photo-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.report-photo-item > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 6px;
+  color: #777777;
+  font-size: 10px;
+  text-align: center;
+}
+
+/* red round × on newly added photos */
+.report-photo-item > button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e53935;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.report-photo-item > button:hover:not(:disabled) {
+  background: #c62828;
+  transform: scale(1.1);
+}
+
+.report-photo-item > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.no-report-photos {
+  margin: 0;
+  color: #7a7a7a;
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* Add Photo card */
+.add-report-photo-bttn {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  color: #555555;
+  font-size: 10px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.add-report-photo-bttn:hover {
+  background: #f1f4fb;
+  box-shadow: 0 4px 8px rgba(31, 60, 136, 0.25);
+}
+
+/* swap the ▣ character for the designed icon */
+.add-report-photo-bttn span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  font-size: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='2' y='4' width='20' height='16' rx='2.5' fill='%231f3c88'/%3E%3Cpath d='M4 18l5-6 4 4 3-3 4 5z' fill='%23ffffff'/%3E%3Ccircle cx='8' cy='9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='21' r='6' fill='%231f3c88' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M22 18v6M19 21h6' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* "JPG, PNG, or WebP..." hint */
+.report-photos-section > p {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 6px 0 0;
+  color: #7a7a7a;
+  font-size: 10px;
+  font-style: italic;
+}
+
+/*---------- MESSAGES ----------*/
+
+/* "Identifying selected location..." */
+.report-details-modal > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #7a7a7a;
+  font-size: 11px;
+}
+
+.report-details-modal > .report-modal-error {
+  padding: 8px 12px;
+  border: 1px solid #f0c5c5;
+  border-radius: 6px;
+  background: #fff0f0;
+  color: #a52828;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/*---------- FOOTER BUTTONS ----------*/
+
+.report-modal-footer {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: end;
+  padding: 0 15px;
+}
+
+.save-report-changes-bttn,
+.discard-report-changes-bttn {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.save-report-changes-bttn {
+  border: 1px solid var(--blue, #1f3c88);
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+}
+
+.save-report-changes-bttn:hover:not(:disabled) {
+  background: var(--blue-dark, #1b306b);
+}
+
+.discard-report-changes-bttn {
+  border: 1px solid #555555;
+  background: #f1f1f1;
+  color: #333333;
+  font-weight: 600;
+}
+
+.discard-report-changes-bttn:hover:not(:disabled) {
+  background: #e4e4e4;
+}
+
+.save-report-changes-bttn:disabled,
+.discard-report-changes-bttn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-report-changes-bttn:focus-visible,
+.discard-report-changes-bttn:focus-visible {
+  outline: 3px solid rgba(36, 63, 135, 0.4);
+  outline-offset: 2px;
+}
+
+/*---------- SMALLER SCREENS ----------*/
+
+@media (max-width: 760px) {
+  .report-modal-overlay {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .report-details-modal {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: none;
+  }
+
+  .report-edit-section,
+  .report-location-section,
+  .report-photos-section,
+  .report-modal-footer {
+    grid-column: 1;
+  }
+
+  .report-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+    padding: 12px 16px 16px;
+  }
+
+  .report-photos-section {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    column-gap: 10px;
+  }
+
+  .report-modal-footer {
+    padding: 0;
+  }
+}
+
+
+/* =========================================================
+   RESIDENT USER SETTINGS PAGE
+   Scoped to the User Settings <main> only
+   (paste at the very bottom of resident.css)
+   ========================================================= */
+
+main:has(> .Resident-UserSettings-container) {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  padding: 140px 4% 90px;
+  background: #f3f4f6;
+  box-sizing: border-box;
+}
+
+/* footer strip */
+main:has(> .Resident-UserSettings-container)::after {
+  content: "\00A9  2026 TUGON'T AGAPAY";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 0;
+  background: #e8e8e8;
+  color: #666666;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* nav: "User Settings" is the active (darker) tab on this page */
+body:has(.Resident-UserSettings-container)
+  .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
+  background: var(--blue-dark, #1b306b);
+}
+
+/*---------- WHITE CARD ----------*/
+
+.Resident-UserSettings-container {
+  max-width: 990px;
+  margin: 0 auto;
+  padding: 20px 77px 12px 86px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.Resident-UserSettings-container > h1 {
+  margin: 0 0 15px;
+  color: #222222;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* error / success messages */
+.Resident-UserSettings-container > p[role="alert"],
+.Resident-UserSettings-container > p[role="status"] {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.Resident-UserSettings-container > p[role="alert"] {
+  background: #fff0f0;
+  border-color: #f0c5c5;
+  color: #a52828;
+}
+
+.Resident-UserSettings-container > p[role="status"] {
+  background: #edf8ef;
+  border-color: #c4e6cb;
+  color: #24763a;
+}
+
+/*---------- FORM GRID ----------
+   col 1 = photo card | col 3 = left field | col 5 = right field
+   (cols 2 and 4 are the gaps)                                    */
+
+.Resident-UserSettings-container > form {
+  display: grid;
+  grid-template-columns: 300px 24px minmax(0, 1fr) 48px minmax(0, 1fr);
+  margin-left: 42px;
+}
+
+/* the two wrappers disappear so their children become grid items */
+.Resident-Account-Profile,
+.Resident-Top-Account-Information-Container {
+  display: contents;
+}
+
+/*---------- "Account Information" heading ----------*/
+
+.Resident-Account-Profile > div:first-child {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 3px -33px;
+}
+
+.Resident-Account-Profile > div:first-child > svg.svg-inline--fa {
+  width: 29px;
+  height: 29px;
+  color: var(--blue, #1f3c88);
+}
+
+.Resident-Account-Profile > div:first-child > h2 {
+  margin: 0;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/*---------- PROFILE PHOTO CARD ----------*/
+
+.Resident-Profile-Header {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 14px 8px 12px 14px;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+/* round photo (click to change) */
+.Resident-Profile-Photo-Container {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #dbe9fa;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.Resident-Profile-Photo-Container:focus-visible {
+  outline: 3px solid rgba(36, 63, 135, 0.45);
+  outline-offset: 2px;
+}
+
+.Resident-Profile-Photo-Container > .Resident-Profile-Photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.Resident-Profile-Photo-Container > svg.Resident-Profile-Photo-Placeholder {
+  width: 64px;
+  height: 64px;
+  color: #8fb0dc;
+}
+
+/* camera overlay appears on hover */
+.Resident-Profile-Photo-Overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.Resident-Profile-Photo-Overlay > svg.svg-inline--fa {
+  width: 26px;
+  height: 26px;
+}
+
+.Resident-Profile-Photo-Container:hover .Resident-Profile-Photo-Overlay,
+.Resident-Profile-Photo-Container:focus-visible .Resident-Profile-Photo-Overlay {
+  opacity: 1;
+}
+
+/* text next to the photo */
+.Resident-Profile-Description {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.Resident-Profile-Description > h3 {
+  margin: 0 0 6px;
+  color: #222222;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.Resident-Profile-Description > p {
+  margin: 0 0 5px;
+  color: #444444;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+/* blue "Edit" pill */
+.Resident-Edit-Profile-Photo-Bttn {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 18px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.Resident-Edit-Profile-Photo-Bttn > svg.svg-inline--fa {
+  display: none;           /* the design shows text only */
+}
+
+.Resident-Edit-Profile-Photo-Bttn:hover:not(:disabled) {
+  background: var(--blue-dark, #1b306b);
+}
+
+.Resident-Edit-Profile-Photo-Bttn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- ACCOUNT FIELDS ----------*/
+
+/* every field block: icon + title on top, grey input below, pencil inside the input */
+.Resident-Top-Account-Information-Container > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 9px;
+  row-gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* placement (matches the design) */
+.Resident-Top-Account-Information-Container > div:nth-child(1) {   /* Full Name */
+  grid-column: 3 / 6;
+  grid-row: 2;
+  align-self: start;
+  margin: 15px 0 40px;
+}
+
+.Resident-Top-Account-Information-Container > div:nth-child(2) {   /* Email */
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.Resident-Top-Account-Information-Container > div:nth-child(3) {   /* Phone */
+  grid-column: 5;
+  grid-row: 3;
+}
+
+.Resident-Top-Account-Information-Container > div:nth-child(4) {   /* Address */
+  grid-column: 1 / 6;
+  grid-row: 4;
+  margin-top: 13px;
+}
+
+/* title icon (blue) */
+.Resident-Top-Account-Information-Container > div > svg.svg-inline--fa:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  width: 15px;
+  height: 15px;
+  color: var(--blue, #1f3c88);
+}
+
+/* title text */
+.Resident-Top-Account-Information-Container > div > h2 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  color: #222222;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* the <label> is already shown as the title, so keep it for screen readers only */
+.Resident-Top-Account-Information-Container > div > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* grey input with a soft bottom shadow */
+.Resident-Top-Account-Information-Container > div > input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 36px;
+  padding: 0 44px 0 12px;
+  border: none;
+  border-radius: 3px;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+  color: #444444;
+  font-family: inherit;
+  font-size: 11px;
+  box-sizing: border-box;
+  outline: none;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.Resident-Top-Account-Information-Container > div > input::placeholder {
+  color: #8a8a8a;
+  opacity: 1;
+}
+
+.Resident-Top-Account-Information-Container > div > input:focus {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(31, 60, 136, 0.35);
+}
+
+/* pencil icon inside the input (right side) */
+.Resident-Top-Account-Information-Container > div > svg.svg-inline--fa:last-child {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  width: 18px;
+  height: 18px;
+  color: var(--blue, #1f3c88);
+  pointer-events: none;
+}
+
+/*---------- SAVE CHANGES (not in the design, but the page needs it) ----------*/
+
+.Resident-UserSettings-container > form > button[type="submit"] {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  justify-self: end;
+  height: 34px;
+  margin-top: 16px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 6px;
+  background: var(--blue, #1f3c88);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.Resident-UserSettings-container > form > button[type="submit"]:hover:not(:disabled) {
+  background: var(--blue-dark, #1b306b);
+}
+
+.Resident-UserSettings-container > form > button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- SECURITY AND PRIVACY ----------*/
+
+.Resident-SecurityAndPrivacy-Container {
+  position: relative;
+  margin: 28px 0 0 42px;
+}
+
+/* shield / key icon hangs to the left of the rows */
+.Resident-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
+  position: absolute;
+  top: 0;
+  left: -30px;
+  width: 24px;
+  height: 26px;
+  color: var(--blue, #1f3c88);
+}
+
+.Resident-SecurityAndPrivacy-Container > h2 {
+  margin: 0 0 14px 6px;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+/* clickable grey rows */
+.Resident-SecurityAndPrivacy-Container > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  margin-bottom: 19px;
+  padding: 0 14px 0 8px;
+  border-radius: 3px;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.Resident-SecurityAndPrivacy-Container > div:last-of-type {
+  margin-bottom: 0;
+}
+
+.Resident-SecurityAndPrivacy-Container > div:hover {
+  background: #eceef3;
+}
+
+.Resident-SecurityAndPrivacy-Container > div > p {
+  margin: 0;
+  color: #333333;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.Resident-SecurityAndPrivacy-Container > div > svg.svg-inline--fa {
+  width: 16px;
+  height: 16px;
+  color: var(--blue, #1f3c88);
+}
+
+/*---------- LOG OUT ----------*/
+
+.Resident-UserSettings-container > .logout-button {
+  display: block;
+  width: 221px;
+  height: 35px;
+  margin: 22px auto 0;
+  padding: 0;
+  border: 1px solid #e0525b;
+  border-radius: 6px;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+  color: #d63a45;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.Resident-UserSettings-container > .logout-button:hover:not(:disabled) {
+  background: #fdeeef;
+}
+
+.Resident-UserSettings-container > .logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- SMALLER SCREENS ----------*/
+
+@media (max-width: 760px) {
+  .Resident-UserSettings-container {
+    padding: 20px 18px 16px;
+  }
+
+  .Resident-UserSettings-container > form {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+    margin-left: 0;
+  }
+
+  .Resident-Account-Profile > div:first-child,
+  .Resident-Profile-Header,
+  .Resident-Top-Account-Information-Container > div:nth-child(n),
+  .Resident-UserSettings-container > form > button[type="submit"] {
+    grid-column: 1;
+    grid-row: auto;
+    margin: 0;
+  }
+
+  .Resident-UserSettings-container > form > button[type="submit"] {
+    justify-self: stretch;
+  }
+
+  .Resident-SecurityAndPrivacy-Container {
+    margin-left: 0;
+  }
+
+  .Resident-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
+    display: none;
+  }
+
+  .Resident-SecurityAndPrivacy-Container > h2 {
+    margin-left: 0;
+  }
+}
+
+
+
+
+
+
+/* =========================================================
+   RESPONSIVE STYLES (additive only, nothing above is changed)
+   - Home page: create report buttons
+   - Community Complaint page
+   - Disaster Report page
+   Paste at the VERY BOTTOM of resident.css so these rules win.
+   Breakpoints:  1080px  tighter two-column layout
+                  900px  single column (cards stack)
+                  520px  phones
+   ========================================================= */
+
+
+/*=========================================================
+  HOME PAGE: CREATE REPORT BUTTONS
+  =========================================================*/
+
+@media (max-width: 900px) {
+  main:has(> .Create_bttn_container) {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  /* buttons wrap onto their own rows when they no longer fit side by side;
+     the row gap leaves room for the "+" circle that hangs below each card */
+  .Create_bttn_container {
+    flex-wrap: wrap;
+    gap: 56px 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .Create_bttn_container {
+    gap: 56px 0;
+  }
+
+  .Create_bttn_container a {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn {
+    width: 100%;
+    height: 90px;
+    padding: 0 16px 0 54%;
+    font-size: 13px;
+  }
+
+  .community_complaint_create_bttn::after,
+  .disaster_report_create_bttn::after {
+    left: calc(50% - 24px);
+    bottom: -24px;
+    width: 48px;
+    height: 48px;
+    font-size: 30px;
+  }
+}
+
+
+/*=========================================================
+  COMMUNITY COMPLAINT PAGE
+  =========================================================*/
+
+/* ---------- smaller laptops / tablets: still two columns, tighter ---------- */
+@media (max-width: 1080px) {
+  .LeftSidePanel-container:has(> .Complaint-header) {
+    column-gap: 24px;
+  }
+
+  .Complaint-title-container,
+  .Complaint-category-container,
+  .Complaint-location-container,
+  .Complaint-time\&date-container,
+  .Compaint-Description-Container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  /* location note + "Identifying..." text follow the new side padding */
+  .Complaint-location-container > p:first-child,
+  .Complaint-location-container > p:nth-of-type(2) {
+    left: 32px;
+    right: 32px;
+  }
+
+  .Complaint-image-container,
+  .Complaint-map-container,
+  .Complaint-current-location-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ---------- tablets / large phones: everything stacks in one column ---------- */
+@media (max-width: 900px) {
+  .LeftSidePanel-container:has(> .Complaint-header) {
+    display: flex;
+    flex-direction: column;
+    max-width: 640px;
+  }
+
+  /* upload + map card starts below the fields card */
+  .Complaint-image-container {
+    grid-template-rows: minmax(190px, auto);
+    margin-top: 20px;
+  }
+
+  .Complaint-map-preview {
+    min-height: 220px;
+  }
+
+  .Compaint-Description-Container textarea {
+    min-height: 120px;
+  }
+
+  /* pull the "Use my current location" pill up onto the map caption line */
+  .Complaint-current-location-container {
+    align-self: stretch;
+    margin-top: -36px;
+  }
+
+  /* error / success messages go after the Submit button */
+  .LeftSidePanel-container:has(> .Complaint-header) :is(.error-message, .success-message) {
+    order: 5;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 520px) {
+  .Complaint-title-container,
+  .Complaint-category-container,
+  .Complaint-location-container,
+  .Complaint-time\&date-container,
+  .Compaint-Description-Container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .Complaint-location-container > p:first-child,
+  .Complaint-location-container > p:nth-of-type(2) {
+    left: 20px;
+    right: 20px;
+  }
+
+  .Complaint-image-container {
+    padding: 20px 18px 10px;
+  }
+
+  .Complaint-map-container,
+  .Complaint-current-location-container {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  /* caption sits above the pill instead of beside it */
+  .Complaint-map-container::after {
+    margin-bottom: 30px;
+  }
+
+  .Complaint-consent-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+
+/*=========================================================
+  DISASTER REPORT PAGE
+  =========================================================*/
+
+/* ---------- smaller laptops / tablets: still two columns, tighter ---------- */
+@media (max-width: 1080px) {
+  .LeftSidePanel-container:has(> .Disaster-header) {
+    column-gap: 24px;
+  }
+
+  .Disaster-title-container,
+  .Disaster-category-container,
+  .Disaster-location-container,
+  .Disaster-time\&date-container,
+  .Disaster-Description-Container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .Disaster-location-container > p:first-child,
+  .Disaster-location-container > p:nth-of-type(2) {
+    left: 32px;
+    right: 32px;
+  }
+
+  .Disaster-image-container,
+  .Disaster-map-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .Disaster-map-container + button {
+    margin-right: 20px;
+  }
+}
+
+/* ---------- tablets / large phones: everything stacks in one column ---------- */
+@media (max-width: 900px) {
+  .LeftSidePanel-container:has(> .Disaster-header) {
+    display: flex;
+    flex-direction: column;
+    max-width: 640px;
+  }
+
+  .Disaster-image-container {
+    grid-template-rows: minmax(190px, auto);
+    margin-top: 20px;
+  }
+
+  .Disaster-map-preview {
+    min-height: 220px;
+  }
+
+  .Disaster-Description-Container textarea {
+    min-height: 120px;
+  }
+
+  /* pull the "Use my current location" button up onto the map caption line */
+  .Disaster-map-container + button {
+    align-self: flex-end;
+    margin-top: -36px;
+  }
+
+  .LeftSidePanel-container:has(> .Disaster-header) :is(.error-message, .success-message) {
+    order: 5;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 520px) {
+  .Disaster-title-container,
+  .Disaster-category-container,
+  .Disaster-location-container,
+  .Disaster-time\&date-container,
+  .Disaster-Description-Container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .Disaster-location-container > p:first-child,
+  .Disaster-location-container > p:nth-of-type(2) {
+    left: 20px;
+    right: 20px;
+  }
+
+  .Disaster-image-container {
+    padding: 20px 18px 10px;
+  }
+
+  .Disaster-map-container {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .Disaster-map-container + button {
+    margin-right: 18px;
+  }
+
+  .Disaster-map-container::after {
+    margin-bottom: 30px;
+  }
+
+  .Disaster-consent-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
