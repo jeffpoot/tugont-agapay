@@ -1,9 +1,10 @@
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function GET(request) {
-    const { searchParams, origin, hash } = new URL(request.url);
+    const { searchParams, origin } = new URL(request.url);
 
     const code = searchParams.get("code");
     const next = searchParams.get("next") ?? "/resident";
@@ -33,8 +34,6 @@ export async function GET(request) {
             description: oauthErrorDescription,
         });
 
-        // Only show the registration-specific message for a
-        // confirmed hook rejection.
         if (oauthErrorCode === "hook_rejected") {
             return redirectToLogin("google_registration_required");
         }
@@ -65,29 +64,57 @@ export async function GET(request) {
         }
     );
 
-    // Exchange the OAuth code for an authenticated session.
-    const { error: exchangeError } =
-        await supabase.auth.exchangeCodeForSession(code);
+    try {
+        // Exchange OAuth code for a session.
+        const { error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(code);
 
-    if (exchangeError) {
-        console.error(
-            "OAuth callback failed:",
-            exchangeError.message
-        );
+        if (exchangeError) {
+            console.error("OAuth exchange error:", exchangeError.message);
+            return redirectToLogin("auth_callback_failed");
+        }
+
+        // Get authenticated user.
+        const {
+            data: { user },
+            error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+            console.error("OAuth user verification failed:", userError);
+            return redirectToLogin("auth_callback_failed");
+        }
+
+        // Check whether the user has a registered application profile.
+        const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("id, role")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (profileError) {
+            console.error("OAuth profile verification error:", profileError);
+
+            await supabase.auth.signOut();
+
+            return redirectToLogin("auth_callback_failed");
+        }
+
+        // Reject OAuth accounts without an existing application profile.
+        if (!profile) {
+            await supabase.auth.signOut();
+
+            return redirectToLogin("google_registration_required");
+        }
+
+        // Continue to the requested page.
+        return NextResponse.redirect(`${origin}${safeNext}`);
+
+    } catch (error) {
+        console.error("Unexpected OAuth callback error:", error);
+
+        await supabase.auth.signOut();
 
         return redirectToLogin("auth_callback_failed");
     }
-
-    // Confirm that authentication succeeded.
-    const {
-        data: { user },
-        error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-        return redirectToLogin("auth_callback_failed");
-    }
-
-    // Continue to the requested page.
-    return NextResponse.redirect(`${origin}${safeNext}`);
 }
