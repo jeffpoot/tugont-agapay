@@ -1,6 +1,6 @@
 
 "use client";
-
+import "@/app/style/resident.css";
 import { useEffect, useState } from "react";
 import MapPickerWrapper from "@/components/map/MapPickerWrapper";
 

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-
+import "@/app/style/resident.css";
 import ResidentNotification from "@/components/resident/notification/resident_notification";
 import Image from "next/image";
 import Link from "next/link";

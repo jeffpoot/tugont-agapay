@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faBookOpenReader,
         faRightLong,
-    faFileLines,
+    faFileLines,      
     faCircleQuestion,
         faAngleRight,
     faHeadphones,
@@ -13,6 +13,7 @@ import {
     faClock,
     faLocationDot,
     faTriangleExclamation
+
 
 } from "@fortawesome/free-solid-svg-icons";
 
