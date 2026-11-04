@@ -74,32 +74,32 @@ return (
                 <p>Steps from problem to solution:</p>
 
                 <div className="landing-1st-guide-steps">
-                    <h3>1.Choose a report type</h3>
+                    <h3>Choose a report type</h3>
                     <p>Pick the category that best fits the problem you want to report.</p>
                 </div>
 
                 <div className="landing-2nd-guide-steps">
-                    <h3>2.Enter the required information</h3>
+                    <h3>Enter the required information</h3>
                     <p> Describe what happened and fill in the required details.</p>
                 </div>
 
                 <div className="landing-3rd-guide-steps">
-                    <h3>3.Add a photo/location if needed</h3>
+                    <h3>Add a photo/location if needed</h3>
                     <p>Attach photos and pin the location on the map to help the barangay find the problem.</p>
                 </div>
 
                 <div className="landing-4th-guide-steps">
-                    <h3>4.Review your report</h3>
+                    <h3>Review your report</h3>
                     <p>Check that everything is correct before you send it.</p>
                 </div>
 
                 <div className="landing-5th-guide-steps">
-                    <h3>5.Submit your report</h3>
+                    <h3>Submit your report</h3>
                     <p>Send your report to the barangay for review.</p>
                 </div>
 
                 <div className="landing-6th-guide-steps">
-                    <h3>6.Track its status</h3>
+                    <h3>Track its status</h3>
                     <p>Follow your report history and see its urgency tag and status change as the barangay responds.</p>
                 </div>
             </div>
