@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-
+import "./landing.css";
 
 
 export default function Landing() {
