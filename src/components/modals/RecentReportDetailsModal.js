@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
-
+import "@/app/style/resident.css";
 const complaintCategories = [
     "Infrastructure & Roads",
     "Environment & Sanitation",
