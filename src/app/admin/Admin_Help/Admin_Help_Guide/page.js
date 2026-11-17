@@ -7,11 +7,11 @@ import {
 
 export default function Help() {
     return (
-        <main>
+    <main>
 
             {/* Page Header */}
             <div className="admin-header-help-container">
-                <h1>Help</h1>
+            <h1>Help</h1>
             </div>
 
             {/* Frequently Asked Questions Header */}
@@ -26,8 +26,9 @@ export default function Help() {
                 {/* Container Title */}
                 <div className="admin-faq-title">
                     <FontAwesomeIcon icon={faUserShield} />
-                    <h3>Administrator Help</h3>
+                <h3>Administrator Help</h3>
                 </div>
+                <br/>
 
                 {/* FAQ 1 */}
                 <div className="admin-faq-item">
@@ -39,6 +40,7 @@ export default function Help() {
                         the appropriate action.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 2 */}
                 <div className="admin-faq-item">
@@ -49,6 +51,7 @@ export default function Help() {
                         relevant details, and supporting photos when necessary.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 3 */}
                 <div className="admin-faq-item">
@@ -59,6 +62,7 @@ export default function Help() {
                         addressing the reported concern.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 4 */}
                 <div className="admin-faq-item">
@@ -69,6 +73,7 @@ export default function Help() {
                         has been completed.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 5 */}
                 <div className="admin-faq-item">
@@ -81,6 +86,7 @@ export default function Help() {
                         details carefully before confirming.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 6 */}
                 <div className="admin-faq-item">
@@ -91,6 +97,7 @@ export default function Help() {
                         confirming the update.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 7 */}
                 <div className="admin-faq-item">
@@ -102,6 +109,7 @@ export default function Help() {
                         accounts through the admin management section.
                     </p>
                 </div>
+                <br/>
 
                 {/* FAQ 8 */}
                 <div className="admin-faq-item">
@@ -115,9 +123,9 @@ export default function Help() {
                         not currently available.
                     </p>
                 </div>
+                <br/>
 
             </div>
-
-        </main>
-    );
+    </main>
+);
 }

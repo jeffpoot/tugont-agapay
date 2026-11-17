@@ -13,7 +13,8 @@ import {
     faCalendarDays,
     faEye,
     faClock,
-    faCircleCheck
+    faCircleCheck,
+    faMagnifyingGlass
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function ResidentProfile() {
@@ -171,9 +172,16 @@ export default function ResidentProfile() {
                 </button>
 
                 <p>View user information and all submitted reports.</p>
-
             </div>
 
+            <div className="admin-resident-profile-search">
+                <input
+                    type="text"
+                    placeholder="Search..."
+                />
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+            </div>
+    
 
             {/* Main Profile Layout */}
             <div className="resident-profile-layout">
@@ -223,7 +231,8 @@ export default function ResidentProfile() {
 
                 {/* Submitted Reports */}
                 <section className="resident-profile-reports">
-
+                    
+                    <br/>
                     {/* Community Complaints */}
                     <div className="resident-report-section">
 
@@ -241,10 +250,9 @@ export default function ResidentProfile() {
                         </div>
 
                         <ReportList reports={communityComplaints} />
-
                     </div>
 
-
+                    <br/>
                     {/* Disaster Reports */}
                     <div className="resident-report-section">
 
