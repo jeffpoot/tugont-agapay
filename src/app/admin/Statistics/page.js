@@ -1,6 +1,6 @@
 
 "use client";
-
+import "../../style/admin.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
