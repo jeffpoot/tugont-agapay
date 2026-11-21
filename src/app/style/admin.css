@@ -1,0 +1,2835 @@
+/* ====================== ADMIN HELP PAGE  (src/app/admin/Admin_Help/page.js) ====================== */
+
+/* Scoped to the Help page only, so it won't touch other <main> tags */
+main:has(.admin-header-help-container) {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+  --card: #ffffff;
+  --page: #f4f5f5;
+  --red: #d93a3a;
+  --red-bg: #fdeaea;
+
+  background: var(--page);
+  color: var(--text);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Page header ---------- */
+.admin-header-help-container h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  margin: 0 0 4px;
+}
+
+.admin-header-help-container p {
+  font-size: 16px;
+  color: var(--text);
+  margin: 0;
+}
+
+/* ---------- Shared card styles (containers 1-4) ---------- */
+.admin-first-help-container,
+.admin-second-help-container,
+.admin-third-help-container,
+.admin-fourth-help-container {
+  background: var(--card);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  padding: 20px 28px 24px;
+}
+
+/* Cards 1-3: icon + title on one row, subtitle below, content under that */
+.admin-first-help-container,
+.admin-second-help-container,
+.admin-third-help-container {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.admin-first-help-container > svg.svg-inline--fa,
+.admin-second-help-container > svg.svg-inline--fa,
+.admin-third-help-container > svg.svg-inline--fa {
+  grid-column: 1;
+  width: 18px;
+  height: 18px;
+  color: var(--teal-dark);
+}
+
+.admin-first-help-container > h2,
+.admin-second-help-container > h2,
+.admin-third-help-container > h2 {
+  grid-column: 2;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  margin: 0;
+}
+
+.admin-first-help-container > p,
+.admin-second-help-container > p,
+.admin-third-help-container > p {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 14px;
+}
+
+/* ---------- 1st card: numbered steps ---------- */
+.admin-first-help-container {
+  counter-reset: step;
+}
+
+.admin-first-help-container > div {
+  grid-column: 1 / -1;
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-first-help-container > div:last-child {
+  border-bottom: none;
+}
+
+/* Replace the arrow icon with a numbered teal circle (like the Figma) */
+.admin-first-help-container > div > svg.svg-inline--fa {
+  display: none;
+}
+
+.admin-first-help-container > div::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-first-help-container > div > p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* ---------- 2nd card: status table ---------- */
+.admin-second-help-container > table {
+  grid-column: 1 / -1;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-second-help-container th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 8px 0 12px;
+  width: 30%;
+}
+
+.admin-second-help-container td {
+  font-size: 13px;
+  color: var(--text);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Status pills — use <span className="status-pill status-pending"> etc. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.status-pending {
+  color: #d98a1f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+.status-progress {
+  color: #3b6fd4;
+  background: #e9f0fe;
+  border-color: #b4c9f3;
+}
+
+.status-resolved {
+  color: #2f9e5a;
+  background: #e5f6ec;
+  border-color: #a8dcbc;
+}
+
+.status-rejected {
+  color: var(--red);
+  background: var(--red-bg);
+  border-color: #f2b0b0;
+}
+
+/* ---------- 3rd card: FAQ ---------- */
+.admin-third-help-container > div {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-third-help-container > div:last-child {
+  border-bottom: none;
+}
+
+.admin-third-help-container > div:hover {
+  background: #f7f9f9;
+}
+
+.admin-third-help-container > div > p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.admin-third-help-container > div > svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+  color: var(--text);
+}
+
+/* ---------- 4th card: contact + hotlines ---------- */
+.admin-fourth-help-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Contact rows (children 1-5): icon on the left, title + text on the right */
+.admin-fourth-help-container > div:nth-child(-n + 5) {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 12px;
+  align-items: start;
+}
+
+.admin-fourth-help-container > div:nth-child(-n + 5) > svg.svg-inline--fa {
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
+  color: var(--teal-dark);
+  margin-top: 2px;
+}
+
+.admin-fourth-help-container > div:nth-child(-n + 5) > h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.admin-fourth-help-container > div:nth-child(-n + 5) > p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+/* "Contact Support" title is teal + slightly larger, like the Figma */
+.admin-fourth-help-container > div:first-child > h2 {
+  font-size: 14px;
+  color: var(--teal-dark);
+}
+
+/* Emergency hotlines title (child 6) */
+.admin-fourth-help-container > div:nth-child(6) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.admin-fourth-help-container > div:nth-child(6) > svg.svg-inline--fa {
+  width: 16px;
+  height: 16px;
+  color: var(--red);
+}
+
+.admin-fourth-help-container > div:nth-child(6) > h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  margin: 0;
+}
+
+/* Hotline rows (child 7 onwards): grey bar, name left, number right in red */
+.admin-fourth-help-container > div:nth-child(n + 7) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ececec;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: -6px;
+}
+
+.admin-fourth-help-container > div:nth-child(n + 7) > p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.admin-fourth-help-container > div:nth-child(n + 7) > p:last-child {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  main:has(.admin-header-help-container) {
+    padding: 20px 12px 40px;
+  }
+
+  .admin-first-help-container,
+  .admin-second-help-container,
+  .admin-third-help-container,
+  .admin-fourth-help-container {
+    padding: 16px;
+  }
+
+  .admin-fourth-help-container > div:nth-child(n + 7) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+
+/* ====================== ADMIN USER SETTINGS PAGE  (src/app/admin/Admin_User_Settings/page.js) ====================== */
+/* Fonts, resets and base h1/h2/p sizes come from globals.css */
+
+main:has(.Admin-UserSettings-container) {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --field: #f3f4f5;
+  --red: #d93a3a;
+
+  background: #f4f5f5;
+  padding: 24px;
+}
+
+/* Whole white panel is a grid:  [spacer] [photo card] [col A] [col B] [spacer] */
+.Admin-UserSettings-container {
+  display: grid;
+  grid-template-columns: 24px 400px 1fr 1fr 24px;
+  column-gap: 24px;
+  row-gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 0 40px;
+  background: #fff;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+/* ---------- Title with back arrow ---------- */
+.Admin-UserSettings-container > h1 {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-left: 56px;
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.Admin-UserSettings-container > h1::before {
+  content: "\2190";
+  color: var(--teal);
+  font-size: 24px;
+}
+
+/* ---------- Account Information: heading + photo card ---------- */
+.Admin-Account-Profile {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: start;
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  row-gap: 10px;
+  align-items: center;
+}
+
+/* heading icon = white icon on a teal rounded square */
+.Admin-Account-Profile > svg.svg-inline--fa:first-of-type {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  background: var(--teal);
+  color: #fff;
+  border-radius: 6px;
+}
+
+.Admin-Account-Profile > h2 {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-left: 38px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* the white bordered card sits behind the photo + text */
+.Admin-Account-Profile::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: stretch;
+  background: #fff;
+  border: 1px solid #cfd4d3;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.Admin-Account-Profile > img.logo {
+  grid-column: 1;
+  grid-row: 2;
+  width: 150px;
+  height: 150px;
+  margin: 20px 0 20px 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #bfe0fb;
+}
+
+.Admin-Account-Profile > p {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 20px 20px 20px 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* "Profile Photo Requirements" line is bold */
+.Admin-Account-Profile > p::first-line {
+  font-weight: 700;
+}
+
+/* Edit photo button + pencil, small teal link under the card */
+.Admin-Account-Profile > button {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: start;
+  padding: 4px 4px 4px 24px;
+  background: none;
+  border: none;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.Admin-Account-Profile > button:hover {
+  text-decoration: underline;
+}
+
+.Admin-Account-Profile > svg.svg-inline--fa:last-of-type {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  color: var(--teal);
+  pointer-events: none;
+}
+
+/* ---------- Fields (Full Name, Email, Phone, Address) ---------- */
+/* container disappears so each field becomes a cell of the big grid */
+.Admin-Top-Account-Information-Container {
+  display: contents;
+}
+
+.Admin-Top-Account-Information-Container > div:nth-child(1) {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  margin-top: 44px;
+}
+
+.Admin-Top-Account-Information-Container > div:nth-child(2) {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.Admin-Top-Account-Information-Container > div:nth-child(3) {
+  grid-column: 4;
+  grid-row: 3;
+}
+
+.Admin-Top-Account-Information-Container > div:nth-child(4) {
+  grid-column: 2 / 5;
+  grid-row: 4;
+}
+
+.Admin-Top-Account-Information-Container > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  row-gap: 10px;
+  align-items: center;
+  align-self: start;
+}
+
+.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:first-of-type {
+  width: 16px;
+  height: 16px;
+  color: var(--teal-dark);
+}
+
+.Admin-Top-Account-Information-Container > div > h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* label is hidden visually (the h2 already says it) but kept for screen readers */
+.Admin-Top-Account-Information-Container > div > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.Admin-Top-Account-Information-Container > div > input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 16px;
+  background: var(--field);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.Admin-Top-Account-Information-Container > div > input::placeholder {
+  color: var(--muted);
+}
+
+.Admin-Top-Account-Information-Container > div > input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+/* pencil sits inside the right end of the input */
+.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:last-of-type {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  color: var(--teal);
+  pointer-events: none;
+}
+
+/* ---------- Security and Privacy ---------- */
+.Admin-SecurityAndPrivacy-Container {
+  grid-column: 2 / 5;
+  grid-row: 5;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.Admin-SecurityAndPrivacy-Container > svg.svg-inline--fa {
+  width: 20px;
+  height: 20px;
+  color: var(--teal-dark);
+}
+
+.Admin-SecurityAndPrivacy-Container > h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.Admin-SecurityAndPrivacy-Container > div {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 0 16px;
+  height: 44px;
+  background: var(--field);
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.Admin-SecurityAndPrivacy-Container > div:hover {
+  background: #e8ebeb;
+}
+
+.Admin-SecurityAndPrivacy-Container > div > p {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.Admin-SecurityAndPrivacy-Container > div > svg.svg-inline--fa {
+  width: 14px;
+  height: 14px;
+  color: var(--teal-dark);
+}
+
+/* ---------- Logout ---------- */
+.Admin-UserSettings-container > .logout-button {
+  grid-column: 2 / 5;
+  grid-row: 6;
+  justify-self: center;
+  width: 280px;
+  height: 42px;
+  background: #fff;
+  border: 1px solid var(--red);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.Admin-UserSettings-container > .logout-button:hover {
+  background: #fdeaea;
+}
+
+/* ---------- Responsive: stack everything ---------- */
+@media (max-width: 900px) {
+  .Admin-UserSettings-container {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    padding: 24px 16px 32px;
+  }
+
+  .Admin-UserSettings-container > h1 {
+    padding-left: 0;
+  }
+
+  .Admin-UserSettings-container > .Admin-Account-Profile,
+  .Admin-UserSettings-container > .Admin-SecurityAndPrivacy-Container,
+  .Admin-UserSettings-container > .logout-button,
+  .Admin-Top-Account-Information-Container > div:nth-child(n) {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+  }
+
+  .Admin-UserSettings-container > .Admin-Account-Profile {
+    max-width: 400px;
+  }
+}
+
+
+/* ====================== SHARED SETTINGS FOR CREATE CASE / OVERVIEW / REPORT RECORDS ====================== */
+/* (fonts, resets and base h1/h2/p sizes come from globals.css) */
+
+main:is(.create-case-page, .admin-overview-page, .report-records-page) {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --teal-soft: #eaf4f2;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+  --field-border: #cfd4d3;
+  --red: #d93a3a;
+
+  background: #f4f5f5;
+  color: var(--text);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 40px 48px;
+}
+
+
+/* ====================== REPORT RECORDS  (Admin Report Records) ====================== */
+
+.report-records-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.report-records-header h1 {
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  margin-bottom: 4px;
+}
+
+.report-records-header p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Search + filter ---------- */
+.report-records-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.report-records-search {
+  position: relative;
+  flex: 0 1 60%;
+}
+
+.report-records-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 40px 0 14px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+}
+
+.report-records-search input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.report-records-search svg.svg-inline--fa {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.report-records-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.report-records-filter svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.report-records-filter:hover {
+  background: var(--teal-soft);
+}
+
+/* ---------- Table ---------- */
+.report-records-table-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  overflow-x: auto;
+}
+
+.report-records-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.report-records-table thead tr {
+  background: var(--teal);
+  color: #fff;
+}
+
+.report-records-table th {
+  padding: 14px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.report-records-table td {
+  padding: 18px 12px;
+  font-size: 11px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.report-records-table tbody tr:hover {
+  background: #f7f9f9;
+}
+
+/* column widths + alignment */
+.report-records-table th:nth-child(1),
+.report-records-table td:nth-child(1) { width: 6%;  text-align: center; }
+.report-records-table th:nth-child(2),
+.report-records-table td:nth-child(2) { width: 10%; }
+.report-records-table th:nth-child(3),
+.report-records-table td:nth-child(3) { width: 22%; }
+.report-records-table th:nth-child(4),
+.report-records-table td:nth-child(4) { width: 14%; }
+.report-records-table th:nth-child(5),
+.report-records-table td:nth-child(5) { width: 12%; text-align: center; }
+.report-records-table th:nth-child(6),
+.report-records-table td:nth-child(6) { width: 24%; }
+.report-records-table th:nth-child(7),
+.report-records-table td:nth-child(7) { width: 12%; text-align: center; }
+
+.report-records-table td.report-record-title {
+  font-weight: 700;
+}
+
+/* ---------- Status pills (scoped so they don't clash with the Help page pills) ---------- */
+.report-records-table .report-status {
+  display: inline-block;
+  padding: 3px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.report-records-table .report-status.status-resolved {
+  color: #2f9e5a;
+  background: #e5f6ec;
+  border-color: #8fd0aa;
+}
+
+.report-records-table .report-status.status-in_progress {
+  color: #3b6fd4;
+  background: #e9f0fe;
+  border-color: #a9c1f0;
+}
+
+.report-records-table .report-status.status-pending {
+  color: #d98a1f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+.report-records-table .report-status.status-rejected {
+  color: #fff;
+  background: #e05a5a;
+  border-color: #e05a5a;
+}
+
+/* ---------- View Details button ---------- */
+.report-record-view-bttn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--teal);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.report-record-view-bttn svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.report-record-view-bttn:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+
+/* ====================== OVERVIEW  (Admin Overview) ====================== */
+
+.admin-overview-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* white cards used by every section */
+.overview-welcome-container,
+.overview-cases-container,
+.overview-current-cases-container,
+.overview-recent-reports-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+/* ---------- Welcome + statistics ---------- */
+.overview-welcome-container {
+  padding: 20px 24px 24px;
+}
+
+.overview-welcome-container > h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  margin-bottom: 4px;
+}
+
+.overview-welcome-container > p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.overview-statistics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.overview-statistics > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.overview-statistics > div > svg.svg-inline--fa {
+  width: 46px;
+  height: 46px;
+  padding: 12px;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.overview-statistics-pending > svg.svg-inline--fa     { background: #f59e0b; }
+.overview-statistics-in-progress > svg.svg-inline--fa { background: #4f8ef7; }
+.overview-statistics-resolved > svg.svg-inline--fa    { background: #3aa76d; }
+.overview-statistics-rejected > svg.svg-inline--fa    { background: #e05a5a; }
+
+.overview-statistics > div > div > p {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.overview-statistics > div > div > h2 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ---------- Cases (left) + Current Cases (right) ---------- */
+.overview-cases-layout {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* section header with title left, search right */
+.overview-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.overview-section-header > h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.overview-search {
+  position: relative;
+}
+
+.overview-search input {
+  width: 190px;
+  height: 28px;
+  padding: 0 30px 0 10px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.overview-search input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.overview-search svg.svg-inline--fa {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* two columns: Community Complaints | Disaster Reports */
+.overview-case-categories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.overview-case-category + .overview-case-category {
+  border-left: 1px solid var(--line);
+}
+
+.overview-case-category > h3 {
+  padding: 7px 12px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.overview-case-list,
+.overview-current-cases-list,
+.overview-recent-reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.overview-case-list {
+  min-height: 300px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+/* Current cases */
+.overview-current-cases-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 18px;
+  background: var(--teal);
+  color: #fff;
+}
+
+.overview-current-cases-count > h2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.overview-current-cases-list {
+  min-height: 260px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+/* ---------- Recent filed complaints / reports (teal title bar) ---------- */
+.overview-recent-reports-container > .overview-section-header {
+  background: var(--teal);
+  padding: 10px 18px;
+}
+
+.overview-recent-reports-container > .overview-section-header > h2 {
+  color: #fff;
+  font-size: 14px;
+}
+
+.overview-recent-reports-list {
+  min-height: 120px;
+}
+
+
+/* ====================== CREATE CASE  (Admin CC Create Case / Admin DR Create Case) ====================== */
+/* Two white cards on the grey page: left = sections 1-2, right = sections 3-5, action buttons sit under the right card */
+
+/* the JSX has <br/> spacers; the CSS spacing replaces them */
+.create-case-page br {
+  display: none;
+}
+
+.create-case-layout {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr;
+  column-gap: 16px;
+  align-items: start;
+}
+
+.create-case-layout > h1 {
+  grid-column: 1 / -1;
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.create-case-layout > p {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* left card */
+.create-case-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 18px 12px;
+  background: #fff;
+  border: 1px solid #e6e9e8;
+  border-radius: 8px;
+}
+
+/* right column: sections join up into one card, buttons sit below it */
+.create-case-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.create-case-right > .create-case-section {
+  padding: 14px 16px 6px;
+  background: #fff;
+  border: 1px solid #e6e9e8;
+}
+
+.create-case-right > .create-case-section:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+.create-case-right > .create-case-section + .create-case-section {
+  border-top: none;
+}
+
+.create-case-right > .create-case-section:nth-last-child(2) {
+  border-radius: 0 0 8px 8px;
+}
+
+/* ---------- Numbered section titles ---------- */
+.create-case-section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.create-case-section-title > span {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.create-case-section-title h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.create-case-section-title p {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ---------- Report type cards ---------- */
+.create-case-type-options {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.create-case-type-card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 40px 10px 10px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+/* Community Complaint selected = blue */
+.create-case-type-card:has(input[value="community_complaint"]:checked) {
+  background: #eaf0fd;
+  border-color: #7aa3ea;
+}
+
+/* Disaster Report selected = red */
+.create-case-type-card:has(input[value="disaster_report"]:checked) {
+  background: #f7dcde;
+  border-color: #e0a0a4;
+}
+
+.create-case-type-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.complaint-icon { background: #7aa7f7; }
+.disaster-icon  { background: #f7cfd2; }
+
+.create-case-type-card h2 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.create-case-type-card p {
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* custom radio in the top-right corner */
+.create-case-type-card > input[type="radio"] {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: #fff;
+  border: 1.5px solid #9aa7a4;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.create-case-type-card > input[value="community_complaint"]:checked {
+  background: #4f8ef7;
+  border-color: #4f8ef7;
+  box-shadow: inset 0 0 0 3px #eaf0fd;
+}
+
+.create-case-type-card > input[value="disaster_report"]:checked {
+  background: #e48a90;
+  border-color: #e48a90;
+  box-shadow: inset 0 0 0 3px #f7dcde;
+}
+
+/* ---------- Form fields ---------- */
+.create-case-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+/* Category dropdown is only as wide as the first type card */
+.create-case-type-options ~ .create-case-field {
+  width: calc(50% - 6px);
+}
+
+.create-case-field > label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.create-case-field input,
+.create-case-field select,
+.create-case-field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.create-case-field textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.create-case-field input::placeholder,
+.create-case-field textarea::placeholder {
+  color: var(--muted);
+}
+
+/* dropdown with a small chevron */
+.create-case-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7673' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* blue focus ring like the Figma */
+.create-case-field input:focus,
+.create-case-field select:focus,
+.create-case-field textarea:focus {
+  outline: 2px solid #2f8be6;
+  outline-offset: 0;
+}
+
+/* input with an icon on the left (resident / official fields, and date / priority if you add the icon) */
+.create-case-input-icon {
+  position: relative;
+}
+
+.create-case-input-icon > svg.svg-inline--fa {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 13px;
+  height: 13px;
+  color: var(--teal);
+  pointer-events: none;
+}
+
+.create-case-field .create-case-input-icon > input {
+  padding-left: 34px;
+}
+
+/* ---------- Location fields + map ---------- */
+.create-case-location-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* map + caption bar share one rounded box */
+.create-case-map-container {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+}
+
+.create-case-map-placeholder {
+  grid-column: 1 / -1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #e6efec;
+  color: var(--teal);
+}
+
+.create-case-map-placeholder svg.svg-inline--fa {
+  width: 30px;
+  height: 30px;
+}
+
+.create-case-map-placeholder p {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.create-case-map-container > p {
+  padding: 8px 10px;
+  font-size: 9px;
+  color: var(--text);
+}
+
+.create-case-map-container > button {
+  margin-right: 8px;
+  padding: 3px 10px;
+  background: #eef3fd;
+  border: 1px solid #6a98e8;
+  border-radius: 999px;
+  color: #3b6fd4;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.create-case-map-container > button:hover {
+  background: #3b6fd4;
+  color: #fff;
+}
+
+/* ---------- Upload area ---------- */
+.create-case-upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 28px 16px;
+  background: #d6ece8;
+  border: 1.5px dashed #5fa79d;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.create-case-upload-area:hover {
+  background: #c8e4df;
+}
+
+.create-case-upload-area svg.svg-inline--fa {
+  width: 36px;
+  height: 36px;
+  color: #3f857d;
+}
+
+.create-case-upload-area p {
+  font-size: 10px;
+  color: var(--text);
+}
+
+/* ---------- Action buttons (under the right card) ---------- */
+.create-case-actions {
+  display: flex;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.upload-case-bttn,
+.discard-case-bttn {
+  flex: 1;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.upload-case-bttn  { background: #86b39a; }
+.discard-case-bttn { background: #d9444a; }
+
+.upload-case-bttn:hover,
+.discard-case-bttn:hover {
+  filter: brightness(0.92);
+}
+
+@media (max-width: 640px) {
+  .create-case-type-options ~ .create-case-field {
+    width: 100%;
+  }
+}
+
+
+/* ====================== RESPONSIVE for the three pages above ====================== */
+@media (max-width: 1000px) {
+  main:is(.create-case-page, .admin-overview-page, .report-records-page) {
+    padding: 16px;
+  }
+
+  .overview-statistics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .overview-cases-layout,
+  .create-case-layout,
+  .create-case-location-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .create-case-layout {
+    padding: 20px 16px;
+  }
+
+  .report-records-search {
+    flex: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .overview-case-categories {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-case-category + .overview-case-category {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .create-case-type-options {
+    flex-direction: column;
+  }
+}
+
+
+/* ====================== STATISTICS  (Admin Statistics) ====================== */
+/* Fonts, resets and base h1/h2/p sizes come from globals.css */
+
+main.statistics-page {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+  --green: #6aa884;
+  --orange: #f59e2b;
+  --blue: #7aaef5;
+  --red: #d9444a;
+
+  background: #f4f5f5;
+  color: var(--text);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- Summary cards (top row) ---------- */
+.statistics-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.statistics-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.statistics-summary-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #dbe8fc;
+  color: #4f7fe6;
+}
+
+.statistics-summary-icon svg.svg-inline--fa {
+  width: 22px;
+  height: 22px;
+}
+
+/* Resolved Rate card is green */
+.statistics-summary-card.resolved-rate .statistics-summary-icon {
+  background: #d9efe2;
+  color: #3aa76d;
+  border-radius: 50%;
+}
+
+.statistics-summary-card.community-reports .statistics-summary-icon {
+  border-radius: 50%;
+}
+
+.statistics-summary-information > p {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.statistics-summary-information > h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.statistics-summary-information > span {
+  display: block;
+  font-size: 8px;
+  color: var(--muted);
+}
+
+/* ---------- White cards (Overview, Locations, Submitted, Category) ---------- */
+.statistics-overview,
+.statistics-location-section,
+.statistics-monthly-section,
+.statistics-category-section {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 32px 24px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+
+.statistics-overview > h2,
+.statistics-monthly-section > h2,
+.statistics-category-section > h2,
+.statistics-location-legend > h2 {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Overview: status list + donut ---------- */
+.statistics-overview-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 6px;
+}
+
+.statistics-status-list {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 24px 44px;
+}
+
+.statistics-status-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statistics-status-item svg.svg-inline--fa {
+  width: 22px;
+  height: 22px;
+}
+
+.statistics-status-item > span {
+  font-size: 11px;
+}
+
+.statistics-status-item > strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.statistics-status-item.resolved svg    { color: var(--green); }
+.statistics-status-item.pending svg     { color: var(--orange); }
+.statistics-status-item.in-progress svg { color: var(--blue); }
+.statistics-status-item.rejected svg    { color: var(--red); }
+
+/* Donut: made with conic-gradient (orange 10%, red 4%, green 62%, blue 23%) */
+.statistics-donut-container {
+  flex-shrink: 0;
+}
+
+.statistics-donut-chart {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(
+    var(--orange) 0 10.4%,
+    var(--red) 10.4% 14.6%,
+    var(--green) 14.6% 77.1%,
+    var(--blue) 77.1% 100%
+  );
+}
+
+.statistics-donut-center {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.statistics-donut-center > strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.statistics-donut-center > span {
+  font-size: 11px;
+}
+
+/* ---------- Complaint / Report Locations ---------- */
+.statistics-location-section {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.statistics-location-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.statistics-location-legend > h2 {
+  margin-bottom: 4px;
+}
+
+.location-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.location-legend-item > span {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.location-legend-item > p {
+  font-size: 11px;
+}
+
+.location-legend-item.non-urgent > span       { background: #4a8a5e; }
+.location-legend-item.non-urgent > p          { color: #3f8a55; }
+.location-legend-item.attention-needed > span { background: #f59e2b; }
+.location-legend-item.attention-needed > p    { color: #e8861a; }
+.location-legend-item.urgent > span           { background: #d9444a; }
+.location-legend-item.urgent > p              { color: #c93a3f; }
+
+.statistics-map-container {
+  width: 100%;
+}
+
+.statistics-map-placeholder {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #e6efec;
+  border-radius: 4px;
+  color: var(--teal);
+}
+
+.statistics-map-placeholder svg.svg-inline--fa {
+  width: 28px;
+  height: 28px;
+}
+
+.statistics-map-placeholder p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- Submitted Report (monthly chart) ---------- */
+.statistics-line-chart {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-bottom: 26px; /* room for the month labels */
+}
+
+.statistics-chart-y-axis {
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  transform: translateY(-5px);
+}
+
+.statistics-chart-y-axis > span {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.statistics-chart-content {
+  flex: 1;
+}
+
+.statistics-chart-grid {
+  height: 150px;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  border-left: 1px solid #bfc5c4;
+  border-bottom: 1px solid #bfc5c4;
+}
+
+.statistics-chart-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* each month = thin vertical line with a dark-blue dot on top */
+.statistics-chart-bar {
+  position: relative;
+  width: 1px;
+  background: #cfd4d3;
+}
+
+.statistics-chart-bar::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f3a8a;
+}
+
+.statistics-chart-column > span {
+  position: absolute;
+  bottom: -22px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Reports by Category ---------- */
+.statistics-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.statistics-category-item {
+  display: grid;
+  grid-template-columns: 130px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+}
+
+.statistics-category-name {
+  font-size: 9px;
+}
+
+.statistics-category-bar {
+  height: 9px;
+  background: #d9d9d9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.statistics-category-bar > div {
+  height: 100%;
+  background: #1a8cff;
+  border-radius: 999px;
+}
+
+.statistics-category-item > strong {
+  font-size: 9px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- Statistics responsive ---------- */
+@media (max-width: 900px) {
+  .statistics-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .statistics-overview-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statistics-location-section {
+    grid-template-columns: 1fr;
+  }
+
+  .statistics-overview,
+  .statistics-location-section,
+  .statistics-monthly-section,
+  .statistics-category-section {
+    padding: 18px 16px 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .statistics-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .statistics-category-item {
+    grid-template-columns: 90px 1fr 16px;
+  }
+}
+
+
+/* ====================== SHARED: PILLS + FILTER PANEL (User Accounts / Resident Profile) ====================== */
+
+/* status + priority pills inside resident cards and the user profile modal */
+:is(.resident-report-card, .user-profile-report-item) .report-status,
+.resident-report-card .report-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:is(.resident-report-card, .user-profile-report-item) .report-status svg.svg-inline--fa,
+.resident-report-card .report-priority svg.svg-inline--fa {
+  width: 9px;
+  height: 9px;
+}
+
+:is(.resident-report-card, .user-profile-report-item) .report-status.status-resolved {
+  color: #2f9e5a;
+  background: #e5f6ec;
+  border-color: #8fd0aa;
+}
+
+:is(.resident-report-card, .user-profile-report-item) .report-status.status-in_progress {
+  color: #3b6fd4;
+  background: #e9f0fe;
+  border-color: #a9c1f0;
+}
+
+:is(.resident-report-card, .user-profile-report-item) .report-status.status-pending {
+  color: #e8861a;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+:is(.resident-report-card, .user-profile-report-item) .report-status.status-rejected {
+  color: #fff;
+  background: #e05a5a;
+  border-color: #e05a5a;
+}
+
+.resident-report-card .report-priority.priority-urgent {
+  color: #9b1c1c;
+  background: #fdeaea;
+  border-color: #c0392b;
+}
+
+.resident-report-card .report-priority.priority-non_urgent,
+.resident-report-card .report-priority.priority-non-urgent {
+  color: #2f7d4f;
+  background: #e5f6ec;
+  border-color: #4a9a6a;
+}
+
+.resident-report-card .report-priority.priority-attention_needed {
+  color: #b8680f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+/* Filter popover ("Filters" card: Sort / Status / Priority chips + Reset / Apply) */
+.filter-wrapper {
+  position: relative;
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 270px;
+  padding: 14px 16px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.filter-panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal-dark);
+  margin-bottom: 10px;
+}
+
+.filter-group {
+  margin-bottom: 10px;
+}
+
+.filter-group-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  padding: 4px 12px;
+  background: #fff;
+  border: 1px solid #cfd4d3;
+  border-radius: 999px;
+  color: var(--teal);
+  font-size: 9px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip:hover {
+  background: var(--teal-soft);
+}
+
+.filter-chip.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+  font-weight: 600;
+}
+
+.filter-panel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.filter-reset-bttn,
+.filter-apply-bttn {
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-reset-bttn {
+  background: #fff;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+}
+
+.filter-apply-bttn {
+  background: var(--teal);
+  border: 1px solid var(--teal);
+  color: #fff;
+}
+
+.filter-apply-bttn:hover {
+  filter: brightness(0.92);
+}
+
+
+/* ====================== USER ACCOUNTS  (Admin User List) ====================== */
+
+main.user-accounts-page,
+main.resident-profile-page {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --teal-soft: #eaf4f2;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+  --field-border: #cfd4d3;
+  --link: #2f6fdc;
+
+  background: #f4f5f5;
+  color: var(--text);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 40px 48px;
+}
+
+.user-accounts-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.user-accounts-header h1 {
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  margin-bottom: 4px;
+}
+
+.user-accounts-header p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- Search + filter ---------- */
+.user-accounts-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.user-accounts-search {
+  position: relative;
+  flex: 0 1 62%;
+}
+
+.user-accounts-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 40px 0 14px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+}
+
+.user-accounts-search input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.user-accounts-search svg.svg-inline--fa {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.user-accounts-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.user-accounts-filter svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.user-accounts-filter:hover {
+  background: var(--teal-soft);
+}
+
+/* ---------- Table ---------- */
+.user-accounts-table-container {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  overflow-x: auto;
+}
+
+.user-accounts-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.user-accounts-table thead tr {
+  background: var(--teal);
+  color: #fff;
+}
+
+.user-accounts-table th {
+  padding: 14px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.user-accounts-table td {
+  padding: 14px 12px;
+  font-size: 11px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid #eef0ef;
+}
+
+.user-accounts-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.user-accounts-table tbody tr:hover {
+  background: #f7f9f9;
+}
+
+/* column widths */
+.user-accounts-table th:nth-child(1),
+.user-accounts-table td:nth-child(1) { width: 6%; }
+.user-accounts-table th:nth-child(2),
+.user-accounts-table td:nth-child(2) { width: 22%; }
+.user-accounts-table th:nth-child(3),
+.user-accounts-table td:nth-child(3) { width: 17%; }
+.user-accounts-table th:nth-child(4),
+.user-accounts-table td:nth-child(4) { width: 26%; }
+.user-accounts-table th:nth-child(5),
+.user-accounts-table td:nth-child(5) { width: 14%; }
+.user-accounts-table th:nth-child(6),
+.user-accounts-table td:nth-child(6) { width: 15%; }
+
+/* user cell = grey avatar circle + name, left aligned */
+.user-account-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.user-account-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d9d9d9;
+  color: #fff;
+}
+
+.user-account-avatar svg.svg-inline--fa {
+  width: 14px;
+  height: 14px;
+}
+
+/* emails are blue like the Figma */
+.user-accounts-table td:nth-child(4) {
+  color: var(--link);
+}
+
+/* View Profile button */
+.view-profile-bttn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--teal);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view-profile-bttn svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.view-profile-bttn:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- User profile modal ---------- */
+.user-profile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.user-profile-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+}
+
+.user-profile-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.user-profile-modal-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.close-profile-modal-bttn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close-profile-modal-bttn:hover {
+  background: #eef0ef;
+}
+
+.user-profile-information {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.user-profile-avatar {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: #bfe0fb;
+  color: var(--teal);
+}
+
+.user-profile-avatar svg.svg-inline--fa {
+  width: 28px;
+  height: 28px;
+}
+
+.user-profile-information > h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.user-profile-information > p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.user-profile-details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.user-profile-details > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-profile-details svg.svg-inline--fa {
+  width: 14px;
+  height: 14px;
+  color: var(--teal-dark);
+}
+
+.user-profile-details span {
+  font-size: 12px;
+}
+
+.user-profile-reports {
+  padding: 16px 0;
+}
+
+.user-profile-reports-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.user-profile-reports-header svg.svg-inline--fa {
+  color: var(--teal-dark);
+}
+
+.user-profile-reports-header > h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-profile-reports-header > span {
+  min-width: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.user-profile-report-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: #f3f4f5;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.user-profile-report-item h4 {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.user-profile-report-item p {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.no-user-reports {
+  padding: 14px;
+  background: #f3f4f5;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.user-profile-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.user-profile-modal-actions > button {
+  padding: 8px 22px;
+  background: var(--teal);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-profile-modal-actions > button:hover {
+  filter: brightness(0.92);
+}
+
+
+/* ====================== RESIDENT PROFILE  (Admin User List: Profile View) ====================== */
+
+/* the JSX has <br/> spacers; the CSS spacing replaces them */
+.resident-profile-page br {
+  display: none;
+}
+
+/* header on the left, search on the right, profile layout underneath */
+.resident-profile-page {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 340px);
+  column-gap: 16px;
+  row-gap: 16px;
+  align-items: end;
+}
+
+.resident-profile-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.admin-resident-profile-search {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+}
+
+.resident-profile-layout {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* ---------- Header: back arrow + title ---------- */
+.resident-profile-back-bttn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--teal-dark);
+  font-size: 25px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resident-profile-back-bttn svg.svg-inline--fa {
+  width: 20px;
+  height: 20px;
+  color: var(--teal);
+}
+
+.resident-profile-back-bttn:hover {
+  color: var(--teal);
+}
+
+.resident-profile-header > p {
+  margin-left: 30px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ---------- Search ---------- */
+.admin-resident-profile-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 38px 0 12px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.admin-resident-profile-search input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.admin-resident-profile-search svg.svg-inline--fa {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* ---------- Layout: sidebar + reports ---------- */
+.resident-profile-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 14px;
+}
+
+/* ---------- Sidebar ---------- */
+.resident-profile-sidebar {
+  padding: 30px 20px 24px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.resident-profile-avatar-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 14px;
+}
+
+.resident-profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #bfe0fb;
+  color: transparent; /* hides alt text if the image is missing */
+}
+
+.resident-profile-online-indicator {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #6aa884;
+}
+
+.resident-profile-sidebar > h2 {
+  margin-bottom: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.resident-profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-left: 8px;
+}
+
+.resident-profile-details > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.resident-profile-details svg.svg-inline--fa {
+  width: 14px;
+  height: 14px;
+  color: var(--teal-dark);
+}
+
+.resident-profile-details span {
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+/* ---------- Report sections ---------- */
+.resident-profile-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.resident-report-section {
+  padding: 14px 16px 16px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.resident-report-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.resident-report-section-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.resident-report-section-title > svg.svg-inline--fa {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+.resident-report-section-title > h2 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.resident-report-total {
+  padding: 5px 20px;
+  border-radius: 999px;
+  background: #3b7a63;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- Report cards ---------- */
+.resident-report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resident-report-card {
+  display: grid;
+  grid-template-columns: minmax(0, 250px) 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 12px;
+  background: #f3f4f5;
+  border-radius: 4px;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.resident-report-information > h3 {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.resident-report-date {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.resident-report-date svg.svg-inline--fa {
+  width: 8px;
+  height: 8px;
+}
+
+/* pills sit beside the title, top aligned like the Figma */
+.resident-report-labels {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.resident-view-details-bttn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 4px;
+  color: var(--teal);
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.resident-view-details-bttn svg.svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.resident-view-details-bttn:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- User Accounts + Resident Profile responsive ---------- */
+@media (max-width: 1000px) {
+  main.user-accounts-page,
+  main.resident-profile-page {
+    padding: 16px;
+  }
+
+  .user-accounts-search {
+    flex: 1;
+  }
+
+  .resident-profile-page {
+    grid-template-columns: 1fr;
+  }
+
+  .resident-profile-header,
+  .admin-resident-profile-search,
+  .resident-profile-layout {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .resident-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .resident-report-card {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+  }
+
+  .resident-report-labels {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .resident-view-details-bttn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
