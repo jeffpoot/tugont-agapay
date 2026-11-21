@@ -1,4 +1,4 @@
-
+import "../../style/admin.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -13,13 +13,13 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function CreateCase() {
-
     return (
         <main className="create-case-page">
 
             {/* Main Form Layout */}
             <div className="create-case-layout">
-
+            <h1>Report Creation</h1>
+            <p>Create a new community complaint or disaster report manually</p>
                 {/* Left Side - Report Details */}
                 <section className="create-case-left">
 
@@ -27,12 +27,14 @@ export default function CreateCase() {
                     <div className="create-case-section">
 
                         <div className="create-case-section-title">
+                            <br/>
                             <span>1</span>
                             <div>
                                 <h2>Report Type</h2>
                                 <p>Select the type of report to create.</p>
                             </div>
                         </div>
+                        <br/>
 
                         <div className="create-case-type-options">
 
@@ -47,11 +49,12 @@ export default function CreateCase() {
                                 <span className="create-case-type-icon complaint-icon"></span>
 
                                 <div>
-                                    <h3>Community Complaint</h3>
+                                    <h2>Community Complaint</h2>
                                     <p>Reports about non-disaster issues in the community.</p>
                                 </div>
                             </label>
-
+                            <br/>
+                            
                             <label className="create-case-type-card">
                                 <input
                                     type="radio"
@@ -62,13 +65,13 @@ export default function CreateCase() {
                                 <span className="create-case-type-icon disaster-icon"></span>
 
                                 <div>
-                                    <h3>Disaster Report</h3>
+                                    <h2>Disaster Report</h2>
                                     <p>Reports about natural or man-made disasters.</p>
                                 </div>
                             </label>
 
                         </div>
-
+                        <br/>
                         {/* Category */}
                         <div className="create-case-field">
                             <label htmlFor="category">Category</label>
@@ -85,6 +88,7 @@ export default function CreateCase() {
                     <div className="create-case-section">
 
                         <div className="create-case-section-title">
+                            <br/>
                             <span>2</span>
                             <div>
                                 <h2>Report Details</h2>
@@ -186,6 +190,7 @@ export default function CreateCase() {
                     <div className="create-case-section">
 
                         <div className="create-case-section-title">
+                            <br/>
                             <span>3</span>
                             <div>
                                 <h2>Supporting Documents</h2>
@@ -214,11 +219,12 @@ export default function CreateCase() {
                     </div>
 
 
-                    {/* 6. Resident Information */}
+                    {/* 4. Resident Information */}
                     <div className="create-case-section">
 
                         <div className="create-case-section-title">
-                            <span>6</span>
+                            <br/>
+                            <span>4</span>
                             <div>
                                 <h2>Resident Information</h2>
                                 <p>Provide the information of the resident who reported.</p>
@@ -273,11 +279,12 @@ export default function CreateCase() {
                     </div>
 
 
-                    {/* 7. Official Information */}
+                    {/* 5. Official Information */}
                     <div className="create-case-section">
 
                         <div className="create-case-section-title">
-                            <span>7</span>
+                            <br/>
+                            <span>5</span>
                             <div>
                                 <h2>Official Information</h2>
                                 <p>Provide the information of the staff who encoded the report.</p>

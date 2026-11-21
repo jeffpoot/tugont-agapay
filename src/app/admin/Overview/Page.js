@@ -1,6 +1,5 @@
-
+import "../../style/admin.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import {
     faClock,
     faSpinner,
@@ -8,119 +7,7 @@ import {
     faFileCircleXmark,
     faMagnifyingGlass
 } from "@fortawesome/free-solid-svg-icons";
-
-// Reusable Components
-import AssignedReportCard from "@/components/AssignedReportCard";
-import CompactReportCard from "@/components/CompactReportCard";
-import RecentReports from "@/components/RecentReports";
-
 export default function Overview() {
-
-    // Sample Report Statistics
-    const reportStats = [
-        {
-            label: "Pending",
-            count: 12,
-            icon: faClock,
-            className: "pending"
-        },
-        {
-            label: "In Progress",
-            count: 32,
-            icon: faSpinner,
-            className: "in-progress"
-        },
-        {
-            label: "Resolved",
-            count: 56,
-            icon: faCircleCheck,
-            className: "resolved"
-        },
-        {
-            label: "Rejected",
-            count: 5,
-            icon: faFileCircleXmark,
-            className: "rejected"
-        }
-    ];
-
-    // Sample Cases
-    const communityComplaints = [
-        {
-            id: 1,
-            title: "Street Light not Working on JP Rizal St.",
-            status: "in_progress",
-            priority: "urgent",
-            assigned_official: "Juan Dela Cruz",
-            created_at: "2026-09-22"
-        },
-        {
-            id: 2,
-            title: "Street Light not Working on JP Rizal St.",
-            status: "pending",
-            priority: "non_urgent",
-            assigned_official: null,
-            created_at: "2026-09-22"
-        }
-    ];
-
-    const disasterReports = [
-        {
-            id: 3,
-            title: "Flooding on MH Del Pilar St.",
-            status: "pending",
-            priority: "non_urgent",
-            assigned_official: null,
-            created_at: "2026-09-22"
-        }
-    ];
-
-    // Sample Current Cases
-    const currentCases = [
-        {
-            id: 4,
-            title: "Street Light not Working on JP Rizal St.",
-            status: "in_progress",
-            priority: "urgent",
-            created_at: "2026-09-22",
-            location: "JP Rizal St., Silang, Cavite",
-            description: "The street light is currently not working."
-        },
-        {
-            id: 5,
-            title: "Flooding on MH Del Pilar St.",
-            status: "in_progress",
-            priority: "urgent",
-            created_at: "2026-09-22",
-            location: "MH Del Pilar St., Silang, Cavite",
-            description: "Our street is experiencing severe flooding."
-        }
-    ];
-
-    // Sample Recent Reports
-    const recentReports = [
-        {
-            id: 6,
-            report_number: "001",
-            title: "Flooding on MH Del Pilar St.",
-            status: "pending",
-            priority: "urgent",
-            created_at: "2026-09-22",
-            location: "MH Del Pilar St., Silang, Cavite",
-            description: "Our street is experiencing severe flooding for several days."
-        },
-        {
-            id: 7,
-            report_number: "002",
-            title: "Flooding on MH Del Pilar St.",
-            status: "pending",
-            priority: "urgent",
-            created_at: "2026-09-22",
-            location: "MH Del Pilar St., Silang, Cavite",
-            description: "The water is not draining properly because the drainage is blocked."
-        }
-    ];
-
     return (
         <main className="admin-overview-page">
 
@@ -133,21 +20,37 @@ export default function Overview() {
 
                 {/* Report Statistics */}
                 <div className="overview-statistics">
-
-                    {reportStats.map((stat) => (
-                        <div
-                            className={`overview-stat-card ${stat.className}`}
-                            key={stat.label}
-                        >
-                            <FontAwesomeIcon icon={stat.icon} />
-
+                        <div className="overview-statistics-pending">
+                            <FontAwesomeIcon icon={faClock} />
                             <div>
-                                <p>{stat.label}</p>
-                                <h2>{stat.count}</h2>
+                                <p>PENDING</p>
+                                <h2>12</h2>
                             </div>
                         </div>
-                    ))}
 
+                        <div className="overview-statistics-in-progress">
+                            <FontAwesomeIcon icon={faSpinner} />
+                            <div>
+                                <p>IN PROGRESS</p>
+                                <h2>12</h2>
+                            </div>
+                        </div>
+                        
+                        <div className="overview-statistics-resolved">
+                            <FontAwesomeIcon icon={faCircleCheck} />
+                            <div>
+                                <p>RESOLVED</p>
+                                <h2>12</h2>
+                            </div>
+                        </div>
+
+                        <div className="overview-statistics-rejected">
+                            <FontAwesomeIcon icon={faFileCircleXmark} />
+                            <div>
+                                <p>REJECTED</p>
+                                <h2>12</h2>
+                            </div>
+                        </div>                        
                 </div>
             </section>
 
@@ -179,14 +82,7 @@ export default function Overview() {
                             <h3>Community Complaints</h3>
 
                             <div className="overview-case-list">
-
-                                {communityComplaints.map((report) => (
-                                    <AssignedReportCard
-                                        key={report.id}
-                                        report={report}
-                                    />
-                                ))}
-
+                                //content here
                             </div>
 
                         </div>
@@ -198,14 +94,7 @@ export default function Overview() {
                             <h3>Disaster Reports</h3>
 
                             <div className="overview-case-list">
-
-                                {disasterReports.map((report) => (
-                                    <AssignedReportCard
-                                        key={report.id}
-                                        report={report}
-                                    />
-                                ))}
-
+                                //content here
                             </div>
 
                         </div>
@@ -231,22 +120,13 @@ export default function Overview() {
                     </div>
 
                     <div className="overview-current-cases-count">
-                        Total Cases: <span>{currentCases.length}</span>
+                        <h2>Total Cases:</h2>
                     </div>
 
                     <div className="overview-current-cases-list">
-
-                        {currentCases.map((report) => (
-                            <CompactReportCard
-                                key={report.id}
-                                report={report}
-                            />
-                        ))}
-
+                        //content here
                     </div>
-
                 </div>
-
             </section>
 
 
@@ -258,18 +138,9 @@ export default function Overview() {
                 </div>
 
                 <div className="overview-recent-reports-list">
-
-                    {recentReports.map((report) => (
-                        <RecentReports
-                            key={report.id}
-                            report={report}
-                        />
-                    ))}
-
+                    //content here
                 </div>
-
             </section>
-
         </main>
     );
 }
