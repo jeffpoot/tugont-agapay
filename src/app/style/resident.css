@@ -289,6 +289,185 @@ main {
 }
 
 /* the label is the visible drop zone */
+
+
+.Complaint-selected-images {
+    margin-top: 15px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.Complaint-selected-images-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.Complaint-selected-images-header h3 {
+    margin: 0;
+}
+
+.Complaint-selected-images-header span {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Horizontal scrolling carousel */
+.Complaint-image-carousel {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    padding: 4px 2px 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+/* Individual image */
+.Complaint-image-preview {
+    position: relative;
+    flex: 0 0 110px;
+    width: 110px;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.Complaint-image-preview img {
+    display: block;
+    width: 110px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.Complaint-image-preview p {
+    font-size: 11px;
+    margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.Complaint-remove-image {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.Complaint-remove-image:hover {
+    background: #b02a37;
+}
+
+
+/* Selected Images */
+.Disaster-selected-images {
+    margin-top: 15px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.Disaster-selected-images-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.Disaster-selected-images-header h3 {
+    margin: 0;
+}
+
+.Disaster-selected-images-header span {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Horizontal Image Carousel */
+.Disaster-image-carousel {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    padding: 4px 2px 12px;
+
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+/* Individual Image Preview */
+.Disaster-image-preview {
+    position: relative;
+    flex: 0 0 110px;
+    width: 110px;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.Disaster-image-preview img {
+    display: block;
+    width: 110px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.Disaster-image-preview p {
+    font-size: 11px;
+    margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Remove Image Button */
+.Disaster-remove-image {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+    font-size: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.Disaster-remove-image:hover {
+    background: #b02a37;
+}
+
+
+
+
+
+
 .Complaint-image-container > label {
     grid-area: 1 / 1;
     display: flex;
@@ -2059,9 +2238,10 @@ body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 1000px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 14px 28px;
+  padding: 16px 32px;
   border-radius: 6px 6px 0 0;
   background: var(--home-blue);
   color: #ffffff;
@@ -2138,51 +2318,76 @@ body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link
 
 /* ---------- Report list panel ---------- */
 .recent-reports-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 22px 3% 28px;
-  border-radius: 0 0 6px 6px;
-  background: #ffffff;
-  box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    max-height: 540px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #243f85 #eee;
+    margin: 0 auto;
+    padding: 24px 3% 30px;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+/* Chrome, Edge, and other WebKit browsers */
+.recent-reports-container::-webkit-scrollbar {
+    width: 7px;
 }
 
+.recent-reports-container::-webkit-scrollbar-thumb {
+    background: #243f85;
+    border-radius: 10px;
+}
+
+.recent-reports-container::-webkit-scrollbar-track {
+    background: #eee;
+}
+
+/* Report list */
 .recent-reports-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 0;
+    overscroll-behavior: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+   
 }
 
 .recent-reports-message,
 .recent-reports-list > p {
-  margin: 0;
-  padding: 30px 0;
-  color: var(--home-muted);
-  text-align: center;
+    margin: 0;
+    padding: 30px 0;
+    color: var(--home-muted);
+    text-align: center;
 }
 
 .recent-reports-list .error-message {
-  color: #a52828;
+    color: #a52828;
 }
 
-/* each report card */
+/* Each report card */
 .recent-reports-list > div,
 .recent-reports-list > article,
 .recent-reports-list > li {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 14px;
-  min-height: 78px;
-  padding: 14px 170px 14px 22px;
-  border: 1px solid #d0d0d0;
-  border-radius: 10px;
-  background: #f4f4f4;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-  color: var(--home-text);
-  font-size: 12px;
-  line-height: 1.5;
-  box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
+    min-height: 78px;
+    padding: 14px 170px 14px 22px;
+    border: 1px solid #d0d0d0;
+    border-radius: 10px;
+    background: #f4f4f4;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    color: var(--home-text);
+    font-size: 12px;
+    line-height: 1.5;
+    box-sizing: border-box;
 }
 
 .recent-reports-list > div > *,
@@ -2416,7 +2621,8 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
   grid-row: 1;
   display: flex;
   align-items: center;
-  padding: 14px 28px;
+  width: 100%;
+  padding: 16px clamp(20px, 3vw, 40px);
   border-radius: 6px 0 0 0;
   background: var(--blue, #1f3c88);
   color: #ffffff;
@@ -2479,28 +2685,17 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
   pointer-events: none;
 }
 
-/* "Filters" button look (display only, same as the design) */
-.report-history-search::after {
-  content: "Filters";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 104px;
-  height: 32px;
-  padding-left: 18px;
-  border-radius: 8px;
-  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12L9.5 8v5l-3 1.5V8z' fill='none' stroke='%231f3c88' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 16px center / 14px;
-  color: #1f3c88;
-  font-size: 12px;
-  box-sizing: border-box;
-  pointer-events: none;
-}
 
 /* ---------- White list panel ---------- */
 .report-history-container {
   grid-column: 1 / -1;
   grid-row: 2;
   min-height: 420px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #243f85 #eee;
   padding: 22px 5% 28px;
   border-radius: 0 0 6px 6px;
   background: #ffffff;
@@ -4100,1252 +4295,142 @@ body:has(.Resident-UserSettings-container)
 }
 
 
-
-/* =========================================================
-   FIX: containers shrinking / centering inside <main>
-   (Home page, Report History page, User Settings page)
-   ========================================================= */
-
-/*---------- HOME PAGE ----------*/
-
-main:has(> .Create_bttn_container) {
-  display: block;            /* cancels the global flex/centering on <main> */
-  place-items: normal;
-  align-items: normal;
-  justify-content: normal;
+.resident-filter-wrapper {
+    position: relative;
+    display: inline-block;
 }
 
-.Create_bttn_container {
-  width: 100%;               /* always full width, up to the 1000px max */
-  max-width: 1000px;
-  box-sizing: border-box;
+/* Popup */
+.resident-filter-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+
+    width: 385px;
+    max-width: calc(100vw - 32px);
+
+    padding: 18px;
+    background: #ffffff;
+
+    border: 1px solid #24428f;
+    border-radius: 14px;
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+
+    z-index: 1000;
+    color: #24428f;
 }
 
-.Create_bttn_container a {
-  flex: 0 0 auto;            /* buttons keep their 380px, no shrinking */
+/* Popup title */
+.resident-filter-popup h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 12px;
 }
 
-.community_complaint_create_bttn,
-.disaster_report_create_bttn {
-  flex-shrink: 0;
+/* Filter sections */
+.filter-section {
+    margin-bottom: 22px;
 }
 
-.Recent_complaint_report_header {
-  width: 100%;               /* blue bar matches the panel below it */
-  max-width: 1000px;
-  flex-wrap: nowrap;
-}
-
-.Recent_complaint_report_header h1 {
-  flex: 1 1 auto;            /* title takes free space, search + filters stay right */
-  min-width: 0;
-}
-
-.Search-container {
-  flex: 0 1 280px;
-  min-width: 0;
-}
-
-.recent-filter-bttn {
-  flex: 0 0 auto;
-}
-
-.recent-reports-container {
-  width: 100%;               /* white panel is always full width */
-  max-width: 1000px;
-  min-height: 260px;         /* no jumping between loading / empty / list */
-}
-
-.recent-reports-list {
-  width: 100%;
-}
-
-.recent-reports-list > div,
-.recent-reports-list > article,
-.recent-reports-list > li {
-  width: 100%;
-}
-
-/*---------- REPORT HISTORY PAGE ----------*/
-
-main:has(> .report-history-header) {
-  place-items: normal;       /* cancels the global centering */
-  justify-items: stretch;    /* every grid item fills its cell */
-  align-items: stretch;
-  justify-content: stretch;
-}
-
-.report-history-header {
-  width: 100%;
-  justify-self: stretch;
-}
-
-.report-history-search {
-  justify-self: stretch;
-  align-self: stretch;
-}
-
-.report-history-container {
-  width: 100%;               /* white panel spans the full width */
-  justify-self: stretch;
-  align-self: start;
-}
-
-.report-history-list {
-  width: 100%;
-}
-
-.report-history-list > div,
-.report-history-list > article,
-.report-history-list > li {
-  width: 100%;
-}
-
-/*---------- USER SETTINGS PAGE (same issue) ----------*/
-
-main:has(> .Resident-UserSettings-container) {
-  display: block;
-  place-items: normal;
-  align-items: normal;
-  justify-content: normal;
-}
-
-.Resident-UserSettings-container {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-
-/* =========================================================
-   RESIDENT HEADER: match Figma ("Report History" frame)
-   Responsive, built on 3 variables so everything stays in sync:
-     --bar-h        total height of the blue bar
-     --pill-overlap how far the white pill overlaps the bar's bottom
-     --pill-h       height of the white pill
-   The logo / title / tagline / bell are centred in the part of the
-   bar ABOVE the pill (bar height minus overlap), so the pill can
-   never cover them at any screen size.
-   (kept at the VERY BOTTOM so it overrides the earlier header rules)
-   Breakpoints: 1100px  900px  700px  560px  360px
-   ========================================================= */
-
-:root {
-  --bar-h: 100px;
-  --pill-overlap: 20px;
-  --pill-h: 86px;
-  --content-pad: calc(var(--pill-overlap) * 0.35);   /* how much the content is nudged up from true centre */
-  --nav-scale: 1.08;              /* size of the selected / hovered button */
-}
-
-/* ---------- Blue top bar ---------- */
-.resident-header .header-top {
-  min-height: var(--bar-h);
-  padding: 0 100px var(--content-pad) 54px;   /* small bottom padding = content sits centred, just a touch high */
-  gap: 14px;
-  box-sizing: border-box;
-}
-
-.resident-header .logo {
-  width: 68px;
-  height: 68px;
-  flex-shrink: 0;
-}
-
-.resident-header .header-text {
-  min-width: 0;                   /* lets the text shrink instead of overflowing */
-}
-
-.resident-header .title {
-  overflow: hidden;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* tagline: always visible, trimmed with "..." only if it truly can't fit */
-.resident-header .subtitle {
-  display: block;
-  overflow: hidden;
-  margin-top: 3px;
-  font-size: 13px;
-  line-height: 1.3;
-  opacity: 1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ---------- Bell (centred in the area above the pill) ---------- */
-.resident-header .notification-button {
-  top: calc((var(--bar-h) - var(--content-pad)) / 2);
-  right: 54px;
-  width: 40px;
-  height: 40px;
-  transform: translateY(-50%);
-}
-
-.resident-header .notification-button svg.svg-inline--fa {
-  width: 30px;
-  height: 30px;
-}
-
-/* ---------- White pill: overlaps the bar, hangs below it ---------- */
-.resident-header .resident-navigation {
-  top: calc(var(--bar-h) - var(--pill-overlap));
-  width: min(845px, calc(100% - 32px));
-  height: var(--pill-h);
-  gap: 27px;
-  padding: 0 46px;
-  border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-}
-
-.resident-header .nav-link {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 34px;
-  padding: 0 14px;
-  gap: 10px;
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-}
-
-.resident-header .nav-link svg.svg-inline--fa {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
-
-/* ---------- HOVER: same lift + glow as the Create Report buttons ---------- */
-.resident-header .nav-link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(31, 60, 136, 0.4);
-}
-
-/* ---------- ACTIVE (selected) button ----------
-   Darker blue, bolder text, slightly larger.
-   transform doesn't change layout, so the other buttons don't shift. */
-.resident-header .nav-link:active,
-body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child,
-body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2),
-body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-body:has(.Resident-UserSettings-container) .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
-  background: #14275c;
-  font-weight: 700;
-  transform: scale(var(--nav-scale));
-  box-shadow: 0 3px 8px rgba(20, 39, 92, 0.45);
-}
-
-/* hovering the selected button: keep it enlarged AND lift it */
-body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child:hover,
-body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2):hover,
-body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"]:hover,
-body:has(.Resident-UserSettings-container) .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"]:hover {
-  transform: translateY(-2px) scale(var(--nav-scale));
-  box-shadow: 0 6px 14px rgba(20, 39, 92, 0.55);
-}
-
-/* pressing a button pushes it back down */
-.resident-header .nav-link:active {
-  transform: translateY(0) scale(var(--nav-scale));
-}
-
-/* ---------- Page content always starts just below the pill ----------
-   = pill top + pill height + 34px breathing room (follows the variables) */
-main,
-main:has(> .Create_bttn_container),
-main:has(> .report-history-header),
-main:has(> .Resident-UserSettings-container) {
-  padding-top: calc(var(--bar-h) - var(--pill-overlap) + var(--pill-h) + 34px);
-}
-
-
-/* ---------- Laptops / small desktops ---------- */
-@media (max-width: 1100px) {
-  .resident-header .header-top {
-    padding: 0 90px var(--content-pad) 36px;
-  }
-
-  .resident-header .notification-button {
-    right: 36px;
-  }
-
-  .resident-header .resident-navigation {
-    gap: 16px;
-    padding: 0 28px;
-  }
-
-  .resident-header .nav-link {
-    gap: 8px;
-    font-size: 14px;
-  }
-
-  .resident-header .nav-link svg.svg-inline--fa {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-/* ---------- Tablets ---------- */
-@media (max-width: 900px) {
-  :root {
-    --bar-h: 88px;
-    --pill-overlap: 18px;
-    --pill-h: 76px;
-    --nav-scale: 1.05;
-  }
-
-  .resident-header .header-top {
-    padding: 0 80px var(--content-pad) 28px;
-  }
-
-  .resident-header .logo {
-    width: 56px;
-    height: 56px;
-  }
-
-  .resident-header .title {
-    font-size: 20px;
-  }
-
-  .resident-header .subtitle {
+.filter-label {
     font-size: 12px;
-  }
-
-  .resident-header .notification-button {
-    right: 28px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .resident-header .notification-button svg.svg-inline--fa {
-    width: 26px;
-    height: 26px;
-  }
-
-  .resident-header .resident-navigation {
-    gap: 10px;
-    padding: 0 18px;
-  }
-
-  .resident-header .nav-link {
-    height: 32px;
-    padding: 0 8px;
-    gap: 6px;
-    font-size: 13px;
-  }
-
-  .resident-header .nav-link svg.svg-inline--fa {
-    width: 15px;
-    height: 15px;
-  }
+    margin: 0 0 14px;
+    color: #6179ac;
+    font-weight: 500;
 }
 
-/* ---------- Large phones ---------- */
-@media (max-width: 700px) {
-  :root {
-    --bar-h: 80px;
-    --pill-overlap: 14px;
-    --pill-h: 64px;
-  }
-
-  .resident-header .header-top {
-    padding: 0 64px var(--content-pad) 16px;
-    gap: 12px;
-  }
-
-  .resident-header .logo {
-    width: 46px;
-    height: 46px;
-  }
-
-  .resident-header .title {
-    font-size: 17px;
-  }
-
-  .resident-header .subtitle {
-    margin-top: 2px;
-    font-size: 11px;
-  }
-
-  .resident-header .notification-button {
-    right: 16px;
-    width: 34px;
-    height: 34px;
-  }
-
-  .resident-header .notification-button svg.svg-inline--fa {
-    width: 24px;
-    height: 24px;
-  }
-
-  .resident-header .resident-navigation {
-    gap: 6px;
-    padding: 0 10px;
-  }
-
-  .resident-header .nav-link {
-    height: 30px;
-    padding: 0 6px;
-    gap: 4px;
-    font-size: 11px;
-  }
-
-  .resident-header .nav-link svg.svg-inline--fa {
-    width: 13px;
-    height: 13px;
-  }
-}
-
-/* ---------- Phones: icon above label so 4 buttons always fit ---------- */
-@media (max-width: 560px) {
-  :root {
-    --bar-h: 76px;
-    --pill-overlap: 12px;
-    --pill-h: 68px;
-    --nav-scale: 1.04;
-  }
-
-  .resident-header .logo {
-    width: 44px;
-    height: 44px;
-  }
-
-  .resident-header .subtitle {
-    font-size: 10px;
-  }
-
-  .resident-header .resident-navigation {
-    gap: 4px;
-    padding: 0 8px;
-  }
-
-  .resident-header .nav-link {
-    flex-direction: column;
-    height: auto;
-    min-height: 50px;
-    padding: 6px 2px;
-    gap: 3px;
-    border-radius: 16px;
-    font-size: 10px;
-    line-height: 1.2;
-  }
-
-  .resident-header .nav-link svg.svg-inline--fa {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-/* ---------- Very small phones ---------- */
-@media (max-width: 360px) {
-  .resident-header .header-top {
-    padding: 0 52px var(--content-pad) 12px;
-    gap: 10px;
-  }
-
-  .resident-header .logo {
-    width: 40px;
-    height: 40px;
-  }
-
-  .resident-header .title {
-    font-size: 15px;
-  }
-
-  .resident-header .subtitle {
-    font-size: 9px;
-  }
-
-  .resident-header .notification-button {
-    right: 10px;
-  }
-
-  .resident-header .resident-navigation {
-    gap: 3px;
-    padding: 0 6px;
-  }
-
-  .resident-header .nav-link {
-    font-size: 9px;
-  }
-}
-
-
-/* =========================================================
-   POLISH PASS: Help page + report cards
-   - Status icons in the Help "Report Status Guide" pills
-   - Roomier, more pleasing "Contact Support" card
-   - View Details / Cancel buttons vertically centred (Figma)
-   - Consistent spacing across all Help cards
-   (kept at the VERY BOTTOM so it overrides the rules above)
-   ========================================================= */
-
-/*---------- HELP PAGE: consistent spacing ----------*/
-
-main:has(> .resident-header-help-container) {
-  gap: 20px;                          /* same gap between every card */
-  padding-bottom: 70px;
-}
-
-.resident-header-help-container {
-  margin-bottom: 0;
-}
-
-.resident-header-help-container h1 {
-  margin: 0;
-}
-
-.resident-header-help-container p {
-  margin: 4px 0 0;
-}
-
-/* every card: identical padding */
-.resident-first-help-container,
-.resident-second-help-container,
-.resident-third-help-container,
-.resident-fourth-help-container {
-  padding: 22px 28px 24px;
-}
-
-/* card title row (icon + title + subtitle): identical spacing */
-.resident-first-help-container > h2,
-.resident-second-help-container > h2,
-.resident-third-help-container > h2 {
-  margin: 0;
-}
-
-.resident-first-help-container > p,
-.resident-second-help-container > p,
-.resident-third-help-container > p {
-  margin: 2px 0 14px;
-  padding-left: 26px;
-}
-
-/* rows: same vertical rhythm in every card */
-.resident-first-help-container > div,
-.resident-third-help-container > div {
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
-
-.resident-second-help-container tr {
-  padding: 14px 8px;
-}
-
-.resident-second-help-container thead tr {
-  padding: 4px 8px 12px;
-}
-
-/*---------- HELP PAGE: status icons in the pills ----------*/
-
-.resident-second-help-container td:first-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 4px 12px 4px 8px;
-}
-
-.resident-second-help-container td:first-child::before {
-  content: "";
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-
-/* Pending: clock */
-.resident-second-help-container tbody tr:nth-child(1) td:first-child::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23d97706' stroke-width='1.5'/%3E%3Cpath d='M8 4.5V8l2.3 1.4' fill='none' stroke='%23d97706' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-
-/* In Progress: dashed circle */
-.resident-second-help-container tbody tr:nth-child(2) td:first-child::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232563eb' stroke-width='1.7' stroke-dasharray='2 2.5'/%3E%3C/svg%3E");
-}
-
-/* Resolved: circle with check */
-.resident-second-help-container tbody tr:nth-child(3) td:first-child::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%2316a34a' stroke-width='1.5'/%3E%3Cpath d='M5 8.2l2.2 2.2L11 6' fill='none' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-
-/* Rejected: document with a slash */
-.resident-second-help-container tbody tr:nth-child(4) td:first-child::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='9' height='12' rx='1.5' fill='%23dc2626'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.5' fill='%23fdeaea' stroke='%23dc2626' stroke-width='1.3'/%3E%3Cpath d='M9.2 13.8l4.6-4.6' stroke='%23dc2626' stroke-width='1.3'/%3E%3C/svg%3E");
-}
-
-/*---------- HELP PAGE: Contact Support (roomier) ----------*/
-
-.resident-fourth-help-container {
-  padding: 14px 28px 26px;
-}
-
-/* contact rows: icon in a soft circle, title + detail, thin divider */
-.resident-fourth-help-container > div:nth-child(-n + 5) {
-  grid-template-columns: 40px minmax(0, 1fr);
-  column-gap: 16px;
-  row-gap: 2px;
-  padding: 15px 4px;
-  border-bottom: 1px solid #eef0f4;
-}
-
-.resident-fourth-help-container > div:nth-child(5) {
-  border-bottom: none;
-}
-
-.resident-fourth-help-container > div:nth-child(-n + 5) > svg {
-  box-sizing: border-box;
-  width: 40px;
-  height: 40px;
-  padding: 11px;
-  border-radius: 50%;
-  background: #e8eefb;
-}
-
-.resident-fourth-help-container > div:nth-child(-n + 5) > h2 {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.25;
-}
-
-.resident-fourth-help-container > div:nth-child(-n + 5) > p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-/* emergency heading: separated from the contact rows */
-.resident-fourth-help-container > div:nth-child(6) {
-  margin-top: 8px;
-  padding: 20px 4px 12px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.resident-fourth-help-container > div:nth-child(6) > svg {
-  width: 16px;
-  height: 16px;
-}
-
-.resident-fourth-help-container > div:nth-child(6) > h2 {
-  margin: 0;
-  font-size: 17px;
-}
-
-/* hotline rows */
-.resident-fourth-help-container > div:nth-child(n + 7) {
-  margin-bottom: 8px;
-  padding: 12px 16px;
-  border-radius: 6px;
-}
-
-.resident-fourth-help-container > div:nth-child(n + 7) > p {
-  margin: 0;
-  font-size: 13px;
-}
-
-.resident-fourth-help-container > div:nth-child(n + 7):last-child {
-  margin-bottom: 0;
-}
-
-@media (max-width: 600px) {
-  .resident-first-help-container,
-  .resident-second-help-container,
-  .resident-third-help-container,
-  .resident-fourth-help-container {
-    padding: 18px 18px 20px;
-  }
-
-  .resident-fourth-help-container > div:nth-child(-n + 5) {
-    grid-template-columns: 36px minmax(0, 1fr);
-    column-gap: 12px;
-  }
-
-  .resident-fourth-help-container > div:nth-child(-n + 5) > svg {
-    width: 36px;
-    height: 36px;
-    padding: 10px;
-  }
-}
-
-/*---------- REPORT CARDS: View Details / Cancel centred (Figma) ----------
-   The button stack is centred vertically in the card.
-   One button  -> centred on its own.
-   Two buttons -> the pair is centred together (8px apart).            */
-
-.recent-reports-list button:first-of-type,
-.report-history-list button:first-of-type {
-  top: calc(50% - 11px);
-}
-
-.recent-reports-list > :is(div, article, li):has(button:nth-of-type(2)) button:first-of-type,
-.report-history-list > :is(div, article, li):has(button:nth-of-type(2)) button:first-of-type {
-  top: calc(50% - 26px);
-}
-
-.recent-reports-list > :is(div, article, li):has(button:nth-of-type(2)) button:nth-of-type(2),
-.report-history-list > :is(div, article, li):has(button:nth-of-type(2)) button:nth-of-type(2) {
-  top: calc(50% + 4px);
-}
-
-/* same card height everywhere so spacing between cards stays even */
-.recent-reports-list > div,
-.recent-reports-list > article,
-.recent-reports-list > li,
-.report-history-list > div,
-.report-history-list > article,
-.report-history-list > li {
-  min-height: 84px;
-}
-
-
-/* =========================================================
-   RESPONSIVE PASS: tablets + phones
-   Pages covered here: Home (recent reports), Report History,
-   report cards, User Settings, Help, confirm modal.
-   (The header/nav, Create buttons, Complaint, Disaster and the
-   modals already have their own breakpoints above.)
-   Breakpoints:  1000px  900px  860px  700px  560px  420px
-   Paste/keep at the VERY BOTTOM so these rules win.
-   ========================================================= */
-
-
-/*=========================================================
-  TABLETS  (<= 1000px)
-  =========================================================*/
-
-@media (max-width: 1000px) {
-
-  /* ---------- USER SETTINGS: tighter two-column ---------- */
-  .Resident-UserSettings-container {
-    padding: 20px 32px 16px;
-  }
-
-  .Resident-UserSettings-container > form {
-    grid-template-columns: 280px 20px minmax(0, 1fr) 24px minmax(0, 1fr);
-    margin-left: 0;
-  }
-
-  .Resident-Account-Profile > div:first-child {
-    margin-left: 0;
-  }
-
-  .Resident-SecurityAndPrivacy-Container {
-    margin-left: 0;
-  }
-
-  .Resident-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
-    display: none;
-  }
-
-  .Resident-SecurityAndPrivacy-Container > h2 {
-    margin-left: 0;
-  }
-}
-
-
-/*=========================================================
-  TABLETS  (<= 900px)
-  =========================================================*/
-
-@media (max-width: 900px) {
-
-  /* ---------- Report History: narrower search ---------- */
-  .report-history-search input {
-    width: 200px;
-  }
-
-  /* ---------- Report cards: date flows with the title row
-                instead of floating at a fixed % of the card ---------- */
-  .recent-reports-list [class*="number"],
-  .recent-reports-list [class*="date"],
-  .recent-reports-list [class*="meta"],
-  .report-history-list [class*="number"],
-  .report-history-list [class*="date"],
-  .report-history-list [class*="meta"] {
-    position: static;
-    margin-left: auto;
-    white-space: nowrap;
-  }
-
-  /* slightly narrower buttons = less space reserved on the right */
-  .recent-reports-list > div,
-  .recent-reports-list > article,
-  .recent-reports-list > li,
-  .report-history-list > div,
-  .report-history-list > article,
-  .report-history-list > li {
-    padding-right: 150px;
-  }
-
-  .recent-reports-list button,
-  .report-history-list button {
-    width: 90px;
-  }
-
-  /* ---------- Help page ---------- */
-  .resident-header-help-container,
-  .resident-first-help-container,
-  .resident-second-help-container,
-  .resident-third-help-container,
-  .resident-fourth-help-container {
-    max-width: 100%;
-  }
-}
-
-
-/*=========================================================
-  USER SETTINGS: single column from 860px down
-  (same layout the 760px rule gave, just kicks in earlier so the
-   fields never get squeezed)
-  =========================================================*/
-
-@media (max-width: 860px) {
-  .Resident-UserSettings-container {
-    padding: 20px 24px 16px;
-  }
-
-  .Resident-UserSettings-container > form {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 16px;
-    margin-left: 0;
-  }
-
-  .Resident-Account-Profile > div:first-child,
-  .Resident-Profile-Header,
-  .Resident-Top-Account-Information-Container > div:nth-child(n),
-  .Resident-UserSettings-container > form > button[type="submit"] {
-    grid-column: 1;
-    grid-row: auto;
-    margin: 0;
-  }
-
-  .Resident-UserSettings-container > form > button[type="submit"] {
-    justify-self: stretch;
-  }
-}
-
-
-/*=========================================================
-  PHONES  (<= 700px)
-  =========================================================*/
-
-@media (max-width: 700px) {
-
-  /* ---------- HOME: "Recent Complaints/Reports" bar wraps ---------- */
-  .Recent_complaint_report_header {
+/* Filter option layout */
+.filter-options {
+    display: flex;
     flex-wrap: wrap;
-    gap: 10px 10px;
-    padding: 14px 16px;
-  }
-
-  .Recent_complaint_report_header h1 {
-    flex: 1 0 100%;
-    margin: 0;
-    font-size: 17px;
-  }
-
-  .Search-container {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-
-  .recent-filter-bttn {
-    flex: 0 0 auto;
-    padding: 0 18px;
-  }
-
-  .recent-reports-container {
-    padding: 16px 14px 20px;
-  }
-
-  /* ---------- REPORT HISTORY: title row, then search row ---------- */
-  main:has(> .report-history-header) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    padding-left: 4%;
-    padding-right: 4%;
-  }
-
-  .report-history-header {
-    grid-column: 1;
-    grid-row: 1;
-    padding: 14px 16px 6px;
-    border-radius: 6px 6px 0 0;
-  }
-
-  .report-history-search {
-    grid-column: 1;
-    grid-row: 2;
-    padding: 6px 16px 14px;
-    border-radius: 0;
-  }
-
-  .report-history-search input {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-
-  /* icon stays inside the input: 16px padding + 104px button + 12px gap + 11px */
-  .report-history-search svg {
-    right: 143px;
-  }
-
-  .report-history-container {
-    grid-row: 3;
-    min-height: 320px;
-    padding: 16px 14px 20px;
-  }
-
-  /* ---------- REPORT CARDS: buttons drop into the card, side by side ---------- */
-  .recent-reports-list,
-  .report-history-list {
-    gap: 14px;
-  }
-
-  .recent-reports-list > div,
-  .recent-reports-list > article,
-  .recent-reports-list > li,
-  .report-history-list > div,
-  .report-history-list > article,
-  .report-history-list > li {
-    row-gap: 6px;
-    min-height: 0;
-    padding: 14px 16px;
-  }
-
-  .recent-reports-list :is(h2, h3, h4),
-  .report-history-list :is(h2, h3, h4) {
-    font-size: 14px;
-  }
-
-  /* date gets its own line under the title */
-  .recent-reports-list [class*="number"],
-  .recent-reports-list [class*="date"],
-  .recent-reports-list [class*="meta"],
-  .report-history-list [class*="number"],
-  .report-history-list [class*="date"],
-  .report-history-list [class*="meta"] {
-    flex: 0 0 100%;
-    margin-left: 0;
-  }
-
-  /* buttons: no longer floating on the right; they sit under the text and
-     stretch to share the row (one button = full width, two = half each) */
-  .recent-reports-list button,
-  .report-history-list button,
-  .recent-reports-list > :is(div, article, li):has(button:nth-of-type(2)) button:first-of-type,
-  .recent-reports-list > :is(div, article, li):has(button:nth-of-type(2)) button:nth-of-type(2),
-  .report-history-list > :is(div, article, li):has(button:nth-of-type(2)) button:first-of-type,
-  .report-history-list > :is(div, article, li):has(button:nth-of-type(2)) button:nth-of-type(2) {
-    position: static;
-    flex: 1 1 calc(50% - 6px);
-    width: auto;
-    height: 30px;
-    margin-top: 6px;
-    font-size: 11px;
-  }
-
-  /* ---------- HELP PAGE ---------- */
-  .resident-second-help-container tr {
-    grid-template-columns: 40% 1fr;
-    column-gap: 10px;
-  }
-
-  .resident-second-help-container td:first-child {
-    padding: 3px 10px 3px 7px;
-    font-size: 9px;
-  }
-
-  .resident-first-help-container > div {
-    gap: 12px;
-  }
-
-  /* ---------- CONFIRM MODAL ---------- */
-  .report-confirm-modal {
-    padding: 20px 18px;
-  }
+    gap: 10px;
 }
 
+/* Filter pills */
+.filter-option {
+    border: 1px solid #cccccc;
+    background: white;
+    color: #6179ac;
 
-/*=========================================================
-  SMALL PHONES  (<= 560px)
-  =========================================================*/
-
-@media (max-width: 560px) {
-  main:has(> .Resident-UserSettings-container) {
-    padding-left: 3%;
-    padding-right: 3%;
-  }
-
-  .Resident-UserSettings-container {
-    padding: 18px 16px 14px;
-  }
-
-  /* security rows + logout get a little more breathing room for touch */
-  .Resident-SecurityAndPrivacy-Container > div {
-    height: 42px;
-  }
-
-  .Resident-UserSettings-container > .logout-button {
-    width: 100%;
-    max-width: 260px;
-    height: 40px;
-  }
-
-  .report-history-header h1 {
-    font-size: 16px;
-  }
-
-  .Recent_complaint_report_header h1 {
-    font-size: 16px;
-  }
-
-  /* confirm modal buttons stack full width */
-  .report-confirm-modal > div {
-    flex-direction: column-reverse;
-  }
-
-  .report-confirm-modal button {
-    width: 100%;
     padding: 10px 16px;
-  }
-}
+    border-radius: 30px;
 
+    font-size: 13px;
+    cursor: pointer;
 
-/*=========================================================
-  VERY SMALL PHONES  (<= 420px)
-  =========================================================*/
-
-@media (max-width: 420px) {
-
-  /* profile photo card: photo on top, text + Edit button centred below */
-  .Resident-Profile-Header {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    justify-items: center;
-    row-gap: 10px;
-    padding: 16px 14px;
-    text-align: center;
-  }
-
-  .Resident-Profile-Photo-Container,
-  .Resident-Profile-Description,
-  .Resident-Edit-Profile-Photo-Bttn {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .Resident-Profile-Description > h3 {
-    font-size: 12px;
-  }
-
-  .Resident-Profile-Description > p {
-    font-size: 11px;
-  }
-
-  .Resident-Edit-Profile-Photo-Bttn {
-    height: 24px;
-    font-size: 11px;
-  }
-
-  /* Home search bar: Filters wraps under the search if needed */
-  .Search-container {
-    flex: 1 1 100%;
-  }
-
-  .recent-filter-bttn {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  /* Report History: search + Filters stay on one row but tighter */
-  .report-history-search {
-    gap: 8px;
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .report-history-search::after {
-    width: 88px;
-    padding-left: 14px;
-    background-position: 12px center;
-  }
-
-  .report-history-search svg {
-    right: calc(12px + 88px + 8px + 11px);
-  }
-
-  .report-history-header {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  /* Help: hotline rows and status table stay readable */
-  .resident-second-help-container tr {
-    grid-template-columns: 46% 1fr;
-  }
-}
-
-
-/* =========================================================
-   PHONE NAV: icon-only pill, selected tab expands with its label
-   (like the reference: a compact floating pill where only the
-   current page shows icon + text, the rest are round icon buttons)
-   Applies at <= 560px. Keep at the VERY BOTTOM.
-   ========================================================= */
-
-@media (max-width: 560px) {
-
-  :root {
-    --bar-h: 76px;
-    --pill-overlap: 12px;
-    --pill-h: 60px;               /* slimmer pill; page padding follows automatically */
-    --nav-scale: 1;               /* the selected tab is already wider, so no scale-up */
-  }
-
-  /* ---------- the pill ---------- */
-  .resident-header .resident-navigation {
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 0 8px;
-  }
-
-  /* ---------- every tab = round icon button (label hidden) ----------
-     font-size: 0 hides the text; the icons keep their own pixel size */
-  .resident-header .nav-link {
-    flex: 0 0 44px;
-    flex-direction: row;
-    justify-content: center;
-    height: 44px;
-    min-height: 0;
-    padding: 0;
-    gap: 0;
-    border-radius: 999px;
-    font-size: 0;
-    line-height: 1;
-    transition:
-      background 0.2s,
-      transform 0.2s,
-      box-shadow 0.2s,
-      flex-grow 0.3s ease;
     white-space: nowrap;
-  }
 
-  .resident-header .nav-link svg.svg-inline--fa {
-    width: 18px;
-    height: 18px;
-  }
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
 
-  /* ---------- selected tab = wide pill with icon + label ---------- */
-  body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child,
-  body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2),
-  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(.Resident-UserSettings-container) .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
-    flex: 1 1 44px;               /* same 44px basis as the others: only the grow animates */
-    padding: 0 14px;
+    transition: 0.2s ease;
+}
+
+.filter-option:hover {
+    border-color: #24428f;
+    color: #24428f;
+}
+
+/* Selected filter */
+.filter-option.selected {
+    background: #24428f;
+    color: white;
+    border-color: #24428f;
+}
+
+/* Action buttons */
+.filter-actions {
+    display: flex;
     gap: 8px;
-    font-size: 12px;
-    font-weight: 700;
-  }
+    margin-top: 6px;
 }
 
-@media (max-width: 560px) {
-  .resident-header .nav-link:active,
-  .resident-header .nav-link:hover {
-    transform: none;
-  }
-
-  .resident-header .nav-link:active {
-    transform: scale(0.94);
-  }
-
-  /* selected tab: keep it still on hover/press too (no lift, no scale) */
-  body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child:hover,
-  body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2):hover,
-  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"]:hover,
-  body:has(.Resident-UserSettings-container) .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"]:hover {
-    transform: none;
-  }
+.filter-reset-button,
+.filter-apply-button {
+    height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
 }
 
-@media (max-width: 360px) {
-  body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child,
-  body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2),
-  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(.Resident-UserSettings-container) .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
-    padding: 0 10px;
-    gap: 6px;
-    font-size: 11px;
-  }
-
-  .resident-header .nav-link {
-    flex-basis: 40px;
-    height: 40px;
-  }
+.filter-reset-button {
+    flex: 1;
+    background: white;
+    border: 1px solid #24428f;
+    color: #24428f;
 }
 
-
-/* =========================================================
-   NAV: no "nobody selected" flash while a page is loading
-   The selected tab is normally detected from the page's content
-   (body:has(.Resident-UserSettings-container) etc). While a page
-   is still loading, that content isn't there yet, so no tab was
-   selected for a moment and the nav collapsed/flickered (most
-   visible on User Settings). Fix: while NO page content is
-   present, the tab that was just clicked (:focus) is treated as
-   the selected one. Once the page content appears it takes over
-   again, so a stale focus can never create two selected tabs.
-   Keep at the VERY BOTTOM.
-   ========================================================= */
-
-/* mouse clicks shouldn't draw a focus ring (keyboard still does) */
-.resident-header .nav-link:focus:not(:focus-visible) {
-  outline: none;
+.filter-apply-button {
+    flex: 1.8;
+    background: #24428f;
+    border: 1px solid #24428f;
+    color: white;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
 
-/* ---------- all sizes: selected look for the clicked tab ---------- */
-body:not(:has(:is(.Create_bttn_container, .report-history-header, .resident-header-help-container, .Resident-UserSettings-container)))
-  .resident-header .resident-navigation .nav-link:focus {
-  background: #14275c;
-  font-weight: 700;
-  transform: scale(var(--nav-scale));
-  box-shadow: 0 3px 8px rgba(20, 39, 92, 0.45);
+.filter-reset-button:hover {
+    background: #f1f4fb;
 }
 
-/* ---------- phones: clicked tab expands with its label ---------- */
-@media (max-width: 560px) {
-  /* icons gather in the middle instead of spreading to the edges,
-     so a momentary "nothing selected" state still looks tidy */
-  .resident-header .resident-navigation {
-    justify-content: center;
-  }
-
-  body:not(:has(:is(.Create_bttn_container, .report-history-header, .resident-header-help-container, .Resident-UserSettings-container)))
-    .resident-header .resident-navigation .nav-link:focus {
-    flex: 1 1 44px;
-    padding: 0 14px;
-    gap: 8px;
-    font-size: 12px;
-    transform: none;
-  }
+.filter-apply-button:hover {
+    background: #193575;
 }
 
-@media (max-width: 360px) {
-  body:not(:has(:is(.Create_bttn_container, .report-history-header, .resident-header-help-container, .Resident-UserSettings-container)))
-    .resident-header .resident-navigation .nav-link:focus {
-    flex: 1 1 40px;
-    padding: 0 10px;
-    gap: 6px;
-    font-size: 11px;
-  }
+/* Responsive */
+@media screen and (max-width: 480px) {
+    .resident-filter-popup {
+        width: 340px;
+        padding: 15px;
+    }
+
+    .filter-options {
+        gap: 8px;
+    }
+
+    .filter-option {
+        padding: 9px 13px;
+        font-size: 12px;
+    }
 }
