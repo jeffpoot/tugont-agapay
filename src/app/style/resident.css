@@ -838,25 +838,6 @@ main {
     background: #eaf3fc;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /*---------- RIGHT COLUMN, CARD 2: consent + submit ----------*/
 
 .Complaint-consent-container {
@@ -2921,8 +2902,6 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
 /* =========================================================
    REPORT DETAILS MODAL (editable)
    Styles for components/modals/RecentReportDetailsModal.jsx
-   Paste at the very bottom of resident.css (after the
-   .report-confirm-* rules).  No JSX changes needed.
    ========================================================= */
 
 /*---------- OVERLAY + MODAL ----------*/
@@ -3522,7 +3501,6 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
 /* =========================================================
    RESIDENT USER SETTINGS PAGE
    Scoped to the User Settings <main> only
-   (paste at the very bottom of resident.css)
    ========================================================= */
 
 main:has(> .Resident-UserSettings-container) {
@@ -4043,16 +4021,11 @@ body:has(.Resident-UserSettings-container)
 }
 
 
-
-
-
-
 /* =========================================================
    RESPONSIVE STYLES (additive only, nothing above is changed)
    - Home page: create report buttons
    - Community Complaint page
    - Disaster Report page
-   Paste at the VERY BOTTOM of resident.css so these rules win.
    Breakpoints:  1080px  tighter two-column layout
                   900px  single column (cards stack)
                   520px  phones
