@@ -289,6 +289,185 @@ main {
 }
 
 /* the label is the visible drop zone */
+
+
+.Complaint-selected-images {
+    margin-top: 15px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.Complaint-selected-images-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.Complaint-selected-images-header h3 {
+    margin: 0;
+}
+
+.Complaint-selected-images-header span {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Horizontal scrolling carousel */
+.Complaint-image-carousel {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    padding: 4px 2px 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+/* Individual image */
+.Complaint-image-preview {
+    position: relative;
+    flex: 0 0 110px;
+    width: 110px;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.Complaint-image-preview img {
+    display: block;
+    width: 110px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.Complaint-image-preview p {
+    font-size: 11px;
+    margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.Complaint-remove-image {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.Complaint-remove-image:hover {
+    background: #b02a37;
+}
+
+
+/* Selected Images */
+.Disaster-selected-images {
+    margin-top: 15px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.Disaster-selected-images-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.Disaster-selected-images-header h3 {
+    margin: 0;
+}
+
+.Disaster-selected-images-header span {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Horizontal Image Carousel */
+.Disaster-image-carousel {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    padding: 4px 2px 12px;
+
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+/* Individual Image Preview */
+.Disaster-image-preview {
+    position: relative;
+    flex: 0 0 110px;
+    width: 110px;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.Disaster-image-preview img {
+    display: block;
+    width: 110px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.Disaster-image-preview p {
+    font-size: 11px;
+    margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Remove Image Button */
+.Disaster-remove-image {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+    font-size: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.Disaster-remove-image:hover {
+    background: #b02a37;
+}
+
+
+
+
+
+
 .Complaint-image-container > label {
     grid-area: 1 / 1;
     display: flex;
@@ -658,25 +837,6 @@ main {
 .Complaint-current-location-container button:hover:not(:disabled) {
     background: #eaf3fc;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /*---------- RIGHT COLUMN, CARD 2: consent + submit ----------*/
 
@@ -2078,9 +2238,10 @@ body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 1000px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 14px 28px;
+  padding: 16px 32px;
   border-radius: 6px 6px 0 0;
   background: var(--home-blue);
   color: #ffffff;
@@ -2157,51 +2318,76 @@ body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link
 
 /* ---------- Report list panel ---------- */
 .recent-reports-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 22px 3% 28px;
-  border-radius: 0 0 6px 6px;
-  background: #ffffff;
-  box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    max-height: 540px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #243f85 #eee;
+    margin: 0 auto;
+    padding: 24px 3% 30px;
+    border-radius: 0 0 6px 6px;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+/* Chrome, Edge, and other WebKit browsers */
+.recent-reports-container::-webkit-scrollbar {
+    width: 7px;
 }
 
+.recent-reports-container::-webkit-scrollbar-thumb {
+    background: #243f85;
+    border-radius: 10px;
+}
+
+.recent-reports-container::-webkit-scrollbar-track {
+    background: #eee;
+}
+
+/* Report list */
 .recent-reports-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 0;
+    overscroll-behavior: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+   
 }
 
 .recent-reports-message,
 .recent-reports-list > p {
-  margin: 0;
-  padding: 30px 0;
-  color: var(--home-muted);
-  text-align: center;
+    margin: 0;
+    padding: 30px 0;
+    color: var(--home-muted);
+    text-align: center;
 }
 
 .recent-reports-list .error-message {
-  color: #a52828;
+    color: #a52828;
 }
 
-/* each report card */
+/* Each report card */
 .recent-reports-list > div,
 .recent-reports-list > article,
 .recent-reports-list > li {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 14px;
-  min-height: 78px;
-  padding: 14px 170px 14px 22px;
-  border: 1px solid #d0d0d0;
-  border-radius: 10px;
-  background: #f4f4f4;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-  color: var(--home-text);
-  font-size: 12px;
-  line-height: 1.5;
-  box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
+    min-height: 78px;
+    padding: 14px 170px 14px 22px;
+    border: 1px solid #d0d0d0;
+    border-radius: 10px;
+    background: #f4f4f4;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    color: var(--home-text);
+    font-size: 12px;
+    line-height: 1.5;
+    box-sizing: border-box;
 }
 
 .recent-reports-list > div > *,
@@ -2390,7 +2576,6 @@ body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link
 /* =========================================================
    RESIDENT REPORT HISTORY PAGE
    Scoped to the Report History <main> only
-   (paste at the very bottom of your CSS file)
    ========================================================= */
 
 main:has(> .report-history-header) {
@@ -2436,7 +2621,8 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
   grid-row: 1;
   display: flex;
   align-items: center;
-  padding: 14px 28px;
+  width: 100%;
+  padding: 16px clamp(20px, 3vw, 40px);
   border-radius: 6px 0 0 0;
   background: var(--blue, #1f3c88);
   color: #ffffff;
@@ -2499,28 +2685,17 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
   pointer-events: none;
 }
 
-/* "Filters" button look (display only, same as the design) */
-.report-history-search::after {
-  content: "Filters";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 104px;
-  height: 32px;
-  padding-left: 18px;
-  border-radius: 8px;
-  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12L9.5 8v5l-3 1.5V8z' fill='none' stroke='%231f3c88' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 16px center / 14px;
-  color: #1f3c88;
-  font-size: 12px;
-  box-sizing: border-box;
-  pointer-events: none;
-}
 
 /* ---------- White list panel ---------- */
 .report-history-container {
   grid-column: 1 / -1;
   grid-row: 2;
   min-height: 420px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #243f85 #eee;
   padding: 22px 5% 28px;
   border-radius: 0 0 6px 6px;
   background: #ffffff;
@@ -2727,8 +2902,6 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
 /* =========================================================
    REPORT DETAILS MODAL (editable)
    Styles for components/modals/RecentReportDetailsModal.jsx
-   Paste at the very bottom of resident.css (after the
-   .report-confirm-* rules).  No JSX changes needed.
    ========================================================= */
 
 /*---------- OVERLAY + MODAL ----------*/
@@ -3328,7 +3501,6 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
 /* =========================================================
    RESIDENT USER SETTINGS PAGE
    Scoped to the User Settings <main> only
-   (paste at the very bottom of resident.css)
    ========================================================= */
 
 main:has(> .Resident-UserSettings-container) {
@@ -3849,16 +4021,11 @@ body:has(.Resident-UserSettings-container)
 }
 
 
-
-
-
-
 /* =========================================================
    RESPONSIVE STYLES (additive only, nothing above is changed)
    - Home page: create report buttons
    - Community Complaint page
    - Disaster Report page
-   Paste at the VERY BOTTOM of resident.css so these rules win.
    Breakpoints:  1080px  tighter two-column layout
                   900px  single column (cards stack)
                   520px  phones
@@ -4125,4 +4292,145 @@ body:has(.Resident-UserSettings-container)
     padding-left: 14px;
     padding-right: 14px;
   }
+}
+
+
+.resident-filter-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+/* Popup */
+.resident-filter-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+
+    width: 385px;
+    max-width: calc(100vw - 32px);
+
+    padding: 18px;
+    background: #ffffff;
+
+    border: 1px solid #24428f;
+    border-radius: 14px;
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+
+    z-index: 1000;
+    color: #24428f;
+}
+
+/* Popup title */
+.resident-filter-popup h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+/* Filter sections */
+.filter-section {
+    margin-bottom: 22px;
+}
+
+.filter-label {
+    font-size: 12px;
+    margin: 0 0 14px;
+    color: #6179ac;
+    font-weight: 500;
+}
+
+/* Filter option layout */
+.filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Filter pills */
+.filter-option {
+    border: 1px solid #cccccc;
+    background: white;
+    color: #6179ac;
+
+    padding: 10px 16px;
+    border-radius: 30px;
+
+    font-size: 13px;
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+
+    transition: 0.2s ease;
+}
+
+.filter-option:hover {
+    border-color: #24428f;
+    color: #24428f;
+}
+
+/* Selected filter */
+.filter-option.selected {
+    background: #24428f;
+    color: white;
+    border-color: #24428f;
+}
+
+/* Action buttons */
+.filter-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.filter-reset-button,
+.filter-apply-button {
+    height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.filter-reset-button {
+    flex: 1;
+    background: white;
+    border: 1px solid #24428f;
+    color: #24428f;
+}
+
+.filter-apply-button {
+    flex: 1.8;
+    background: #24428f;
+    border: 1px solid #24428f;
+    color: white;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.filter-reset-button:hover {
+    background: #f1f4fb;
+}
+
+.filter-apply-button:hover {
+    background: #193575;
+}
+
+/* Responsive */
+@media screen and (max-width: 480px) {
+    .resident-filter-popup {
+        width: 340px;
+        padding: 15px;
+    }
+
+    .filter-options {
+        gap: 8px;
+    }
+
+    .filter-option {
+        padding: 9px 13px;
+        font-size: 12px;
+    }
 }

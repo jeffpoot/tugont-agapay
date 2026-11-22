@@ -142,7 +142,10 @@ export default function CreateDisaster() {
                 continue;
             }
 
-            validImages.push(file);
+            validImages.push({
+                file: file,
+                previewUrl: URL.createObjectURL(file)
+            });
         }
 
         setImages((previous) => [...previous, ...validImages]);
@@ -153,10 +156,16 @@ export default function CreateDisaster() {
 
     // Remove selected image
     function removeImage(index) {
-        setImages((previous) =>
-            previous.filter((_, i) => i !== index)
-        );
-    }
+        setImages((previous) => {
+            const imageToRemove = previous[index];
+
+            if (imageToRemove?.previewUrl) {
+                URL.revokeObjectURL(imageToRemove.previewUrl);
+            }
+
+            return previous.filter((_, i) => i !== index);
+    });
+}
 
     // Submit Disaster Report
     async function handleSubmit(event) {
@@ -254,53 +263,59 @@ export default function CreateDisaster() {
 
             reportCreated = true;
 
-            // Step 3: Upload selected images
-            if (images.length > 0) {
-                const attachmentRecords = [];
+            
+        // Step 3: Upload selected images
+        if (images.length > 0) {
+            const attachmentRecords = [];
 
-                for (const file of images) {
-                    const safeFileName = file.name.replace(
-                        /[^a-zA-Z0-9._-]/g,
-                        "_"
+            for (const image of images) {
+
+                // Get the actual File object
+                const file = image.file;
+
+                const safeFileName = file.name.replace(
+                    /[^a-zA-Z0-9._-]/g,
+                    "_"
+                );
+
+                const filePath = `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
+
+                const { data: uploadData, error: uploadError } =
+                    await supabase.storage
+                        .from("report-attachments")
+                        .upload(filePath, file, {
+                            contentType: file.type,
+                            upsert: false
+                        });
+
+                if (uploadError) {
+                    throw new Error(
+                        `Failed to upload ${file.name}: ${uploadError.message}`
                     );
-
-                    const filePath = `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
-
-                    const { data: uploadData, error: uploadError } =
-                        await supabase.storage
-                            .from("report-attachments")
-                            .upload(filePath, file, {
-                                contentType: file.type,
-                                upsert: false
-                            });
-
-                    if (uploadError) {
-                        throw new Error(
-                            `Failed to upload ${file.name}: ${uploadError.message}`
-                        );
-                    }
-
-                    uploadedPaths.push(uploadData.path);
-
-                    // Prepare attachment database record
-                    attachmentRecords.push({
-                        report_id: report.id,
-                        file_url: uploadData.path,
-                        file_name: file.name,
-                        file_type: file.type,
-                        uploaded_by: user.id
-                    });
                 }
 
-                // Step 4: Save attachment information
-                const { error: attachmentError } = await supabase
-                    .from("report_attachments")
-                    .insert(attachmentRecords);
+                uploadedPaths.push(uploadData.path);
 
-                if (attachmentError) {
-                    throw new Error(attachmentError.message);
-                }
+                // Prepare attachment database record
+                attachmentRecords.push({
+                    report_id: report.id,
+                    file_url: uploadData.path,
+                    file_name: file.name,
+                    file_type: file.type,
+                    uploaded_by: user.id
+                });
             }
+
+            // Step 4: Save attachment information
+            const { error: attachmentError } = await supabase
+                .from("report_attachments")
+                .insert(attachmentRecords);
+
+            if (attachmentError) {
+                throw new Error(attachmentError.message);
+            }
+        }
+
 
             // Step 5: Display success message
             setSuccess("Your disaster report has been submitted successfully!");
@@ -564,29 +579,50 @@ export default function CreateDisaster() {
                             JPG, PNG, or WebP. Maximum of 5 images, 5 MB each.
                         </p>
 
+               
                         {/* Selected Images */}
                         {images.length > 0 && (
                             <div className="Disaster-selected-images">
 
-                                {images.map((file, index) => (
-                                    <div
-                                        className="Disaster-selected-image"
-                                        key={`${file.name}-${index}`}
-                                    >
-                                        <span>{file.name}</span>
+                                <div className="Disaster-selected-images-header">
+                                    <h3>Selected Photos</h3>
+                                    <span>{images.length}/{MAX_IMAGES} images</span>
+                                </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => removeImage(index)}
-                                            disabled={loading}
+                                <div className="Disaster-image-carousel">
+
+                                    {images.map((image, index) => (
+                                        <div
+                                            className="Disaster-image-preview"
+                                            key={`${image.file.name}-${index}`}
                                         >
-                                            Remove
-                                        </button>
-                                    </div>
-                                ))}
+                                            <img
+                                                src={image.previewUrl}
+                                                alt={image.file.name}
+                                            />
+
+                                            <button
+                                                type="button"
+                                                className="Disaster-remove-image"
+                                                onClick={() => removeImage(index)}
+                                                disabled={loading}
+                                                aria-label={`Remove ${image.file.name}`}
+                                            >
+                                                ×
+                                            </button>
+
+                                            <p title={image.file.name}>
+                                                {image.file.name}
+                                            </p>
+
+                                        </div>
+                                    ))}
+
+                                </div>
 
                             </div>
                         )}
+
 
                     </div>
 

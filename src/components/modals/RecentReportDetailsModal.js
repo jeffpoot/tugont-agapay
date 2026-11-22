@@ -265,6 +265,55 @@ export default function RecentReportDetailsModal({
         });
     }
 
+    // Remove an existing uploaded photo
+    async function handleRemoveExistingPhoto(photo) {
+        if (loading) return;
+
+        const confirmed = window.confirm(
+            "Are you sure you want to remove this photo?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setLoading(true);
+            setError("");
+
+            // Step 1: Remove file from Supabase Storage
+            const { error: storageError } = await supabase.storage
+                .from("report-attachments")
+                .remove([photo.file_url]);
+
+            if (storageError) throw storageError;
+
+            // Step 2: Remove attachment record from database
+            const { error: deleteError } = await supabase
+                .from("report_attachments")
+                .delete()
+                .eq("id", photo.id)
+                .eq("report_id", report.id);
+
+            if (deleteError) {
+                throw deleteError;
+            }
+
+            // Step 3: Update displayed photos
+            setPhotos((previous) =>
+                previous.filter((item) => item.id !== photo.id)
+            );
+
+        } catch (err) {
+            console.error("Photo removal error:", err);
+
+            setError(
+                err.message || "Unable to remove this photo."
+            );
+
+        } finally {
+            setLoading(false);
+        }
+    }
+
     async function handleSave() {
         if (!isEditable || loading) return;
 
@@ -593,20 +642,30 @@ export default function RecentReportDetailsModal({
                     <div className="report-photos-list">
 
                         {photos.map((photo) => (
-                            <div
-                                className="report-photo-item"
-                                key={photo.id}
-                            >
-                                {photo.signedUrl ? (
-                                    <img
-                                        src={photo.signedUrl}
-                                        alt={photo.file_name || "Report attachment"}
-                                    />
-                                ) : (
-                                    <p>Unable to load image</p>
-                                )}
-                            </div>
-                        ))}
+                        <div
+                            className="report-photo-item"
+                            key={photo.id}
+                        >
+                            {photo.signedUrl ? (
+                                <img
+                                    src={photo.signedUrl}
+                                    alt={photo.file_name || "Report attachment"}
+                                />
+                            ) : (
+                                <p>Unable to load image</p>
+                            )}
+
+                            {isEditable && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleRemoveExistingPhoto(photo)}
+                                    disabled={loading}
+                                >
+                                    ×
+                                </button>
+                            )}
+                        </div>
+                    ))}
 
                         {newPhotos.map((photo, index) => (
                             <div
