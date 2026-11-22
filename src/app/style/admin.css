@@ -1,3 +1,249 @@
+/* ================================
+   ADMIN HEADER
+================================ */
+
+.admin-header {
+    width: 100%;
+    position: relative;
+    z-index: 100;
+    font-family: inherit;
+}
+
+/* ================================
+   HEADER TOP
+================================ */
+
+.admin-header-top {
+    width: 100%;
+    height: 120px;
+    background-color: #347573;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    box-sizing: border-box;
+}
+
+/* Logo and title */
+
+.admin-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-logo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: white;
+}
+
+.admin-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-title {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.admin-subtitle {
+    color: #d5e5e4;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* Header action buttons */
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.admin-notification-button,
+.admin-menu-button {
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    font-size: 1.25rem;
+}
+
+.admin-notification-button:hover,
+.admin-menu-button:hover {
+    opacity: 0.8;
+}
+
+/* ================================
+   ADMIN NAVIGATION
+================================ */
+
+.admin-navigation {
+    width: min(800px, 90%);
+    min-height: 74px;
+    background-color: #ffffff;
+    border-radius: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 20px;
+
+    padding: 12px 30px;
+    box-sizing: border-box;
+
+    margin: -18px auto 0;
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.20);
+
+    position: relative;
+    z-index: 2;
+}
+
+/* Navigation links */
+
+.admin-nav-link {
+    flex: 1;
+    max-width: 180px;
+    min-height: 38px;
+
+    background-color: #347573;
+    color: white;
+
+    border-radius: 50px;
+    text-decoration: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 8px 14px;
+    box-sizing: border-box;
+
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-nav-link:hover {
+    background-color: #285e5c;
+    transform: translateY(-2px);
+}
+
+.admin-nav-link svg {
+    font-size: 1rem;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media screen and (max-width: 768px) {
+
+    .admin-header-top {
+        height: 100px;
+        padding: 0 4%;
+    }
+
+    .admin-logo {
+        width: 58px;
+        height: 58px;
+    }
+
+    .admin-title {
+        font-size: 1.2rem;
+    }
+
+    .admin-subtitle {
+        font-size: 0.7rem;
+    }
+
+    .admin-header-actions {
+        gap: 12px;
+    }
+
+    .admin-navigation {
+        width: 94%;
+        gap: 8px;
+        padding: 10px 12px;
+        min-height: 65px;
+    }
+
+    .admin-nav-link {
+        font-size: 0.75rem;
+        gap: 5px;
+        padding: 8px 6px;
+        min-height: 36px;
+    }
+
+    .admin-nav-link svg {
+        font-size: 0.85rem;
+    }
+}
+
+/* Small phones */
+
+@media screen and (max-width: 480px) {
+
+    .admin-header-top {
+        height: 90px;
+    }
+
+    .admin-logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    .admin-title {
+        font-size: 1rem;
+    }
+
+    .admin-subtitle {
+        font-size: 0.6rem;
+        max-width: 180px;
+    }
+
+    .admin-header-actions {
+        gap: 8px;
+    }
+
+    .admin-notification-button,
+    .admin-menu-button {
+        font-size: 1rem;
+        padding: 5px;
+    }
+
+    .admin-navigation {
+        border-radius: 25px;
+        gap: 5px;
+        padding: 8px;
+    }
+
+    .admin-nav-link {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.65rem;
+        padding: 6px 4px;
+        min-height: 45px;
+    }
+}
+
+
 /* ====================== ADMIN HELP PAGE  (src/app/admin/Admin_Help/page.js) ====================== */
 
 /* Scoped to the Help page only, so it won't touch other <main> tags */
@@ -2833,3 +3079,5 @@ main.resident-profile-page {
     grid-row: 1 / span 2;
   }
 }
+
+

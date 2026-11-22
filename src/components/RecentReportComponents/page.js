@@ -1,3 +1,5 @@
+
+
 export default function RecentReports({ report, onViewDetails, onCancel }) {
     function formatDate(date) {
         return new Date(date).toLocaleDateString("en-PH", {

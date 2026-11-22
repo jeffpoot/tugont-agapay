@@ -1,4 +1,3 @@
-
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -30,6 +29,16 @@ export async function requireRole(allowedRoles = []) {
   }
 
   return { user, profile };
+}
+
+// For admin-only pages.
+export async function requireAdmin() {
+  return requireRole(["admin"]);
+}
+
+// For resident-only role-restricted pages.
+export async function requireResidentRole() {
+  return requireRole(["resident"]);
 }
 
 // For resident pages.
