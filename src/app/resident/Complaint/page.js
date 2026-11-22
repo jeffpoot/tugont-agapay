@@ -140,20 +140,28 @@ export default function CreateComplaint() {
                 continue;
             }
 
-            validImages.push(file);
+            validImages.push({
+                file: file,
+                previewUrl: URL.createObjectURL(file)
+            });
         }
 
         setImages((previous) => [...previous, ...validImages]);
 
-        // Allows selecting the same file again after removal
         event.target.value = "";
     }
 
     // Remove selected image
     function removeImage(index) {
-        setImages((previous) =>
-            previous.filter((_, i) => i !== index)
-        );
+        setImages((previous) => {
+            const imageToRemove = previous[index];
+
+            if (imageToRemove?.previewUrl) {
+                URL.revokeObjectURL(imageToRemove.previewUrl);
+            }
+
+            return previous.filter((_, i) => i !== index);
+        });
     }
 
     // Submit Complaint
@@ -251,13 +259,15 @@ export default function CreateComplaint() {
                 throw new Error(insertError.message);
             }
 
-            reportCreated = true;
-
-            // Step 3: Upload selected images
+            reportCreated = true;// Step 3: Upload selected images
             if (images.length > 0) {
                 const attachmentRecords = [];
 
-                for (const file of images) {
+                for (const image of images) {
+
+                    // Get the actual File object
+                    const file = image.file;
+
                     const safeFileName = file.name.replace(
                         /[^a-zA-Z0-9._-]/g,
                         "_"
@@ -553,23 +563,40 @@ export default function CreateComplaint() {
                         {images.length > 0 && (
                             <div className="Complaint-selected-images">
 
-                                {images.map((file, index) => (
-                                    <div
-                                        className="Complaint-selected-image"
-                                        key={`${file.name}-${index}`}
-                                    >
-                                        <span>{file.name}</span>
+                                <div className="Complaint-selected-images-header">
+                                    <h3>Selected Photos</h3>
+                                    <span>{images.length}/5 images</span>
+                                </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => removeImage(index)}
-                                            disabled={loading}
+                                <div className="Complaint-image-carousel">
+
+                                    {images.map((image, index) => (
+                                        <div
+                                            className="Complaint-image-preview"
+                                            key={`${image.file.name}-${index}`}
                                         >
-                                            Remove
-                                        </button>
-                                    </div>
-                                ))}
+                                            <img
+                                                src={image.previewUrl}
+                                                alt={image.file.name}
+                                            />
 
+                                            <button
+                                                type="button"
+                                                className="Complaint-remove-image"
+                                                onClick={() => removeImage(index)}
+                                                disabled={loading}
+                                                aria-label={`Remove ${image.file.name}`}
+                                            >
+                                                ×
+                                            </button>
+
+                                            <p title={image.file.name}>
+                                                {image.file.name}
+                                            </p>
+                                        </div>
+                                    ))}
+
+                                </div>
                             </div>
                         )}
 
