@@ -104,18 +104,52 @@ export default function LoginPage() {
         try {
             const supabase = createClient();
 
-            const { error } = await supabase.auth.signInWithPassword({
+            // Authenticate user
+            const { error: loginError } = await supabase.auth.signInWithPassword({
                 email: email.trim(),
                 password,
             });
 
-            if (error) {
-                console.error("Normal login error:", error);
-                setError(error.message);
+            if (loginError) {
+                console.error("Normal login error:", loginError);
+                setError(loginError.message);
                 return;
             }
 
-            router.push("/resident");
+            // Get authenticated user
+            const {
+                data: { user },
+                error: userError,
+            } = await supabase.auth.getUser();
+
+            if (userError || !user) {
+                setError("Unable to verify your account.");
+                return;
+            }
+
+            // Retrieve user's role from profiles table
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (profileError || !profile) {
+                console.error("Profile retrieval error:", profileError);
+
+                await supabase.auth.signOut();
+
+                setError("Unable to retrieve your account profile.");
+                return;
+            }
+
+            // Redirect based on role
+            if (profile.role === "admin") {
+                router.push("/admin/Overview");
+            } else {
+                router.push("/resident");
+            }
+
             router.refresh();
 
         } catch (err) {
