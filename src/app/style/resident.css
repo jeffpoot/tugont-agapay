@@ -4434,3 +4434,792 @@ body:has(.Resident-UserSettings-container)
         font-size: 12px;
     }
 }
+
+
+/* =========================================================
+   FIXES (kept at the very end so they override the rules above)
+   ========================================================= */
+
+/* ---------- 1. FIRST-LOAD GLITCH ----------
+   Font Awesome icons are unstyled for a moment on first load, so the SVGs
+   render huge or stretched until the icon CSS arrives. This gives every icon
+   a safe default size from the start. Your own rules, which are more
+   specific, still override it. */
+.svg-inline--fa {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+/* the nav pill overlapped the header subtitle at 100% zoom */
+.resident-header .resident-navigation {
+  width: min(600px, calc(100% - 32px));
+}
+
+/* User Settings: the icon column was growing to fit the spanning input,
+   which pushed the titles ("Full Name", "Email") away from their icons.
+   A fixed icon column and a stretching input keep it stable. */
+.Resident-Top-Account-Information-Container > div {
+  grid-template-columns: 15px minmax(0, 1fr);
+}
+
+.Resident-Top-Account-Information-Container > div > h2 {
+  justify-self: start;
+  text-align: left;
+}
+
+.Resident-Top-Account-Information-Container > div > input {
+  justify-self: stretch;
+  min-width: 0;
+  max-width: none;
+}
+
+/* give the fields more room on desktop (the mobile rules stay untouched) */
+@media (min-width: 761px) {
+  .Resident-UserSettings-container {
+    padding: 20px 48px 12px 56px;
+  }
+
+  .Resident-UserSettings-container > form {
+    margin-left: 30px;
+  }
+
+  .Resident-SecurityAndPrivacy-Container {
+    margin-left: 30px;
+  }
+}
+
+
+/* ---------- 2. VIEW DETAILS / CANCEL: vertically centered, still on the right ---------- */
+.recent-reports-list button:first-of-type,
+.report-history-list button:first-of-type {
+  top: calc(50% - 27px);
+}
+
+.recent-reports-list button:nth-of-type(2),
+.report-history-list button:nth-of-type(2) {
+  top: calc(50% + 5px);
+}
+
+
+/* ---------- 3. ADD PHOTO CARD: icon + label centered ---------- */
+.add-report-photo-bttn {
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  text-align: center;
+}
+
+/* same icon, with the viewBox cropped so the artwork is truly centered */
+.add-report-photo-bttn span {
+  margin: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.4 1.9 28 28'%3E%3Crect x='2' y='4' width='20' height='16' rx='2.5' fill='%231f3c88'/%3E%3Cpath d='M4 18l5-6 4 4 3-3 4 5z' fill='%23ffffff'/%3E%3Ccircle cx='8' cy='9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='21' r='6' fill='%231f3c88' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M22 18v6M19 21h6' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+
+/* ---------- 4. SAVE / DISCARD aligned with the photo row ----------
+   The hint line moves into reserved space under the photo row, so the
+   buttons' top and bottom line up exactly with the photo list and Add Photo card
+   (49 + 10 + 49 = 108px, the same as the photo list height). */
+.report-photos-section {
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.report-photos-section > p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+@media (min-width: 761px) {
+  .report-modal-footer {
+    align-self: end;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 0;                 /* same left/right edges as the map card above */
+  }
+
+  .save-report-changes-bttn,
+  .discard-report-changes-bttn {
+    height: 49px;
+  }
+}
+
+
+/* ---------- 5. DETAILS MODAL: equal, aligned fields ---------- */
+.report-form-grid {
+  align-items: stretch;
+}
+
+.report-form-left {
+  gap: 10px;
+}
+
+.report-form-left label,
+.report-form-right label {
+  gap: 5px;
+}
+
+/* identical text inset in every field */
+.report-form-left :is(input, select),
+.report-form-right textarea {
+  padding-left: 12px;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+}
+
+/* date/time looked different from the other fields because of the underline */
+.report-form-left input[type="datetime-local"] {
+  text-decoration: none;
+}
+
+/* Description now stretches to the same height as the 4 stacked fields */
+.report-form-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-form-right label {
+  flex: 1;
+}
+
+.report-form-right textarea {
+  flex: 1;
+  height: auto;
+  min-height: 130px;
+}
+
+/* title row lines up with the back button */
+.report-modal-header {
+  align-items: center;
+}
+
+
+/* ---------- 6. BACK BUTTON: round, white arrow, same blue palette ---------- */
+
+/* modal: blue circle + white arrow (the ← character is hidden) */
+.report-back-bttn {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231f3c88'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.report-back-bttn:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231b306b'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Complaint / Disaster form headers sit on the blue bar,
+   so the circle is white with a blue arrow */
+.complaint-back-bttn::before,
+.Disaster-back-bttn::before {
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffffff'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%231f3c88' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+
+/* =========================================================
+   MOBILE / NARROW-WINDOW RESPONSIVE FIXES
+   (kept at the very end so they override the rules above)
+   Fixes: header overlapping the title, create-report cards
+   cut off, "Recent Complaints/Reports" bar overflowing,
+   report cards overlapping their buttons, Report History bar.
+   ========================================================= */
+
+/* ---------- tablets and below: create cards can never overflow ---------- */
+@media (max-width: 900px) {
+  main:has(> .Create_bttn_container) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .Create_bttn_container {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+
+  .Create_bttn_container a {
+    max-width: 100%;
+  }
+
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn {
+    max-width: 100%;
+  }
+}
+
+/* ---------- phones / narrow windows ---------- */
+@media (max-width: 700px) {
+
+  /* --- header: title row sits above the pill nav, nothing overlaps --- */
+  .resident-header .header-top {
+    gap: 10px;
+    padding: 10px 60px 10px 16px;
+  }
+
+  .resident-header .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .resident-header .header-text {
+    min-width: 0;
+  }
+
+  .resident-header .resident-navigation {
+    top: 58px;
+    width: calc(100% - 24px);
+  }
+
+  .resident-header .nav-link {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* --- leave room for the taller header --- */
+  main {
+    padding-top: 130px;
+  }
+
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 130px;
+  }
+
+  /* --- home: "Recent Complaints/Reports" bar wraps instead of overflowing --- */
+  .Recent_complaint_report_header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .Recent_complaint_report_header h1 {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  .Search-container {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .recent-reports-container {
+    padding: 16px 12px 20px;
+  }
+
+  /* --- report cards (home + history): buttons move to a bottom row --- */
+  .recent-reports-list > div,
+  .recent-reports-list > article,
+  .recent-reports-list > li,
+  .report-history-list > div,
+  .report-history-list > article,
+  .report-history-list > li {
+    padding: 14px 14px 54px;
+  }
+
+  .recent-reports-list button:first-of-type,
+  .report-history-list button:first-of-type {
+    top: auto;
+    bottom: 12px;
+    right: 124px;
+  }
+
+  .recent-reports-list button:nth-of-type(2),
+  .report-history-list button:nth-of-type(2) {
+    top: auto;
+    bottom: 12px;
+    right: 14px;
+  }
+
+  /* report number / date go back into the normal flow under the text */
+  .recent-reports-list [class*="number"],
+  .recent-reports-list [class*="date"],
+  .recent-reports-list [class*="meta"],
+  .report-history-list [class*="number"],
+  .report-history-list [class*="date"],
+  .report-history-list [class*="meta"] {
+    position: static;
+    flex: 0 0 100%;
+    margin-top: 2px;
+  }
+
+  /* --- Report History: title bar, then search bar, then the list --- */
+  main:has(> .report-history-header) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .report-history-header {
+    grid-column: 1;
+    grid-row: 1;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .report-history-search {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0 16px 14px;
+    border-radius: 0;
+  }
+
+  .report-history-search input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .report-history-search svg {
+    right: 143px;
+  }
+
+  .report-history-container {
+    grid-row: 3;
+    padding: 16px 12px 20px;
+  }
+}
+
+/* ---------- very small phones ---------- */
+@media (max-width: 420px) {
+  .resident-header .resident-navigation {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  /* icons hide so the four labels always fit */
+  .resident-header .nav-link svg.svg-inline--fa {
+    display: none;
+  }
+
+  .recent-reports-list button,
+  .report-history-list button {
+    width: 90px;
+  }
+
+  .recent-reports-list button:first-of-type,
+  .report-history-list button:first-of-type {
+    right: 114px;
+  }
+}
+
+
+/* =========================================================
+   ROUND 3 FIXES (kept at the very end so they override the rules above)
+   - Filter popup no longer cut off, footer stays at the bottom
+   - Home page content centered with even spacing
+   - Larger nav bar that scales with the screen
+   - Nav collapses to icons on phones (active tab shows its label)
+   - Details modal form polish
+   ========================================================= */
+
+/* ---------- 1. FILTER POPUP: compact, and the page grows while it is open ---------- */
+.resident-filter-popup {
+  padding: 16px;
+}
+
+.resident-filter-popup h2 {
+  margin: 0 0 8px;
+}
+
+.filter-section {
+  margin-bottom: 14px;
+}
+
+.filter-label {
+  margin: 0 0 8px;
+}
+
+.filter-options {
+  gap: 8px;
+}
+
+.filter-option {
+  padding: 7px 14px;
+}
+
+/* the popup only exists while it is open: give the page room so it is never
+   cut off, and the footer strip stays below it instead of floating mid-page */
+main:has(.resident-filter-popup) {
+  padding-bottom: 360px;
+}
+
+
+/* ---------- 2. HOME PAGE: centered, evenly spaced content ---------- */
+main {
+  padding-top: 130px;
+}
+
+main:has(> .Create_bttn_container) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* create cards, search bar and list all share the same centered 1200px column */
+.Create_bttn_container,
+.Recent_complaint_report_header,
+.recent-reports-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* extra room under the cards so the "+" circles clear the bar below
+   (same distance as the gap between the nav bar and the cards above) */
+.Create_bttn_container {
+  margin-bottom: 72px;
+}
+
+
+/* ---------- 3. NAV BAR: larger, scales with the screen ---------- */
+.resident-header .resident-navigation {
+  width: clamp(520px, calc(100vw - 800px), 880px);
+  gap: 16px;
+  padding: 10px 16px;
+}
+
+.resident-header .nav-link {
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.resident-header .nav-link svg.svg-inline--fa {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- laptops / tablets: nav sits under the title row, no overlap ---------- */
+@media (max-width: 1300px) {
+  .resident-header .header-top {
+    gap: 12px;
+    padding: 12px 60px 34px 24px;
+  }
+
+  .resident-header .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .resident-header .header-text {
+    min-width: 0;
+  }
+
+  /* the subtitle would collide with the nav, so it hides on narrower screens */
+  .resident-header .subtitle {
+    display: none;
+  }
+
+  .resident-header .notification-button {
+    top: 14px;
+    right: 16px;
+  }
+
+  .resident-header .resident-navigation {
+    top: 58px;
+    width: min(760px, calc(100% - 48px));
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .resident-header .nav-link {
+    min-width: 0;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 150px;
+  }
+
+  main {
+    padding-top: 140px;
+  }
+}
+
+/* ---------- phones: icon-only nav, the active tab expands with its label ---------- */
+@media (max-width: 700px) {
+  .resident-header .header-top {
+    padding: 12px 56px 34px 16px;
+  }
+
+  .resident-header .notification-button {
+    right: 12px;
+  }
+
+  .resident-header .resident-navigation {
+    width: calc(100% - 24px);
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  /* inactive tabs: round icon buttons (the label is made invisible and clipped) */
+  .resident-header .nav-link {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0 0 0 13px;
+    gap: 0;
+    justify-content: flex-start;
+    overflow: hidden;
+    color: transparent;
+    text-overflow: clip;
+    transition: flex-basis 0.25s ease, width 0.25s ease, background 0.2s;
+  }
+
+  .resident-header .nav-link svg.svg-inline--fa {
+    display: block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: #ffffff;
+  }
+
+  /* active tab (same detection rules as the darker-blue current tab): wide pill with label */
+  :is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0 16px;
+    gap: 8px;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  main,
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 150px;
+  }
+}
+
+/* keep the popup inside narrow screens */
+@media (max-width: 480px) {
+  .resident-filter-popup {
+    width: calc(100vw - 32px);
+  }
+}
+
+
+/* ---------- 4. DETAILS MODAL FORM: even spacing, same look on every field ---------- */
+.report-form-grid {
+  padding: 18px 32px 24px;
+  column-gap: 28px;
+}
+
+.report-form-left {
+  gap: 12px;
+}
+
+.report-form-left input[type="datetime-local"] {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.report-form-left input[type="datetime-local"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+
+/* =========================================================
+   ROUND 4 FIXES (kept at the very end so they override the rules above)
+   - Filter popup can never be cut off (fixed to the screen, scrolls inside)
+   - Slower, matching hover animations on the nav bar and the create cards
+   ========================================================= */
+
+/* ---------- 1. FILTER POPUP: fixed to the viewport, dimmed backdrop like the other modals ----------
+   It no longer depends on how tall the page is, so it can't be clipped or push the footer. */
+.resident-filter-popup {
+  position: fixed;
+  top: calc(50% + 60px);          /* centered in the space below the fixed header */
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: min(385px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  z-index: 1600;                  /* above the header (100) */
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.3);
+  scrollbar-width: thin;
+  animation: filterPopupIn 0.3s ease;
+}
+
+@keyframes filterPopupIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* the page no longer needs extra room while the popup is open */
+main:has(.resident-filter-popup) {
+  padding-bottom: 90px;
+}
+
+
+/* ---------- 2. NAV BAR HOVER (default + responsive mode) ---------- */
+.resident-header .nav-link {
+  transition: background 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.resident-header .nav-link svg.svg-inline--fa {
+  transition: transform 0.35s ease;
+}
+
+.resident-header .nav-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 60, 136, 0.35);
+}
+
+.resident-header .nav-link:hover svg.svg-inline--fa {
+  transform: scale(1.15);
+}
+
+.resident-header .nav-link:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(31, 60, 136, 0.3);
+}
+
+/* responsive mode: same hover, and the icon tabs keep their smooth expand/collapse */
+@media (max-width: 700px) {
+  .resident-header .nav-link {
+    transition: flex-basis 0.35s ease, width 0.35s ease, background 0.35s ease,
+                transform 0.35s ease, box-shadow 0.35s ease;
+  }
+}
+
+
+/* ---------- 3. CREATE CARDS HOVER: slower, same timing as the nav bar ---------- */
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.community_complaint_create_bttn::after,
+.disaster_report_create_bttn::after {
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+
+.community_complaint_create_bttn:hover::after,
+.disaster_report_create_bttn:hover::after {
+  transform: scale(1.1);
+  background: var(--blue-dark, #1b306b);
+}
+
+.community_complaint_create_bttn:active,
+.disaster_report_create_bttn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(31, 60, 136, 0.3);
+}
+
+
+/* ---------- 4. respect "reduce motion" settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .resident-header .nav-link,
+  .resident-header .nav-link svg.svg-inline--fa,
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn,
+  .community_complaint_create_bttn::after,
+  .disaster_report_create_bttn::after {
+    transition: none;
+  }
+
+  .resident-filter-popup {
+    animation: none;
+  }
+}
+
+
+
+
+/* =========================================================
+   ROUND 6: RESPONSIVE NAV, ACTIVE PILL SLIDES BETWEEN TABS
+   The old pill shrinks into a circle while the new tab grows into
+   the wide pill (same behavior as the screen recording).
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  /* every tab starts as a 40px circle; "grow" is what animates */
+  .resident-header .nav-link {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 0;
+    padding: 0 0 0 13px;
+    gap: 0;
+    justify-content: safe center;   /* icon stays left while narrow, centers as it widens */
+    overflow: hidden;
+    color: transparent;
+    transition:
+      flex-grow 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      padding 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      gap 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      background-size 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.4s ease,
+      color 0.3s ease 0.2s;         /* label fades in once the pill has started widening */
+  }
+
+  /* the current page's tab: grows to take the free space */
+  :is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    flex: 1 1 40px;
+    padding: 0 16px;
+    gap: 8px;
+    color: #ffffff;
+  }
+
+  /* label disappears right away when a tab collapses, instead of lingering */
+  .resident-header .nav-link:not(:is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  )) {
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  }
+
+  .resident-header .nav-link:active {
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resident-header .nav-link {
+    transition: none;
+  }
+}
