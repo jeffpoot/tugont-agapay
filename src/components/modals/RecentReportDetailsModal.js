@@ -1,10 +1,12 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 import "@/app/style/resident.css";
+
 const complaintCategories = [
     "Infrastructure & Roads",
     "Environment & Sanitation",
@@ -35,7 +37,6 @@ function formatDateTime(value) {
     if (!value) return "";
 
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return "";
 
     const localDate = new Date(
@@ -50,9 +51,11 @@ export default function RecentReportDetailsModal({
     onClose,
     onSaved
 }) {
-    const supabase = createClient();
+    const supabase = useMemo(() => createClient(), []);
 
-    const isEditable = report.status === "pending";
+    const [assignment, setAssignment] = useState(null);
+    const [loadingAssignment, setLoadingAssignment] = useState(true);
+    const [assignmentError, setAssignmentError] = useState("");
 
     const [form, setForm] = useState({
         title: report.title || "",
@@ -62,7 +65,6 @@ export default function RecentReportDetailsModal({
         incident_datetime: formatDateTime(report.incident_datetime)
     });
 
-    // Map coordinates from the existing report
     const [selectedCoordinates, setSelectedCoordinates] = useState({
         latitude: report.latitude ?? null,
         longitude: report.longitude ?? null
@@ -71,30 +73,87 @@ export default function RecentReportDetailsModal({
     const [showMapModal, setShowMapModal] = useState(false);
     const [locationLoading, setLocationLoading] = useState(false);
 
-    // Existing uploaded photos
     const [photos, setPhotos] = useState([]);
-
-    // Newly selected photos
     const [newPhotos, setNewPhotos] = useState([]);
-
     const [loadingPhotos, setLoadingPhotos] = useState(true);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [showDiscardConfirmation, setShowDiscardConfirmation] =
         useState(false);
 
-    const categories = report.report_type === "disaster_report"
-        ? disasterCategories
-        : complaintCategories;
+    const isEditable =
+        report.status === "pending" &&
+        !loadingAssignment &&
+        !assignment &&
+        !assignmentError;
 
-    // Load existing report attachments
+    const categories =
+        report.report_type === "disaster_report"
+            ? disasterCategories
+            : complaintCategories;
+
+   const assignedName = assignment?.official_name || "";
+
+
+    useEffect(() => {
+        let cancelled = false;
+
+        async function loadAssignment() {
+            setLoadingAssignment(true);
+            setAssignmentError("");
+            setAssignment(null);
+
+            try {
+                const { data, error } = await supabase.rpc(
+                    "get_report_assigned_official",
+                    {
+                        p_report_id: report.id
+                    }
+                );
+
+                if (error) throw error;
+
+                if (!cancelled) {
+                    if (data && data.length > 0) {
+                        setAssignment({
+                            official_id: data[0].official_id,
+                            official_name: data[0].official_name
+                        });
+                    } else {
+                        setAssignment(null);
+                    }
+                }
+            } catch (error) {
+                console.error("Assignment loading error:", error);
+
+                if (!cancelled) {
+                    setAssignmentError(
+                        "Unable to check case assignment."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoadingAssignment(false);
+                }
+            }
+        }
+
+        loadAssignment();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [supabase, report.id]);
+
+
     useEffect(() => {
         let cancelled = false;
 
         async function loadPhotos() {
-            try {
-                setLoadingPhotos(true);
+            setLoadingPhotos(true);
 
+            try {
                 const { data, error: fetchError } = await supabase
                     .from("report_attachments")
                     .select("*")
@@ -104,11 +163,13 @@ export default function RecentReportDetailsModal({
                 if (fetchError) throw fetchError;
 
                 const attachments = await Promise.all(
-                    (data || []).map(async (attachment) => {
-                        const { data: signedData, error: signedError } =
-                            await supabase.storage
-                                .from("report-attachments")
-                                .createSignedUrl(attachment.file_url, 3600);
+                    (data || []).map(async attachment => {
+                        const {
+                            data: signedData,
+                            error: signedError
+                        } = await supabase.storage
+                            .from("report-attachments")
+                            .createSignedUrl(attachment.file_url, 3600);
 
                         if (signedError) {
                             console.error(
@@ -124,7 +185,7 @@ export default function RecentReportDetailsModal({
 
                         return {
                             ...attachment,
-                            signedUrl: signedData.signedUrl
+                            signedUrl: signedData?.signedUrl || null
                         };
                     })
                 );
@@ -132,14 +193,12 @@ export default function RecentReportDetailsModal({
                 if (!cancelled) {
                     setPhotos(attachments);
                 }
-
             } catch (err) {
                 console.error("Attachment loading error:", err);
 
                 if (!cancelled) {
                     setError("Unable to load report attachments.");
                 }
-
             } finally {
                 if (!cancelled) {
                     setLoadingPhotos(false);
@@ -152,28 +211,28 @@ export default function RecentReportDetailsModal({
         return () => {
             cancelled = true;
         };
-    }, [report.id]);
+    }, [supabase, report.id]);
 
-    // Clean up image previews when the modal unmounts
     useEffect(() => {
         return () => {
-            newPhotos.forEach((photo) => {
+            newPhotos.forEach(photo => {
                 URL.revokeObjectURL(photo.preview);
             });
         };
-    }, []);
+    }, [newPhotos]);
 
-    function handleChange(e) {
-        const { name, value } = e.target;
+    function handleChange(event) {
+        const { name, value } = event.target;
 
-        setForm((previous) => ({
+        setForm(previous => ({
             ...previous,
             [name]: value
         }));
     }
 
-    // Save selected map coordinates and identify the address
     async function handleMapSave(coordinates) {
+        if (!isEditable) return;
+
         setSelectedCoordinates({
             latitude: coordinates.latitude,
             longitude: coordinates.longitude
@@ -195,26 +254,27 @@ export default function RecentReportDetailsModal({
                 );
             }
 
-            setForm((previous) => ({
+            setForm(previous => ({
                 ...previous,
                 location: data.location
             }));
-
         } catch (err) {
             console.error("Location lookup error:", err);
 
             setError(
                 "The map pin was saved, but its address could not be identified. You can enter the location manually."
             );
-
         } finally {
             setLocationLoading(false);
         }
     }
 
-    // Add new photos
-    function handleAddPhotos(e) {
-        const selectedFiles = Array.from(e.target.files || []);
+    function handleAddPhotos(event) {
+        if (!isEditable) return;
+
+        const selectedFiles = Array.from(
+            event.target.files || []
+        );
 
         setError("");
 
@@ -231,43 +291,43 @@ export default function RecentReportDetailsModal({
 
         for (const file of selectedFiles.slice(0, remainingSlots)) {
             if (!allowedImageTypes.includes(file.type)) {
-                setError("Only JPG, PNG, and WebP images are allowed.");
+                setError(
+                    "Only JPG, PNG, and WebP images are allowed."
+                );
                 continue;
             }
 
             if (file.size > MAX_FILE_SIZE) {
-                setError(`${file.name} exceeds the 5 MB file size limit.`);
+                setError(
+                    `${file.name} exceeds the 5 MB file size limit.`
+                );
                 continue;
             }
 
             validFiles.push(file);
         }
 
-        const addedPhotos = validFiles.map((file) => ({
+        const addedPhotos = validFiles.map(file => ({
             file,
             preview: URL.createObjectURL(file)
         }));
 
-        setNewPhotos((previous) => [...previous, ...addedPhotos]);
+        setNewPhotos(previous => [
+            ...previous,
+            ...addedPhotos
+        ]);
 
-        e.target.value = "";
+        event.target.value = "";
     }
 
-    // Remove newly selected photo
     function handleRemoveNewPhoto(index) {
-        setNewPhotos((previous) => {
-            const updated = [...previous];
-
-            URL.revokeObjectURL(updated[index].preview);
-            updated.splice(index, 1);
-
-            return updated;
-        });
+        setNewPhotos(previous =>
+            previous.filter((_, i) => i !== index)
+        );
     }
 
-    // Remove an existing uploaded photo
     async function handleRemoveExistingPhoto(photo) {
-        if (loading) return;
+        if (!isEditable || loading) return;
 
         const confirmed = window.confirm(
             "Are you sure you want to remove this photo?"
@@ -275,40 +335,33 @@ export default function RecentReportDetailsModal({
 
         if (!confirmed) return;
 
-        try {
-            setLoading(true);
-            setError("");
+        setLoading(true);
+        setError("");
 
-            // Step 1: Remove file from Supabase Storage
+        try {
             const { error: storageError } = await supabase.storage
                 .from("report-attachments")
                 .remove([photo.file_url]);
 
             if (storageError) throw storageError;
 
-            // Step 2: Remove attachment record from database
             const { error: deleteError } = await supabase
                 .from("report_attachments")
                 .delete()
                 .eq("id", photo.id)
                 .eq("report_id", report.id);
 
-            if (deleteError) {
-                throw deleteError;
-            }
+            if (deleteError) throw deleteError;
 
-            // Step 3: Update displayed photos
-            setPhotos((previous) =>
-                previous.filter((item) => item.id !== photo.id)
+            setPhotos(previous =>
+                previous.filter(item => item.id !== photo.id)
             );
-
         } catch (err) {
             console.error("Photo removal error:", err);
 
             setError(
                 err.message || "Unable to remove this photo."
             );
-
         } finally {
             setLoading(false);
         }
@@ -331,12 +384,16 @@ export default function RecentReportDetailsModal({
             selectedCoordinates.latitude === null ||
             selectedCoordinates.longitude === null
         ) {
-            setError("Please select the incident location on the map.");
+            setError(
+                "Please select the incident location on the map."
+            );
             return;
         }
 
         if (form.description.trim().length < 10) {
-            setError("Description must contain at least 10 characters.");
+            setError(
+                "Description must contain at least 10 characters."
+            );
             return;
         }
 
@@ -344,27 +401,53 @@ export default function RecentReportDetailsModal({
             ? new Date(form.incident_datetime)
             : null;
 
-        if (incidentDate && Number.isNaN(incidentDate.getTime())) {
-            setError("Please enter a valid incident date and time.");
+        if (
+            incidentDate &&
+            Number.isNaN(incidentDate.getTime())
+        ) {
+            setError(
+                "Please enter a valid incident date and time."
+            );
             return;
         }
 
-        let uploadedPaths = [];
+        const uploadedPaths = [];
+
+        setLoading(true);
+        setError("");
 
         try {
-            setLoading(true);
-            setError("");
-
-            // Step 1: Get authenticated user
             const {
                 data: { user },
                 error: authError
             } = await supabase.auth.getUser();
 
             if (authError) throw authError;
-            if (!user) throw new Error("Please log in again.");
 
-            // Step 2: Update report information and map coordinates
+            if (!user) {
+                throw new Error("Please log in again.");
+            }
+
+            const {
+                data: activeAssignment,
+                error: assignmentCheckError
+            } = await supabase
+                .from("report_assignments")
+                .select("id")
+                .eq("report_id", report.id)
+                .is("unassigned_at", null)
+                .limit(1);
+
+            if (assignmentCheckError) {
+                throw assignmentCheckError;
+            }
+
+            if (activeAssignment?.length) {
+                throw new Error(
+                    "This case has already been assigned and can no longer be edited."
+                );
+            }
+
             const { data, error: updateError } = await supabase
                 .from("reports")
                 .update({
@@ -381,12 +464,16 @@ export default function RecentReportDetailsModal({
                 .eq("id", report.id)
                 .eq("resident_id", user.id)
                 .eq("status", "pending")
-                .select()
-                .single();
+                .select();
 
             if (updateError) throw updateError;
 
-            // Step 3: Upload newly selected photos
+            if (!data?.length) {
+                throw new Error(
+                    "The report could not be updated."
+                );
+            }
+
             if (newPhotos.length > 0) {
                 const attachmentRecords = [];
 
@@ -401,13 +488,15 @@ export default function RecentReportDetailsModal({
                     const filePath =
                         `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
 
-                    const { data: uploadData, error: uploadError } =
-                        await supabase.storage
-                            .from("report-attachments")
-                            .upload(filePath, file, {
-                                contentType: file.type,
-                                upsert: false
-                            });
+                    const {
+                        data: uploadData,
+                        error: uploadError
+                    } = await supabase.storage
+                        .from("report-attachments")
+                        .upload(filePath, file, {
+                            contentType: file.type,
+                            upsert: false
+                        });
 
                     if (uploadError) {
                         throw new Error(
@@ -426,33 +515,30 @@ export default function RecentReportDetailsModal({
                     });
                 }
 
-                // Step 4: Save attachment information
                 const { error: attachmentError } = await supabase
                     .from("report_attachments")
                     .insert(attachmentRecords);
 
-                if (attachmentError) throw attachmentError;
+                if (attachmentError) {
+                    throw attachmentError;
+                }
             }
 
-            // Step 5: Clean up previews and close modal
-            newPhotos.forEach((photo) => {
-                URL.revokeObjectURL(photo.preview);
-            });
-
-            onSaved?.(data);
-            onClose();
-
+            onSaved?.(data[0]);
+            onClose?.();
         } catch (err) {
             console.error("Report update error:", err);
 
-            // Remove newly uploaded files if saving their records failed
             if (uploadedPaths.length > 0) {
                 const { error: cleanupError } = await supabase.storage
                     .from("report-attachments")
                     .remove(uploadedPaths);
 
                 if (cleanupError) {
-                    console.error("Attachment cleanup error:", cleanupError);
+                    console.error(
+                        "Attachment cleanup error:",
+                        cleanupError
+                    );
                 }
             }
 
@@ -460,7 +546,6 @@ export default function RecentReportDetailsModal({
                 err.message ||
                 "Unable to save changes. Please try again."
             );
-
         } finally {
             setLoading(false);
         }
@@ -468,7 +553,7 @@ export default function RecentReportDetailsModal({
 
     function handleDiscard() {
         setShowDiscardConfirmation(false);
-        onClose();
+        onClose?.();
     }
 
     return (
@@ -479,13 +564,16 @@ export default function RecentReportDetailsModal({
                     <button
                         type="button"
                         className="report-back-bttn"
-                        onClick={() => setShowDiscardConfirmation(true)}
+                        onClick={() =>
+                            setShowDiscardConfirmation(true)
+                        }
                     >
                         ←
                     </button>
 
                     <div>
                         <h2>Complaint Details</h2>
+
                         <p>
                             {isEditable
                                 ? "View and edit information about this complaint"
@@ -494,7 +582,7 @@ export default function RecentReportDetailsModal({
                     </div>
                 </div>
 
-                {!isEditable && (
+                {!loadingAssignment && !isEditable && (
                     <div className="report-readonly-notice">
                         This report can no longer be edited.
                     </div>
@@ -504,9 +592,32 @@ export default function RecentReportDetailsModal({
 
                     <section className="report-edit-section">
 
-                        <div className="report-assignment-notice">
-                            <span>◷</span>
-                            Case is currently unassigned
+                        <div
+                            className={`report-assignment-notice ${
+                                report.status === "rejected"
+                                    ? "rejected"
+                                    : assignment
+                                        ? "assigned"
+                                        : ""
+                            }`}
+                        >
+                            <span>
+                                {report.status === "rejected"
+                                    ? "ⓘ"
+                                    : assignment
+                                        ? "✓"
+                                        : "◷"}
+                            </span>
+
+                            {report.status === "rejected"
+                                ? "This report can no longer be edited. Please review the rejection reason for more information."
+                                : loadingAssignment
+                                    ? "Checking case assignment..."
+                                    : assignmentError
+                                        ? assignmentError
+                                        : assignment
+                                            ? `Assigned Barangay Official: ${assignedName || "Name unavailable"}`
+                                            : "Case is currently unassigned"}
                         </div>
 
                         <div className="report-form-grid">
@@ -515,6 +626,7 @@ export default function RecentReportDetailsModal({
 
                                 <label>
                                     Title
+
                                     <input
                                         name="title"
                                         value={form.title}
@@ -526,6 +638,7 @@ export default function RecentReportDetailsModal({
 
                                 <label>
                                     Category
+
                                     <select
                                         name="category"
                                         value={form.category}
@@ -543,7 +656,7 @@ export default function RecentReportDetailsModal({
                                                 </option>
                                             )}
 
-                                        {categories.map((category) => (
+                                        {categories.map(category => (
                                             <option
                                                 key={category}
                                                 value={category}
@@ -556,6 +669,7 @@ export default function RecentReportDetailsModal({
 
                                 <label>
                                     Time & Date
+
                                     <input
                                         type="datetime-local"
                                         name="incident_datetime"
@@ -567,6 +681,7 @@ export default function RecentReportDetailsModal({
 
                                 <label>
                                     Location
+
                                     <input
                                         name="location"
                                         value={form.location}
@@ -581,6 +696,7 @@ export default function RecentReportDetailsModal({
                             <div className="report-form-right">
                                 <label>
                                     Description
+
                                     <textarea
                                         name="description"
                                         value={form.description}
@@ -592,10 +708,8 @@ export default function RecentReportDetailsModal({
                             </div>
 
                         </div>
-
                     </section>
 
-                    {/* Map Location Preview */}
                     <section className="report-location-section">
                         <h3>📍 Location</h3>
 
@@ -626,46 +740,49 @@ export default function RecentReportDetailsModal({
                                 <p className="Complaint-map-selected">
                                     <span>Location pinned</span>
                                     <span>
-                                        {selectedCoordinates.latitude.toFixed(6)},
-                                        {selectedCoordinates.longitude.toFixed(6)}
+                                        {Number(selectedCoordinates.latitude).toFixed(6)},
+                                        {Number(selectedCoordinates.longitude).toFixed(6)}
                                     </span>
                                 </p>
                             )}
                     </section>
-
                 </div>
 
-                {/* Attached Photos */}
                 <section className="report-photos-section">
                     <h3>▣ Attached Photos</h3>
 
                     <div className="report-photos-list">
 
-                        {photos.map((photo) => (
-                        <div
-                            className="report-photo-item"
-                            key={photo.id}
-                        >
-                            {photo.signedUrl ? (
-                                <img
-                                    src={photo.signedUrl}
-                                    alt={photo.file_name || "Report attachment"}
-                                />
-                            ) : (
-                                <p>Unable to load image</p>
-                            )}
+                        {photos.map(photo => (
+                            <div
+                                className="report-photo-item"
+                                key={photo.id}
+                            >
+                                {photo.signedUrl ? (
+                                    <img
+                                        src={photo.signedUrl}
+                                        alt={
+                                            photo.file_name ||
+                                            "Report attachment"
+                                        }
+                                    />
+                                ) : (
+                                    <p>Unable to load image</p>
+                                )}
 
-                            {isEditable && (
-                                <button
-                                    type="button"
-                                    onClick={() => handleRemoveExistingPhoto(photo)}
-                                    disabled={loading}
-                                >
-                                    ×
-                                </button>
-                            )}
-                        </div>
-                    ))}
+                                {isEditable && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleRemoveExistingPhoto(photo)
+                                        }
+                                        disabled={loading}
+                                    >
+                                        ×
+                                    </button>
+                                )}
+                            </div>
+                        ))}
 
                         {newPhotos.map((photo, index) => (
                             <div
@@ -680,7 +797,9 @@ export default function RecentReportDetailsModal({
                                 {isEditable && (
                                     <button
                                         type="button"
-                                        onClick={() => handleRemoveNewPhoto(index)}
+                                        onClick={() =>
+                                            handleRemoveNewPhoto(index)
+                                        }
                                         disabled={loading}
                                     >
                                         ×
@@ -702,7 +821,6 @@ export default function RecentReportDetailsModal({
                                     No attached photos.
                                 </p>
                             )}
-
                     </div>
 
                     {isEditable && (
@@ -744,12 +862,15 @@ export default function RecentReportDetailsModal({
 
                 {isEditable && (
                     <div className="report-modal-footer">
-
                         <button
                             type="button"
                             className="save-report-changes-bttn"
                             onClick={handleSave}
-                            disabled={loading || loadingPhotos || locationLoading}
+                            disabled={
+                                loading ||
+                                loadingPhotos ||
+                                locationLoading
+                            }
                         >
                             {loading ? "Saving..." : "Save Changes"}
                         </button>
@@ -757,12 +878,13 @@ export default function RecentReportDetailsModal({
                         <button
                             type="button"
                             className="discard-report-changes-bttn"
-                            onClick={() => setShowDiscardConfirmation(true)}
+                            onClick={() =>
+                                setShowDiscardConfirmation(true)
+                            }
                             disabled={loading}
                         >
                             Discard Changes
                         </button>
-
                     </div>
                 )}
 
@@ -790,7 +912,9 @@ export default function RecentReportDetailsModal({
                             <div>
                                 <button
                                     type="button"
-                                    onClick={() => setShowDiscardConfirmation(false)}
+                                    onClick={() =>
+                                        setShowDiscardConfirmation(false)
+                                    }
                                 >
                                     Keep Editing
                                 </button>
@@ -806,7 +930,6 @@ export default function RecentReportDetailsModal({
                     </div>
                 )}
 
-                {/* Map Modal */}
                 <MapModal
                     isOpen={showMapModal}
                     onClose={() => setShowMapModal(false)}
