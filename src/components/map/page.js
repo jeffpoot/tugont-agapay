@@ -1,4 +1,3 @@
-
 "use client";
 import "@/app/style/resident.css";
 import { useEffect, useState } from "react";
@@ -9,7 +8,8 @@ export default function MapModal({
     onClose,
     latitude,
     longitude,
-    onSave
+    onSave,
+    readOnly = false
 }) {
     const [selectedLocation, setSelectedLocation] = useState({
         latitude: latitude ?? null,
@@ -28,6 +28,8 @@ export default function MapModal({
     if (!isOpen) return null;
 
     async function handleSave() {
+        if (readOnly) return;
+
         if (
             selectedLocation.latitude === null ||
             selectedLocation.longitude === null
@@ -35,7 +37,7 @@ export default function MapModal({
             return;
         }
 
-        onSave({
+        onSave?.({
             ...selectedLocation,
             location: ""
         });
@@ -44,15 +46,27 @@ export default function MapModal({
     }
 
     return (
-        <div className="MapModal-overlay" onClick={onClose}>
+        <div
+            className="MapModal-overlay"
+            onClick={onClose}
+        >
             <div
                 className="MapModal-container"
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="MapModal-header">
                     <div>
-                        <h2>Select Incident Location</h2>
-                        <p>Click on the map to place your incident pin.</p>
+                        <h2>
+                            {readOnly
+                                ? "Report Location"
+                                : "Select Incident Location"}
+                        </h2>
+
+                        <p>
+                            {readOnly
+                                ? "Viewing the recorded location of this report."
+                                : "Click on the map to place your incident pin."}
+                        </p>
                     </div>
 
                     <button
@@ -68,7 +82,9 @@ export default function MapModal({
                     <MapPickerWrapper
                         latitude={selectedLocation.latitude}
                         longitude={selectedLocation.longitude}
-                        onLocationSelect={setSelectedLocation}
+                        onLocationSelect={
+                            readOnly ? undefined : setSelectedLocation
+                        }
                     />
                 </div>
 
@@ -82,23 +98,34 @@ export default function MapModal({
                 </div>
 
                 <div className="MapModal-actions">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                    >
-                        Cancel
-                    </button>
+                    {readOnly ? (
+                        <button
+                            type="button"
+                            onClick={onClose}
+                        >
+                            Close
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                            >
+                                Cancel
+                            </button>
 
-                    <button
-                        type="button"
-                        onClick={handleSave}
-                        disabled={
-                            selectedLocation.latitude === null ||
-                            selectedLocation.longitude === null
-                        }
-                    >
-                        Save Location
-                    </button>
+                            <button
+                                type="button"
+                                onClick={handleSave}
+                                disabled={
+                                    selectedLocation.latitude === null ||
+                                    selectedLocation.longitude === null
+                                }
+                            >
+                                Save Location
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

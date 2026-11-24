@@ -8,6 +8,9 @@ import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
+import ResidentFilter from "@/components/modals/ResidentFilter/page";
+
+
 export default function ResidentPage() {
     const supabase = createClient();
 
@@ -55,6 +58,12 @@ export default function ResidentPage() {
         fetchReports();
     }, []);
 
+    const [appliedFilters, setAppliedFilters] = useState({
+    sort: "Newest",
+    type: [],
+    status: [],
+    });
+
     // Handle navigation to blur active elements
     function handleNavigation() {
     document.activeElement?.blur();
@@ -99,17 +108,50 @@ export default function ResidentPage() {
         }
     }
 
-    // Search filtering
-    const filteredReports = reports.filter((report) => {
+    
+    const filteredReports = reports
+    .filter((report) => {
         const term = search.toLowerCase();
 
-        return (
+        const matchesSearch =
             report.title?.toLowerCase().includes(term) ||
             report.category?.toLowerCase().includes(term) ||
             report.location?.toLowerCase().includes(term) ||
-            String(report.report_number).includes(term)
-        );
+            String(report.report_number).includes(term);
+
+        const selectedType = appliedFilters.type[0];
+        const selectedStatus = appliedFilters.status[0];
+
+        const typeMap = {
+            Complaint: "community_complaint",
+            Disaster: "disaster_report",
+        };
+
+        const matchesType =
+            !selectedType ||
+            report.report_type === typeMap[selectedType];
+
+        const matchesStatus =
+            !selectedStatus ||
+            report.status?.toLowerCase() ===
+                selectedStatus.toLowerCase().replace(" ", "_");
+
+        return matchesSearch && matchesType && matchesStatus;
+    })
+    .sort((a, b) => {
+        switch (appliedFilters.sort) {
+            case "Oldest":
+                return new Date(a.created_at) - new Date(b.created_at);
+
+            case "A-Z":
+                return (a.title || "").localeCompare(b.title || "");
+
+            case "Newest":
+            default:
+                return new Date(b.created_at) - new Date(a.created_at);
+        }
     });
+
 
     return (
         <main>
@@ -162,12 +204,7 @@ export default function ResidentPage() {
                     <FontAwesomeIcon icon={faSearch} />
                 </div>
 
-                <button
-                    type="button"
-                    className="recent-filter-bttn"
-                >
-                    Filters
-                </button>
+               <ResidentFilter onApplyFilters={setAppliedFilters} />
 
             </div>
 

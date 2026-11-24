@@ -1,4 +1,3 @@
-
 "use client";
 import { useEffect } from "react";
 import {
@@ -20,9 +19,11 @@ const markerIcon = new L.Icon({
     iconAnchor: [12, 41],
 });
 
-function MapClickHandler({ onLocationSelect }) {
+function MapClickHandler({ onLocationSelect, readOnly }) {
     useMapEvents({
         click(event) {
+            if (readOnly || typeof onLocationSelect !== "function") return;
+
             onLocationSelect({
                 latitude: event.latlng.lat,
                 longitude: event.latlng.lng,
@@ -32,6 +33,7 @@ function MapClickHandler({ onLocationSelect }) {
 
     return null;
 }
+
 function MapUpdater({ latitude, longitude }) {
     const map = useMap();
 
@@ -52,6 +54,7 @@ export default function MapPicker({
     latitude,
     longitude,
     onLocationSelect,
+    readOnly = false,
 }) {
     const defaultPosition = [14.22995, 120.97434];
 
@@ -74,7 +77,15 @@ export default function MapPicker({
                 maxNativeZoom={19}
             />
 
-            <MapClickHandler onLocationSelect={onLocationSelect} />
+            <MapClickHandler
+                onLocationSelect={onLocationSelect}
+                readOnly={readOnly}
+            />
+
+            <MapUpdater
+                latitude={latitude}
+                longitude={longitude}
+            />
 
             {latitude != null && longitude != null && (
                 <Marker
