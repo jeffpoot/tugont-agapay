@@ -972,3 +972,379 @@ main {
         padding: 24px;
     }
 }
+
+/* =========================================
+   ANIMATIONS
+   Smooth entrance effects, hover interactions,
+   and accessibility support.
+========================================= */
+
+/* Main page entrance */
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInLeftFade {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes softPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    70% {
+        transform: scale(1.015);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+main {
+    animation: pageFadeIn 0.7s ease both;
+}
+
+/* Navigation */
+.landing-navbar {
+    animation: slideInLeftFade 0.65s ease-out both;
+}
+
+.landing-navbar-logo .logo {
+    transition: transform 0.3s ease;
+}
+
+.landing-navbar-logo .logo:hover {
+    transform: rotate(-5deg) scale(1.06);
+}
+
+/* Welcome / hero content */
+.landing-welcome-container > div:first-child {
+    animation: slideUpFade 0.65s ease-out 0.1s both;
+}
+
+.landing-welcome-container > h1 {
+    animation: slideUpFade 0.7s ease-out 0.22s both;
+}
+
+.landing-welcome-container > p {
+    animation: slideUpFade 0.7s ease-out 0.34s both;
+}
+
+.landing-register-link {
+    animation: slideUpFade 0.65s ease-out 0.46s both;
+}
+
+.landing-login-link {
+    animation: slideUpFade 0.65s ease-out 0.56s both;
+}
+
+/* Buttons */
+.landing-create-account-bttn,
+.landing-login-bttn {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+.landing-create-account-bttn:hover,
+.landing-login-bttn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(35, 66, 142, 0.22);
+}
+
+.landing-create-account-bttn:active,
+.landing-login-bttn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* Recent reports */
+.landing-reports-example-container {
+    animation: slideUpFade 0.75s ease-out 0.15s both;
+}
+
+.landing-reports-example-container > div:nth-child(2) {
+    animation: slideUpFade 0.55s ease-out 0.18s both;
+}
+
+.landing-reports-example-container > div:nth-child(3) {
+    animation: slideUpFade 0.55s ease-out 0.3s both;
+}
+
+.landing-reports-example-container > div:nth-child(4) {
+    animation: slideUpFade 0.55s ease-out 0.42s both;
+}
+
+/* Section headings */
+.landing-guide-container > h2,
+.landing-category-guide-container > h2 {
+    animation: slideUpFade 0.65s ease-out both;
+}
+
+.landing-guide-container > p,
+.landing-category-guide-container > p {
+    animation: slideUpFade 0.65s ease-out 0.12s both;
+}
+
+/* How It Works cards */
+.landing-1st-guide-steps,
+.landing-2nd-guide-steps,
+.landing-3rd-guide-steps,
+.landing-4th-guide-steps,
+.landing-5th-guide-steps,
+.landing-6th-guide-steps {
+    animation: softPop 0.6s ease-out both;
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.landing-1st-guide-steps { animation-delay: 0.08s; }
+.landing-2nd-guide-steps { animation-delay: 0.16s; }
+.landing-3rd-guide-steps { animation-delay: 0.24s; }
+.landing-4th-guide-steps { animation-delay: 0.32s; }
+.landing-5th-guide-steps { animation-delay: 0.40s; }
+.landing-6th-guide-steps { animation-delay: 0.48s; }
+
+.landing-1st-guide-steps:hover,
+.landing-2nd-guide-steps:hover,
+.landing-3rd-guide-steps:hover,
+.landing-4th-guide-steps:hover,
+.landing-5th-guide-steps:hover,
+.landing-6th-guide-steps:hover {
+    transform: translateY(-7px);
+    border-color: #c6d4f5;
+    box-shadow: 0 12px 25px rgba(35, 66, 142, 0.16);
+}
+
+/* Number circles */
+.landing-1st-guide-steps h3::before,
+.landing-2nd-guide-steps h3::before,
+.landing-3rd-guide-steps h3::before,
+.landing-4th-guide-steps h3::before,
+.landing-5th-guide-steps h3::before,
+.landing-6th-guide-steps h3::before {
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.landing-1st-guide-steps:hover h3::before,
+.landing-2nd-guide-steps:hover h3::before,
+.landing-3rd-guide-steps:hover h3::before,
+.landing-4th-guide-steps:hover h3::before,
+.landing-5th-guide-steps:hover h3::before,
+.landing-6th-guide-steps:hover h3::before {
+    transform: rotate(8deg) scale(1.1);
+    background-color: #3158b5;
+}
+
+/* Report rows */
+.landing-reports-example-container > div:nth-child(2),
+.landing-reports-example-container > div:nth-child(3),
+.landing-reports-example-container > div:nth-child(4) {
+    transition: background-color 0.25s ease, padding-left 0.25s ease;
+}
+
+.landing-reports-example-container > div:nth-child(2):hover,
+.landing-reports-example-container > div:nth-child(3):hover,
+.landing-reports-example-container > div:nth-child(4):hover {
+    background-color: #f7f9ff;
+    padding-left: 38px;
+}
+
+/* Report category cards */
+.landing-community-complaints,
+.landing-disaster-reports {
+    animation: slideUpFade 0.7s ease-out both;
+    transition:
+        transform 0.28s ease,
+        box-shadow 0.28s ease;
+}
+
+.landing-community-complaints {
+    animation-delay: 0.12s;
+}
+
+.landing-disaster-reports {
+    animation-delay: 0.24s;
+}
+
+.landing-community-complaints:hover,
+.landing-disaster-reports:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(35, 66, 142, 0.16);
+}
+
+/* Footer */
+.landing-footer {
+    animation: pageFadeIn 0.8s ease-out both;
+}
+
+/* Avoid motion for visitors who prefer reduced animations */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================
+   STRONGER BOX SHADOW FOR LIFTING ELEMENTS
+========================================= */
+
+.landing-create-account-bttn:hover,
+.landing-login-bttn:hover {
+    box-shadow: 0 12px 26px rgba(35, 66, 142, 0.30);
+}
+
+.landing-1st-guide-steps:hover,
+.landing-2nd-guide-steps:hover,
+.landing-3rd-guide-steps:hover,
+.landing-4th-guide-steps:hover,
+.landing-5th-guide-steps:hover,
+.landing-6th-guide-steps:hover {
+    box-shadow:
+        0 14px 28px rgba(35, 66, 142, 0.20),
+        0 5px 10px rgba(35, 66, 142, 0.10);
+}
+
+.landing-community-complaints:hover,
+.landing-disaster-reports:hover {
+    box-shadow:
+        0 14px 30px rgba(35, 66, 142, 0.20),
+        0 5px 12px rgba(35, 66, 142, 0.10);
+}
+
+/* =========================================
+   ALWAYS-VISIBLE BOX SHADOWS
+   Shadows remain visible even without hover.
+========================================= */
+
+/* Buttons */
+.landing-create-account-bttn,
+.landing-login-bttn {
+    box-shadow: 0 5px 12px rgba(35, 66, 142, 0.18);
+}
+
+/* How It Works cards */
+.landing-1st-guide-steps,
+.landing-2nd-guide-steps,
+.landing-3rd-guide-steps,
+.landing-4th-guide-steps,
+.landing-5th-guide-steps,
+.landing-6th-guide-steps {
+    box-shadow: 0 5px 12px rgba(35, 66, 142, 0.16);
+}
+
+/* Recent report rows */
+.landing-reports-example-container > div:nth-child(2),
+.landing-reports-example-container > div:nth-child(3),
+.landing-reports-example-container > div:nth-child(4) {
+    box-shadow: 0 3px 9px rgba(35, 66, 142, 0.10);
+}
+
+/* Report category cards */
+.landing-community-complaints,
+.landing-disaster-reports {
+    box-shadow: 0 5px 14px rgba(35, 66, 142, 0.16);
+}
+
+
+
+/* =========================================
+   FASTER TYPING ANIMATION
+========================================= */
+
+.landing-welcome-container > p.landing-typing-description {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    max-width: 100%;
+}
+
+.landing-typing-description .typing-line {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    clip-path: inset(0 100% 0 0);
+    white-space: nowrap;
+    animation: typingReveal 0.7s steps(55, end) forwards;
+}
+
+.landing-typing-description .typing-line {
+    animation: typingReveal 1s steps(55, end) forwards;
+}
+
+.landing-typing-description .typing-line-1 {
+    animation-delay: 0.1s;
+}
+
+.landing-typing-description .typing-line-2 {
+    animation-delay: 1.15s;
+}
+
+.landing-typing-description .typing-line-3 {
+    animation-delay: 2.2s;
+}
+
+@keyframes typingReveal {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+/* Blinking cursor */
+.landing-typing-description .typing-line-3::after {
+    content: "|";
+    display: inline-block;
+    margin-left: 4px;
+    color: #23428e;
+    font-weight: bold;
+    animation: cursorBlink 0.5s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+    to {
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 600px) {
+    .landing-typing-description .typing-line {
+        white-space: normal;
+    }
+}

@@ -277,6 +277,8 @@ export default function RegisterPage() {
           />
         </div>
 
+        
+
         <div className="photo-panel">
           {photoPreview ? (
             <img
