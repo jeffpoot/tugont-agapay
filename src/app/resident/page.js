@@ -9,6 +9,7 @@ import Link from "next/link";
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
 import ResidentFilter from "@/components/modals/ResidentFilter/page";
+import CancelReportModal from "@/components/modals/Resident/cancelReport/page";
 
 import Image from "next/image";
 export default function ResidentPage() {
@@ -21,6 +22,9 @@ export default function ResidentPage() {
     const [selectedReport, setSelectedReport] = useState(null);
     const [cancelReport, setCancelReport] = useState(null);
     const [cancelLoading, setCancelLoading] = useState(false);
+    const [discardLoading, setDiscardLoading] = useState(false);
+
+    
     // Fetch resident reports
     useEffect(() => {
         async function fetchReports() {
@@ -68,9 +72,9 @@ export default function ResidentPage() {
     function handleNavigation() {
     document.activeElement?.blur();
     }
-    // Handle report cancellation
+        // Handle report cancellation
     async function handleCancelReport() {
-        if (!cancelReport) return;
+        if (!cancelReport || cancelLoading) return;
 
         try {
             setCancelLoading(true);
@@ -83,28 +87,84 @@ export default function ResidentPage() {
             if (authError) throw authError;
             if (!user) throw new Error("Please log in again.");
 
-            const { error } = await supabase
+            const { data, error } = await supabase
                 .from("reports")
                 .update({
                     archived_at: new Date().toISOString()
                 })
                 .eq("id", cancelReport.id)
                 .eq("resident_id", user.id)
-                .eq("status", "pending");
+                .eq("status", "pending")
+                .is("archived_at", null)
+                .select("id");
 
             if (error) throw error;
 
-            setReports((previous) =>
-                previous.filter((report) => report.id !== cancelReport.id)
+            if (!data || data.length === 0) {
+                throw new Error(
+                    "This report can no longer be cancelled. Please refresh your reports."
+                );
+            }
+
+            setReports(previous =>
+                previous.filter(report => report.id !== cancelReport.id)
             );
 
             setCancelReport(null);
 
         } catch (err) {
             console.error("Report archiving error:", err);
-            alert(err.message || "Unable to remove report.");
+            alert(err.message || "Unable to cancel report.");
         } finally {
             setCancelLoading(false);
+        }
+    }
+
+        // Handle report discard
+    async function handleDiscardReport(report) {
+        if (!report || report.status !== "pending") return;
+
+        try {
+            setDiscardLoading(true);
+
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError) throw authError;
+            if (!user) throw new Error("Please log in again.");
+
+            const { data, error } = await supabase
+                .from("reports")
+                .update({
+                    archived_at: new Date().toISOString()
+                })
+                .eq("id", report.id)
+                .eq("resident_id", user.id)
+                .eq("status", "pending")
+                .is("archived_at", null)
+                .select("id");
+
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                throw new Error(
+                    "This report can no longer be discarded. Please refresh your reports."
+                );
+            }
+
+            setReports(previous =>
+                previous.filter(item => item.id !== report.id)
+            );
+
+            setSelectedReport(null);
+
+        } catch (err) {
+            console.error("Report discard error:", err);
+            alert(err.message || "Unable to discard report.");
+        } finally {
+            setDiscardLoading(false);
         }
     }
 
@@ -253,15 +313,17 @@ export default function ResidentPage() {
         
         {/* Edit Report Modal */}
         {selectedReport && (
-              <RecentReportDetailsModal
-                  report={selectedReport}
-                  onClose={() => setSelectedReport(null)}
-                  onSaved={(updatedReport) => {
-                      setReports((previous) =>
-                          previous.map((report) =>
-                              report.id === updatedReport.id
-                                  ? updatedReport
-                                  : report
+                <RecentReportDetailsModal
+                    report={selectedReport}
+                    onClose={() => setSelectedReport(null)}
+                    onDiscard={handleDiscardReport}
+                    discardLoading={discardLoading}
+                    onSaved={(updatedReport) => {
+                        setReports((previous) =>
+                            previous.map((report) =>
+                                report.id === updatedReport.id
+                                    ? updatedReport
+                                    : report
                           )
                       );
                   }}
@@ -269,39 +331,12 @@ export default function ResidentPage() {
           )}
 
 
-          {/* Cancel Report Modal */}
-          {cancelReport && (
-                <div className="report-confirm-overlay">
-                    <div className="report-confirm-modal">
-
-                        <h3>Remove Report?</h3>
-
-                        <p>
-                            Are you sure you want to remove this report from your
-                            report history? This will only hide it from your account.
-                        </p>
-
-                        <div>
-                            <button
-                                type="button"
-                                onClick={() => setCancelReport(null)}
-                                disabled={cancelLoading}
-                            >
-                                Keep Report
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={handleCancelReport}
-                                disabled={cancelLoading}
-                            >
-                                {cancelLoading ? "Removing..." : "Remove Report"}
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-            )}
+        <CancelReportModal
+            isOpen={!!cancelReport}
+            loading={cancelLoading}
+            onKeep={() => setCancelReport(null)}
+            onConfirm={handleCancelReport}
+        />
         </main>
     );
 }

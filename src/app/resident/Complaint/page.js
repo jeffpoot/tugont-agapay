@@ -1,9 +1,11 @@
 "use client";
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
+import { useRouter } from "next/navigation";
+import DiscardCreationModal from "@/components/modals/Resident/discardCreation/page";
+import ReportSubmittedModal from "@/components/modals/Resident/submitCreation/page";
 
 
 export default function CreateComplaint() {
@@ -23,6 +25,10 @@ export default function CreateComplaint() {
         longitude: null
     });
     const [locationLoading, setLocationLoading] = useState(false);
+    const router = useRouter();
+
+    const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false);
+    const [showSubmittedModal, setShowSubmittedModal] = useState(false);
 
 
     // Selected images
@@ -312,7 +318,8 @@ export default function CreateComplaint() {
             }
 
             // Step 5: Display success message
-            setSuccess("Your complaint has been submitted successfully!");
+            setSuccess("");
+            setShowSubmittedModal(true);
 
             // Step 6: Clear form
             setTitle("");
@@ -405,14 +412,14 @@ export default function CreateComplaint() {
 
                 <div className="Complaint-header">
 
-                    <Link href="/resident">
-                        <button
-                            type="button"
-                            className="complaint-back-bttn"
-                        >
-                            Back
-                        </button>
-                    </Link>
+                    <button
+                        type="button"
+                        className="complaint-back-bttn"
+                        onClick={() => setShowDiscardConfirmation(true)}
+                        disabled={loading}
+                    >
+                        Back
+                    </button>
 
                     <h1>Complaint Details</h1>
 
@@ -692,6 +699,16 @@ export default function CreateComplaint() {
                 </form>
 
             </div>
+            <ReportSubmittedModal
+                isOpen={showSubmittedModal}
+                onClose={() => router.push("/resident")}
+            />
+
+            <DiscardCreationModal
+                isOpen={showDiscardConfirmation}
+                onCancel={() => setShowDiscardConfirmation(false)}
+                onConfirm={() => router.push("/resident")}
+            />
 
             {/* Map Modal */}
             <MapModal
