@@ -10,7 +10,7 @@ import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
 import ResidentFilter from "@/components/modals/ResidentFilter/page";
 
-
+import Image from "next/image";
 export default function ResidentPage() {
     const supabase = createClient();
 
@@ -154,38 +154,49 @@ export default function ResidentPage() {
 
 
     return (
-        <main>
+    <main>
 
-            {/* Create Report Buttons */}
-            <div className="Create_bttn_container">
+        {/* Create Report Buttons */}
+        <div className="Create_bttn_container">
 
-                <Link
-                    href="/resident/Complaint"
-                   
-                >
-                    <button
-                        type="button"
-                        className="community_complaint_create_bttn"
-                         
-                    >
+            <Link href="/resident/Complaint">
+                <div className="community_complaint_create_bttn">
+
+                    <Image
+                        src="/images/CC%20image.jpg"
+                        alt="Community Complaint"
+                        width={300}
+                        height={200}
+                    />
+
+                    <button type="button">
                         File Community Complaint
                     </button>
-                </Link>
 
-                <Link
-                    href="/resident/Disaster"
-                    
-                >
-                    <button
-                        type="button"
-                        className="disaster_report_create_bttn"
-                        onClick={handleNavigation}
-                    >
+                </div>
+            </Link>
+
+            <Link href="/resident/Disaster">
+                <div className="disaster_report_create_bttn">
+
+                    <Image
+                        src="/images/DR%20image.jpg"
+                        alt="Disaster Report"
+                        width={300}
+                        height={200}
+                    />
+
+                    <button type="button">
                         File Disaster Report
                     </button>
-                </Link>
 
-            </div>
+                </div>
+            </Link>
+
+        </div>
+
+   
+
 
             {/* Recent Complaints / Reports Header */}
             <div className="Recent_complaint_report_header">
@@ -207,7 +218,7 @@ export default function ResidentPage() {
                <ResidentFilter onApplyFilters={setAppliedFilters} />
 
             </div>
-
+            
             {/* Recent Reports Container */}
             <div className="recent-reports-container">
 
