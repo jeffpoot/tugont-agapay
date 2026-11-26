@@ -1,22 +1,53 @@
 "use client";
 
-import "@/app/style/resident.css";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     faBell,
     faHouse,
     faFileCirclePlus,
     faUsers,
     faChartColumn,
-    faBars
+    faBars,
+    faBookOpen,
 } from "@fortawesome/free-solid-svg-icons";
+
 import "@/app/style/admin.css";
 
-
-
 export default function AdminHeader() {
+    const pathname = usePathname();
+
+    const navigation = [
+        {
+            label: "Overview",
+            path: "/admin/Overview",
+            icon: faHouse,
+        },
+        {
+            label: "Create Case",
+            path: "/admin/Create_Case",
+            icon: faFileCirclePlus,
+        },
+        {
+            label: "User Accounts",
+            path: "/admin/UserAccounts",
+            icon: faUsers,
+        },
+        {
+            label: "Records",
+            path: "/admin/Records",
+            icon: faBookOpen,
+        },
+        {
+            label: "Statistics",
+            path: "/admin/Statistics",
+            icon: faChartColumn,
+        },
+    ];
+
     return (
         <header className="admin-header">
 
@@ -25,6 +56,7 @@ export default function AdminHeader() {
 
                 {/* Logo and Title */}
                 <div className="admin-header-brand">
+
                     <Image
                         src="/Tugon'tAgapayLogo_admin.svg"
                         alt="Tugon't Agapay Logo Admin"
@@ -34,16 +66,21 @@ export default function AdminHeader() {
                     />
 
                     <div className="admin-header-text">
-                        <h1 className="admin-title">Tugon't Agapay</h1>
+                        <h1 className="admin-title">
+                            Tugon't Agapay
+                        </h1>
 
                         <p className="admin-subtitle">
                             Community Complaint and Disaster Report System
                         </p>
                     </div>
+
                 </div>
 
                 {/* Header Actions */}
                 <div className="admin-header-actions">
+
+                    {/* Notifications */}
                     <button
                         type="button"
                         className="admin-notification-button"
@@ -52,6 +89,7 @@ export default function AdminHeader() {
                         <FontAwesomeIcon icon={faBell} />
                     </button>
 
+                    {/* Menu */}
                     <button
                         type="button"
                         className="admin-menu-button"
@@ -59,6 +97,7 @@ export default function AdminHeader() {
                     >
                         <FontAwesomeIcon icon={faBars} />
                     </button>
+
                 </div>
 
             </div>
@@ -66,25 +105,24 @@ export default function AdminHeader() {
             {/* Admin Navigation */}
             <nav className="admin-navigation">
 
-                <Link href="/admin/Overview" className="admin-nav-link">
-                    <FontAwesomeIcon icon={faHouse} />
-                    <span>Overview</span>
-                </Link>
+                {navigation.map((item) => {
+                    const isActive = pathname === item.path;
 
-                <Link href="/admin/Create_Case" className="admin-nav-link">
-                    <FontAwesomeIcon icon={faFileCirclePlus} />
-                    <span>Create Case</span>
-                </Link>
+                    return (
+                        <Link
+                            key={item.path}
+                            href={item.path}
+                            className={`admin-nav-link ${
+                                isActive ? "active" : ""
+                            }`}
+                            aria-current={isActive ? "page" : undefined}
+                        >
+                            <FontAwesomeIcon icon={item.icon} />
 
-                <Link href="/admin/UserAccounts" className="admin-nav-link">
-                    <FontAwesomeIcon icon={faUsers} />
-                    <span>User Accounts</span>
-                </Link>
-
-                <Link href="/admin/Statistics" className="admin-nav-link">
-                    <FontAwesomeIcon icon={faChartColumn} />
-                    <span>Statistics</span>
-                </Link>
+                            <span>{item.label}</span>
+                        </Link>
+                    );
+                })}
 
             </nav>
 
