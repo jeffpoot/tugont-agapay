@@ -1,9 +1,4 @@
-
-
-import Link from "next/link";
-
-
-
+import "@/app/style/admin.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faCircleQuestion,
