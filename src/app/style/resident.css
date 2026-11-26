@@ -1820,34 +1820,161 @@ main:has(> .resident-header-help-container) {
   border-color: #f1a9a9;
 }
 
-/* ---------- 3rd card: FAQ ---------- */
-.resident-third-help-container > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 4px;
-  border-bottom: 1px solid #e5e7eb;
-  cursor: pointer;
-  transition: background 0.2s;
+
+/* =========================================
+   3RD CARD: FREQUENTLY ASKED QUESTIONS
+========================================= */
+
+.resident-third-help-container {
+    display: block !important;
+    width: 100%;
+    padding: 20px 25px;
+
+    background: #ffffff;
+    border: 1px solid #e0e4eb;
+    border-radius: 11px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
 }
 
-.resident-third-help-container > div:last-child {
-  border-bottom: none;
+/* FAQ HEADER */
+
+.resident-faq-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+
+    margin-bottom: 15px;
 }
 
-.resident-third-help-container > div:hover {
-  background: #f9fafb;
+.resident-faq-heading > svg {
+    width: 19px;
+    height: 19px;
+    margin-top: 3px;
+    color: #24458c;
+    flex-shrink: 0;
 }
 
-.resident-third-help-container > div > p {
-  color: #374151;
+.resident-faq-heading h2 {
+    margin: 0;
+    color: #24458c;
+    font-size: 20px;
+    font-weight: 700;
 }
 
-.resident-third-help-container > div > svg {
-  width: 12px;
-  height: 12px;
-  color: #111827;
+.resident-faq-heading p {
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 12px;
 }
+
+/* FAQ LIST */
+
+.resident-faq-list {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100%;
+}
+
+/* INDIVIDUAL FAQ */
+
+.resident-faq-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    width: 100% !important;
+    min-height: 39px;
+    padding: 9px 4px;
+
+    box-sizing: border-box;
+
+    color: #374151 !important;
+    font-size: 13px;
+    font-weight: 400;
+
+    text-decoration: none !important;
+
+    border: none !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* QUESTION TEXT */
+
+.resident-faq-link span {
+    display: block;
+    flex: 1;
+    text-align: left;
+}
+
+/* ARROW ICON */
+
+.resident-faq-link svg {
+    display: block !important;
+    width: 12px;
+    height: 12px;
+
+    flex-shrink: 0;
+    margin-left: 10px;
+
+    color: #111827;
+}
+
+/* REMOVE LAST BORDER */
+
+.resident-faq-link:last-child {
+    border-bottom: none !important;
+}
+
+/* HOVER EFFECT */
+
+.resident-faq-link:hover {
+    background: #f8fbff !important;
+    color: #2563eb !important;
+}
+
+.resident-faq-link:hover svg {
+    color: #2563eb;
+}
+
+/* RESPONSIVE */
+
+@media screen and (max-width: 768px) {
+
+    .resident-third-help-container {
+        padding: 18px;
+    }
+
+    .resident-faq-heading h2 {
+        font-size: 18px;
+    }
+
+    .resident-faq-link {
+        font-size: 12px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+
+    .resident-third-help-container {
+        padding: 16px;
+    }
+
+    .resident-faq-heading h2 {
+        font-size: 17px;
+    }
+
+}
+
 
 /* ---------- 4th card: Contact + Emergency ---------- */
 .resident-fourth-help-container {

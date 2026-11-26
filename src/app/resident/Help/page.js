@@ -1,4 +1,4 @@
-
+import Link from "next/link";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -13,6 +13,7 @@ import {
     faClock,
     faLocationDot,
     faTriangleExclamation
+
 
 
 } from "@fortawesome/free-solid-svg-icons";
@@ -113,60 +114,63 @@ return(
             </table>
         </div>
 
-        {/*3rd Help Container*/}
-        <div className="resident-third-help-container">
-            <FontAwesomeIcon icon={faCircleQuestion} />
-            <h2>Frequently Asked Questions</h2>
-            <p>Find answers to common questions about our services.</p>
+        
+{/* 3rd Help Container */}
+<div className="resident-third-help-container">
+    <FontAwesomeIcon icon={faCircleQuestion} />
+    <h2>Frequently Asked Questions</h2>
+    <p>Find answers to common questions about our services.</p>
 
-            {/*1st FAQ*/}
-            <div>
-                <p>How to file a report?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 1st FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to file a report?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*2nd FAQ*/}
-            <div>
-                <p>How to check report status?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 2nd FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to check report status?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*3rd FAQ*/}
-            <div>
-                <p>How to edit my report?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 3rd FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to edit my report?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*4th FAQ*/}
-            <div>
-                <p>How to delete my report?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 4th FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to delete my report?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*5th FAQ*/}
-            <div>
-                <p>How to change my password?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 5th FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to change my password?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*6th FAQ*/}
-            <div>
-                <p>How to update my profile information?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 6th FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>How to update my profile information?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*7th FAQ*/}
-            <div>
-                <p>What are the report status meanings?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
+    {/* 7th FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>What are the report status meanings?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
 
-            {/*8th FAQ*/}
-            <div>
-                <p>Who can access this system?</p>
-                <FontAwesomeIcon icon={faAngleRight} />
-            </div>
-        </div>
+    {/* 8th FAQ */}
+    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
+        <p>Who can access this system?</p>
+        <FontAwesomeIcon icon={faAngleRight} />
+    </Link>
+
+</div>
+
 
         {/*4th Help Container*/}
         <div className="resident-fourth-help-container">

@@ -1,849 +1,2001 @@
 /* === AUTH.CSS - Tugon't Agapay ==== */
 
+
+
 /* ---------- COLOR VARIABLES ---------- */
+
 :root {
+
     --navy: #1e3a8a;          /* titles, labels, links */
+
     --button-blue: #34509a;   /* main buttons */
+
     --tab-bg: #c9d9ff;        /* light blue (tab pill) */
+
     --input-bg: #f3f4f6;      /* light gray input boxes */
+
     --page-bg: #f5f6f8;       /* page background behind the card */
+
     --text-gray: #6b7280;     /* placeholder / small text */
+
 }
 
+
+
 /* ---------- PAGE BACKGROUND ----------*/
+
 main {
+
     min-height: 100vh;
+
     display: grid;
+
     place-items: center;      /* puts the card in the middle */
+
     background: var(--page-bg);
+
     font-family: "Raleway", "Inter", Arial, sans-serif;
+
     padding: 24px;
+
     box-sizing: border-box;
+
 }
+
+
+
 
 
 /* ======================== LOGIN PAGE ====================================== */
 
+
+
 /* ---------- 1. THE WHITE CARD ---------- */
+
 .login-form {                    /*.login-form is the white box that holds everything.*/
+
     width: min(78vw, 1130px);
+
     background: #ffffff;
+
     border-radius: 8px;
+
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.28);   /* shadow under the card */
+
     padding: 37px max(24px, calc((min(78vw, 1130px) - 613px) / 2)) 35px;
+
     box-sizing: border-box;
+
     display: flex;
+
     flex-wrap: wrap;
+
     justify-content: center;
+
     align-content: flex-start;
+
     gap: 6px;
+
 }
+
+
 
 /* Everything directly inside the form takes the full row by default */
+
 .login-form > * {
+
     flex: 0 0 100%;
+
 }
+
+
 
 /* The whole header box (first thing inside the form): centers everything */
+
 .login-form > :first-child {
+
     display: flex;
+
     flex-direction: column;
+
     align-items: center;
+
     text-align: center;
+
 }
+
+
 
 /* Logo (blue circle with handshake) */
+
 .login-form img {
+
     border-radius: 50%;
+
     margin: 0 0 7px;
+
 }
+
+
 
 /* Title: "Welcome to Tugon't Agapay" */
+
 .login-form :is(h1, h2) {
+
     font-family: "Inter", Arial, sans-serif;
+
     color: var(--navy);
+
     font-weight: 600;
+
     margin: 0;
+
 }
+
+
 
 /* Subtitle: "Community Complaint and Disaster Report System" */
+
 .login-form :is(h1, h2) + * {
+
     font-family: "Inter", Arial, sans-serif;
+
     color: var(--navy);
+
     font-weight: 300;
+
     margin: 3px 0 24px;
+
 }
+
+
 
 /* The pill that holds the Login and Register tabs */
+
 .login-form :is(h1, h2) + * + * {
+
     display: flex;
+
     align-items: center;
-    width: 100%;
+
+    justify-content: center;
+
+
+
+    width: min(100%, 590px);
+
     height: 70px;
+
+
+
     padding: 0 8px;
+
     box-sizing: border-box;
+
+
+
     background: var(--tab-bg);
-    border-radius: 999px;             /* fully rounded pill */
+
+    border-radius: 999px;
+
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.35);
+
 }
+
+
 
 /* Each tab (Login / Register) */
+
 .login-form :is(h1, h2) + * + * a {
+
     flex: 1;
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
+
     height: 54px;
+
     box-sizing: border-box;
+
     border-radius: 999px;
+
     color: var(--navy);
+
     font-size: 14px;
+
     font-weight: 500;
+
     text-decoration: none;            /* removes the underline */
+
 }
+
+
 
 /*  Login: light gray pill with a shadow under it (no blue border) */
+
 .login-form :is(h1, h2) + * + * a:first-child {
+
     background: var(--page-bg);
+
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.35);
+
 }
+
+
 
 /* ---------- 3. LABELS ("Email", "Password") ---------- */
+
 .login-form > label {
+
     color: var(--navy);
+
     font-size: 13px;
+
     font-weight: 600;
+
     margin-top: 12px;
+
 }
 
+
+
 .login-form > label[for="email"] {
+
     margin-top: 18px;                 /* a bit more space under the tabs */
+
 }
+
+
+
 
 
 /* ---------- 4. INPUT BOXES (email + password) ---------- */
+
 .login-input {
+
     height: 42px;
+
     width: 100%;
+
     background-color: var(--input-bg);
+
     border: none;                     /* removes the default black border */
+
     border-radius: 8px;
+
     padding: 0 56px 0 48px;           /* left space for the icon, right space for the eye */
+
     font-family: "Raleway", Arial, sans-serif;
+
     font-size: 12px;
+
     color: #111827;
+
     box-sizing: border-box;
+
     outline: none;
+
     /* the icon is drawn on the label (see the icons rules below) */
+
 }
+
+
 
 .login-input::placeholder {
+
     color: #5f6368;
+
 }
+
+
 
 /* Blue outline when the user clicks inside the input */
+
 .login-input:focus {
+
     box-shadow: 0 0 0 2px var(--tab-bg);
+
 }
+
+
 
 /* ICONS INSIDE THE EMAIL AND PASSWORD BOXES
+
    Chrome removes background images from autofilled inputs, so the icons used to
+
    disappear. Now they are drawn on the LABELS (::after) and placed on top of the
+
    input right under each label. Chrome never restyles labels. */
 
+
+
 /* the label becomes the "parent" the icon is positioned against */
+
 .login-form > label[for="email"],
+
 .login-form > label[for="password"] {
+
     position: relative;
+
 }
+
+
 
 /* shared icon box: 21px, sits on top of the input below the label.
+
    top = label bottom + 6px gap + 10.5px (centers the 21px icon in the 42px input) */
+
 .login-form > label[for="email"]::after,
+
 .login-form > label[for="password"]::after {
+
     content: "";
+
     position: absolute;
+
     left: 13px;
+
     top: calc(100% + 16.5px);
+
     width: 21px;
+
     height: 21px;
+
     background-repeat: no-repeat;
+
     background-size: contain;
+
     pointer-events: none;             /* clicks go through to the input */
+
 }
+
+
 
 /* envelope */
+
 .login-form > label[for="email"]::after {
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M20%204H4a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V6a2%202%200%200%200-2-2zm0%204-8%205-8-5V6l8%205%208-5v2z'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M20%204H4a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V6a2%202%200%200%200-2-2zm0%204-8%205-8-5V6l8%205%208-5v2z'/%3E%3C/svg%3E");
+
 }
+
+
 
 /* lock */
+
 .login-form > label[for="password"]::after {
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M18%208h-1V6c0-2.76-2.24-5-5-5S7%203.24%207%206v2H6c-1.1%200-2%20.9-2%202v10c0%201.1.9%202%202%202h12c1.1%200%202-.9%202-2V10c0-1.1-.9-2-2-2zm-6%209c-1.1%200-2-.9-2-2s.9-2%202-2%202%20.9%202%202-.9%202-2%202zm3.1-9H8.9V6c0-1.71%201.39-3.1%203.1-3.1%201.71%200%203.1%201.39%203.1%203.1v2z'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M18%208h-1V6c0-2.76-2.24-5-5-5S7%203.24%207%206v2H6c-1.1%200-2%20.9-2%202v10c0%201.1.9%202%202%202h12c1.1%200%202-.9%202-2V10c0-1.1-.9-2-2-2zm-6%209c-1.1%200-2-.9-2-2s.9-2%202-2%202%20.9%202%202-.9%202-2%202zm3.1-9H8.9V6c0-1.71%201.39-3.1%203.1-3.1%201.71%200%203.1%201.39%203.1%203.1v2z'/%3E%3C/svg%3E");
+
 }
 
+
+
 /* Chrome autofill: keep our gray color instead of Chrome's light blue */
+
 .login-input:-webkit-autofill {
+
     -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset;
+
     -webkit-text-fill-color: #111827;
+
 }
+
+
+
 
 
 /* ---------- 5. SHOW/HIDE PASSWORD EYE ---------- */
+
 .login-form .password-toggle {
+
     flex: 0 0 auto;                   /* don't stretch to full row */
+
     width: 42px;
+
     height: 42px;
+
     margin-top: -48px;                /* moves it up on top of the input (42px height + 6px gap) */
+
     margin-right: 6px;
+
     margin-left: auto;                /* pushes it to the right side */
+
     background: transparent;
+
     border: none;
+
     color: var(--navy);
+
     /* the eye icon size comes from svg.svg-inline--fa in globals.css */
+
     cursor: pointer;
+
 }
+
+
+
 
 
 /* ---------- 6. REMEMBER ME + FORGOT PASSWORD ROW ----------*/
+
 .checkbox\&ForgotPass-container {
+
     display: flex;
+
     align-items: center;
+
     margin-top: 6px;
+
     padding: 0 8px 0 11px;
+
     font-size: 12px;
+
     color: #3b3f4a;
+
 }
+
+
 
 /* The checkbox itself (custom rounded box with a navy border) */
+
 .checkbox\&ForgotPass-container input[type="checkbox"] {
+
     appearance: none;
+
     -webkit-appearance: none;
+
     width: 20px;
+
     height: 20px;
+
     margin: 0 8px 0 0;
+
     border: 1.5px solid var(--navy);
+
     border-radius: 5px;
+
     background: #ffffff no-repeat center / 14px;
+
     cursor: pointer;
+
 }
+
+
 
 /* When the box is ticked: navy background + white check mark */
+
 .checkbox\&ForgotPass-container input[type="checkbox"]:checked {
+
     background-color: var(--navy);
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012l5%205L20%207'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012l5%205L20%207'/%3E%3C/svg%3E");
+
 }
+
+
 
 /* "Remember Me" text - margin-right:auto pushes "Forgot Password" to the right */
+
 .checkbox\&ForgotPass-container label {
+
     margin-right: auto;
+
     cursor: pointer;
+
 }
 
-/* The <p> that wraps the Forgot password link */
+
+
+/* The \<p> that wraps the Forgot password link */
+
 .forgot-password-link {
+
     margin: 0;
+
 }
+
+
 
 .forgot-password-link a {
+
     color: var(--navy);
+
     /* font size comes from p in globals.css */
+
     text-decoration: none;
+
 }
 
+
+
 .forgot-password-link a:hover {
+
     text-decoration: underline;
+
 }
+
+
+
 
 
 /* ---------- 7. LOGIN BUTTON (big blue pill) ---------- */
+
 .login-button {
+
     flex: 0 0 auto;                  
+
     margin: 30px calc(50% - 73.5px) 0;
+
     width: 147px;
+
     height: 56px;
+
     background: var(--button-blue);
+
     color: #ffffff;
+
     border: none;
+
     border-radius: 999px;
+
     font-family: "Raleway", Arial, sans-serif;
+
     font-size: 14px;
+
     font-weight: 700;
+
     cursor: pointer;
+
     box-shadow: 0 4px 6px rgba(52, 80, 154, 0.45);
+
     transition: background 0.2s;
+
 }
 
+
+
 .login-button:hover {
+
     background: var(--navy);          /* darker blue when hovering */
+
 }
+
+
+
 
 
 /* ---------- 8. SOCIAL BUTTONS (Google, Apple, Facebook) ----------*/
+
 .login-form > button:not(.login-button):not(.password-toggle) {
+
     flex: 0 0 auto;
+
     position: relative;
+
     width: 32px;
+
     height: 32px;
+
     margin-top: 42px;                 /* space above (for the "Or continue with" text) */
+
     padding: 0;
+
     border: none;
+
     background-color: transparent;
+
     background-repeat: no-repeat;
+
     background-position: center;
+
     background-size: contain;
+
     cursor: pointer;
+
 }
+
+
 
 /* Hide the FontAwesome icon (we use the colored picture instead) */
+
 .login-form > button:not(.login-button):not(.password-toggle) svg {
+
     display: none;
+
 }
+
+
 
 /* Google = 2nd to last button */
+
 .login-form > button:not(.login-button):not(.password-toggle):nth-last-of-type(2) {
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2048'%3E%3Cpath%20fill='%23EA4335'%20d='M24%209.5c3.54%200%206.71%201.22%209.21%203.6l6.85-6.85C35.9%202.38%2030.47%200%2024%200%2014.62%200%206.51%205.38%202.56%2013.22l7.98%206.19C12.43%2013.72%2017.74%209.5%2024%209.5z'/%3E%3Cpath%20fill='%234285F4'%20d='M46.98%2024.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58%202.96-2.26%205.48-4.78%207.18l7.73%206c4.51-4.18%207.09-10.36%207.09-17.65z'/%3E%3Cpath%20fill='%23FBBC05'%20d='M10.53%2028.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92%2016.46%200%2020.12%200%2024c0%203.88.92%207.54%202.56%2010.78l7.97-6.19z'/%3E%3Cpath%20fill='%2334A853'%20d='M24%2048c6.48%200%2011.93-2.13%2015.89-5.81l-7.73-6c-2.15%201.45-4.92%202.3-8.16%202.3-6.26%200-11.57-4.22-13.47-9.91l-7.98%206.19C6.51%2042.62%2014.62%2048%2024%2048z'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2048%2048'%3E%3Cpath%20fill='%23EA4335'%20d='M24%209.5c3.54%200%206.71%201.22%209.21%203.6l6.85-6.85C35.9%202.38%2030.47%200%2024%200%2014.62%200%206.51%205.38%202.56%2013.22l7.98%206.19C12.43%2013.72%2017.74%209.5%2024%209.5z'/%3E%3Cpath%20fill='%234285F4'%20d='M46.98%2024.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58%202.96-2.26%205.48-4.78%207.18l7.73%206c4.51-4.18%207.09-10.36%207.09-17.65z'/%3E%3Cpath%20fill='%23FBBC05'%20d='M10.53%2028.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92%2016.46%200%2020.12%200%2024c0%203.88.92%207.54%202.56%2010.78l7.97-6.19z'/%3E%3Cpath%20fill='%2334A853'%20d='M24%2048c6.48%200%2011.93-2.13%2015.89-5.81l-7.73-6c-2.15%201.45-4.92%202.3-8.16%202.3-6.26%200-11.57-4.22-13.47-9.91l-7.98%206.19C6.51%2042.62%2014.62%2048%2024%2048z'/%3E%3C/svg%3E");
+
     margin-right: 74px;               /* big space on the right: the Apple logo goes here */
+
 }
+
+
 
 /* Facebook = last button */
+
 .login-form > button:not(.login-button):not(.password-toggle):last-of-type {
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%231877F2'%20d='M24%2012.07C24%205.41%2018.63%200%2012%200S0%205.4%200%2012.07C0%2018.1%204.39%2023.1%2010.13%2024v-8.44H7.08v-3.49h3.05V9.41c0-3.02%201.8-4.7%204.54-4.7%201.31%200%202.68.24%202.68.24v2.97h-1.5c-1.5%200-1.97.93-1.97%201.87v2.26h3.34l-.53%203.49h-2.81V24C19.61%2023.1%2024%2018.1%2024%2012.07'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%231877F2'%20d='M24%2012.07C24%205.41%2018.63%200%2012%200S0%205.4%200%2012.07C0%2018.1%204.39%2023.1%2010.13%2024v-8.44H7.08v-3.49h3.05V9.41c0-3.02%201.8-4.7%204.54-4.7%201.31%200%202.68.24%202.68.24v2.97h-1.5c-1.5%200-1.97.93-1.97%201.87v2.26h3.34l-.53%203.49h-2.81V24C19.61%2023.1%2024%2018.1%2024%2012.07'/%3E%3C/svg%3E");
+
     margin-left: 74px;
+
 }
+
+
 
 /* Apple logo: drawn with ::after on the Google button, placed in the middle */
+
 .login-form > button:not(.login-button):not(.password-toggle):nth-last-of-type(2)::after {
+
     content: "";
+
     position: absolute;
+
     top: 0;
+
     left: 90px;
+
     width: 32px;
+
     height: 32px;
-    background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%23000'%20d='M12.152%206.896c-.948%200-2.415-1.078-3.96-1.04-2.04.027-3.91%201.183-4.961%203.014-2.117%203.675-.546%209.103%201.519%2012.09%201.013%201.454%202.208%203.09%203.792%203.039%201.52-.065%202.09-.987%203.935-.987%201.831%200%202.35.987%203.96.948%201.637-.026%202.676-1.48%203.676-2.948%201.156-1.688%201.636-3.325%201.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04%202.48-4.494%202.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675%201.09-4.61%201.09zM15.53%203.83c.843-1.012%201.4-2.427%201.245-3.83-1.207.052-2.662.805-3.532%201.818-.78.896-1.454%202.338-1.273%203.714%201.338.104%202.715-.688%203.559-1.701'/%3E%3C/svg%3E") no-repeat center / contain;
+
+    background: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%23000'%20d='M12.152%206.896c-.948%200-2.415-1.078-3.96-1.04-2.04.027-3.91%201.183-4.961%203.014-2.117%203.675-.546%209.103%201.519%2012.09%201.013%201.454%202.208%203.09%203.792%203.039%201.52-.065%202.09-.987%203.935-.987%201.831%200%202.35.987%203.96.948%201.637-.026%202.676-1.48%203.676-2.948%201.156-1.688%201.636-3.325%201.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04%202.48-4.494%202.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675%201.09-4.61%201.09zM15.53%203.83c.843-1.012%201.4-2.427%201.245-3.83-1.207.052-2.662.805-3.532%201.818-.78.896-1.454%202.338-1.273%203.714%201.338.104%202.715-.688%203.559-1.701'/%3E%3C/svg%3E") no-repeat center / contain;
+
     pointer-events: none;
+
 }
 
+
+
 /* Or continue with */
+
 .login-form > button:not(.login-button):not(.password-toggle):nth-last-of-type(2)::before {
+
     content: "Or continue with";
+
     position: absolute;
+
     bottom: calc(100% + 8px);
+
     left: calc(50% + 90px);
+
     transform: translateX(-50%);
+
     white-space: nowrap;
+
     color: var(--navy);
+
     font-family: "Raleway", Arial, sans-serif;
+
     font-size: 13px;
+
     font-weight: 600;
+
     pointer-events: none;             /* so the text can't be clicked */
+
 }
+
+
+
 
 
 /* ---------- 9. ERROR POPUP (Registration Required) ---------- */
+
 /* Dark blurred background behind the popup */
+
 .auth-notification-backdrop {
+
     position: fixed;
+
     inset: 0;                         /* covers the whole screen */
+
     background: rgba(0, 0, 0, 0.35);
+
     backdrop-filter: blur(4px);
+
     z-index: 999;
+
 }
+
+
 
 /* The popup box in the middle */
+
 .auth-error-notification {
+
     position: fixed;
+
     top: 50%;
+
     left: 50%;
+
     transform: translate(-50%, -50%); /* perfect centering */
+
     z-index: 1000;
+
     width: 90%;
+
     max-width: 380px;
+
     background: #ffffff;
+
     border-radius: 12px;
+
     padding: 24px;
+
     text-align: center;
+
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+
 }
+
+
 
 .auth-error-notification strong {
+
     color: var(--navy);
+
     font-size: 18px;
+
 }
+
+
 
 .auth-error-notification p {
+
     color: var(--text-gray);
+
     /* font size comes from p in globals.css */
+
     margin: 10px 0 18px;
+
 }
+
+
 
 /* Buttons inside the popup */
+
 .auth-error-notification button {
+
     margin: 4px;
+
     padding: 10px 18px;
+
     border: none;
+
     border-radius: 999px;
+
     background: var(--button-blue);
+
     color: #ffffff;
+
     font-size: 12px;
+
     cursor: pointer;
+
 }
 
+
+
 /* The "Dismiss" button (2nd one) looks lighter */
+
 .auth-error-notification button:last-of-type {
+
     background: var(--input-bg);
+
     color: var(--navy);
+
 }
+
+
+
 
 
 /* ---------- 10. MOBILE VIEW ----------
+
    On small screens the card fills the screen and the side padding is smaller */
+
 @media (max-width: 700px) {
+
     .login-form {
+
         width: 100%;
+
         padding: 28px 20px 32px;
+
     }
+
 }
+
+
+
 
 
 /* ================================ REGISTER PAGE ====================================== */
 
+
+
 /* ---------- 1. THE WHITE CARD ----------*/
+
 .register-form {
+
     position: relative;
+
     width: min(90vw, 900px);                     /* card is max 900px wide, so there is empty space on the left and right */
+
     background: #ffffff;
+
     border-radius: 8px;
+
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.28);   /* shadow under the card */
+
     padding: 38px 44px 40px;
 
+
+
     display: grid;
+
     grid-template-columns: 1.46fr 1fr;           /* left column is wider than the right */
+
     column-gap: 24px;                            /* space between left and right */
+
     row-gap: 6px;
+
     align-content: start;
+
 }
+
+
+
 
 
 /* ---------- 2. HEADER (logo, title, subtitle, Login/Register tabs) ----------*/
+
 /* The whole header box: spans BOTH columns on row 1 */
+
 .register-form > :first-child {
+
     grid-column: 1 / -1;
+
     grid-row: 1;
+
     display: flex;
+
     flex-direction: column;
+
     align-items: center;
+
     text-align: center;
+
 }
+
+
 
 /* Logo (size comes from .logo in globals.css) */
+
 .register-form > :first-child img {
+
     border-radius: 50%;
+
     margin: 0 0 7px;
+
 }
+
+
 
 /* Title */
+
 .register-form :is(h1, h2) {
+
     font-family: "Inter", Arial, sans-serif;
+
     color: var(--navy);
+
     font-weight: 600;
+
     margin: 0;
+
 }
+
+
 
 /* Subtitle */
+
 .register-form :is(h1, h2) + * {
+
     font-family: "Inter", Arial, sans-serif;
+
     color: var(--navy);
+
     font-weight: 300;
+
     margin: 3px 0 24px;
+
 }
+
+
 
 /* The pill that holds the Login and Register tabs */
+
 .register-form :is(h1, h2) + * + * {
+
     display: flex;
+
     align-items: center;
+
+    justify-content: center;
+
+
+
     width: min(100%, 590px);
+
     height: 70px;
+
+
+
     padding: 0 8px;
+
+    box-sizing: border-box;
+
+
+
     background: var(--tab-bg);
+
     border-radius: 999px;
+
     box-shadow: 0 4px 5px rgba(0, 0, 0, 0.35);
+
 }
+
+
 
 /* Each tab */
+
 .register-form :is(h1, h2) + * + * a {
+
     flex: 1;
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
+
     height: 54px;
+
     border-radius: 999px;
+
     color: var(--navy);
+
     font-size: 14px;
+
     font-weight: 500;
+
     text-decoration: none;
+
 }
 
+
+
 /* The tab we are on (the LAST one = Register): light gray pill with shadow */
+
 .register-form :is(h1, h2) + * + * a:last-child {
+
     background: var(--page-bg);
+
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.35);
+
 }
+
+
+
 
 
 /* ---------- 3. LABELS (Full Name, Address, ...) ---------- */
+
 .register-form label {
+
     color: var(--navy);
+
     font-size: 13px;
+
     font-weight: 600;
+
     margin-top: 12px;
+
 }
+
+
+
 
 
 /* ---------- 4. INPUT BOXES ---------- */
+
 .register-input {
+
     height: 42px;
+
     width: 100%;
+
     background-color: var(--input-bg);
+
     border: none;                     /* removes the default black border */
+
     border-radius: 8px;
+
     padding: 0 14px 0 48px;           /* left space for the icon (the icon itself is drawn in section 6) */
+
     font-family: "Raleway", Arial, sans-serif;
+
     font-size: 12px;
+
     color: #111827;
+
     outline: none;
+
 }
+
+
 
 .register-input::placeholder {
+
     color: #5f6368;
+
 }
+
+
 
 /* Blue outline when the user clicks inside */
+
 .register-input:focus {
+
     box-shadow: 0 0 0 2px var(--tab-bg);
+
 }
 
+
+
 /* Chrome autofill: keep our gray color instead of Chrome's light blue.
+
    (a big inset shadow paints over Chrome's blue background) */
+
 .register-input:-webkit-autofill {
+
     -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset;
+
     -webkit-text-fill-color: #111827;
+
 }
+
+
+
 
 
 /* ---------- 5. LEFT COLUMN ORDER ----------  */
 
+
+
 /* Full Name -> rows 2 and 3 */
+
 .register-form label[for="fullname"] { grid-column: 1; grid-row: 2; margin-top: 14px; }
-#fullname                            { grid-column: 1; grid-row: 3; }
+
+\#fullname                            { grid-column: 1; grid-row: 3; }
+
+
 
 /* Address -> rows 4 and 5 */
+
 .register-form label[for="address"]  { grid-column: 1; grid-row: 4; }
-#address                             { grid-column: 1; grid-row: 5; }
+
+\#address                             { grid-column: 1; grid-row: 5; }
+
+
 
 /* Email -> rows 6 and 7 */
+
 .register-form label[for="email"]    { grid-column: 1; grid-row: 6; }
-#email                               { grid-column: 1; grid-row: 7; }
+
+\#email                               { grid-column: 1; grid-row: 7; }
+
+
 
 /* Phone Number -> rows 8 and 9 */
+
 .register-form label[for="phoneNumber"] { grid-column: 1; grid-row: 8; }
-#phoneNumber                            { grid-column: 1; grid-row: 9; }
+
+\#phoneNumber                            { grid-column: 1; grid-row: 9; }
+
+
+
 
 
 /* ---------- 6. ICONS INSIDE THE INPUT BOXES ---------- */
+
 /* Chrome removes background images from autofilled inputs, so the icons used to
+
    disappear while typing. Now the icons are drawn on the LABELS (::after) and
+
    placed on top of the input right under each label. Chrome never restyles labels. */
 
+
+
 /* the label becomes the "parent" the icon is positioned against */
+
 .register-form label[for="fullname"],
+
 .register-form label[for="address"],
+
 .register-form label[for="email"],
+
 .register-form label[for="phoneNumber"],
+
 .register-form label[for="password"],
+
 .register-form label[for="confirmPassword"] {
+
     position: relative;
+
 }
+
+
 
 /* shared icon box: 21px, sits on top of the input below the label.
+
    top = label bottom + 6px row gap + 10.5px (centers the 21px icon in the 42px input) */
+
 .register-form label[for="fullname"]::after,
+
 .register-form label[for="address"]::after,
+
 .register-form label[for="email"]::after,
+
 .register-form label[for="phoneNumber"]::after,
+
 .register-form label[for="password"]::after,
+
 .register-form label[for="confirmPassword"]::after {
+
     content: "";
+
     position: absolute;
+
     left: 13px;
+
     top: calc(100% + 16.5px);
+
     width: 21px;
+
     height: 21px;
+
     background-repeat: no-repeat;
+
     background-size: contain;
+
     pointer-events: none;             /* clicks go through to the input */
+
 }
 
+
+
 /* person */
-.register-form label[for="fullname"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202zm0%203c1.66%200%203%201.34%203%203s-1.34%203-3%203-3-1.34-3-3%201.34-3%203-3zm0%2014.2c-2.5%200-4.71-1.28-6-3.22.03-1.99%204-3.08%206-3.08%201.99%200%205.97%201.09%206%203.08-1.29%201.94-3.5%203.22-6%203.22z'/%3E%3C/svg%3E"); }
+
+.register-form label[for="fullname"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M12%202C6.48%202%202%206.48%202%2012s4.48%2010%2010%2010%2010-4.48%2010-10S17.52%202%2012%202zm0%203c1.66%200%203%201.34%203%203s-1.34%203-3%203-3-1.34-3-3%201.34-3%203-3zm0%2014.2c-2.5%200-4.71-1.28-6-3.22.03-1.99%204-3.08%206-3.08%201.99%200%205.97%201.09%206%203.08-1.29%201.94-3.5%203.22-6%203.22z'/%3E%3C/svg%3E"); }
+
+
 
 /* location pin */
-.register-form label[for="address"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M12%202C8.13%202%205%205.13%205%209c0%205.25%207%2013%207%2013s7-7.75%207-13c0-3.87-3.13-7-7-7zm0%209.5a2.5%202.5%200%200%201%200-5%202.5%202.5%200%200%201%200%205z'/%3E%3C/svg%3E"); }
+
+.register-form label[for="address"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M12%202C8.13%202%205%205.13%205%209c0%205.25%207%2013%207%2013s7-7.75%207-13c0-3.87-3.13-7-7-7zm0%209.5a2.5%202.5%200%200%201%200-5%202.5%202.5%200%200%201%200%205z'/%3E%3C/svg%3E"); }
+
+
 
 /* envelope */
-.register-form label[for="email"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M20%204H4a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V6a2%202%200%200%200-2-2zm0%204-8%205-8-5V6l8%205%208-5v2z'/%3E%3C/svg%3E"); }
+
+.register-form label[for="email"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M20%204H4a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2V6a2%202%200%200%200-2-2zm0%204-8%205-8-5V6l8%205%208-5v2z'/%3E%3C/svg%3E"); }
+
+
 
 /* phone */
-.register-form label[for="phoneNumber"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M6.62%2010.79c1.44%202.83%203.76%205.14%206.59%206.59l2.2-2.2c.27-.27.67-.36%201.02-.24%201.12.37%202.33.57%203.57.57.55%200%201%20.45%201%201V20c0%20.55-.45%201-1%201-9.39%200-17-7.61-17-17%200-.55.45-1%201-1h3.5c.55%200%201%20.45%201%201%200%201.25.2%202.45.57%203.57.11.35.03.74-.25%201.02l-2.2%202.2z'/%3E%3C/svg%3E"); }
+
+.register-form label[for="phoneNumber"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M6.62%2010.79c1.44%202.83%203.76%205.14%206.59%206.59l2.2-2.2c.27-.27.67-.36%201.02-.24%201.12.37%202.33.57%203.57.57.55%200%201%20.45%201%201V20c0%20.55-.45%201-1%201-9.39%200-17-7.61-17-17%200-.55.45-1%201-1h3.5c.55%200%201%20.45%201%201%200%201.25.2%202.45.57%203.57.11.35.03.74-.25%201.02l-2.2%202.2z'/%3E%3C/svg%3E"); }
+
+
 
 /* lock (password + confirm password) */
+
 .register-form label[for="password"]::after,
-.register-form label[for="confirmPassword"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M18%208h-1V6c0-2.76-2.24-5-5-5S7%203.24%207%206v2H6c-1.1%200-2%20.9-2%202v10c0%201.1.9%202%202%202h12c1.1%200%202-.9%202-2V10c0-1.1-.9-2-2-2zm-6%209c-1.1%200-2-.9-2-2s.9-2%202-2%202%20.9%202%202-.9%202-2%202zm3.1-9H8.9V6c0-1.71%201.39-3.1%203.1-3.1%201.71%200%203.1%201.39%203.1%203.1v2z'/%3E%3C/svg%3E"); }
+
+.register-form label[for="confirmPassword"]::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%231e3a8a'%3E%3Cpath%20d='M18%208h-1V6c0-2.76-2.24-5-5-5S7%203.24%207%206v2H6c-1.1%200-2%20.9-2%202v10c0%201.1.9%202%202%202h12c1.1%200%202-.9%202-2V10c0-1.1-.9-2-2-2zm-6%209c-1.1%200-2-.9-2-2s.9-2%202-2%202%20.9%202%202-.9%202-2%202zm3.1-9H8.9V6c0-1.71%201.39-3.1%203.1-3.1%201.71%200%203.1%201.39%203.1%203.1v2z'/%3E%3C/svg%3E"); }
+
+
+
 
 
 /* ---------- 7. PASSWORD + CONFIRM PASSWORD (side by side) ----------*/
+
 .password-container {
+
     grid-column: 1;
+
     grid-row: 10;
+
     display: grid;
+
     grid-template-columns: 1.1fr 1fr;
+
     column-gap: 30px;
+
     row-gap: 6px;
+
 }
+
+
 
 /* Labels on the top row of the mini grid */
+
 .password-container label:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+
 .password-container label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
 
+
+
 /* Inputs on the second row (extra right space for the eye icon) */
+
 .password-container .register-input:nth-of-type(1) { grid-column: 1; grid-row: 2; padding-right: 50px; }
+
 .password-container .register-input:nth-of-type(2) { grid-column: 2; grid-row: 2; padding-right: 50px; }
 
+
+
 /* Eye buttons */
+
 .register-form .password-toggle {
+
     grid-row: 2;
+
     justify-self: end;
+
     align-self: center;
+
     width: 42px;
+
     height: 42px;
+
     margin: 0 6px 0 0;
+
     background: transparent;
+
     border: none;
+
     color: var(--navy);
+
     cursor: pointer;
+
     z-index: 1;                       /* keeps the eye above the input */
+
 }
 
+
+
 .password-container .password-toggle:nth-of-type(1) { grid-column: 1; }
+
 .password-container .password-toggle:nth-of-type(2) { grid-column: 2; }
+
+
+
 
 
 /* ---------- 8. RIGHT COLUMN: UPLOAD BARANGAY ID PHOTO ---------- */
 
+
+
 /* Title "Upload Barangay ID Photo" -> row 2, right column */
+
 .file-upload-container {
+
     grid-column: 2;
+
     grid-row: 2;
+
     margin-top: 14px;                 /* same space as the "Full Name" label, so both are on the same level */
+
 }
 
-/* A <label> is "inline" by default and ignores top margins,
+
+
+/* A \<label> is "inline" by default and ignores top margins,
+
    so we make it a block and remove its own margin */
+
 .file-upload-container label {
+
     display: block;
+
     margin-top: 0;
+
 }
+
+
 
 /* The gray box. It spans rows 3 to 10 so it is as tall as the left side.
+
    (globals.css already has a .photo-panel, so we write .register-form
+
    in front to make ours win) */
+
 .register-form .photo-panel {
+
     grid-column: 2;
+
     grid-row: 3 / 11;
+
     width: 100%;
+
     min-height: 300px;
+
     padding: 0 0 10px;
+
     border: none;                     /* removes the thin gray border from globals.css */
+
     border-radius: 8px;
+
     background: var(--input-bg);
+
     gap: 0;
+
     align-items: center;
+
 }
+
+
 
 /* "No photo selected" text, centered in the gray box */
+
 .register-form .photo-placeholder {
+
     flex: 1;                          /* takes all the free space above the button */
+
     width: 100%;
+
     height: auto;
+
     border-radius: 0;
+
     background: transparent;
+
     color: #b5b9c0;
+
 }
+
+
 
 /* The picture after the user picks a file */
+
 .register-form .photo-preview {
+
     flex: 1 1 0;
+
     height: 0;                        /* so a big picture can't stretch the box */
+
     min-height: 0;
+
     width: calc(100% - 16px);         /* only 8px of gray on each side */
+
     margin: 8px 0 16px;               /* small gaps above the picture and above the New Photo button */
+
     object-fit: contain;              /* shows the whole ID without cropping */
+
     filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));   /* soft shadow that follows the picture's real edges */
+
 }
+
+
 
 /* "New Photo" button (white pill with a navy border, centered at the bottom) */
+
 .register-form .photo-panel button {
+
     padding: 7px 24px;
+
     background: #ffffff;
+
     color: var(--navy);
+
     border: 1px solid var(--navy);
+
     border-radius: 999px;
+
     font-size: 12px;
+
     cursor: pointer;
+
 }
 
+
+
 .register-form .photo-panel button:hover {
+
     background: var(--tab-bg);
+
 }
+
+
+
 
 
 /* ---------- 9. TERMS AND CONDITIONS ---------- */
+
 .register-form #terms {
+
     grid-row: 11;
+
     position: absolute;
+
     opacity: 0;
+
     width: 1px;
+
     height: 1px;
+
     pointer-events: none;
+
 }
+
+
 
 .register-form label[for="terms"] {
+
     grid-column: 1 / -1;
+
     grid-row: 11;
+
     justify-self: center;
+
     margin-top: 26px;
+
     font-size: 12px;
+
     font-weight: 400;
+
     color: #5f6368;
+
     cursor: pointer;
+
 }
+
+
 
 /* The square box */
+
 .register-form label[for="terms"]::before {
+
     content: "";
+
     display: inline-block;
+
     vertical-align: middle;
+
     width: 18px;
+
     height: 18px;
+
     margin-right: 10px;
+
     border: 1.5px solid var(--navy);
+
     border-radius: 4px;
+
     background: #ffffff no-repeat center / 12px;
+
 }
+
+
 
 /* When ticked: navy background + white check mark */
+
 .register-form #terms:checked + label[for="terms"]::before {
+
     background-color: var(--navy);
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012l5%205L20%207'/%3E%3C/svg%3E");
+
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http\://www\.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012l5%205L20%207'/%3E%3C/svg%3E");
+
 }
+
+
 
 /* Blue outline when using the keyboard (Tab key) */
+
 .register-form #terms:focus-visible + label[for="terms"]::before {
+
     box-shadow: 0 0 0 2px var(--tab-bg);
+
 }
 
+
+
 /* The "Terms and Conditions" link */
+
 .register-form label[for="terms"] a {
+
     color: var(--navy);
+
     font-weight: 600;
+
     text-decoration: underline;
+
 }
+
+
+
 
 
 /* ---------- 10. ERROR AND SUCCESS MESSAGES ---------- */
+
 .error-message,
+
 .success-message {
+
     grid-column: 1 / -1;              /* full width */
+
     grid-row: 12;
+
     text-align: center;
+
     margin-top: 6px;
+
 }
+
+
 
 .error-message {
+
     color: #dc2626;                   /* red */
+
 }
 
+
+
 .success-message {
+
     color: #16a34a;                   /* green */
+
 }
+
+
+
 
 
 /* ---------- 11. CREATE ACCOUNT BUTTON ---------- */
+
 .register-button {
+
     grid-column: 1 / -1;
+
     grid-row: 13;
+
     justify-self: center;             /* centers the button */
+
     width: 147px;
+
     height: 56px;
+
     margin-top: 22px;
+
     background: var(--button-blue);
+
     color: #ffffff;
+
     border: none;
+
     border-radius: 999px;
+
     font-family: "Raleway", Arial, sans-serif;
+
     font-size: 14px;
+
     font-weight: 700;
+
     cursor: pointer;
+
     box-shadow: 0 4px 6px rgba(52, 80, 154, 0.45);
+
     transition: background 0.2s;
+
 }
+
+
 
 .register-button:hover:not(:disabled) {
+
     background: var(--navy);          /* darker blue on hover */
+
 }
 
+
+
 /* Faded look while the form is incomplete or loading */
+
 .register-button:disabled {
+
     opacity: 0.55;
+
     cursor: not-allowed;
+
 }
+
+
+
 
 
 /* ---------- 12. "Already have an account? Sign in" (optional) ----------*/
+
 .register-signin {
+
     grid-column: 1 / -1;
+
     grid-row: 14;
+
     text-align: center;
+
     color: var(--text-gray);
+
     margin-top: 10px;
+
 }
 
+
+
 .register-signin a {
+
     color: var(--navy);
+
     text-decoration: none;
+
 }
+
+
+
 
 
 /* ---------- 13. MOBILE VIEW ---------- */
+
 @media (max-width: 800px) {
+
     .register-form {
+
         width: 100%;
+
         grid-template-columns: 1fr;
+
         padding: 28px 20px 32px;
+
     }
 
+
+
     .register-form > *,
+
     .register-form label[for],
+
     #fullname, #address, #email, #phoneNumber,
+
     .register-form .photo-panel,
+
     .file-upload-container,
+
     .password-container,
+
     .register-button {
+
+        grid-column: 1 / -1;
+
+        grid-row: auto;
+
+    }
+
+
+
+    .register-form .photo-panel {
+
+        min-height: 260px;
+
+    }
+
+}
+
+
+
+/* =====================================
+
+   SAME LOGIN AND REGISTER CONTAINER
+
+\===================================== */
+
+
+
+.login-form,
+
+.register-form {
+
+    width: min(90vw, 1080px) !important;
+
+    min-height: 760px !important;
+
+    height: 760px !important;
+
+
+
+    margin: 0 auto !important;
+
+    box-sizing: border-box !important;
+
+
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+
+
+/* Keep both pages aligned */
+
+main:has(.login-form),
+
+main:has(.register-form) {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: flex-start;
+
+
+
+    padding: 60px 20px;
+
+    box-sizing: border-box;
+
+}
+
+
+
+/* Keep the header in the same position */
+
+.auth-header {
+
+    width: 100%;
+
+    flex-shrink: 0;
+
+}
+
+
+
+
+
+/* ==========================================
+   EXTRA SMOOTH LOGIN / REGISTER TAB TRANSITION
+========================================== */
+
+
+
+/* Keep the page itself still during route navigation. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+/* Give the active white tab the same transition identity on both routes. */
+main:has(.login-form) .auth-switch-button-login,
+main:has(.register-form) .auth-switch-button-register {
+    view-transition-name: auth-active-tab;
+}
+
+/* Smooth, natural slide: quick start, gentle finish. */
+
+
+/* Avoid cross-fading the active tab while it moves. */
+
+::view-transition-new(auth-active-tab) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+.auth-switch-container a {
+    transition: color 300ms ease;
+}
+
+
+
+
+
+/* =========================================
+   BARANGAY ID PHOTO PANEL - UPDATED
+   ========================================= */
+
+/* Upload Barangay ID title */
+.register-form .file-upload-container {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 14px;
+}
+
+.register-form .file-upload-container label {
+    display: block;
+    margin: 0;
+}
+
+/* Gray photo upload box */
+.register-form .photo-panel {
+    grid-column: 2;
+    grid-row: 3 / 11;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 360px;
+
+    padding: 15px 15px 65px !important;
+    box-sizing: border-box;
+
+    background: var(--input-bg);
+    border: none;
+    border-radius: 8px;
+    gap: 0;
+    overflow: hidden;
+}
+
+/* No photo selected */
+.register-form .photo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+
+    background: transparent;
+    color: #aeb4bf;
+    text-align: center;
+}
+
+/* Selected photo preview */
+.register-form .photo-preview {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    flex: 1;
+    object-fit: contain;
+
+    margin: 0 0 12px;
+}
+
+/* NEW PHOTO BUTTON - FIXED INSIDE THE BOX */
+.register-form .photo-panel button {
+    position: absolute !important;
+    bottom: 16px !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 125px;
+    height: 34px;
+
+    padding: 0 18px !important;
+
+    background: #ffffff !important;
+    color: var(--navy) !important;
+
+    border: 1px solid var(--navy) !important;
+    border-radius: 999px !important;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Hover effect */
+.register-form .photo-panel button:hover {
+    background: var(--navy) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 8px rgba(30, 58, 138, 0.2);
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+    .register-form .file-upload-container {
         grid-column: 1 / -1;
         grid-row: auto;
     }
 
     .register-form .photo-panel {
-        min-height: 260px;
+        grid-column: 1 / -1;
+        grid-row: auto;
+        min-height: 280px;
     }
 }
+
+
+/* =========================================
+   SMOOTH LOGIN / REGISTER ACTIVE TAB SLIDE
+========================================= */
+
+/* Enable transition between Login and Register pages */
+@view-transition {
+    navigation: auto;
+}
+
+/* Keep the logo, title, and whole page stationary */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+/* Active Login tab */
+main:has(.login-form) .auth-switch-button-login {
+    view-transition-name: auth-active-tab;
+}
+
+/* Active Register tab */
+main:has(.register-form) .auth-switch-button-register {
+    view-transition-name: auth-active-tab;
+}
+
+/* Smooth movement of the active white tab */
+::view-transition-group(auth-active-tab) {
+    animation-duration: 650ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Prevent unnecessary fading */
+::view-transition-old(auth-active-tab),
+::view-transition-new(auth-active-tab) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Smooth text color transition */
+.auth-switch-container a {
+    transition: color 350ms ease;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(auth-active-tab) {
+        animation-duration: 1ms;
+    }
+}
+
+
+

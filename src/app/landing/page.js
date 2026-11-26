@@ -26,9 +26,19 @@ return (
             </div>
 
             <h1>Your community's voice, answered faster</h1>
-            <p>Report community complaints and disasters in one place. <br/>
-            Tell us what happened, pin the location, and track every update <br/> 
-            until it is resolved.</p>
+            <p className="landing-typing-description">
+    <span className="typing-line typing-line-1">
+        Report community complaints and disasters in one place.
+    </span>
+
+    <span className="typing-line typing-line-2">
+        Tell us what happened, pin the location, and track every update
+    </span>
+
+    <span className="typing-line typing-line-3">
+        until it is resolved.
+    </span>
+</p>
             
             <Link href="/register" className="landing-register-link">
             <button className="landing-create-account-bttn">
