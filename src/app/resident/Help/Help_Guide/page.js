@@ -1,64 +1,146 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import "@/app/style/resident.css";
 
-export default function Help() {
+const faqItems = [
+    {
+        id: "faq-1",
+        question: "How do I file a report?",
+        answer:
+            "Choose File a Community Complaint or File a Disaster Report. Complete the required details, provide the location and description, attach photos if available, and submit your report."
+    },
+    {
+        id: "faq-2",
+        question: "How do I check report status?",
+        answer:
+            "Go to Recent Complaints or Report History to view your submitted reports. You can check the current status of each report and see updates provided by the barangay officials."
+    },
+    {
+        id: "faq-3",
+        question: "How do I edit my report?",
+        answer:
+            "You can edit your report while its status is Pending. Open the report, make the necessary changes, and save them. Once the report has been processed, editing is no longer available to residents."
+    },
+    {
+        id: "faq-4",
+        question: "How do I cancel my report?",
+        answer:
+            "You may cancel your report while its status is Pending. Once the report has been processed, cancellation may no longer be available. Please contact the barangay administrator for further assistance."
+    },
+    {
+        id: "faq-5",
+        question: "How do I change my password?",
+        answer:
+            "Go to User Settings and find the password option. Follow the instructions to update your password and save your changes."
+    },
+    {
+        id: "faq-6",
+        question: "How do I update my profile?",
+        answer:
+            "Open User Settings and edit the information you want to update. Review your details, then click Save Changes."
+    },
+    {
+        id: "faq-7",
+        question: "What do the report statuses mean?",
+        answer:
+            "Pending means your report is waiting for review. In Progress means the report is being addressed. Resolved means the reported issue has been addressed. Rejected means the report was not accepted and has been closed."
+    },
+    {
+        id: "faq-8",
+        question: "Who can access this system?",
+        answer:
+            "Registered residents can submit reports and monitor their status. Barangay officials and administrators can review, manage, and update reports according to their assigned roles."
+    }
+];
+
+export default function HelpGuide() {
+    const [selectedFaq, setSelectedFaq] = useState("faq-1");
+
+    useEffect(() => {
+        const updateSelectedFaq = () => {
+            const hash = window.location.hash.replace("#", "");
+
+            if (faqItems.some((item) => item.id === hash)) {
+                setSelectedFaq(hash);
+
+                requestAnimationFrame(() => {
+                    document.getElementById(hash)?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                });
+            }
+        };
+
+        updateSelectedFaq();
+
+        window.addEventListener("hashchange", updateSelectedFaq);
+
+        return () => {
+            window.removeEventListener("hashchange", updateSelectedFaq);
+        };
+    }, []);
+
+    const handleFaqClick = (faqId) => {
+        setSelectedFaq(faqId);
+        window.history.replaceState(null, "", `#${faqId}`);
+    };
+
     return (
         <main>
             <div className="admin-header-help-guide-container">
 
-                {/* BACK BUTTON */}
-                <Link href="/resident/Help" className="admin-help-back-button">
+                <Link
+                    href="/resident/Help"
+                    className="admin-help-back-button"
+                >
                     <span>←</span> Back
                 </Link>
 
-                {/* Admin Help Container Header */}
-                <h1>Help</h1>
-                <h3>Frequently Asked Questions</h3>
+                <h1>Resident Help</h1>
+                <h3>Frequently Asked Questions and Answers</h3>
 
-                <div className="administrator-help-container">
-                    <h3>Administrator Help</h3>
+                <section className="administrator-help-container">
+                    <h3>Frequently Asked Questions</h3>
 
-                    <div>
-                        <p>Q1. How do I review a submitted report?</p>
-                        <p>Open the reports management section and select a submitted report. Review its details, description, location, and attached photos before deciding on the appropriate action.</p>
+                    <div className="resident-faq-guide-list">
+                        {faqItems.map((faq, index) => {
+                            const isSelected = selectedFaq === faq.id;
+
+                            return (
+                                <article
+                                    key={faq.id}
+                                    id={faq.id}
+                                    className={`resident-faq-guide-item ${
+                                        isSelected ? "selected" : ""
+                                    }`}
+                                >
+                                    {isSelected && (
+                                        <span className="resident-faq-selected-label">
+                                            Selected FAQ
+                                        </span>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        className="resident-faq-question"
+                                        onClick={() => handleFaqClick(faq.id)}
+                                        aria-expanded={isSelected}
+                                    >
+                                        Q{index + 1}. {faq.question}
+                                    </button>
+
+                                    <p className="resident-faq-answer">
+                                        {faq.answer}
+                                    </p>
+                                </article>
+                            );
+                        })}
                     </div>
-
-                    <div>
-                        <p>Q2. What should I check before confirming a report?</p>
-                        <p>Check whether the report contains complete and understandable information, a valid location, relevant details, and supporting photos when necessary.</p>
-                    </div>
-
-                    <div>
-                        <p>Q3. When should I mark a report as In Progress?</p>
-                        <p>Use this status when the report has been reviewed and accepted for action, and the barangay has started addressing the reported concern.</p>
-                    </div>
-
-                    <div>
-                        <p>Q4. When should I mark a report as Resolved?</p>
-                        <p>Mark a report as Resolved only when the reported concern has been addressed or the necessary action has been completed.</p>
-                    </div>
-
-                    <div>
-                        <p>Q5. When should I mark a report as Rejected?</p>
-                        <p>Reject a report if it is invalid, duplicated, outside the barangay's jurisdiction, or cannot be processed for a valid reason. A rejected report is permanently closed, so review the details carefully before confirming.</p>
-                    </div>
-
-                    <div>
-                        <p>Q6. How do I edit or update a report status?</p>
-                        <p>Open the report details and select the appropriate action or status. Review your changes before confirming the update.</p>
-                    </div>
-
-                    <div>
-                        <p>Q7. How do I add, edit, or remove admin accounts?</p>
-                        <p>Only Super Administrators can manage administrator accounts. They can add new accounts, update administrator information, and deactivate existing accounts through the admin management section.</p>
-                    </div>
-
-                    <div>
-                        <p>Q8. What if a report has incomplete information?</p>
-                        <p>Review the missing details and determine whether the report can still be processed. Contact the reporter through an available communication channel if clarification is needed. Direct requests for additional information through the system are not currently available.</p>
-                    </div>
-                </div>
+                </section>
             </div>
         </main>
     );
