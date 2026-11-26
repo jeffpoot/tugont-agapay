@@ -2914,6 +2914,7 @@ body:has(.report-history-header) .resident-header .resident-navigation .nav-link
   background: #fdeeef;
 }
 
+
 /* =========================================================
    REPORT DETAILS MODAL (editable)
    Styles for components/modals/RecentReportDetailsModal.jsx
@@ -4476,4 +4477,1951 @@ body:has(.Resident-UserSettings-container)
         padding: 9px 13px;
         font-size: 12px;
     }
+}
+
+
+
+/* =========================================================
+   FIXES (kept at the very end so they override the rules above)
+   ========================================================= */
+
+/* ---------- 1. FIRST-LOAD GLITCH ----------
+   Font Awesome icons are unstyled for a moment on first load, so the SVGs
+   render huge or stretched until the icon CSS arrives. This gives every icon
+   a safe default size from the start. Your own rules, which are more
+   specific, still override it. */
+.svg-inline--fa {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
+/* the nav pill overlapped the header subtitle at 100% zoom */
+.resident-header .resident-navigation {
+  width: min(600px, calc(100% - 32px));
+}
+
+/* User Settings: the icon column was growing to fit the spanning input,
+   which pushed the titles ("Full Name", "Email") away from their icons.
+   A fixed icon column and a stretching input keep it stable. */
+.Resident-Top-Account-Information-Container > div {
+  grid-template-columns: 15px minmax(0, 1fr);
+}
+
+.Resident-Top-Account-Information-Container > div > h2 {
+  justify-self: start;
+  text-align: left;
+}
+
+.Resident-Top-Account-Information-Container > div > input {
+  justify-self: stretch;
+  min-width: 0;
+  max-width: none;
+}
+
+/* give the fields more room on desktop (the mobile rules stay untouched) */
+@media (min-width: 761px) {
+  .Resident-UserSettings-container {
+    padding: 20px 48px 12px 56px;
+  }
+
+  .Resident-UserSettings-container > form {
+    margin-left: 30px;
+  }
+
+  .Resident-SecurityAndPrivacy-Container {
+    margin-left: 30px;
+  }
+}
+
+
+/* ---------- 2. VIEW DETAILS / CANCEL: vertically centered, still on the right ---------- */
+.recent-reports-list button:first-of-type,
+.report-history-list button:first-of-type {
+  top: calc(50% - 27px);
+}
+
+.recent-reports-list button:nth-of-type(2),
+.report-history-list button:nth-of-type(2) {
+  top: calc(50% + 5px);
+}
+
+
+/* ---------- 3. ADD PHOTO CARD: icon + label centered ---------- */
+.add-report-photo-bttn {
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  text-align: center;
+}
+
+/* same icon, with the viewBox cropped so the artwork is truly centered */
+.add-report-photo-bttn span {
+  margin: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.4 1.9 28 28'%3E%3Crect x='2' y='4' width='20' height='16' rx='2.5' fill='%231f3c88'/%3E%3Cpath d='M4 18l5-6 4 4 3-3 4 5z' fill='%23ffffff'/%3E%3Ccircle cx='8' cy='9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='21' r='6' fill='%231f3c88' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M22 18v6M19 21h6' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+
+/* ---------- 4. SAVE / DISCARD aligned with the photo row ----------
+   The hint line moves into reserved space under the photo row, so the
+   buttons' top and bottom line up exactly with the photo list and Add Photo card
+   (49 + 10 + 49 = 108px, the same as the photo list height). */
+.report-photos-section {
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.report-photos-section > p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+@media (min-width: 761px) {
+  .report-modal-footer {
+    align-self: end;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 0;                 /* same left/right edges as the map card above */
+  }
+
+  .save-report-changes-bttn,
+  .discard-report-changes-bttn {
+    height: 49px;
+  }
+}
+
+
+/* ---------- 5. DETAILS MODAL: equal, aligned fields ---------- */
+.report-form-grid {
+  align-items: stretch;
+}
+
+.report-form-left {
+  gap: 10px;
+}
+
+.report-form-left label,
+.report-form-right label {
+  gap: 5px;
+}
+
+/* identical text inset in every field */
+.report-form-left :is(input, select),
+.report-form-right textarea {
+  padding-left: 12px;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+}
+
+/* date/time looked different from the other fields because of the underline */
+.report-form-left input[type="datetime-local"] {
+  text-decoration: none;
+}
+
+/* Description now stretches to the same height as the 4 stacked fields */
+.report-form-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-form-right label {
+  flex: 1;
+}
+
+.report-form-right textarea {
+  flex: 1;
+  height: auto;
+  min-height: 130px;
+}
+
+/* title row lines up with the back button */
+.report-modal-header {
+  align-items: center;
+}
+
+
+/* ---------- 6. BACK BUTTON: round, white arrow, same blue palette ---------- */
+
+/* modal: blue circle + white arrow (the ← character is hidden) */
+.report-back-bttn {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231f3c88'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.report-back-bttn:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231b306b'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Complaint / Disaster form headers sit on the blue bar,
+   so the circle is white with a blue arrow */
+.complaint-back-bttn::before,
+.Disaster-back-bttn::before {
+  content: "";
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffffff'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%231f3c88' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+
+/* =========================================================
+   MOBILE / NARROW-WINDOW RESPONSIVE FIXES
+   (kept at the very end so they override the rules above)
+   Fixes: header overlapping the title, create-report cards
+   cut off, "Recent Complaints/Reports" bar overflowing,
+   report cards overlapping their buttons, Report History bar.
+   ========================================================= */
+
+/* ---------- tablets and below: create cards can never overflow ---------- */
+@media (max-width: 900px) {
+  main:has(> .Create_bttn_container) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .Create_bttn_container {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+  }
+
+  .Create_bttn_container a {
+    max-width: 100%;
+  }
+
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn {
+    max-width: 100%;
+  }
+}
+
+/* ---------- phones / narrow windows ---------- */
+@media (max-width: 700px) {
+
+  /* --- header: title row sits above the pill nav, nothing overlaps --- */
+  .resident-header .header-top {
+    gap: 10px;
+    padding: 10px 60px 10px 16px;
+  }
+
+  .resident-header .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .resident-header .header-text {
+    min-width: 0;
+  }
+
+  .resident-header .resident-navigation {
+    top: 58px;
+    width: calc(100% - 24px);
+  }
+
+  .resident-header .nav-link {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* --- leave room for the taller header --- */
+  main {
+    padding-top: 130px;
+  }
+
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 130px;
+  }
+
+  /* --- home: "Recent Complaints/Reports" bar wraps instead of overflowing --- */
+  .Recent_complaint_report_header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .Recent_complaint_report_header h1 {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  .Search-container {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .recent-reports-container {
+    padding: 16px 12px 20px;
+  }
+
+  /* --- report cards (home + history): buttons move to a bottom row --- */
+  .recent-reports-list > div,
+  .recent-reports-list > article,
+  .recent-reports-list > li,
+  .report-history-list > div,
+  .report-history-list > article,
+  .report-history-list > li {
+    padding: 14px 14px 54px;
+  }
+
+  .recent-reports-list button:first-of-type,
+  .report-history-list button:first-of-type {
+    top: auto;
+    bottom: 12px;
+    right: 124px;
+  }
+
+  .recent-reports-list button:nth-of-type(2),
+  .report-history-list button:nth-of-type(2) {
+    top: auto;
+    bottom: 12px;
+    right: 14px;
+  }
+
+  /* report number / date go back into the normal flow under the text */
+  .recent-reports-list [class*="number"],
+  .recent-reports-list [class*="date"],
+  .recent-reports-list [class*="meta"],
+  .report-history-list [class*="number"],
+  .report-history-list [class*="date"],
+  .report-history-list [class*="meta"] {
+    position: static;
+    flex: 0 0 100%;
+    margin-top: 2px;
+  }
+
+  /* --- Report History: title bar, then search bar, then the list --- */
+  main:has(> .report-history-header) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .report-history-header {
+    grid-column: 1;
+    grid-row: 1;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .report-history-search {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0 16px 14px;
+    border-radius: 0;
+  }
+
+  .report-history-search input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .report-history-search svg {
+    right: 143px;
+  }
+
+  .report-history-container {
+    grid-row: 3;
+    padding: 16px 12px 20px;
+  }
+}
+
+/* ---------- very small phones ---------- */
+@media (max-width: 420px) {
+  .resident-header .resident-navigation {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+
+  /* icons hide so the four labels always fit */
+  .resident-header .nav-link svg.svg-inline--fa {
+    display: none;
+  }
+
+  .recent-reports-list button,
+  .report-history-list button {
+    width: 90px;
+  }
+
+  .recent-reports-list button:first-of-type,
+  .report-history-list button:first-of-type {
+    right: 114px;
+  }
+}
+
+
+/* =========================================================
+   ROUND 3 FIXES (kept at the very end so they override the rules above)
+   - Filter popup no longer cut off, footer stays at the bottom
+   - Home page content centered with even spacing
+   - Larger nav bar that scales with the screen
+   - Nav collapses to icons on phones (active tab shows its label)
+   - Details modal form polish
+   ========================================================= */
+
+/* ---------- 1. FILTER POPUP: compact, and the page grows while it is open ---------- */
+.resident-filter-popup {
+  padding: 16px;
+}
+
+.resident-filter-popup h2 {
+  margin: 0 0 8px;
+}
+
+.filter-section {
+  margin-bottom: 14px;
+}
+
+.filter-label {
+  margin: 0 0 8px;
+}
+
+.filter-options {
+  gap: 8px;
+}
+
+.filter-option {
+  padding: 7px 14px;
+}
+
+/* the popup only exists while it is open: give the page room so it is never
+   cut off, and the footer strip stays below it instead of floating mid-page */
+main:has(.resident-filter-popup) {
+  padding-bottom: 360px;
+}
+
+
+/* ---------- 2. HOME PAGE: centered, evenly spaced content ---------- */
+main {
+  padding-top: 130px;
+}
+
+main:has(> .Create_bttn_container) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* create cards, search bar and list all share the same centered 1200px column */
+.Create_bttn_container,
+.Recent_complaint_report_header,
+.recent-reports-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* extra room under the cards so the "+" circles clear the bar below
+   (same distance as the gap between the nav bar and the cards above) */
+.Create_bttn_container {
+  margin-bottom: 72px;
+}
+
+
+/* ---------- 3. NAV BAR: larger, scales with the screen ---------- */
+.resident-header .resident-navigation {
+  width: clamp(520px, calc(100vw - 800px), 880px);
+  gap: 16px;
+  padding: 10px 16px;
+}
+
+.resident-header .nav-link {
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.resident-header .nav-link svg.svg-inline--fa {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- laptops / tablets: nav sits under the title row, no overlap ---------- */
+@media (max-width: 1300px) {
+  .resident-header .header-top {
+    gap: 12px;
+    padding: 12px 60px 34px 24px;
+  }
+
+  .resident-header .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .resident-header .header-text {
+    min-width: 0;
+  }
+
+  /* the subtitle would collide with the nav, so it hides on narrower screens */
+  .resident-header .subtitle {
+    display: none;
+  }
+
+  .resident-header .notification-button {
+    top: 14px;
+    right: 16px;
+  }
+
+  .resident-header .resident-navigation {
+    top: 58px;
+    width: min(760px, calc(100% - 48px));
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  .resident-header .nav-link {
+    min-width: 0;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 150px;
+  }
+
+  main {
+    padding-top: 140px;
+  }
+}
+
+/* ---------- phones: icon-only nav, the active tab expands with its label ---------- */
+@media (max-width: 700px) {
+  .resident-header .header-top {
+    padding: 12px 56px 34px 16px;
+  }
+
+  .resident-header .notification-button {
+    right: 12px;
+  }
+
+  .resident-header .resident-navigation {
+    width: calc(100% - 24px);
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  /* inactive tabs: round icon buttons (the label is made invisible and clipped) */
+  .resident-header .nav-link {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0 0 0 13px;
+    gap: 0;
+    justify-content: flex-start;
+    overflow: hidden;
+    color: transparent;
+    text-overflow: clip;
+    transition: flex-basis 0.25s ease, width 0.25s ease, background 0.2s;
+  }
+
+  .resident-header .nav-link svg.svg-inline--fa {
+    display: block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: #ffffff;
+  }
+
+  /* active tab (same detection rules as the darker-blue current tab): wide pill with label */
+  :is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0 16px;
+    gap: 8px;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  main,
+  main:has(> .Create_bttn_container),
+  main:has(> .report-history-header),
+  main:has(> .Resident-UserSettings-container) {
+    padding-top: 150px;
+  }
+}
+
+/* keep the popup inside narrow screens */
+@media (max-width: 480px) {
+  .resident-filter-popup {
+    width: calc(100vw - 32px);
+  }
+}
+
+
+/* ---------- 4. DETAILS MODAL FORM: even spacing, same look on every field ---------- */
+.report-form-grid {
+  padding: 18px 32px 24px;
+  column-gap: 28px;
+}
+
+.report-form-left {
+  gap: 12px;
+}
+
+.report-form-left input[type="datetime-local"] {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.report-form-left input[type="datetime-local"]::-webkit-datetime-edit {
+  padding: 0;
+}
+
+
+/* =========================================================
+   ROUND 4 FIXES (kept at the very end so they override the rules above)
+   - Filter popup can never be cut off (fixed to the screen, scrolls inside)
+   - Slower, matching hover animations on the nav bar and the create cards
+   ========================================================= */
+
+/* ---------- 1. FILTER POPUP: fixed to the viewport, dimmed backdrop like the other modals ----------
+   It no longer depends on how tall the page is, so it can't be clipped or push the footer. */
+.resident-filter-popup {
+  position: fixed;
+  top: calc(50% + 60px);          /* centered in the space below the fixed header */
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: min(385px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  z-index: 1600;                  /* above the header (100) */
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.3);
+  scrollbar-width: thin;
+  animation: filterPopupIn 0.3s ease;
+}
+
+@keyframes filterPopupIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* the page no longer needs extra room while the popup is open */
+main:has(.resident-filter-popup) {
+  padding-bottom: 90px;
+}
+
+
+/* ---------- 2. NAV BAR HOVER (default + responsive mode) ---------- */
+.resident-header .nav-link {
+  transition: background 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.resident-header .nav-link svg.svg-inline--fa {
+  transition: transform 0.35s ease;
+}
+
+.resident-header .nav-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(31, 60, 136, 0.35);
+}
+
+.resident-header .nav-link:hover svg.svg-inline--fa {
+  transform: scale(1.15);
+}
+
+.resident-header .nav-link:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(31, 60, 136, 0.3);
+}
+
+/* responsive mode: same hover, and the icon tabs keep their smooth expand/collapse */
+@media (max-width: 700px) {
+  .resident-header .nav-link {
+    transition: flex-basis 0.35s ease, width 0.35s ease, background 0.35s ease,
+                transform 0.35s ease, box-shadow 0.35s ease;
+  }
+}
+
+
+/* ---------- 3. CREATE CARDS HOVER: slower, same timing as the nav bar ---------- */
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.community_complaint_create_bttn::after,
+.disaster_report_create_bttn::after {
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+
+.community_complaint_create_bttn:hover::after,
+.disaster_report_create_bttn:hover::after {
+  transform: scale(1.1);
+  background: var(--blue-dark, #1b306b);
+}
+
+.community_complaint_create_bttn:active,
+.disaster_report_create_bttn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(31, 60, 136, 0.3);
+}
+
+
+/* ---------- 4. respect "reduce motion" settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .resident-header .nav-link,
+  .resident-header .nav-link svg.svg-inline--fa,
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn,
+  .community_complaint_create_bttn::after,
+  .disaster_report_create_bttn::after {
+    transition: none;
+  }
+
+  .resident-filter-popup {
+    animation: none;
+  }
+}
+
+
+
+
+/* =========================================================
+   ROUND 6: RESPONSIVE NAV, ACTIVE PILL SLIDES BETWEEN TABS
+   The old pill shrinks into a circle while the new tab grows into
+   the wide pill (same behavior as the screen recording).
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+  /* every tab starts as a 40px circle; "grow" is what animates */
+  .resident-header .nav-link {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 0;
+    padding: 0 0 0 13px;
+    gap: 0;
+    justify-content: safe center;   /* icon stays left while narrow, centers as it widens */
+    overflow: hidden;
+    color: transparent;
+    transition:
+      flex-grow 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      padding 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      gap 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      background-size 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.4s ease,
+      color 0.3s ease 0.2s;         /* label fades in once the pill has started widening */
+  }
+
+  /* the current page's tab: grows to take the free space */
+  :is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    flex: 1 1 40px;
+    padding: 0 16px;
+    gap: 8px;
+    color: #ffffff;
+  }
+
+  /* label disappears right away when a tab collapses, instead of lingering */
+  .resident-header .nav-link:not(:is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  )) {
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  }
+
+  .resident-header .nav-link:active {
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resident-header .nav-link {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   ROUND 7 FIXES  (paste at the VERY END of your CSS file)
+   No font sizes here (they live in the global CSS).
+   1.  First-load glitches + page "shaking" between tabs
+   2.  Nav bar: lower in responsive mode, tagline visible,
+       tabs stay expanded on the Complaint / Disaster forms
+   3.  Help page: status icons
+   4.  Filter popup opens beside its button
+   5.  Single "View Details" goes to the lower right corner
+   6.  Recent Complaints list scrolls inside its container
+   7.  Report History search icon position
+   8.  Depth: shadows, gradients, hover + entrance effects
+   ========================================================= */
+
+
+/* =========================================================
+   1. FIRST-LOAD GLITCHES + SHAKING
+   ========================================================= */
+
+/* The page scrollbar appearing / disappearing (short Help page vs tall
+   Settings page, or after the reports finish loading) changed the page
+   width, which moved the centered nav and everything under it.
+   Reserving the scrollbar space keeps every page the same width. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* Every page now uses the SAME top/bottom spacing. Before, Help used a
+   different value than Home / History / Settings, so the content jumped
+   a few pixels when switching tabs. */
+:root {
+  --page-top: 140px;
+}
+
+main,
+main:has(> .Create_bttn_container),
+main:has(> .report-history-header),
+main:has(> .Resident-UserSettings-container),
+main:has(> .resident-header-help-container) {
+  padding-top: var(--page-top);
+  padding-bottom: 90px;
+}
+
+@media (max-width: 1300px) {
+  :root {
+    --page-top: 165px;   /* room for the lowered nav bar */
+  }
+}
+
+/* Font Awesome icons can render huge for a split second before their CSS
+   is applied. This caps them so nothing can blow up the layout. */
+main svg.svg-inline--fa,
+.resident-header svg.svg-inline--fa {
+  max-width: 80px;
+  max-height: 80px;
+  flex-shrink: 0;
+}
+
+/* The inner scroll areas reserve their scrollbar space too, so the cards
+   don't shift sideways when the list becomes long enough to scroll. */
+.report-history-container,
+.recent-reports-container {
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior: contain;
+}
+
+/* Nav buttons: the hover "lift" moved the button out from under the cursor
+   at its edge and made it flicker / shake. Hover now uses glow only. */
+.resident-header .nav-link:hover {
+  transform: none;
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 6px 14px rgba(31, 60, 136, 0.45);
+}
+
+.resident-header .nav-link:active {
+  transform: none;
+  filter: brightness(0.94);
+}
+
+
+/* =========================================================
+   2. NAV BAR
+   ========================================================= */
+
+/* Lower the pill and show the tagline again, so the pill no longer
+   covers it when the screen is minimized. */
+@media (max-width: 1300px) {
+  .resident-header .header-top {
+    padding-bottom: 46px;
+  }
+
+  .resident-header .header-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .resident-header .subtitle {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .resident-header .resident-navigation {
+    top: 72px;
+  }
+}
+
+/* On the Complaint and Disaster forms "New" is the current tab.
+   Before, no tab matched there, so on small screens every button
+   collapsed into an icon while the user was filling out the fields. */
+body:has(.Complaint-header) .resident-header .resident-navigation .nav-link:first-child,
+body:has(.Disaster-header) .resident-header .resident-navigation .nav-link:first-child {
+  background: var(--blue-dark, #1b306b);
+}
+
+@media (max-width: 700px) {
+  :is(
+    body:has(.Complaint-header) .resident-header .nav-link:first-child,
+    body:has(.Disaster-header) .resident-header .nav-link:first-child
+  ) {
+    flex: 1 1 40px;
+    padding: 0 16px;
+    gap: 8px;
+    color: #ffffff;
+  }
+}
+
+
+/* =========================================================
+   3. HELP PAGE: ICONS ON THE STATUS TAGS
+   ========================================================= */
+
+.resident-second-help-container td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.resident-second-help-container td:first-child::before {
+  content: "";
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Pending: clock */
+.resident-second-help-container tbody tr:nth-child(1) td:first-child::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23d97706' stroke-width='1.4'/%3E%3Cpath d='M8 4.5V8l2.3 1.4' fill='none' stroke='%23d97706' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* In Progress: dashed ring with a dot */
+.resident-second-help-container tbody tr:nth-child(2) td:first-child::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%232563eb' stroke-width='1.6' stroke-dasharray='2 2.5'/%3E%3Ccircle cx='8' cy='8' r='1.8' fill='%232563eb'/%3E%3C/svg%3E");
+}
+
+/* Resolved: circle with a check */
+.resident-second-help-container tbody tr:nth-child(3) td:first-child::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%2316a34a' stroke-width='1.5'/%3E%3Cpath d='M4.7 8l2.2 2.2 4.5-4.5' fill='none' stroke='%2316a34a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Rejected: document with a "not allowed" badge (same icon as the report cards) */
+.resident-second-help-container tbody tr:nth-child(4) td:first-child::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='9' height='12' rx='1.5' fill='%23dc2626'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.5' fill='%23fdeaea' stroke='%23dc2626' stroke-width='1.3'/%3E%3Cpath d='M9.2 13.8l4.6-4.6' stroke='%23dc2626' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+
+
+/* =========================================================
+   4. FILTER POPUP: OPENS BESIDE (UNDER) ITS BUTTON
+   ========================================================= */
+
+.resident-filter-popup {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  transform-origin: top right;
+  width: min(385px, calc(100vw - 32px));
+  max-height: none;
+  overflow: visible;
+  z-index: 1600;
+  box-shadow:
+    0 12px 32px rgba(31, 60, 136, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  animation: filterPopupDrop 0.22s ease;
+}
+
+/* little arrow pointing at the Filters button */
+.resident-filter-popup::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 28px;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-top: 1px solid #24428f;
+  border-left: 1px solid #24428f;
+  transform: rotate(45deg);
+}
+
+@keyframes filterPopupDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .resident-filter-popup::before {
+    right: 24px;
+  }
+}
+
+
+/* =========================================================
+   5. SINGLE "VIEW DETAILS" (REJECTED / RESOLVED / IN PROGRESS)
+      goes to the lower right corner of the card
+   ========================================================= */
+
+.recent-reports-list button:only-of-type,
+.report-history-list button:only-of-type {
+  top: auto;
+  bottom: 14px;
+  right: 22px;
+}
+
+@media (max-width: 700px) {
+  .recent-reports-list button:only-of-type,
+  .report-history-list button:only-of-type {
+    top: auto;
+    bottom: 12px;
+    right: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .recent-reports-list button:only-of-type,
+  .report-history-list button:only-of-type {
+    right: 14px;
+  }
+}
+
+
+/* =========================================================
+   6. RECENT COMPLAINTS: SCROLLS INSIDE ITS CONTAINER
+      (same sizing and scrollbar as Report History)
+   ========================================================= */
+
+.recent-reports-container {
+  flex-shrink: 0;
+  min-height: 420px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (min-width: 701px) {
+  .recent-reports-container {
+    padding: 22px 5% 28px;
+  }
+}
+
+.recent-reports-list {
+  overflow: visible;
+}
+
+/* same scrollbar look as the History page (Chrome / Edge / Safari) */
+.report-history-container::-webkit-scrollbar {
+  width: 7px;
+}
+
+.report-history-container::-webkit-scrollbar-thumb {
+  background: #243f85;
+  border-radius: 10px;
+}
+
+.report-history-container::-webkit-scrollbar-track {
+  background: #eee;
+}
+
+
+/* =========================================================
+   7. REPORT HISTORY: SEARCH ICON POSITION
+      The icon was positioned with a hard-coded pixel offset, so it
+      drifted out of the input. It now sits in the normal flow and is
+      pulled inside the right edge of the input, wherever that ends up.
+   ========================================================= */
+
+.report-history-search input {
+  order: 0;
+}
+
+.report-history-search svg {
+  position: static;
+  order: 1;
+  top: auto;
+  right: auto;
+  transform: none;
+  flex: 0 0 14px;
+  align-self: center;
+  margin-left: -37px;    /* 12px gap + 11px inset + 14px icon */
+  margin-right: 11px;    /* gives the gap back so Filters keeps its spacing */
+}
+
+.report-history-search .resident-filter-wrapper {
+  order: 2;
+}
+
+
+/* =========================================================
+   8. DEPTH: SHADOWS, GRADIENTS, HOVER + ENTRANCE EFFECTS
+   ========================================================= */
+
+/* ---------- page background: soft top glow instead of flat grey ---------- */
+main,
+main:has(> .Create_bttn_container),
+main:has(> .report-history-header),
+main:has(> .Resident-UserSettings-container),
+main:has(> .resident-header-help-container) {
+  background-image: linear-gradient(180deg, #e6ebf7 0%, #f3f4f6 360px);
+  background-repeat: no-repeat;
+}
+
+/* ---------- top header + blue bars ---------- */
+.resident-header .header-top {
+  background-image: linear-gradient(135deg, #2a4aa3 0%, #1f3c88 50%, #17306f 100%);
+  box-shadow: 0 4px 16px rgba(14, 28, 72, 0.4);
+}
+
+.Recent_complaint_report_header,
+.Complaint-header,
+.Disaster-header {
+  background-image: linear-gradient(135deg, #2a4aa3 0%, #1f3c88 60%, #1a336f 100%);
+}
+
+/* ---------- nav pill ---------- */
+.resident-header .resident-navigation {
+  box-shadow:
+    0 10px 24px rgba(10, 22, 60, 0.32),
+    inset 0 0 0 1px rgba(31, 60, 136, 0.08);
+}
+
+.resident-header .nav-link {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 6px rgba(31, 60, 136, 0.25);
+}
+
+/* ---------- create report cards ---------- */
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  box-shadow:
+    0 4px 10px rgba(31, 60, 136, 0.25),
+    0 12px 26px rgba(31, 60, 136, 0.12);
+}
+
+.community_complaint_create_bttn:hover,
+.disaster_report_create_bttn:hover {
+  box-shadow:
+    0 10px 20px rgba(31, 60, 136, 0.35),
+    0 18px 36px rgba(31, 60, 136, 0.18);
+}
+
+.Create_bttn_container > a {
+  animation: riseIn 0.45s ease backwards;
+}
+
+.Create_bttn_container > a:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+/* ---------- list panels (Home + History) ---------- */
+.recent-reports-container,
+.report-history-container {
+  box-shadow: 0 10px 28px rgba(20, 35, 80, 0.12);
+}
+
+/* ---------- report cards ---------- */
+.recent-reports-list > div,
+.recent-reports-list > article,
+.recent-reports-list > li,
+.report-history-list > div,
+.report-history-list > article,
+.report-history-list > li {
+  background-image: linear-gradient(180deg, #fbfbfc 0%, #f1f2f5 100%);
+  box-shadow:
+    0 2px 6px rgba(20, 35, 80, 0.12),
+    0 8px 18px rgba(20, 35, 80, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: riseIn 0.4s ease backwards;
+}
+
+.recent-reports-list > div:hover,
+.recent-reports-list > article:hover,
+.recent-reports-list > li:hover,
+.report-history-list > div:hover,
+.report-history-list > article:hover,
+.report-history-list > li:hover {
+  border-color: #b4c0e3;
+  box-shadow:
+    0 6px 18px rgba(31, 60, 136, 0.22),
+    0 14px 28px rgba(31, 60, 136, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* small stagger so the cards appear one after another */
+.recent-reports-list > :nth-child(2),
+.report-history-list > :nth-child(2) { animation-delay: 0.05s; }
+.recent-reports-list > :nth-child(3),
+.report-history-list > :nth-child(3) { animation-delay: 0.10s; }
+.recent-reports-list > :nth-child(4),
+.report-history-list > :nth-child(4) { animation-delay: 0.15s; }
+.recent-reports-list > :nth-child(n + 5),
+.report-history-list > :nth-child(n + 5) { animation-delay: 0.20s; }
+
+/* colored status edge on the left of each card */
+.recent-reports-list > :is(div, article, li)::before,
+.report-history-list > :is(div, article, li)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #f0a030;
+  pointer-events: none;
+}
+
+.recent-reports-list > :is(div, article, li):has([class*="progress" i])::before,
+.report-history-list > :is(div, article, li):has([class*="progress" i])::before {
+  background: #6aa5e6;
+}
+
+.recent-reports-list > :is(div, article, li):has([class*="reject" i])::before,
+.report-history-list > :is(div, article, li):has([class*="reject" i])::before {
+  background: #d63a45;
+}
+
+.recent-reports-list > :is(div, article, li):has(.status-resolved)::before,
+.report-history-list > :is(div, article, li):has(.status-resolved)::before {
+  background: #6fa984;
+}
+
+/* status pills get a soft shadow */
+.recent-reports-list [class*="status"],
+.report-history-list [class*="status"] {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* card buttons: glow on hover */
+.recent-reports-list button,
+.report-history-list button {
+  transition: background 0.2s, box-shadow 0.25s ease, color 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.recent-reports-list button:first-of-type:hover,
+.report-history-list button:first-of-type:hover {
+  box-shadow: 0 4px 10px rgba(44, 181, 200, 0.4);
+}
+
+.recent-reports-list button:nth-of-type(2):hover,
+.report-history-list button:nth-of-type(2):hover {
+  box-shadow: 0 4px 10px rgba(224, 82, 91, 0.35);
+}
+
+/* ---------- Complaint / Disaster forms ---------- */
+:is(.Complaint-title-container,
+    .Complaint-category-container,
+    .Complaint-location-container,
+    .Complaint-time\&date-container,
+    .Compaint-Description-Container,
+    .Disaster-title-container,
+    .Disaster-category-container,
+    .Disaster-location-container,
+    .Disaster-time\&date-container,
+    .Disaster-Description-Container) :is(input, select, textarea):hover:not(:focus) {
+  border-color: #a9b6dc;
+  background-color: #f4f6fb;
+  box-shadow: 0 2px 6px rgba(31, 60, 136, 0.1);
+}
+
+.Complaint-image-container > label,
+.Disaster-image-container > label {
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.Complaint-image-container > label:hover,
+.Disaster-image-container > label:hover {
+  border-color: var(--blue);
+  background-color: #f3f6fd;
+  box-shadow: inset 0 0 0 3px rgba(31, 60, 136, 0.06);
+}
+
+.Complaint-submit-bttn::before,
+.Disaster-submit-bttn::before {
+  background-image: linear-gradient(180deg, #2a4aa3, var(--blue));
+  box-shadow: 0 4px 10px rgba(31, 60, 136, 0.35);
+  transition: background 0.2s, box-shadow 0.25s ease;
+}
+
+.Complaint-submit-bttn:hover:not(:disabled)::before,
+.Disaster-submit-bttn:hover:not(:disabled)::before {
+  box-shadow: 0 8px 16px rgba(31, 60, 136, 0.45);
+}
+
+/* ---------- Help page ---------- */
+.resident-first-help-container,
+.resident-second-help-container,
+.resident-third-help-container,
+.resident-fourth-help-container {
+  box-shadow:
+    0 2px 6px rgba(20, 35, 80, 0.08),
+    0 10px 24px rgba(20, 35, 80, 0.06);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: riseIn 0.45s ease backwards;
+}
+
+.resident-second-help-container { animation-delay: 0.06s; }
+.resident-third-help-container  { animation-delay: 0.12s; }
+.resident-fourth-help-container { animation-delay: 0.18s; }
+
+.resident-first-help-container:hover,
+.resident-second-help-container:hover,
+.resident-third-help-container:hover,
+.resident-fourth-help-container:hover {
+  border-color: #c9d3ee;
+  box-shadow:
+    0 6px 20px rgba(31, 60, 136, 0.18),
+    0 14px 30px rgba(20, 35, 80, 0.08);
+}
+
+.resident-first-help-container > div::before {
+  box-shadow: 0 2px 5px rgba(31, 60, 136, 0.35);
+}
+
+.resident-third-help-container > div {
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.resident-third-help-container > div:hover {
+  background: #f3f6fd;
+  box-shadow: inset 3px 0 0 var(--blue, #1f3c88);
+}
+
+.resident-fourth-help-container > div:nth-child(n + 7) {
+  background-image: linear-gradient(180deg, #f2f2f2, #e6e6e6);
+  box-shadow:
+    inset 3px 0 0 #dc2626,
+    0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- User Settings ---------- */
+.Resident-UserSettings-container {
+  box-shadow:
+    0 4px 14px rgba(20, 35, 80, 0.1),
+    0 18px 40px rgba(20, 35, 80, 0.08);
+}
+
+.Resident-Profile-Header {
+  background-image: linear-gradient(180deg, #ffffff, #f6f8fc);
+  box-shadow:
+    0 3px 8px rgba(20, 35, 80, 0.18),
+    0 10px 20px rgba(20, 35, 80, 0.06);
+}
+
+.Resident-Profile-Photo-Container {
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 0 6px #dbe9fa,
+    0 6px 14px rgba(31, 60, 136, 0.25);
+}
+
+.Resident-Top-Account-Information-Container > div > input {
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.Resident-Top-Account-Information-Container > div > input:hover:not(:focus) {
+  background: #eef1f8;
+  box-shadow: 0 3px 6px rgba(31, 60, 136, 0.22);
+}
+
+.Resident-SecurityAndPrivacy-Container > div {
+  transition: background 0.2s, box-shadow 0.25s ease;
+}
+
+.Resident-SecurityAndPrivacy-Container > div:hover {
+  box-shadow:
+    inset 3px 0 0 var(--blue, #1f3c88),
+    0 4px 10px rgba(31, 60, 136, 0.2);
+}
+
+.Resident-UserSettings-container > form > button[type="submit"] {
+  background-image: linear-gradient(180deg, #2a4aa3, var(--blue, #1f3c88));
+  box-shadow: 0 4px 10px rgba(31, 60, 136, 0.35);
+  transition: background 0.2s, box-shadow 0.25s ease;
+}
+
+.Resident-UserSettings-container > form > button[type="submit"]:hover:not(:disabled) {
+  box-shadow: 0 8px 16px rgba(31, 60, 136, 0.45);
+}
+
+.Resident-UserSettings-container > .logout-button {
+  transition: background 0.2s, box-shadow 0.25s ease;
+}
+
+.Resident-UserSettings-container > .logout-button:hover:not(:disabled) {
+  box-shadow: 0 5px 12px rgba(224, 82, 91, 0.35);
+}
+
+/* ---------- filter popup pills + buttons ---------- */
+.filter-option.selected {
+  box-shadow: 0 4px 10px rgba(36, 66, 143, 0.4);
+}
+
+.filter-apply-button:hover {
+  box-shadow: 0 6px 14px rgba(36, 66, 143, 0.45);
+}
+
+/* ---------- entrance animation ---------- */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .Create_bttn_container > a,
+  .recent-reports-list > *,
+  .report-history-list > *,
+  .resident-first-help-container,
+  .resident-second-help-container,
+  .resident-third-help-container,
+  .resident-fourth-help-container,
+  .resident-filter-popup {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   ROUND 8 FIXES (kept at the very end so they override the rules above)
+   No font sizes, no JS changes.
+   ========================================================= */
+
+/* ---------- 1. HOTLINES: less compressed ---------- */
+.resident-fourth-help-container > div:nth-child(6) {
+  margin-top: 18px;
+  padding: 12px 4px 14px;
+  gap: 10px;
+}
+
+.resident-fourth-help-container > div:nth-child(n + 7) {
+  margin-bottom: 12px;
+  padding: 16px 20px;
+  border-radius: 6px;
+}
+
+.resident-fourth-help-container > div:nth-child(n + 7):last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .resident-fourth-help-container > div:nth-child(n + 7) {
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 14px 18px;
+  }
+}
+
+
+/* ---------- 2. SETTINGS CLICK SHAKING (responsive) ----------
+   While the next page is loading, no tab matches yet, so every tab started
+   collapsing and then the new one expanded again. The collapse now waits a
+   moment, so a short gap no longer makes the bar jump. */
+html {
+  overflow-y: scroll;
+}
+
+main {
+  overflow-anchor: none;
+}
+
+@media (max-width: 700px) {
+  .resident-header .nav-link:not(:is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.Complaint-header) .resident-header .nav-link:first-child,
+    body:has(.Disaster-header) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  )) {
+    transition-delay: 0.25s, 0.25s, 0.25s, 0s, 0s, 0s, 0s;
+  }
+}
+
+
+/* ---------- 3. NAV: SELECTED BUTTON LARGER + DARKER BLUE (default + responsive) ----------
+   Size grows with padding and a negative margin (not scale), so the bar's
+   height never changes and nothing shifts between pages. */
+:root {
+  --nav-active: #12265a;
+}
+
+:is(
+  body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+  body:has(.Complaint-header) .resident-header .nav-link:first-child,
+  body:has(.Disaster-header) .resident-header .nav-link:first-child,
+  body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+  body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+) {
+  background: var(--nav-active);
+  flex-grow: 1.12;
+  margin: -3px 0;
+  padding: 15px 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 5px 12px rgba(10, 22, 60, 0.45);
+}
+
+@media (max-width: 700px) {
+  :is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.Complaint-header) .resident-header .nav-link:first-child,
+    body:has(.Disaster-header) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    flex: 1 1 40px;
+    height: 46px;
+    margin: -3px 0;
+    padding: 0 18px;
+  }
+}
+
+
+/* ---------- 4. FILTER POPUP: smaller on responsive, fits the screen ---------- */
+@media (max-width: 700px) {
+  .resident-filter-popup {
+    width: min(300px, calc(100vw - 48px));
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .resident-filter-popup::before {
+    right: 20px;
+  }
+
+  .resident-filter-popup h2 {
+    margin: 0 0 6px;
+  }
+
+  .filter-section {
+    margin-bottom: 10px;
+  }
+
+  .filter-label {
+    margin: 0 0 6px;
+  }
+
+  .filter-options {
+    gap: 6px;
+  }
+
+  .filter-option {
+    padding: 6px 11px;
+  }
+
+  .filter-actions {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .filter-reset-button,
+  .filter-apply-button {
+    height: 38px;
+    border-radius: 8px;
+  }
+}
+
+
+/* ---------- 5. WHOLE PAGES FILL THE SCREEN, BIGGER CONTAINERS ---------- */
+
+/* wider side margins -> content uses most of the screen */
+main,
+main:has(> .Create_bttn_container),
+main:has(> .resident-header-help-container),
+main:has(> .Resident-UserSettings-container) {
+  padding-left: 3%;
+  padding-right: 3%;
+}
+
+main:has(> .report-history-header) {
+  padding-left: max(3%, calc((100% - 1400px) / 2));
+  padding-right: max(3%, calc((100% - 1400px) / 2));
+}
+
+/* Home */
+.Create_bttn_container,
+.Recent_complaint_report_header,
+.recent-reports-container {
+  max-width: 1400px;
+}
+
+.Create_bttn_container {
+  gap: 80px;
+}
+
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  width: 440px;
+  height: 120px;
+}
+
+.recent-reports-container,
+.report-history-container {
+  min-height: 520px;
+  max-height: 680px;
+}
+
+.recent-reports-list > div,
+.recent-reports-list > article,
+.recent-reports-list > li,
+.report-history-list > div,
+.report-history-list > article,
+.report-history-list > li {
+  min-height: 92px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+/* Complaint + Disaster forms */
+.LeftSidePanel-container:has(> .Complaint-header),
+.LeftSidePanel-container:has(> .Disaster-header) {
+  max-width: 1400px;
+  column-gap: 48px;
+}
+
+/* Help */
+.resident-header-help-container,
+.resident-first-help-container,
+.resident-second-help-container,
+.resident-third-help-container,
+.resident-fourth-help-container {
+  max-width: 1100px;
+}
+
+.resident-first-help-container,
+.resident-second-help-container,
+.resident-third-help-container,
+.resident-fourth-help-container {
+  padding: 22px 32px 24px;
+}
+
+/* User Settings */
+.Resident-UserSettings-container {
+  max-width: 1300px;
+}
+
+/* tablets and phones: forms and cards use the full width */
+@media (max-width: 900px) {
+  .LeftSidePanel-container:has(> .Complaint-header),
+  .LeftSidePanel-container:has(> .Disaster-header) {
+    max-width: 100%;
+  }
+
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  main,
+  main:has(> .Create_bttn_container),
+  main:has(> .resident-header-help-container),
+  main:has(> .Resident-UserSettings-container),
+  main:has(> .report-history-header) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .resident-first-help-container,
+  .resident-second-help-container,
+  .resident-third-help-container,
+  .resident-fourth-help-container {
+    padding: 16px 18px 18px;
+  }
+}
+
+
+/* =========================================================
+   ROUND 9 FIXES (kept at the very end so they override the rules above)
+   No font sizes, no JS changes.
+   ========================================================= */
+
+/* ---------- 1. SINGLE "VIEW DETAILS": middle right of the card ---------- */
+@media (min-width: 701px) {
+  .recent-reports-list button:only-of-type,
+  .report-history-list button:only-of-type {
+    top: 50%;
+    bottom: auto;
+    right: 22px;
+    transform: translateY(-50%);
+  }
+}
+
+
+/* ---------- 2. CREATE CARDS: vertical order (Complaint on top, Disaster below) ---------- */
+@media (max-width: 900px) {
+  .Create_bttn_container {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 64px;              /* room for the "+" circle that hangs under each card */
+    margin-bottom: 72px;
+  }
+
+  .Create_bttn_container a {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .community_complaint_create_bttn,
+  .disaster_report_create_bttn {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* ---------- 3. BACK BUTTON: a little more space from the title ---------- */
+.complaint-back-bttn,
+.Disaster-back-bttn {
+  left: 20px;
+}
+
+.Complaint-header h1,
+.Complaint-header p,
+.Disaster-header h1,
+.Disaster-header p {
+  padding-left: 40px;
+}
+
+
+/* ---------- 4. NAV BAR: instant click feedback, no delay, smooth animation ----------
+   Why it felt delayed: the selected tab only changed after the next page had
+   finished loading. The clicked tab now reacts the moment it is clicked (it
+   keeps focus), and the old tab collapses at the same time. I also removed
+   the 0.25s collapse delay I added in Round 8, which caused the lag. */
+
+/* press effect (all sizes) */
+.resident-header .nav-link:active {
+  transform: scale(0.95);
+  filter: brightness(0.94);
+}
+
+/* no heavy black focus ring after a mouse/touch click */
+.resident-header .nav-link:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.resident-header .nav-link:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 5px 12px rgba(10, 22, 60, 0.45);
+}
+
+/* shine that sweeps across the tab when it becomes selected */
+.resident-header .nav-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.resident-header .nav-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.4) 50%, transparent 75%);
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(
+  .resident-header .resident-navigation .nav-link:focus,
+  body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+  body:has(.Complaint-header) .resident-header .nav-link:first-child,
+  body:has(.Disaster-header) .resident-header .nav-link:first-child,
+  body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+  body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+)::after {
+  animation: navShine 0.7s ease 0.05s;
+}
+
+@keyframes navShine {
+  0%   { transform: translateX(-120%); opacity: 1; }
+  100% { transform: translateX(120%);  opacity: 1; }
+}
+
+@keyframes navPop {
+  0%   { transform: scale(0.9); }
+  60%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* ----- default size (desktop / laptop) ----- */
+@media (min-width: 701px) {
+  .resident-header .nav-link {
+    transition:
+      background 0.35s ease,
+      transform 0.35s ease,
+      box-shadow 0.35s ease,
+      flex-grow 0.4s ease,
+      margin 0.4s ease,
+      padding 0.4s ease;
+  }
+
+  /* pop animation when a tab is clicked / becomes the current page */
+  :is(
+    .resident-header .resident-navigation .nav-link:focus,
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.Complaint-header) .resident-header .nav-link:first-child,
+    body:has(.Disaster-header) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    animation: navPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* the clicked tab looks selected immediately */
+  .resident-header .resident-navigation .nav-link:focus {
+    background: var(--nav-active, #12265a);
+    flex-grow: 1.12;
+    margin: -3px 0;
+    padding: 15px 20px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 5px 12px rgba(10, 22, 60, 0.45);
+  }
+
+  /* ...and the previously selected tab goes back to normal at the same time */
+  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
+    background: var(--blue, #1f3c88);
+    flex-grow: 1;
+    margin: 0;
+    padding: 12px 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 2px 6px rgba(31, 60, 136, 0.25);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1300px) {
+  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
+    padding: 10px 14px;
+  }
+}
+
+/* ----- responsive (icon pills) ----- */
+@media (max-width: 700px) {
+  /* smoother, and now also animates the height / margin of the selected tab
+     (before, those snapped, which looked like a glitch) */
+  .resident-header .nav-link {
+    transition:
+      flex-grow 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      padding 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      gap 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      height 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      margin 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 0.3s ease,
+      box-shadow 0.3s ease,
+      color 0.2s ease,
+      transform 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  /* remove the collapse delay added in Round 8 */
+  .resident-header .nav-link:not(:is(
+    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(.Complaint-header) .resident-header .nav-link:first-child,
+    body:has(.Disaster-header) .resident-header .nav-link:first-child,
+    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  )) {
+    transition-delay: 0s;
+  }
+
+  /* the clicked tab expands immediately */
+  .resident-header .resident-navigation .nav-link:focus {
+    flex: 1 1 40px;
+    height: 46px;
+    margin: -3px 0;
+    padding: 0 18px;
+    gap: 8px;
+    color: #ffffff;
+    background: var(--nav-active, #12265a);
+  }
+
+  /* the other tabs collapse immediately */
+  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
+    flex: 0 0 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0 0 0 13px;
+    gap: 0;
+    color: transparent;
+    background: var(--blue, #1f3c88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resident-header .nav-link,
+  .resident-header .nav-link::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
