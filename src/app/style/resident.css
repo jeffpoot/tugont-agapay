@@ -2065,7 +2065,7 @@ main:has(> .resident-header-help-container) {
 }
 
 /* current page = darker button (Help page) */
-body:has(.resident-header-help-container)
+body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container)
   .resident-header .nav-link[href="/resident/Help"] {
   background: var(--blue-dark, #1b306b);
 }
@@ -2137,7 +2137,7 @@ main:has(> .Create_bttn_container)::after {
 }
 
 /* "New" is the active tab on the home page */
-body:has(.Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child {
+body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child {
   background: var(--blue-dark, #1b306b);
 }
 
@@ -2622,11 +2622,11 @@ main:has(> .report-history-header)::after {
 }
 
 /* nav: "Report History" is the active (darker) tab on this page */
-body:has(.report-history-header) .resident-header .resident-navigation .nav-link {
+body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .resident-navigation .nav-link {
   background: var(--blue, #1f3c88);
 }
 
-body:has(.report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2) {
+body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2) {
   background: var(--blue-dark, #1b306b);
 }
 
@@ -3572,7 +3572,7 @@ main:has(> .Resident-UserSettings-container)::after {
 }
 
 /* nav: "User Settings" is the active (darker) tab on this page */
-body:has(.Resident-UserSettings-container)
+body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container)
   .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
   background: var(--blue-dark, #1b306b);
 }
@@ -5040,10 +5040,10 @@ main:has(> .Create_bttn_container) {
 
   /* active tab (same detection rules as the darker-blue current tab): wide pill with label */
   :is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   ) {
     flex: 1 1 auto;
     width: auto;
@@ -5237,10 +5237,10 @@ main:has(.resident-filter-popup) {
 
   /* the current page's tab: grows to take the free space */
   :is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   ) {
     flex: 1 1 40px;
     padding: 0 16px;
@@ -5250,10 +5250,10 @@ main:has(.resident-filter-popup) {
 
   /* label disappears right away when a tab collapses, instead of lingering */
   .resident-header .nav-link:not(:is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   )) {
     transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s;
   }
@@ -5392,15 +5392,15 @@ main svg.svg-inline--fa,
 /* On the Complaint and Disaster forms "New" is the current tab.
    Before, no tab matched there, so on small screens every button
    collapsed into an icon while the user was filling out the fields. */
-body:has(.Complaint-header) .resident-header .resident-navigation .nav-link:first-child,
-body:has(.Disaster-header) .resident-header .resident-navigation .nav-link:first-child {
+body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .resident-navigation .nav-link:first-child,
+body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .resident-navigation .nav-link:first-child {
   background: var(--blue-dark, #1b306b);
 }
 
 @media (max-width: 700px) {
   :is(
-    body:has(.Complaint-header) .resident-header .nav-link:first-child,
-    body:has(.Disaster-header) .resident-header .nav-link:first-child
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child
   ) {
     flex: 1 1 40px;
     padding: 0 16px;
@@ -5986,12 +5986,12 @@ main {
 
 @media (max-width: 700px) {
   .resident-header .nav-link:not(:is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.Complaint-header) .resident-header .nav-link:first-child,
-    body:has(.Disaster-header) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   )) {
     transition-delay: 0.25s, 0.25s, 0.25s, 0s, 0s, 0s, 0s;
   }
@@ -6006,12 +6006,12 @@ main {
 }
 
 :is(
-  body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-  body:has(.Complaint-header) .resident-header .nav-link:first-child,
-  body:has(.Disaster-header) .resident-header .nav-link:first-child,
-  body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+  body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+  body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
 ) {
   background: var(--nav-active);
   flex-grow: 1.12;
@@ -6024,12 +6024,12 @@ main {
 
 @media (max-width: 700px) {
   :is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.Complaint-header) .resident-header .nav-link:first-child,
-    body:has(.Disaster-header) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   ) {
     flex: 1 1 40px;
     height: 46px;
@@ -6289,13 +6289,12 @@ main:has(> .report-history-header) {
 }
 
 :is(
-  .resident-header .resident-navigation .nav-link:focus,
-  body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-  body:has(.Complaint-header) .resident-header .nav-link:first-child,
-  body:has(.Disaster-header) .resident-header .nav-link:first-child,
-  body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-  body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+  body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+  body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+  body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
 )::after {
   animation: navShine 0.7s ease 0.05s;
 }
@@ -6325,43 +6324,14 @@ main:has(> .report-history-header) {
 
   /* pop animation when a tab is clicked / becomes the current page */
   :is(
-    .resident-header .resident-navigation .nav-link:focus,
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.Complaint-header) .resident-header .nav-link:first-child,
-    body:has(.Disaster-header) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   ) {
     animation: navPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  /* the clicked tab looks selected immediately */
-  .resident-header .resident-navigation .nav-link:focus {
-    background: var(--nav-active, #12265a);
-    flex-grow: 1.12;
-    margin: -3px 0;
-    padding: 15px 20px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 5px 12px rgba(10, 22, 60, 0.45);
-  }
-
-  /* ...and the previously selected tab goes back to normal at the same time */
-  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
-    background: var(--blue, #1f3c88);
-    flex-grow: 1;
-    margin: 0;
-    padding: 12px 16px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.18),
-      0 2px 6px rgba(31, 60, 136, 0.25);
-  }
-}
-
-@media (min-width: 701px) and (max-width: 1300px) {
-  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
-    padding: 10px 14px;
   }
 }
 
@@ -6385,36 +6355,14 @@ main:has(> .report-history-header) {
 
   /* remove the collapse delay added in Round 8 */
   .resident-header .nav-link:not(:is(
-    body:has(.Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(.Complaint-header) .resident-header .nav-link:first-child,
-    body:has(.Disaster-header) .resident-header .nav-link:first-child,
-    body:has(.report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(.resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(.Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   )) {
     transition-delay: 0s;
-  }
-
-  /* the clicked tab expands immediately */
-  .resident-header .resident-navigation .nav-link:focus {
-    flex: 1 1 40px;
-    height: 46px;
-    margin: -3px 0;
-    padding: 0 18px;
-    gap: 8px;
-    color: #ffffff;
-    background: var(--nav-active, #12265a);
-  }
-
-  /* the other tabs collapse immediately */
-  .resident-header .resident-navigation:has(.nav-link:focus) .nav-link:not(:focus) {
-    flex: 0 0 40px;
-    height: 40px;
-    margin: 0;
-    padding: 0 0 0 13px;
-    gap: 0;
-    color: transparent;
-    background: var(--blue, #1f3c88);
   }
 }
 
@@ -6425,3 +6373,147 @@ main:has(> .report-history-header) {
     transition: none !important;
   }
 }
+
+
+/* =========================================================
+   CREATE CARDS FIX: real <img> sits inside the LEFT half of the card
+   with the slanted edge, and the button becomes the plain text on the right
+   (kept at the very end so it overrides the rules above)
+   ========================================================= */
+
+/* the card is the positioning parent for the photo */
+.community_complaint_create_bttn,
+.disaster_report_create_bttn {
+  position: relative;
+  overflow: visible;           /* the "+" circle still hangs below the card */
+}
+
+/* the old placeholder photo (CSS variable) is replaced by the real <img> */
+.community_complaint_create_bttn::before,
+.disaster_report_create_bttn::before {
+  display: none;
+}
+
+/* the real photo: left half of the card, slanted right edge */
+.community_complaint_create_bttn > img,
+.disaster_report_create_bttn > img {
+  position: absolute !important;
+  top: -1px;
+  left: -1px;
+  width: 50% !important;
+  height: calc(100% + 2px) !important;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;
+  object-position: center;
+  clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
+  z-index: 1;
+  pointer-events: none;        /* the whole card stays clickable through the <Link> */
+}
+
+/* the "+" circle sits above the photo */
+.community_complaint_create_bttn::after,
+.disaster_report_create_bttn::after {
+  z-index: 3;
+}
+
+/* the button becomes the plain blue text on the right side */
+.community_complaint_create_bttn > button,
+.disaster_report_create_bttn > button {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--home-blue, #1f3c88);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+
+.community_complaint_create_bttn > button:focus-visible,
+.disaster_report_create_bttn > button:focus-visible {
+  outline: 2px solid rgba(31, 60, 136, 0.45);
+  outline-offset: 4px;
+}
+
+/* phones: same layout, smaller card */
+@media (max-width: 480px) {
+  .community_complaint_create_bttn > button,
+  .disaster_report_create_bttn > button {
+    font-size: 13px;
+  }
+}
+
+
+/* =========================================================
+   ROUND 10 FIXES (kept at the very end so they override the rules above)
+   1. Nav bar: a tab only looks selected / pops when it is the CURRENT page
+      (the click-focus styles that made other tabs pop up were removed above)
+   2. Nav bar responsive: icons never disappear in the collapsed tabs
+   3. Help page: a little more space between the contact rows
+   ========================================================= */
+
+/* ---------- 2. RESPONSIVE NAV: icons always visible ----------
+   Collapsed tabs hide their label with font-size 0 (instead of relying on a
+   transparent color), and the icon is centered and forced visible, so it can
+   no longer vanish when other tabs are clicked. */
+@media (max-width: 700px) {
+  .resident-header .nav-link {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    color: transparent;
+  }
+
+  .resident-header .nav-link svg.svg-inline--fa {
+    display: block !important;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    color: #ffffff;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* the current page's tab: wide pill with its label */
+  :is(
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
+    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
+    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
+    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
+  ) {
+    justify-content: center;
+    padding: 0 18px;
+    gap: 8px;
+    font-size: 10px;
+    color: #ffffff;
+  }
+}
+
+
+/* ---------- 3. HELP PAGE: contact rows a little more spaced ---------- */
+.resident-fourth-help-container > div:nth-child(-n + 5) {
+  padding: 15px 4px;
+}
+
+
+/* =========================================================
+   ROUND 11 FIX: NAV BAR "CURRENT TAB" DETECTION
+   Why other tabs popped up: pages you already visited stay mounted (hidden
+   with display:none), and :has() still matched them, so Help / User Settings
+   looked like the current page while you were on Home. Every "current tab"
+   rule above now only counts a page that is actually shown (its <main> is not
+   hidden), so only the clicked / current tab is larger, darker and pops, and
+   in responsive mode only that tab shows its name while the rest are icons.
+   ========================================================= */

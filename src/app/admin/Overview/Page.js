@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import "@/app/style/admin.css";
 
 import { createClient } from "@/lib/supabase/client";
-import ReportDetailsModal from "@/components/modals/Admin/DetailedReportModal/page.js";
+import ReportDetailsModal from "@/components/modals/Admin/DetailedReportModal/page";
 import ResidentProfileModal from "@/components/modals/Admin/ResidentProfileModal/page";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
