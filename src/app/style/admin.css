@@ -1,5 +1,9 @@
 /* =====================================================================
    ADMIN STYLES  (src/app/style/admin.css)
+
+   Arranged in the same order as the src/app/admin folder, so you can
+   search for the folder name and jump straight to its CSS:
+
      1. header ............................ components/admin/header/AdminHeader.js
      2. Admin_Help ........................ Admin_Help/page.js (+ Admin_Help_Guide)
      3. Admin_User_Settings ............... Admin_User_Settings/page.js
@@ -11,12 +15,22 @@
      8. UserAccounts ...................... UserAccounts/page.js
           (starts with the shared pills + filter panel)
      9. UserAccounts/ResidentsProfile ..... ResidentsProfile/Page.js
+
+   Each section ends with its own @media (responsive) block.
+   Fonts, resets and base h1/h2/h3/p sizes come from globals.css.
    ===================================================================== */
 
 
 /* =====================================================================
    1. HEADER  (components/admin/header/AdminHeader.js)
    ===================================================================== */
+
+/* Space on the left and right of the page content. The header uses 5% too,
+   so the content lines up with the logo. Change this one value to make the
+   side margin bigger or smaller on every wide admin page. */
+:root {
+    --admin-side-gutter: 5%;
+}
 
 .admin-header {
     width: 100%;
@@ -949,9 +963,9 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
   background: #f4f5f5;
   color: var(--text);
   width: 100%;
-  max-width: 1280px;
+  max-width: none;
   margin: 0 auto;
-  padding: 24px 40px 48px;
+  padding: 24px var(--admin-side-gutter) 48px;
 }
 
 /* the JSX has <br/> spacers; the CSS spacing replaces them */
@@ -2688,9 +2702,9 @@ main.resident-profile-page {
 
   background: #f4f5f5;
   color: var(--text);
-  max-width: 1280px;
+  max-width: none;
   margin: 0 auto;
-  padding: 24px 40px 48px;
+  padding: 24px var(--admin-side-gutter) 48px;
 }
 
 .user-accounts-page {
@@ -3418,5 +3432,2000 @@ main.resident-profile-page {
   .resident-view-details-bttn {
     grid-column: 2;
     grid-row: 1 / span 2;
+  }
+}
+
+/* =====================================================================
+   HOW TO USE THIS FILE
+   In admin.css, DELETE everything from the comment that starts with
+       "REPORT DETAILS MODAL  (ReportDetailsModal.js)"
+   down to the very last line of the file, then paste this whole file in
+   its place. (Sections 1 to 9 stay exactly as they are.)
+
+   Also add these two lines to the list at the top of admin.css:
+     10. Report details modal ............. components/.../ReportDetailsModal.js
+     11. Resident profile modal ........... components/.../ResidentProfileModal.js
+   ===================================================================== */
+
+
+/* =====================================================================
+   10. REPORT DETAILS MODAL  (ReportDetailsModal.js)  "Complaint Details"
+   Copied from the Figma "Detailed Report Modal Admin" (large version).
+   Classes: report-details-*, report-assignment-banner, report-information-*,
+            report-attached-photos, report-map-*, report-submitted-by
+   ===================================================================== */
+
+/* ---------- Overlay + modal shell ---------- */
+.report-details-overlay {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.report-details-modal {
+  width: 100%;
+  max-width: 1440px;
+  margin: auto;
+  padding: 32px 40px 40px;
+  background: #f4f5f6;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+/* ---------- Header: teal arrow + title ---------- */
+.report-details-header {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 26px;
+}
+
+.report-details-back-bttn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--teal);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.report-details-back-bttn:hover {
+  color: var(--teal-dark);
+}
+
+.report-details-header h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.2;
+}
+
+.report-details-header p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- Two columns ---------- */
+.report-details-content {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  column-gap: 26px;
+  align-items: start;
+}
+
+.report-details-left,
+.report-details-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Assignment banner (green bar joined to Basic Information) ---------- */
+.report-assignment-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  margin-bottom: -16px; /* same as the column gap: joins the banner to the card under it */
+  padding: 10px 170px;  /* side space so the text stays centered */
+  background: #86b39a;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  z-index: 1;
+}
+
+/* unassigned = grey bar */
+.report-assignment-banner:has(.accept-case-bttn) {
+  background: #a9adac;
+}
+
+.report-assignment-banner > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+/* white rounded square with a teal check */
+.report-assignment-banner > div > svg.svg-inline--fa {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 7px;
+  background: #fff;
+  border-radius: 6px;
+  color: var(--teal);
+}
+
+.report-assignment-banner > div > span {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* button floats on the right so the text is truly centered */
+.withdraw-case-bttn,
+.accept-case-bttn {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 135px;
+  padding: 8px 26px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+  transition: filter 0.15s ease;
+}
+
+.withdraw-case-bttn {
+  background: #d9444a;
+  border: 1px solid #b92d33;
+  color: #fff;
+}
+
+.accept-case-bttn {
+  background: #fff;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+}
+
+.withdraw-case-bttn:hover,
+.accept-case-bttn:hover {
+  filter: brightness(0.93);
+}
+
+/* ---------- White cards with a raised grey title bar ---------- */
+.report-details-section {
+  overflow: hidden;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.report-details-section-title {
+  position: relative; /* so its shadow sits above the card body */
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 24px;
+  min-height: 34px;
+  background: #eeeff3;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}
+
+.report-details-section-title > svg.svg-inline--fa {
+  width: 32px;
+  height: 32px;
+  color: var(--teal);
+}
+
+.report-details-section-title > h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #333;
+}
+
+/* Attached Photos icon = white image icon on a teal rounded square */
+.report-details-left .report-details-section + .report-details-section > .report-details-section-title > svg.svg-inline--fa {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 9px;
+  background: var(--teal);
+  border-radius: 8px;
+  color: #fff;
+}
+
+/* Submitted By icon = white user icon on a teal circle */
+.report-details-right .report-details-section + .report-details-section > .report-details-section-title > svg.svg-inline--fa {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 9px;
+  background: var(--teal);
+  border-radius: 50%;
+  color: #fff;
+}
+
+/* Basic Information: sits under the banner, title is on white (no grey bar) */
+.report-assignment-banner + .report-details-section {
+  border-radius: 0 0 8px 8px;
+}
+
+.report-assignment-banner + .report-details-section > .report-details-section-title {
+  gap: 30px;
+  padding: 22px 40px 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.report-assignment-banner + .report-details-section > .report-details-section-title > svg.svg-inline--fa {
+  width: 32px;
+  height: 38px;
+}
+
+/* ---------- Basic Information fields ---------- */
+.report-basic-information {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  column-gap: 20px;
+  padding: 12px 40px 22px;
+}
+
+.report-information-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* label on the left, value on the right */
+.report-information-item {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+}
+
+.report-information-column:nth-child(2) .report-information-item {
+  grid-template-columns: 156px minmax(0, 1fr);
+}
+
+/* Description is long: label stays at the top, text is justified */
+.report-information-column:first-child .report-information-item:last-child {
+  align-items: start;
+}
+
+.report-information-column:first-child .report-information-item:last-child > p {
+  text-align: justify;
+}
+
+.report-information-item > label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+}
+
+.report-information-item > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #444;
+  overflow-wrap: anywhere;
+}
+
+.report-information-item > .report-status,
+.report-information-item > .report-priority {
+  justify-self: start;
+}
+
+/* ---------- Status + priority pills (scoped to this modal) ---------- */
+.report-details-modal .report-status,
+.report-details-modal .report-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.report-details-modal .report-status svg.svg-inline--fa,
+.report-details-modal .report-priority svg.svg-inline--fa {
+  width: 13px;
+  height: 13px;
+}
+
+.report-details-modal .report-status.status-pending {
+  color: #d98a1f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+.report-details-modal .report-status.status-in_progress {
+  color: #4f8ef7;
+  background: #eaf2fd;
+  border-color: #a9c6f5;
+}
+
+.report-details-modal .report-status.status-resolved {
+  color: #2f9e5a;
+  background: #e5f6ec;
+  border-color: #8fd0aa;
+}
+
+.report-details-modal .report-status.status-rejected {
+  color: #d93a3a;
+  background: #fdeaea;
+  border-color: #f2b0b0;
+}
+
+.report-details-modal .report-priority.priority-urgent {
+  color: #9b1c1c;
+  background: #fdeaea;
+  border-color: #c0392b;
+}
+
+.report-details-modal .report-priority.priority-non_urgent {
+  color: #2f7d4f;
+  background: #e5f6ec;
+  border-color: #4a9a6a;
+}
+
+.report-details-modal .report-priority.priority-attention_needed {
+  color: #b8680f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+/* ---------- Resolve / Reject buttons (centered under the right column) ---------- */
+.report-details-actions {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  padding: 0 40px 26px 57%;
+}
+
+.resolve-case-bttn,
+.reject-case-bttn {
+  min-width: 130px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: filter 0.15s ease;
+}
+
+.resolve-case-bttn {
+  background: #86b39a;
+  border: 1px solid #5f9a78;
+}
+
+.reject-case-bttn {
+  background: #9b1c1c;
+  border: 1px solid #7a1414;
+}
+
+.resolve-case-bttn:hover,
+.reject-case-bttn:hover {
+  filter: brightness(0.92);
+}
+
+/* ---------- Attached photos: row of rounded pictures ---------- */
+.report-attached-photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 24px 18px;
+}
+
+.report-photo-item {
+  flex: 0 1 178px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #eef0ef;
+}
+
+.report-photo-item img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+}
+
+.report-photo-item > p {
+  margin: 0;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.report-attached-photos > .no-attached-photos {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Location card ---------- */
+/* flatten the inner "Report Location" box so the map sits flush in the card */
+.report-details-modal .report-location-section {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.report-details-modal .report-location-section > h3 {
+  display: none; /* the card title bar already says "Location" */
+}
+
+.report-map-preview {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  background: #e6efec;
+  cursor: pointer;
+}
+
+.report-map-preview > div {
+  width: 100%;
+  height: 100%;
+}
+
+.report-map-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--teal);
+}
+
+.report-map-placeholder svg.svg-inline--fa {
+  width: 34px;
+  height: 34px;
+}
+
+.report-map-placeholder p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* caption row under the map */
+.report-details-modal .Complaint-map-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px 16px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* the address under the map is not in the Figma (it is already in Basic Information) */
+.report-details-right .report-details-section:first-child > p {
+  display: none;
+}
+
+/* ---------- Submitted By ---------- */
+.report-submitted-by {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  column-gap: 28px;
+  row-gap: 16px;
+  align-items: center;
+  padding: 24px 26px 28px;
+}
+
+.report-submitter-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #bfe0fb;
+}
+
+.report-submitter-information h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.report-submitter-information p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.report-view-profile-bttn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 30px;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.report-view-profile-bttn svg.svg-inline--fa {
+  width: 16px;
+  height: 16px;
+}
+
+.report-view-profile-bttn:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- Layout lock ----------
+   Other stylesheets (e.g. super_admin.css) may use the same report-details-*
+   class names. These !important rules keep the layout correct anyway. */
+.report-details-overlay .report-details-modal {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 1440px !important;
+  height: auto !important;
+  max-height: none !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+
+.report-details-overlay .report-details-modal > .report-details-header,
+.report-details-overlay .report-details-modal > .report-details-content {
+  position: static !important;
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+.report-details-overlay .report-details-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.report-details-overlay .report-details-content {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr) !important;
+  column-gap: 26px !important;
+  align-items: start !important;
+}
+
+.report-details-overlay .report-details-left,
+.report-details-overlay .report-details-right {
+  display: flex !important;
+  flex-direction: column !important;
+  position: static !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.report-details-overlay .report-basic-information {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
+  width: auto !important;
+}
+
+.report-details-overlay .report-information-item > p {
+  word-break: normal !important;
+  writing-mode: horizontal-tb !important;
+}
+
+/* ---------- Report details responsive ---------- */
+@media (max-width: 900px) {
+  .report-details-overlay {
+    padding: 16px 8px;
+  }
+
+  .report-details-overlay .report-details-modal {
+    padding: 20px 16px 28px;
+  }
+
+  .report-details-header {
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .report-details-back-bttn {
+    font-size: 20px;
+  }
+
+  .report-details-header h2 {
+    font-size: 20px;
+  }
+
+  .report-details-header p {
+    font-size: 12px;
+  }
+
+  .report-details-overlay .report-details-content,
+  .report-details-overlay .report-basic-information {
+    grid-template-columns: 1fr !important;
+  }
+
+  .report-details-overlay .report-basic-information {
+    row-gap: 20px;
+    padding: 10px 20px 20px;
+  }
+
+  /* banner stacks: text on top, button under it */
+  .report-assignment-banner {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .report-assignment-banner > div > span {
+    font-size: 15px;
+  }
+
+  .withdraw-case-bttn,
+  .accept-case-bttn {
+    position: static;
+    transform: none;
+    min-width: 110px;
+    padding: 6px 20px;
+    font-size: 12px;
+  }
+
+  .report-details-section-title {
+    padding: 8px 16px;
+  }
+
+  .report-details-section-title > h3 {
+    font-size: 16px;
+  }
+
+  .report-assignment-banner + .report-details-section > .report-details-section-title {
+    padding: 18px 20px 6px;
+  }
+
+  .report-information-item > label {
+    font-size: 12px;
+  }
+
+  .report-information-item > p {
+    font-size: 11px;
+  }
+
+  .report-details-actions {
+    padding: 0 20px 20px;
+  }
+
+  .resolve-case-bttn,
+  .reject-case-bttn {
+    min-width: 110px;
+    padding: 10px 18px;
+    font-size: 12px;
+  }
+
+  .report-photo-item {
+    flex: 0 1 140px;
+  }
+
+  .report-photo-item img {
+    height: 100px;
+  }
+
+  .report-map-preview {
+    height: 200px;
+  }
+
+  .report-submitted-by {
+    grid-template-columns: 90px minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 18px 20px 22px;
+  }
+
+  .report-submitter-avatar {
+    width: 90px;
+    height: 90px;
+  }
+
+  .report-submitter-information h4 {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 560px) {
+  .report-information-item,
+  .report-information-column:nth-child(2) .report-information-item {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+}
+
+
+/* =====================================================================
+   11. RESIDENT PROFILE MODAL  (ResidentProfileModal.js)
+   Copied from the Figma "User List Admin: Profile View" (large version).
+   Classes: resident-profile-modal-*, resident-profile-information,
+            resident-profile-contact-*, resident-profile-report-*
+   (section 9 styles the OLD page version, which uses different class names)
+   ===================================================================== */
+
+/* ---------- Overlay + modal shell ---------- */
+.resident-profile-modal-overlay {
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --line: #d9dedd;
+  --field-border: #cfd4d3;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.resident-profile-modal {
+  width: 100%;
+  max-width: 1440px;
+  margin: auto;
+  padding: 32px 40px 40px;
+  background: #f4f5f5;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+/* ---------- Header: teal arrow + title + subtitle ---------- */
+.resident-profile-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: 64px; /* fixed so the search bar can sit on this row */
+}
+
+.resident-profile-back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 9px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--teal);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.resident-profile-back-button:hover {
+  color: var(--teal-dark);
+}
+
+.resident-profile-modal-header h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--teal-dark);
+}
+
+.resident-profile-modal-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Layout: sidebar + reports ---------- */
+.resident-profile-modal-content {
+  position: relative; /* the search bar is placed against this */
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+/* ---------- Sidebar card ---------- */
+.resident-profile-information {
+  padding: 40px 26px 32px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.resident-profile-modal .resident-profile-avatar-container {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 18px;
+}
+
+.resident-profile-modal .resident-profile-avatar {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #bfe0fb;
+  color: transparent; /* hides alt text if the image is missing */
+}
+
+/* green dot */
+.resident-profile-active-indicator {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #6aa884;
+}
+
+.resident-profile-information > h3 {
+  margin: 0 0 52px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+
+.resident-profile-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  padding-left: 6px;
+}
+
+.resident-profile-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.resident-profile-contact-item svg.svg-inline--fa {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--teal-dark);
+}
+
+.resident-profile-contact-item span {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Reports column ----------
+   The JSX uses a <main> tag here, and the global main styles (grey-blue
+   background, big padding) leak in, so they are switched off. The column
+   itself does not scroll: each report list scrolls on its own (below). */
+.resident-profile-modal-overlay main.resident-profile-reports-container {
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Search + filter (sits on the header row, top right) ---------- */
+.resident-profile-report-toolbar {
+  position: absolute;
+  top: -74px; /* header height 64 + content margin 20, centered on the header row */
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.resident-profile-search {
+  position: relative;
+  width: 380px;
+}
+
+.resident-profile-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 46px 0 16px;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.resident-profile-search input:focus,
+.resident-profile-filter select:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.resident-profile-search svg.svg-inline--fa {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.resident-profile-filter {
+  position: relative;
+  width: 170px;
+}
+
+.resident-profile-filter select {
+  width: 100%;
+  height: 44px;
+  padding: 0 42px 0 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #fff;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.resident-profile-filter svg.svg-inline--fa {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+/* ---------- Loading / error messages ---------- */
+.resident-profile-loading,
+.resident-profile-error {
+  padding: 22px;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.resident-profile-error {
+  background: #fdeaea;
+  color: #9b1c1c;
+}
+
+/* ---------- Report sections (Community Complaints / Disaster Reports) ---------- */
+.resident-profile-report-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.resident-profile-report-section {
+  padding: 20px 24px 24px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.resident-profile-report-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.resident-profile-report-section-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* white icon on a teal circle */
+.resident-profile-report-section-title > svg.svg-inline--fa {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+.resident-profile-report-section-title > h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.resident-profile-report-total {
+  padding: 7px 26px;
+  border-radius: 999px;
+  background: #3b7a63;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* each list scrolls on its own, so both sections stay visible */
+.resident-profile-modal .resident-profile-report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: max(170px, calc((100vh - 440px) / 2));
+  overflow-y: auto;
+  padding: 2px 8px 6px 2px; /* keeps the card shadows from being cut off */
+  scrollbar-width: thin;
+}
+
+.resident-profile-empty-reports {
+  margin: 0;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Report cards ----------
+   title | pills | View Details, with the date under the title.
+   The info <div> is "unwrapped" (display: contents) so its children can
+   sit directly in the card grid. */
+.resident-profile-report-card {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 14px 20px;
+  background: #f3f4f5;
+  border: 1px solid #e6e9e8;
+  border-radius: 4px;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.resident-profile-report-information {
+  display: contents;
+}
+
+.resident-profile-report-information > h4 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resident-profile-report-meta {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resident-profile-report-date {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.resident-profile-report-date svg.svg-inline--fa {
+  width: 11px;
+  height: 11px;
+}
+
+.resident-profile-view-details-button {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 22px;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.resident-profile-view-details-button svg.svg-inline--fa {
+  width: 15px;
+  height: 15px;
+}
+
+.resident-profile-view-details-button:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- Status + priority pills (scoped to this modal) ---------- */
+.resident-profile-modal .report-status,
+.resident-profile-modal .report-priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.resident-profile-modal .report-status.status-pending {
+  color: #d98a1f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+.resident-profile-modal .report-status.status-in_progress {
+  color: #4f8ef7;
+  background: #eaf2fd;
+  border-color: #a9c6f5;
+}
+
+.resident-profile-modal .report-status.status-resolved {
+  color: #2f9e5a;
+  background: #e5f6ec;
+  border-color: #8fd0aa;
+}
+
+.resident-profile-modal .report-status.status-rejected {
+  color: #d93a3a;
+  background: #fdeaea;
+  border-color: #f2b0b0;
+}
+
+.resident-profile-modal .report-priority.priority-urgent {
+  color: #9b1c1c;
+  background: #fdeaea;
+  border-color: #c0392b;
+}
+
+.resident-profile-modal .report-priority.priority-non_urgent {
+  color: #2f7d4f;
+  background: #e5f6ec;
+  border-color: #4a9a6a;
+}
+
+.resident-profile-modal .report-priority.priority-attention_needed {
+  color: #b8680f;
+  background: #fff4e0;
+  border-color: #f2c987;
+}
+
+/* ---------- Resident profile responsive ---------- */
+@media (max-width: 900px) {
+  .resident-profile-modal-overlay {
+    padding: 16px 8px;
+  }
+
+  .resident-profile-modal {
+    padding: 20px 16px 28px;
+  }
+
+  .resident-profile-modal-header {
+    height: auto;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+
+  .resident-profile-back-button {
+    margin-top: 6px;
+    font-size: 20px;
+  }
+
+  .resident-profile-modal-header h2 {
+    font-size: 24px;
+  }
+
+  .resident-profile-modal-header p {
+    font-size: 11px;
+  }
+
+  .resident-profile-modal-content {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+
+  /* search bar goes back into normal flow, above the cards */
+  .resident-profile-report-toolbar {
+    position: static;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+
+  .resident-profile-search {
+    flex: 1;
+    width: auto;
+  }
+
+  .resident-profile-search input,
+  .resident-profile-filter select {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .resident-profile-filter {
+    width: 140px;
+  }
+
+  .resident-profile-information {
+    padding: 28px 20px 24px;
+  }
+
+  .resident-profile-information > h3 {
+    margin-bottom: 32px;
+    font-size: 17px;
+  }
+
+  .resident-profile-contact-list {
+    gap: 24px;
+  }
+
+  .resident-profile-report-section {
+    padding: 16px;
+  }
+
+  .resident-profile-report-section-title > h3 {
+    font-size: 16px;
+  }
+
+  .resident-profile-report-total {
+    padding: 5px 18px;
+    font-size: 12px;
+  }
+
+  .resident-profile-modal .resident-profile-report-list {
+    max-height: 320px;
+  }
+
+  .resident-profile-report-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .resident-profile-report-information > h4 {
+    font-size: 15px;
+  }
+
+  .resident-profile-report-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .resident-profile-report-date {
+    grid-row: 3;
+  }
+
+  .resident-profile-view-details-button {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    padding: 6px 14px;
+  }
+}
+
+/* =====================================================================
+   RESIDENT'S PROFILE MODAL: BIGGER VERSION
+   Paste at the VERY END of admin.css (after the resident profile modal
+   CSS). It only overrides sizes, so it can be deleted any time to go
+   back to the smaller version. Desktop only (screens over 900px).
+   ===================================================================== */
+@media (min-width: 901px) {
+
+  /* ---------- Container ---------- */
+  .resident-profile-modal-overlay {
+    padding: 24px 24px;
+  }
+
+  .resident-profile-modal {
+    max-width: 1440px;
+    padding: 32px 40px 40px;
+  }
+
+  /* ---------- Header ---------- */
+  .resident-profile-modal-header {
+    height: 64px;
+    gap: 16px;
+  }
+
+  .resident-profile-back-button {
+    margin-top: 9px;
+    font-size: 24px;
+  }
+
+  .resident-profile-modal-header h2 {
+    font-size: 32px;
+  }
+
+  .resident-profile-modal-header p {
+    font-size: 13px;
+  }
+
+  /* ---------- Layout ---------- */
+  .resident-profile-modal-content {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  /* ---------- Search + filter (still on the header row) ---------- */
+  .resident-profile-report-toolbar {
+    top: -73px;
+    gap: 20px;
+  }
+
+  .resident-profile-search {
+    width: 380px;
+  }
+
+  .resident-profile-search input {
+    height: 44px;
+    padding: 0 46px 0 16px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .resident-profile-search svg.svg-inline--fa {
+    right: 16px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .resident-profile-filter {
+    width: 170px;
+  }
+
+  .resident-profile-filter select {
+    height: 44px;
+    padding: 0 42px 0 16px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .resident-profile-filter svg.svg-inline--fa {
+    right: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .resident-profile-information {
+    padding: 40px 26px 32px;
+  }
+
+  .resident-profile-modal .resident-profile-avatar-container {
+    width: 130px;
+    height: 130px;
+    margin-bottom: 18px;
+  }
+
+  .resident-profile-modal .resident-profile-avatar {
+    width: 130px;
+    height: 130px;
+  }
+
+  .resident-profile-active-indicator {
+    width: 26px;
+    height: 26px;
+    bottom: 6px;
+  }
+
+  .resident-profile-information > h3 {
+    margin-bottom: 52px;
+    font-size: 19px;
+  }
+
+  .resident-profile-contact-list {
+    gap: 38px;
+    padding-left: 6px;
+  }
+
+  .resident-profile-contact-item {
+    gap: 16px;
+  }
+
+  .resident-profile-contact-item svg.svg-inline--fa {
+    width: 18px;
+    height: 18px;
+  }
+
+  .resident-profile-contact-item span {
+    font-size: 13px;
+  }
+
+  /* ---------- Report sections ---------- */
+  .resident-profile-report-groups {
+    gap: 18px;
+  }
+
+  .resident-profile-report-section {
+    padding: 20px 24px 24px;
+  }
+
+  .resident-profile-report-section-header {
+    margin-bottom: 14px;
+  }
+
+  .resident-profile-report-section-title {
+    gap: 18px;
+  }
+
+  .resident-profile-report-section-title > svg.svg-inline--fa {
+    width: 24px;
+    height: 24px;
+    padding: 11px;
+  }
+
+  .resident-profile-report-section-title > h3 {
+    font-size: 19px;
+  }
+
+  .resident-profile-report-total {
+    padding: 7px 26px;
+    font-size: 14px;
+  }
+
+  .resident-profile-report-list {
+    gap: 12px;
+  }
+
+  .resident-profile-empty-reports {
+    font-size: 13px;
+  }
+
+  /* ---------- Report cards ---------- */
+  .resident-profile-report-card {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr) auto;
+    column-gap: 16px;
+    row-gap: 4px;
+    padding: 14px 20px;
+  }
+
+  .resident-profile-report-information > h4 {
+    font-size: 17px;
+  }
+
+  .resident-profile-report-meta {
+    gap: 8px;
+  }
+
+  .resident-profile-report-date {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .resident-profile-report-date svg.svg-inline--fa {
+    width: 11px;
+    height: 11px;
+  }
+
+  .resident-profile-view-details-button {
+    gap: 8px;
+    padding: 8px 22px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .resident-profile-view-details-button svg.svg-inline--fa {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* pills */
+  .resident-profile-modal .report-status,
+  .resident-profile-modal .report-priority {
+    padding: 3px 12px;
+    font-size: 10px;
+  }
+
+  /* loading / error */
+  .resident-profile-loading,
+  .resident-profile-error {
+    padding: 22px;
+    font-size: 14px;
+  }
+
+  /* only the reports list scrolls, sidebar + header stay in place */
+  .resident-profile-modal-overlay main.resident-profile-reports-container {
+    max-height: calc(100vh - 260px) !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+  }
+
+  .resident-profile-information {
+    align-self: start;
+  }
+}
+
+/* =====================================================================
+   RESIDENT'S PROFILE MODAL: SEPARATE SCROLL PER SECTION
+   Paste at the VERY END of admin.css (after the "bigger version" block).
+   Community Complaints and Disaster Reports each scroll on their own;
+   the whole reports column no longer scrolls.
+   ===================================================================== */
+
+/* turn OFF the old scroll on the whole reports column */
+.resident-profile-modal-overlay main.resident-profile-reports-container {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* each list scrolls by itself */
+.resident-profile-modal .resident-profile-report-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 2px 8px 6px 2px; /* keeps the card shadows from being cut off */
+  scrollbar-width: thin;
+}
+
+/* on desktop the two lists share the screen height, 3 cards visible or so */
+@media (min-width: 901px) {
+  .resident-profile-modal .resident-profile-report-list {
+    max-height: max(170px, calc((100vh - 440px) / 2));
+  }
+}
+
+/* =====================================================================
+   12. RESOLVE SUBMISSION MODAL  (ResolveSubmissionModal.js)  "Submit as Resolved"
+   Copied from the Figma "Resolve Submission" frame.
+   Classes: resolve-modal-*
+
+   SIZE: change ONE number, --s, to make the whole modal bigger or smaller.
+     1 = 870px wide (Figma size), 1.35 = about 1170px, 1.5 = about 1300px
+   Screens 1200px and smaller automatically go back to 1.
+   ===================================================================== */
+
+/* ---------- Overlay + modal card ---------- */
+.resolve-modal-overlay {
+  --s: 1.35; /* <-- the scale */
+  --teal: #2f6b66;
+  --teal-dark: #1f4f4b;
+  --text: #1f2a29;
+  --muted: #6b7673;
+  --red: #b3261e;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.resolve-modal-container {
+  width: 100%;
+  max-width: calc(870px * var(--s));
+  margin: auto;
+  padding: calc(30px * var(--s)) calc(38px * var(--s)) calc(32px * var(--s));
+  background: #fff;
+  border-radius: calc(12px * var(--s));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+/* ---------- Header: file-check icon + title + description ---------- */
+.resolve-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(16px * var(--s));
+  margin-bottom: calc(30px * var(--s));
+}
+
+.resolve-modal-header-icon {
+  flex-shrink: 0;
+  width: calc(36px * var(--s));
+  height: calc(42px * var(--s));
+  margin-top: 2px;
+  color: var(--teal);
+}
+
+.resolve-modal-header h2 {
+  margin: 0 0 calc(6px * var(--s));
+  font-size: calc(25px * var(--s));
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--teal);
+}
+
+.resolve-modal-header p {
+  margin: 0;
+  font-size: calc(13px * var(--s));
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* ---------- Two columns: details (left) | file upload (right) ---------- */
+.resolve-modal-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(250px * var(--s));
+  column-gap: calc(22px * var(--s));
+  align-items: stretch;
+}
+
+.resolve-modal-left {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14px * var(--s));
+  min-width: 0;
+}
+
+/* ---------- "Resolution Details *" grey bar ---------- */
+.resolve-modal-section-title {
+  display: flex;
+  align-items: center;
+  height: calc(30px * var(--s));
+  padding: 0 calc(16px * var(--s)) 0 calc(32px * var(--s));
+  background: #ececec;
+  border-radius: calc(10px * var(--s));
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.25);
+  font-size: calc(13px * var(--s));
+  font-weight: 700;
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+/* ---------- Textarea ---------- */
+.resolve-modal-textarea {
+  width: 100%;
+  height: calc(166px * var(--s));
+  padding: calc(14px * var(--s)) calc(16px * var(--s));
+  background: #d9d9d9;
+  border: none;
+  border-radius: calc(8px * var(--s));
+  font-family: inherit;
+  font-size: calc(12px * var(--s));
+  line-height: 1.5;
+  color: var(--text);
+  resize: none;
+  box-sizing: border-box;
+}
+
+.resolve-modal-textarea::placeholder {
+  color: #7a7f7e;
+}
+
+.resolve-modal-textarea:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.resolve-modal-textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Tips card ---------- */
+.resolve-modal-tips {
+  min-height: calc(98px * var(--s));
+  padding: calc(11px * var(--s)) calc(18px * var(--s)) calc(14px * var(--s));
+  background: #fff;
+  border-radius: calc(8px * var(--s));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.resolve-modal-tips-heading {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  margin-bottom: calc(4px * var(--s));
+  font-size: calc(11px * var(--s));
+  color: var(--text);
+}
+
+.resolve-modal-tips-icon {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+  color: #f5b800; /* yellow light bulb */
+}
+
+/* the tips text is pushed in so it lines up under "Tips:" like the Figma */
+.resolve-modal-tips-grid {
+  display: grid;
+  grid-template-columns: calc(205px * var(--s)) 1fr;
+  column-gap: calc(12px * var(--s));
+  padding-left: calc(34px * var(--s));
+}
+
+.resolve-modal-tips-grid p {
+  margin: 0 0 calc(5px * var(--s));
+  font-size: calc(10px * var(--s));
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--teal-dark);
+}
+
+/* ---------- Right card: file upload ---------- */
+.resolve-modal-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(40px * var(--s));
+  padding: calc(38px * var(--s)) calc(22px * var(--s)) calc(24px * var(--s));
+  background: #fff;
+  border-radius: calc(8px * var(--s));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.resolve-modal-file-upload {
+  width: 100%;
+  height: calc(178px * var(--s));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18px * var(--s));
+  padding: calc(12px * var(--s));
+  background: #fff;
+  border: 1px solid #e1e4e3;
+  border-radius: calc(9px * var(--s));
+  text-align: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.resolve-modal-file-upload:hover {
+  background: #f4faf9;
+  border-color: var(--teal);
+}
+
+.resolve-modal-file-upload:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.resolve-modal-file-upload svg.svg-inline--fa {
+  width: calc(34px * var(--s));
+  height: calc(40px * var(--s));
+  color: var(--teal);
+}
+
+.resolve-modal-file-upload span {
+  max-width: 100%;
+  font-size: calc(11px * var(--s));
+  color: var(--text);
+  overflow-wrap: anywhere; /* long file names wrap instead of overflowing */
+}
+
+/* small red outline "Remove File" button */
+.resolve-modal-remove-file {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5px * var(--s));
+  padding: calc(3px * var(--s)) calc(10px * var(--s));
+  background: #fff;
+  border: 1px solid var(--red);
+  border-radius: calc(4px * var(--s));
+  color: var(--red);
+  font-size: calc(10px * var(--s));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.resolve-modal-remove-file:hover:not(:disabled) {
+  background: var(--red);
+  color: #fff;
+}
+
+.resolve-modal-remove-file:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Error message ---------- */
+.resolve-modal-error {
+  margin: calc(16px * var(--s)) 0 0;
+  padding: calc(10px * var(--s)) calc(14px * var(--s));
+  background: #fdeaea;
+  border: 1px solid #f2b0b0;
+  border-radius: 6px;
+  font-size: calc(12px * var(--s));
+  color: #9b1c1c;
+}
+
+/* ---------- Submit + Cancel (centered) ---------- */
+.resolve-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: calc(16px * var(--s));
+  margin-top: calc(34px * var(--s));
+}
+
+.resolve-modal-submit,
+.resolve-modal-cancel {
+  width: calc(124px * var(--s));
+  height: calc(40px * var(--s));
+  border-radius: calc(8px * var(--s));
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: calc(12px * var(--s));
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.resolve-modal-submit {
+  background: #86b39a;
+  border: 1px solid #5f9a78;
+}
+
+.resolve-modal-cancel {
+  background: #a9a9a9;
+  border: 1px solid #6f6f6f;
+}
+
+.resolve-modal-submit:hover:not(:disabled),
+.resolve-modal-cancel:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
+.resolve-modal-submit:disabled,
+.resolve-modal-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Screens 1200px and smaller: back to the normal size ---------- */
+@media (max-width: 1200px) {
+  .resolve-modal-overlay {
+    --s: 1;
+  }
+}
+
+/* ---------- Medium screens: slightly tighter ---------- */
+@media (max-width: 900px) {
+  .resolve-modal-container {
+    padding: 24px 24px 28px;
+  }
+
+  .resolve-modal-content {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    column-gap: 16px;
+  }
+
+  .resolve-modal-right {
+    padding: 28px 16px 20px;
+  }
+
+  .resolve-modal-tips-grid {
+    grid-template-columns: 1fr 1fr;
+    padding-left: 22px;
+  }
+}
+
+/* ---------- Phones: stack the two columns ---------- */
+@media (max-width: 640px) {
+  .resolve-modal-overlay {
+    padding: 12px;
+  }
+
+  .resolve-modal-container {
+    padding: 18px 16px 22px;
+  }
+
+  .resolve-modal-header {
+    margin-bottom: 18px;
+  }
+
+  .resolve-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .resolve-modal-header p {
+    font-size: 11px;
+  }
+
+  .resolve-modal-content {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+
+  .resolve-modal-right {
+    gap: 20px;
+    padding: 22px 16px;
+  }
+
+  .resolve-modal-file-upload {
+    height: 140px;
+  }
+
+  .resolve-modal-tips-grid {
+    grid-template-columns: 1fr;
+    padding-left: 18px;
+  }
+
+  .resolve-modal-actions {
+    margin-top: 24px;
   }
 }
