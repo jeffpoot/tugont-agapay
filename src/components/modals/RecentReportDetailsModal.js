@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 import "@/app/style/resident.css";
+import DiscardChangesModal from "@/components/modals/Resident/discardChanges/page";
+import SaveChangesModal from "@/components/modals/Resident/saveChanges/page";
 
 const complaintCategories = [
     "Infrastructure & Roads",
@@ -49,8 +51,11 @@ function formatDateTime(value) {
 export default function RecentReportDetailsModal({
     report,
     onClose,
-    onSaved
+    onSaved,
+    onDiscard,
+    discardLoading
 }) {
+
     const supabase = useMemo(() => createClient(), []);
 
     const [assignment, setAssignment] = useState(null);
@@ -81,6 +86,10 @@ export default function RecentReportDetailsModal({
     const [error, setError] = useState("");
     const [showDiscardConfirmation, setShowDiscardConfirmation] =
         useState(false);
+    const [showDiscardChangesConfirmation, setShowDiscardChangesConfirmation] =
+    useState(false);
+    const [showSaveConfirmation, setShowSaveConfirmation] =
+    useState(false);    
 
     const isEditable =
         report.status === "pending" &&
@@ -860,33 +869,40 @@ export default function RecentReportDetailsModal({
                     </p>
                 )}
 
-                {isEditable && (
+                {report.status === "pending" && (
                     <div className="report-modal-footer">
-                        <button
-                            type="button"
-                            className="save-report-changes-bttn"
-                            onClick={handleSave}
-                            disabled={
-                                loading ||
-                                loadingPhotos ||
-                                locationLoading
-                            }
-                        >
-                            {loading ? "Saving..." : "Save Changes"}
-                        </button>
 
-                        <button
-                            type="button"
-                            className="discard-report-changes-bttn"
-                            onClick={() =>
-                                setShowDiscardConfirmation(true)
-                            }
-                            disabled={loading}
-                        >
-                            Discard Changes
-                        </button>
+                        {isEditable && (
+                            <>
+                                <button
+                                    type="button"
+                                    className="save-report-changes-bttn"
+                                    onClick={() => setShowSaveConfirmation(true)}
+                                    disabled={
+                                        loading ||
+                                        loadingPhotos ||
+                                        locationLoading
+                                    }
+                                >
+                                    Save Changes
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="discard-report-changes-bttn"
+                                    onClick={() =>
+                                        setShowDiscardChangesConfirmation(true)
+                                    }
+                                     disabled={loading || discardLoading}
+                                >
+                                    Discard Changes
+                                </button>
+                            </>
+                        )}
+
+
                     </div>
-                )}
+                )}  
 
                 {!isEditable && (
                     <div className="report-modal-footer">
@@ -928,8 +944,24 @@ export default function RecentReportDetailsModal({
                             </div>
                         </div>
                     </div>
-                )}
+                )}  
 
+                {/* Save Changes Confirmation Modal */}
+                <SaveChangesModal
+                    isOpen={showSaveConfirmation}
+                    loading={loading}
+                    onCancel={() => setShowSaveConfirmation(false)}
+                    onConfirm={handleSave}
+                />
+                
+                <DiscardChangesModal
+                    isOpen={showDiscardChangesConfirmation}
+                    loading={discardLoading}
+                    onCancel={() =>
+                        setShowDiscardChangesConfirmation(false)
+                    }
+                    onConfirm={() => onDiscard?.(report)}
+                />
                 <MapModal
                     isOpen={showMapModal}
                     onClose={() => setShowMapModal(false)}

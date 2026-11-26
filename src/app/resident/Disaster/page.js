@@ -3,9 +3,11 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
+import { useRouter } from "next/navigation";
+import DiscardCreationModal from "@/components/modals/Resident/discardCreation/page";
+import ReportSubmittedModal from "@/components/modals/Resident/submitCreation/page";
 
 export default function CreateDisaster() {
 
@@ -18,6 +20,10 @@ export default function CreateDisaster() {
     const [incidentDateTime, setIncidentDateTime] = useState("");
     const [description, setDescription] = useState("");
     const [consentGiven, setConsentGiven] = useState(false);
+    const router = useRouter();
+
+    const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false);
+    const [showSubmittedModal, setShowSubmittedModal] = useState(false);
 
     const [showMapModal, setShowMapModal] = useState(false);
     const [selectedCoordinates, setSelectedCoordinates] = useState({
@@ -318,7 +324,8 @@ export default function CreateDisaster() {
 
 
             // Step 5: Display success message
-            setSuccess("Your disaster report has been submitted successfully!");
+            setSuccess("");
+            setShowSubmittedModal(true);
 
             // Step 6: Clear form
             setTitle("");
@@ -420,14 +427,14 @@ export default function CreateDisaster() {
 
                 <div className="Disaster-header">
 
-                    <Link href="/resident">
-                        <button
-                            type="button"
-                            className="Disaster-back-bttn"
-                        >
-                            Back
-                        </button>
-                    </Link>
+                    <button
+                        type="button"
+                        className="Disaster-back-bttn"
+                        onClick={() => setShowDiscardConfirmation(true)}
+                        disabled={loading}
+                    >
+                        Back
+                    </button>
 
                     <h1>Disaster Details</h1>
 
@@ -722,6 +729,18 @@ export default function CreateDisaster() {
                 </form>
 
             </div>
+
+            <ReportSubmittedModal
+                isOpen={showSubmittedModal}
+                onClose={() => router.push("/resident")}
+            />
+
+            
+            <DiscardCreationModal
+                isOpen={showDiscardConfirmation}
+                onCancel={() => setShowDiscardConfirmation(false)}
+                onConfirm={() => router.push("/resident")}
+            />
 
             {/* Map Modal */}
             <MapModal
