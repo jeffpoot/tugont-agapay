@@ -548,3 +548,427 @@ main {
         width: 85px;
     }
 }
+
+
+/* =========================================
+   FULL-SCREEN LANDING HERO UPDATE
+   Keeps the hero background full-width and
+   fills the screen below the navigation bar.
+========================================= */
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+main {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.landing-navbar {
+    width: 100%;
+    min-height: 90px;
+    flex-shrink: 0;
+}
+
+.landing-welcome-container {
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 90px);
+    min-height: calc(100svh - 90px);
+    margin: 0;
+    padding: clamp(80px, 12vh, 120px) max(7%, calc((100% - 1200px) / 2 + 7%));
+    background: transparent;
+}
+
+.landing-reports-example-container {
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .landing-welcome-container {
+        min-height: calc(100vh - 90px);
+        min-height: calc(100svh - 90px);
+        padding: 80px 6%;
+    }
+}
+
+@media (max-width: 480px) {
+    .landing-welcome-container {
+        min-height: calc(100vh - 90px);
+        min-height: calc(100svh - 90px);
+        padding: 65px 6%;
+    }
+}
+
+
+/* =========================================
+   HERO CONTENT - LARGER DESKTOP PRESENTATION
+   Enlarges the welcome elements so the hero
+   feels proportionate to the full screen.
+========================================= */
+
+.landing-welcome-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 90px);
+    min-height: calc(100svh - 90px);
+    padding: clamp(70px, 9vh, 115px) 8%;
+}
+
+.landing-welcome-container > div:first-child {
+    margin-bottom: clamp(28px, 4vh, 42px);
+}
+
+.landing-welcome-container > div:first-child h3 {
+    padding: 13px 28px;
+    font-size: clamp(17px, 1.35vw, 22px);
+    border-radius: 40px;
+}
+
+.landing-welcome-container > h1 {
+    max-width: 1100px;
+    font-size: clamp(40px, 4.1vw, 68px);
+    line-height: 1.15;
+    margin-bottom: clamp(24px, 3vh, 34px);
+}
+
+.landing-welcome-container > p {
+    max-width: 850px;
+    font-size: clamp(18px, 1.55vw, 25px);
+    line-height: 1.6;
+    margin-bottom: clamp(30px, 4vh, 42px);
+}
+
+.landing-register-link,
+.landing-login-link {
+    margin-right: 16px;
+}
+
+.landing-create-account-bttn {
+    width: clamp(190px, 15vw, 250px);
+    height: clamp(58px, 5vw, 72px);
+    border-radius: 18px;
+    font-size: clamp(17px, 1.35vw, 21px);
+}
+
+.landing-login-bttn {
+    width: clamp(110px, 9vw, 145px);
+    height: clamp(58px, 5vw, 72px);
+    border-radius: 18px;
+    font-size: clamp(17px, 1.35vw, 21px);
+}
+
+/* Keep the reports section after the full hero screen. */
+.landing-reports-example-container {
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .landing-welcome-container {
+        min-height: calc(100vh - 90px);
+        min-height: calc(100svh - 90px);
+        padding: 70px 6%;
+    }
+
+    .landing-welcome-container > h1 {
+        font-size: clamp(34px, 6vw, 46px);
+    }
+
+    .landing-welcome-container > p {
+        font-size: clamp(16px, 2.5vw, 19px);
+    }
+}
+
+@media (max-width: 480px) {
+    .landing-welcome-container {
+        min-height: calc(100vh - 90px);
+        min-height: calc(100svh - 90px);
+        padding: 55px 6%;
+    }
+
+    .landing-welcome-container > div:first-child h3 {
+        font-size: 15px;
+        padding: 10px 18px;
+    }
+
+    .landing-welcome-container > h1 {
+        font-size: 34px;
+    }
+
+    .landing-welcome-container > p {
+        font-size: 16px;
+    }
+
+    .landing-create-account-bttn {
+        width: 165px;
+        height: 54px;
+        font-size: 15px;
+    }
+
+    .landing-login-bttn {
+        width: 90px;
+        height: 54px;
+        font-size: 15px;
+    }
+}
+
+
+/* =========================================
+   FIX: KEEP CREATE ACCOUNT AND LOGIN SIDE BY SIDE
+========================================= */
+
+.landing-welcome-container {
+    /* Use normal document flow so both inline-flex links
+       remain on the same row instead of stacking vertically. */
+    display: block;
+    min-height: calc(100vh - 90px);
+    min-height: calc(100svh - 90px);
+    padding: clamp(70px, 9vh, 115px) 8%;
+}
+
+/* Keep both buttons aligned horizontally with a clear gap. */
+.landing-register-link,
+.landing-login-link {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-right: 14px;
+    margin-bottom: 10px;
+}
+
+/* Prevent either link from stretching or becoming a full-width row. */
+.landing-create-account-bttn,
+.landing-login-bttn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .landing-welcome-container {
+        padding: 55px 6%;
+    }
+
+    .landing-register-link,
+    .landing-login-link {
+        margin-right: 8px;
+    }
+}
+
+
+/* =========================================
+   LARGER LOWER SECTIONS
+   Recent Reports, How It Works, and Categories
+========================================= */
+
+/* The reports wrapper also contains the guide and category sections
+   in page.js, so widen this parent to give all sections room. */
+.landing-reports-example-container {
+    width: min(92%, 1500px);
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 0 60px;
+}
+
+/* Recent Complaints / Reports */
+.landing-reports-example-container > div:first-child {
+    padding: 22px 30px;
+}
+
+.landing-reports-example-container > div:first-child h2 {
+    font-size: clamp(24px, 2vw, 32px);
+}
+
+.landing-reports-example-container > div:nth-child(2),
+.landing-reports-example-container > div:nth-child(3),
+.landing-reports-example-container > div:nth-child(4) {
+    min-height: 112px;
+    padding: 22px 30px;
+}
+
+.landing-reports-title {
+    font-size: clamp(17px, 1.35vw, 21px);
+    margin-bottom: 7px;
+}
+
+.landing-reports-category,
+.landing-reports-location {
+    font-size: clamp(14px, 1.05vw, 17px);
+    line-height: 1.5;
+}
+
+/* How It Works */
+.landing-guide-container {
+    width: 100%;
+    margin-top: clamp(85px, 9vh, 120px);
+    padding: 0 24px;
+    column-gap: 30px;
+    row-gap: 28px;
+}
+
+.landing-guide-container > h2,
+.landing-category-guide-container > h2 {
+    font-size: clamp(28px, 2.3vw, 36px);
+}
+
+.landing-guide-container > p,
+.landing-category-guide-container > p {
+    font-size: clamp(16px, 1.2vw, 19px);
+}
+
+.landing-1st-guide-steps,
+.landing-2nd-guide-steps,
+.landing-3rd-guide-steps,
+.landing-4th-guide-steps,
+.landing-5th-guide-steps,
+.landing-6th-guide-steps {
+    min-height: 205px;
+    padding: 28px 26px;
+    border-radius: 16px;
+}
+
+.landing-1st-guide-steps h3,
+.landing-2nd-guide-steps h3,
+.landing-3rd-guide-steps h3,
+.landing-4th-guide-steps h3,
+.landing-5th-guide-steps h3,
+.landing-6th-guide-steps h3 {
+    gap: 13px;
+    font-size: clamp(17px, 1.25vw, 21px);
+    line-height: 1.35;
+    margin-bottom: 17px;
+}
+
+.landing-1st-guide-steps h3::before,
+.landing-2nd-guide-steps h3::before,
+.landing-3rd-guide-steps h3::before,
+.landing-4th-guide-steps h3::before,
+.landing-5th-guide-steps h3::before,
+.landing-6th-guide-steps h3::before {
+    width: 46px;
+    height: 46px;
+    font-size: 18px;
+}
+
+.landing-1st-guide-steps p,
+.landing-2nd-guide-steps p,
+.landing-3rd-guide-steps p,
+.landing-4th-guide-steps p,
+.landing-5th-guide-steps p,
+.landing-6th-guide-steps p {
+    font-size: clamp(15px, 1.05vw, 18px);
+    line-height: 1.6;
+}
+
+/* What You Can Report */
+.landing-category-guide-container {
+    width: 100%;
+    margin-top: clamp(85px, 9vh, 120px);
+    padding: 0 24px 80px;
+    gap: 28px;
+}
+
+.landing-community-complaints,
+.landing-disaster-reports {
+    padding: 32px;
+    border-radius: 16px;
+}
+
+.landing-community-complaints h3,
+.landing-disaster-reports h3 {
+    font-size: clamp(20px, 1.5vw, 25px);
+    margin-bottom: 14px;
+}
+
+.landing-community-complaints p,
+.landing-disaster-reports p {
+    font-size: clamp(16px, 1.1vw, 19px);
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.landing-community-complaints ul,
+.landing-disaster-reports ul {
+    padding-left: 24px;
+}
+
+.landing-community-complaints li,
+.landing-disaster-reports li {
+    font-size: clamp(16px, 1.15vw, 19px);
+    line-height: 1.9;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .landing-reports-example-container {
+        width: 94%;
+    }
+
+    .landing-guide-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0 12px;
+    }
+
+    .landing-category-guide-container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .landing-reports-example-container {
+        width: 94%;
+        padding-bottom: 40px;
+    }
+
+    .landing-reports-example-container > div:first-child {
+        padding: 17px 18px;
+    }
+
+    .landing-reports-example-container > div:nth-child(2),
+    .landing-reports-example-container > div:nth-child(3),
+    .landing-reports-example-container > div:nth-child(4) {
+        padding: 18px;
+    }
+
+    .landing-guide-container {
+        grid-template-columns: 1fr;
+        margin-top: 65px;
+        padding: 0 8px;
+        row-gap: 18px;
+    }
+
+    .landing-1st-guide-steps,
+    .landing-2nd-guide-steps,
+    .landing-3rd-guide-steps,
+    .landing-4th-guide-steps,
+    .landing-5th-guide-steps,
+    .landing-6th-guide-steps {
+        min-height: 0;
+        padding: 22px;
+    }
+
+    .landing-category-guide-container {
+        grid-template-columns: 1fr;
+        margin-top: 65px;
+        padding: 0 8px 50px;
+        gap: 18px;
+    }
+
+    .landing-community-complaints,
+    .landing-disaster-reports {
+        padding: 24px;
+    }
+}
