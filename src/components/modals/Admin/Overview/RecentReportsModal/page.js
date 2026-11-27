@@ -27,11 +27,6 @@ export default function CompactReportCard({ report, onViewDetails }) {
         resolved: "Resolved"
     };
 
-    const priorityLabels = {
-        urgent: "Urgent",
-        non_urgent: "Non-Urgent"
-    };
-
     return (
         <article className="compact-report-card">
 
@@ -68,17 +63,6 @@ export default function CompactReportCard({ report, onViewDetails }) {
 
             {/* Report Actions */}
             <div className="compact-report-actions">
-
-                {/* Priority */}
-                <span className={`report-priority priority-${report.priority}`}>
-                    <FontAwesomeIcon
-                        icon={report.priority === "urgent"
-                            ? faTriangleExclamation
-                            : faCircleInfo
-                        }
-                    />
-                    {priorityLabels[report.priority] || report.priority}
-                </span>
 
                 {/* View Details */}
                 <button

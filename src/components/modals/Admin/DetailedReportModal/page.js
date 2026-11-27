@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 import ResolveSubmissionModal from "@/components/modals/Admin/ResolveSubmissionModal/page";
+import RejectionRequest from "@/components/modals/Admin/RejectionRequest/Page";
+
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faArrowLeft,
@@ -114,6 +117,7 @@ export default function ReportDetailsModal({
     const [photoError, setPhotoError] = useState("");
     const [isMapOpen, setIsMapOpen] = useState(false);
     const [showResolveModal, setShowResolveModal] = useState(false);
+    const [showRejectionModal, setShowRejectionModal] = useState(false);
 
     const isAssigned = Boolean(report?.assigned_official);
     const isClosed = ["resolved", "rejected"].includes(report?.status);
@@ -429,7 +433,7 @@ export default function ReportDetailsModal({
                                         <button
                                             type="button"
                                             className="reject-case-bttn"
-                                            onClick={() => onReject?.(report)}
+                                            onClick={() => setShowRejectionModal(true)}
                                         >
                                             Reject Case
                                         </button>
@@ -617,6 +621,15 @@ export default function ReportDetailsModal({
                     setShowResolveModal(false);
                 }}
             />
+            
+            <RejectionRequest
+                isOpen={showRejectionModal}
+                onClose={() => setShowRejectionModal(false)}
+                onSubmit={async (rejectionData) => {
+                    await onReject?.(report, rejectionData);
+                    setShowRejectionModal(false);
+                }}
+/>
         </>
     );
 }
