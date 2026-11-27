@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&display=swap");
+
 /*COMMUNITY COMPLAINT*/
 
 :root {
@@ -137,7 +139,6 @@ main {
     .Complaint-time\&date-container,
     .Compaint-Description-Container) label {
     margin: 0;
-    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
@@ -164,7 +165,6 @@ main {
     background: var(--field);
     color: var(--text);
     font-family: inherit;
-    font-size: 14px;
     box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
@@ -231,7 +231,6 @@ main {
 
 .Compaint-Description-Container > p {
     margin: 0;
-    font-size: 12px;
     line-height: 1.35;
     color: var(--muted);
     font-style: italic;
@@ -239,7 +238,8 @@ main {
 }
 
 /* Location note: sits just under the input WITHOUT making the row taller,
-   so all four rows stay exactly equal. Also hides the raw "**Note:**" asterisks. */
+   so all four rows stay exactly equal. The raw "**Note:**" text is covered by
+   the clean note (a white layer drawn on top), so no font-size trick is needed. */
 .Complaint-location-container > p {
     margin: 0;
     font-style: italic;
@@ -251,12 +251,17 @@ main {
     top: 94px;            /* just under the input; lower number = closer */
     left: 46px;
     right: 46px;
-    font-size: 0;
+    line-height: 1.35;
 }
 
 .Complaint-location-container > p:first-child::before {
     content: "Note: You can manually edit the location field to provide a more specific address or nearby landmark.";
-    font-size: 11px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    min-height: 100%;
+    background: var(--card);
     line-height: 1.35;
 }
 
@@ -268,7 +273,6 @@ main {
     right: 46px;
     z-index: 1;
     background: var(--card);
-    font-size: 12px;
     line-height: 1.35;
 }
 
@@ -311,7 +315,6 @@ main {
 }
 
 .Complaint-selected-images-header span {
-    font-size: 13px;
     color: #666;
 }
 
@@ -346,7 +349,6 @@ main {
 }
 
 .Complaint-image-preview p {
-    font-size: 11px;
     margin-top: 5px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -364,7 +366,6 @@ main {
     background: #dc3545;
     color: white;
     cursor: pointer;
-    font-size: 17px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -396,7 +397,6 @@ main {
 }
 
 .Disaster-selected-images-header span {
-    font-size: 13px;
     color: #666;
 }
 
@@ -433,7 +433,6 @@ main {
 }
 
 .Disaster-image-preview p {
-    font-size: 11px;
     margin-top: 5px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -452,7 +451,6 @@ main {
     background: #dc3545;
     color: white;
     cursor: pointer;
-    font-size: 17px;
 
     display: flex;
     align-items: center;
@@ -497,7 +495,6 @@ main {
 
 .Complaint-image-container > label::after {
     content: "Click to upload photos";
-    font-size: 14px;
     font-weight: 700;
     line-height: normal;
     color: #2b2b2b;
@@ -522,7 +519,6 @@ main {
 
 .Complaint-image-container > p {
     margin: 0;
-    font-size: 12px;
     line-height: 1.3;
     color: #9a9a9a;
     font-style: italic;
@@ -546,7 +542,6 @@ main {
     border-radius: 6px;
     background: var(--page);
     color: var(--text);
-    font-size: 13px;
 }
 
 .Complaint-selected-image span {
@@ -563,7 +558,6 @@ main {
     border-radius: 4px;
     background: #e0e0e0;
     color: #333333;
-    font-size: 12px;
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -589,7 +583,6 @@ main {
 .Complaint-map-container::after {
     content: "Tap the map to move the pin";
     margin-top: auto;
-    font-size: 12px;
     line-height: 22px;
     color: #555555;
 }
@@ -624,7 +617,6 @@ main {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.88);
     color: #444444;
-    font-size: 12px;
     pointer-events: none;
 }
 
@@ -665,7 +657,6 @@ main {
     justify-content: space-between;
     gap: 8px;
     margin: 0;
-    font-size: 12px;
     color: #555555;
 }
 
@@ -826,7 +817,6 @@ main {
     border-radius: 20px;
     background: #ffffff;
     color: #2a6fb8;
-    font-size: 12px;
     line-height: 20px;
     white-space: nowrap;
     cursor: pointer;
@@ -862,13 +852,11 @@ main {
 }
 
 .Complaint-consent-container h3 {
-    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
 
 .Complaint-consent-container p {
-    font-size: 12px;
     line-height: 1.5;
     color: #555555;
 }
@@ -879,7 +867,6 @@ main {
     gap: 8px;
     margin-top: 4px;
     color: #444444;
-    font-size: 12px;
     line-height: 1.4;
     cursor: pointer;
 }
@@ -913,7 +900,6 @@ main {
     background: var(--card);
     color: #ffffff;
     font-family: inherit;
-    font-size: 14px;
     font-weight: 700;
     line-height: 20px;
     box-sizing: border-box;
@@ -1101,7 +1087,6 @@ main {
     .Disaster-time\&date-container,
     .Disaster-Description-Container) label {
     margin: 0;
-    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
@@ -1128,7 +1113,6 @@ main {
     background: var(--field);
     color: var(--text);
     font-family: inherit;
-    font-size: 14px;
     box-sizing: border-box;
     outline: none;
     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
@@ -1195,7 +1179,6 @@ main {
 
 .Disaster-Description-Container > p {
     margin: 0;
-    font-size: 12px;
     line-height: 1.35;
     color: var(--muted);
     font-style: italic;
@@ -1215,7 +1198,6 @@ main {
     top: 94px;            /* just under the input; lower number = closer */
     left: 46px;
     right: 46px;
-    font-size: 11px;
     line-height: 1.35;
 }
 
@@ -1227,7 +1209,6 @@ main {
     right: 46px;
     z-index: 1;
     background: var(--card);
-    font-size: 12px;
     line-height: 1.35;
 }
 
@@ -1277,7 +1258,6 @@ main {
 
 .Disaster-image-container > label::after {
     content: "Click to upload photos";
-    font-size: 14px;
     font-weight: 700;
     line-height: normal;
     color: #2b2b2b;
@@ -1302,7 +1282,6 @@ main {
 
 .Disaster-image-container > p {
     margin: 0;
-    font-size: 12px;
     line-height: 1.3;
     color: #9a9a9a;
     font-style: italic;
@@ -1326,7 +1305,6 @@ main {
     border-radius: 6px;
     background: var(--page);
     color: var(--text);
-    font-size: 13px;
 }
 
 .Disaster-selected-image span {
@@ -1343,7 +1321,6 @@ main {
     border-radius: 4px;
     background: #e0e0e0;
     color: #333333;
-    font-size: 12px;
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -1368,7 +1345,6 @@ main {
 .Disaster-map-container::after {
     content: "Tap the map to move the pin";
     margin-top: auto;
-    font-size: 12px;
     line-height: 22px;
     color: #555555;
 }
@@ -1403,7 +1379,6 @@ main {
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.88);
     color: #444444;
-    font-size: 12px;
     pointer-events: none;
 }
 
@@ -1416,7 +1391,6 @@ main {
     justify-content: center;
     background: rgba(31, 60, 136, 0.18);
     color: #ffffff;
-    font-size: 12px;
     font-weight: 600;
     opacity: 0;
     transition: opacity 0.2s;
@@ -1445,7 +1419,6 @@ main {
     justify-content: space-between;
     gap: 8px;
     margin: 0;
-    font-size: 12px;
     color: #555555;
 }
 
@@ -1464,7 +1437,6 @@ main {
     border-radius: 20px;
     background: #ffffff;
     color: #2a6fb8;
-    font-size: 12px;
     line-height: 20px;
     white-space: nowrap;
     cursor: pointer;
@@ -1499,13 +1471,11 @@ main {
 }
 
 .Disaster-consent-container h3 {
-    font-size: 14px;
     font-weight: 600;
     color: #333333;
 }
 
 .Disaster-consent-container p {
-    font-size: 12px;
     line-height: 1.5;
     color: #555555;
 }
@@ -1516,7 +1486,6 @@ main {
     gap: 8px;
     margin-top: 4px;
     color: #444444;
-    font-size: 12px;
     line-height: 1.4;
     cursor: pointer;
 }
@@ -1550,7 +1519,6 @@ main {
     background: var(--card);
     color: #ffffff;
     font-family: inherit;
-    font-size: 14px;
     font-weight: 700;
     line-height: 20px;
     box-sizing: border-box;
@@ -1755,7 +1723,7 @@ main:has(> .resident-header-help-container) {
 
 .resident-second-help-container tr {
   display: grid;
-  grid-template-columns: 30% 1fr;
+  grid-template-columns: minmax(175px, 30%) 1fr;
   align-items: center;
   padding: 12px 8px;
   border-bottom: 1px solid #e5e7eb;
@@ -1786,7 +1754,6 @@ main:has(> .resident-header-help-container) {
   padding: 3px 12px;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -1818,6 +1785,18 @@ main:has(> .resident-header-help-container) {
   color: #dc2626;
   background: #fdeaea;
   border-color: #f1a9a9;
+}
+
+/* phones: the status pill is bigger now, so each row stacks (pill, then description) */
+@media (max-width: 600px) {
+  .resident-second-help-container thead {
+    display: none;
+  }
+
+  .resident-second-help-container tbody tr {
+    grid-template-columns: 1fr;
+    row-gap: 6px;
+  }
 }
 
 
@@ -1860,14 +1839,12 @@ main:has(> .resident-header-help-container) {
 .resident-faq-heading h2 {
     margin: 0;
     color: #24458c;
-    font-size: 20px;
     font-weight: 700;
 }
 
 .resident-faq-heading p {
     margin: 3px 0 0;
     color: #64748b;
-    font-size: 12px;
 }
 
 /* FAQ LIST */
@@ -1893,7 +1870,6 @@ main:has(> .resident-header-help-container) {
     box-sizing: border-box;
 
     color: #374151 !important;
-    font-size: 13px;
     font-weight: 400;
 
     text-decoration: none !important;
@@ -1954,23 +1930,12 @@ main:has(> .resident-header-help-container) {
         padding: 18px;
     }
 
-    .resident-faq-heading h2 {
-        font-size: 18px;
-    }
-
-    .resident-faq-link {
-        font-size: 12px;
-    }
 }
 
 @media screen and (max-width: 480px) {
 
     .resident-third-help-container {
         padding: 16px;
-    }
-
-    .resident-faq-heading h2 {
-        font-size: 17px;
     }
 
 }
@@ -2175,7 +2140,6 @@ main:has(> .resident-header-help-container) {
   border-radius: 999px;
   background: var(--blue, #1f3c88);
   color: #ffffff;
-  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -2220,7 +2184,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-hel
   .resident-header .nav-link {
     gap: 4px;
     padding: 8px 6px;
-    font-size: 10px;
   }
 }
 
@@ -2258,7 +2221,6 @@ main:has(> .Create_bttn_container)::after {
   padding: 12px 0;
   background: #e8e8e8;
   color: #666666;
-  font-size: 11px;
   letter-spacing: 0.5px;
   text-align: center;
 }
@@ -2297,7 +2259,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   box-shadow: 0 2px 5px rgba(31, 60, 136, 0.3);
   color: var(--home-blue);
   font-family: inherit;
-  font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -2377,7 +2338,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
 
 .Recent_complaint_report_header h1 {
   margin: 0 auto 0 0;
-  font-size: 18px;
   font-weight: 700;
 }
 
@@ -2395,7 +2355,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   background: #ffffff;
   color: var(--home-text);
   font-family: inherit;
-  font-size: 13px;
   box-sizing: border-box;
   outline: none;
 }
@@ -2427,7 +2386,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   background: #ffffff;
   color: var(--home-blue);
   font-family: inherit;
-  font-size: 12px;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -2512,7 +2470,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
     background: #f4f4f4;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     color: var(--home-text);
-    font-size: 12px;
     line-height: 1.5;
     box-sizing: border-box;
 }
@@ -2526,7 +2483,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
 .recent-reports-list :is(h2, h3, h4) {
   margin: 0;
   color: #222222;
-  font-size: 15px;
   font-weight: 500;
 }
 
@@ -2540,7 +2496,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   border-radius: 12px;
   background: #ffffff;
   color: #f08a00;
-  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2594,7 +2549,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   flex: 0 0 100%;
   margin-top: 4px;
   color: #555555;
-  font-size: 11px;
 }
 
 /* report number / date */
@@ -2605,7 +2559,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   top: 18px;
   left: 50%;
   color: #555555;
-  font-size: 11px;
 }
 
 /* action buttons, stacked on the right */
@@ -2616,13 +2569,12 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100px;
-  height: 22px;
+  width: 124px;
+  height: 28px;
   padding: 0;
   border-radius: 4px;
   background: #ffffff;
   font-family: inherit;
-  font-size: 10px;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -2645,7 +2597,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
 }
 
 .recent-reports-list button:nth-of-type(2) {
-  top: 46px;
+  top: 50px;
   border: 1px solid #e0525b;
   color: #e0525b;
   font-weight: 700;
@@ -2678,12 +2630,10 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
 .report-confirm-modal h3 {
   margin: 0 0 8px;
   color: var(--home-blue);
-  font-size: 18px;
 }
 
 .report-confirm-modal p {
   margin: 0 0 20px;
-  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2700,7 +2650,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_contain
   background: #ffffff;
   color: var(--home-blue);
   font-family: inherit;
-  font-size: 13px;
   cursor: pointer;
 }
 
@@ -2743,7 +2692,6 @@ main:has(> .report-history-header)::after {
   padding: 12px 0;
   background: #e8e8e8;
   color: #666666;
-  font-size: 11px;
   letter-spacing: 0.5px;
   text-align: center;
 }
@@ -2773,7 +2721,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 
 .report-history-header h1 {
   margin: 0;
-  font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -2806,7 +2753,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   background: #ffffff;
   color: #3c3c3c;
   font-family: inherit;
-  font-size: 13px;
   box-sizing: border-box;
   outline: none;
 }
@@ -2878,7 +2824,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   background: #f4f4f4;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   color: #3c3c3c;
-  font-size: 12px;
   line-height: 1.5;
   box-sizing: border-box;
 }
@@ -2892,7 +2837,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 .report-history-list :is(h2, h3, h4) {
   margin: 0;
   color: #222222;
-  font-size: 15px;
   font-weight: 500;
 }
 
@@ -2906,7 +2850,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   border-radius: 12px;
   background: #ffffff;
   color: #f08a00;
-  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2938,6 +2881,21 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='9' height='12' rx='1.5' fill='%23d63a45'/%3E%3Ccircle cx='11.5' cy='11.5' r='3.5' fill='%23fde8ea' stroke='%23d63a45' stroke-width='1.3'/%3E%3Cpath d='M9.2 13.8l4.6-4.6' stroke='%23d63a45' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
+/* Resolved status: green pill with circle-check icon (matches the green side edge) */
+.report-history-list .report-status.status-resolved {
+  border-color: #6FA984;
+  background: #eaf5ee;
+  color: #6FA984;
+}
+
+.report-history-list .report-status.status-resolved::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%236FA984' stroke-width='1.5'/%3E%3Cpath d='M4.7 8l2.2 2.2 4.5-4.5' fill='none' stroke='%236FA984' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
 /* location line (pin icon) and description line (bubble icon) */
 .report-history-list [class*="location"],
 .report-history-list [class*="description"],
@@ -2945,7 +2903,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   flex: 0 0 100%;
   margin-top: 4px;
   color: #555555;
-  font-size: 11px;
 }
 
 .report-history-list [class*="location"]::before,
@@ -2979,7 +2936,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   top: 18px;
   left: 42%;
   color: #555555;
-  font-size: 11px;
 }
 
 .report-history-list [class*="number"]::before,
@@ -3002,13 +2958,12 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100px;
-  height: 22px;
+  width: 124px;
+  height: 28px;
   padding: 0;
   border-radius: 4px;
   background: #ffffff;
   font-family: inherit;
-  font-size: 10px;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -3031,7 +2986,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 }
 
 .report-history-list button:nth-of-type(2) {
-  top: 46px;
+  top: 50px;
   border: 1px solid #e0525b;
   color: #e0525b;
   font-weight: 700;
@@ -3113,7 +3068,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 
 .report-modal-header h2 {
   margin: 0;
-  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
   color: #333333;
@@ -3121,7 +3075,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 
 .report-modal-header p {
   margin: 0;
-  font-size: 11px;
   color: #555555;
 }
 
@@ -3134,7 +3087,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   border: none;
   background: transparent;
   color: var(--blue, #1f3c88);
-  font-size: 20px;
   font-weight: 700;
   line-height: 26px;
   text-align: center;
@@ -3154,7 +3106,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   border-radius: 6px;
   background: #e8f1ff;
   color: #1f3c88;
-  font-size: 12px;
 }
 
 /*---------- CARDS ----------*/
@@ -3179,12 +3130,10 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   padding: 11px 14px;
   background: #fff1e0;
   color: #333333;
-  font-size: 13px;
 }
 
 .report-assignment-notice span {
   color: #f08a00;
-  font-size: 17px;
   line-height: 1;
 }
 
@@ -3242,7 +3191,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   min-width: 0;
   margin: 0;
   color: #222222;
-  font-size: 10px;
   font-weight: 700;
 }
 
@@ -3250,7 +3198,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 .report-form-right textarea {
   position: relative;
   width: 100%;
-  height: 30px;
+  height: 36px;
   padding: 0 34px 0 12px;
   border: 1px solid #d0d0d0;
   border-radius: 8px;
@@ -3258,7 +3206,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   color: #555555;
   font-family: inherit;
-  font-size: 11px;
   font-weight: 400;
   box-sizing: border-box;
   outline: none;
@@ -3296,7 +3243,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   content: "";
   position: absolute;
   right: 11px;
-  bottom: 8px;
+  bottom: 11px;
   width: 14px;
   height: 14px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.2 1.8l3 3L5 14l-3.6.6L2 11z' fill='%231f3c88'/%3E%3C/svg%3E") no-repeat center / contain;
@@ -3346,7 +3293,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   background: #ededed;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   color: #333333;
-  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -3396,7 +3342,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   margin: 0;
   padding: 0 12px 10px;
   color: #7a7a7a;
-  font-size: 10px;
 }
 
 /*---------- ATTACHED PHOTOS ----------*/
@@ -3464,28 +3409,26 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   margin: 0;
   padding: 6px;
   color: #777777;
-  font-size: 10px;
   text-align: center;
 }
 
 /* red round × on newly added photos */
 .report-photo-item > button {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -7px;
+  right: -7px;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: #e53935;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   color: #ffffff;
-  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -3505,7 +3448,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 .no-report-photos {
   margin: 0;
   color: #7a7a7a;
-  font-size: 11px;
   font-style: italic;
 }
 
@@ -3524,7 +3466,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   background: #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
   color: #555555;
-  font-size: 10px;
   font-weight: 400;
   cursor: pointer;
   transition: background 0.2s, box-shadow 0.2s;
@@ -3535,13 +3476,15 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   box-shadow: 0 4px 8px rgba(31, 60, 136, 0.25);
 }
 
-/* swap the ▣ character for the designed icon */
+/* swap the ▣ character for the designed icon (the character is pushed out of view) */
 .add-report-photo-bttn span {
   display: block;
   width: 28px;
   height: 28px;
   margin-bottom: 2px;
-  font-size: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='2' y='4' width='20' height='16' rx='2.5' fill='%231f3c88'/%3E%3Cpath d='M4 18l5-6 4 4 3-3 4 5z' fill='%23ffffff'/%3E%3Ccircle cx='8' cy='9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='21' r='6' fill='%231f3c88' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M22 18v6M19 21h6' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
@@ -3551,7 +3494,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   grid-row: 3;
   margin: 6px 0 0;
   color: #7a7a7a;
-  font-size: 10px;
   font-style: italic;
 }
 
@@ -3562,7 +3504,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   grid-column: 1 / -1;
   margin: 0;
   color: #7a7a7a;
-  font-size: 11px;
 }
 
 .report-details-modal > .report-modal-error {
@@ -3571,7 +3512,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   border-radius: 6px;
   background: #fff0f0;
   color: #a52828;
-  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -3593,7 +3533,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
   padding: 0;
   border-radius: 4px;
   font-family: inherit;
-  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s, opacity 0.2s;
@@ -3693,7 +3632,6 @@ main:has(> .Resident-UserSettings-container)::after {
   padding: 12px 0;
   background: #e8e8e8;
   color: #666666;
-  font-size: 11px;
   letter-spacing: 0.5px;
   text-align: center;
 }
@@ -3719,7 +3657,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-UserSettings-container > h1 {
   margin: 0 0 15px;
   color: #222222;
-  font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -3731,7 +3668,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   padding: 10px 14px;
   border: 1px solid;
   border-radius: 6px;
-  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -3783,7 +3719,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-Account-Profile > div:first-child > h2 {
   margin: 0;
   color: #222222;
-  font-size: 15px;
   font-weight: 700;
 }
 
@@ -3874,7 +3809,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-Profile-Description > h3 {
   margin: 0 0 6px;
   color: #222222;
-  font-size: 10px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -3882,7 +3816,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-Profile-Description > p {
   margin: 0 0 5px;
   color: #444444;
-  font-size: 9px;
   line-height: 1.45;
 }
 
@@ -3895,15 +3828,14 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 18px;
+  height: 28px;
   margin-top: 4px;
-  padding: 0 14px;
+  padding: 0 18px;
   border: none;
   border-radius: 999px;
   background: var(--blue, #1f3c88);
   color: #ffffff;
   font-family: inherit;
-  font-size: 9px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -3975,7 +3907,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   grid-row: 1;
   margin: 0;
   color: #222222;
-  font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -4006,7 +3937,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
   color: #444444;
   font-family: inherit;
-  font-size: 11px;
   box-sizing: border-box;
   outline: none;
   transition: box-shadow 0.2s, background 0.2s;
@@ -4047,7 +3977,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   background: var(--blue, #1f3c88);
   color: #ffffff;
   font-family: inherit;
-  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -4082,7 +4011,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-SecurityAndPrivacy-Container > h2 {
   margin: 0 0 14px 6px;
   color: #222222;
-  font-size: 15px;
   font-weight: 700;
   line-height: 26px;
 }
@@ -4113,7 +4041,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 .Resident-SecurityAndPrivacy-Container > div > p {
   margin: 0;
   color: #333333;
-  font-size: 10px;
   font-weight: 700;
 }
 
@@ -4137,7 +4064,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
   color: #d63a45;
   font-family: inherit;
-  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -4236,7 +4162,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     width: 100%;
     height: 90px;
     padding: 0 16px 0 54%;
-    font-size: 13px;
   }
 
   .community_complaint_create_bttn::after,
@@ -4494,7 +4419,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 
 /* Popup title */
 .resident-filter-popup h2 {
-    font-size: 18px;
     font-weight: 600;
     margin: 0 0 12px;
 }
@@ -4505,7 +4429,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 }
 
 .filter-label {
-    font-size: 12px;
     margin: 0 0 14px;
     color: #6179ac;
     font-weight: 500;
@@ -4527,7 +4450,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     padding: 10px 16px;
     border-radius: 30px;
 
-    font-size: 13px;
     cursor: pointer;
 
     white-space: nowrap;
@@ -4561,7 +4483,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     height: 46px;
     border-radius: 10px;
     font-weight: 600;
-    font-size: 13px;
     cursor: pointer;
     transition: 0.2s ease;
 }
@@ -4602,7 +4523,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 
     .filter-option {
         padding: 9px 13px;
-        font-size: 12px;
     }
 }
 
@@ -4667,7 +4587,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 /* ---------- 2. VIEW DETAILS / CANCEL: vertically centered, still on the right ---------- */
 .recent-reports-list button:first-of-type,
 .report-history-list button:first-of-type {
-  top: calc(50% - 27px);
+  top: calc(50% - 33px);
 }
 
 .recent-reports-list button:nth-of-type(2),
@@ -4909,7 +4829,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   .report-history-list button:first-of-type {
     top: auto;
     bottom: 12px;
-    right: 124px;
+    right: 148px;
   }
 
   .recent-reports-list button:nth-of-type(2),
@@ -4980,12 +4900,12 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
 
   .recent-reports-list button,
   .report-history-list button {
-    width: 90px;
+    width: 112px;
   }
 
   .recent-reports-list button:first-of-type,
   .report-history-list button:first-of-type {
-    right: 114px;
+    right: 136px;
   }
 }
 
@@ -5105,7 +5025,7 @@ main:has(> .Create_bttn_container) {
 
   .resident-header .resident-navigation {
     top: 58px;
-    width: min(760px, calc(100% - 48px));
+    width: min(860px, calc(100% - 24px));
     gap: 10px;
     padding: 8px 12px;
   }
@@ -5124,6 +5044,19 @@ main:has(> .Create_bttn_container) {
 
   main {
     padding-top: 140px;
+  }
+}
+
+/* the nav labels are the global body size now, so the tabs get a little tighter on tablets */
+@media (min-width: 701px) and (max-width: 900px) {
+  .resident-header .resident-navigation {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .resident-header .nav-link {
+    padding: 10px 8px;
+    gap: 6px;
   }
 }
 
@@ -6558,7 +6491,6 @@ main:has(> .report-history-header) {
   box-shadow: none;
   color: var(--home-blue, #1f3c88);
   font-family: inherit;
-  font-size: inherit;
   font-weight: inherit;
   line-height: 1.3;
   text-align: center;
@@ -6571,14 +6503,6 @@ main:has(> .report-history-header) {
   outline-offset: 4px;
 }
 
-/* phones: same layout, smaller card */
-@media (max-width: 480px) {
-  .community_complaint_create_bttn > button,
-  .disaster_report_create_bttn > button {
-    font-size: 13px;
-  }
-}
-
 
 /* =========================================================
    ROUND 10 FIXES (kept at the very end so they override the rules above)
@@ -6589,15 +6513,14 @@ main:has(> .report-history-header) {
    ========================================================= */
 
 /* ---------- 2. RESPONSIVE NAV: icons always visible ----------
-   Collapsed tabs hide their label with font-size 0 (instead of relying on a
-   transparent color), and the icon is centered and forced visible, so it can
-   no longer vanish when other tabs are clicked. */
+   Collapsed tabs keep the icon pinned at the left (padding-left 13px inside a
+   40px circle) and the label is transparent + clipped, so the icon can no longer
+   vanish when other tabs are clicked and no font-size is needed to hide the label. */
 @media (max-width: 700px) {
   .resident-header .nav-link {
-    justify-content: center;
-    padding: 0;
+    justify-content: flex-start;
+    padding: 0 0 0 13px;
     gap: 0;
-    font-size: 0;
     color: transparent;
   }
 
@@ -6621,9 +6544,8 @@ main:has(> .report-history-header) {
     body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
   ) {
     justify-content: center;
-    padding: 0 18px;
+    padding: 0 12px;
     gap: 8px;
-    font-size: 10px;
     color: #ffffff;
   }
 }
@@ -6644,3 +6566,548 @@ main:has(> .report-history-header) {
    hidden), so only the clicked / current tab is larger, darker and pops, and
    in responsive mode only that tab shows its name while the rest are icons.
    ========================================================= */
+
+
+/* =========================================================
+   ROUND 12 FIXES (kept at the very end so they override the rules above)
+   1. Long text stays INSIDE the report cards (Home + Report History)
+   2. Help guide page (FAQ answers) styled like the design
+   3. Confirmation modals (Save / Discard / Cancel / Submitted) styled like the design
+   No JS changes.
+   ========================================================= */
+
+
+/* =========================================================
+   1. TEXT NEVER LEAVES THE CARD
+   Long unbroken text (title, location, description) now wraps
+   onto the next line instead of running past the card edge.
+   ========================================================= */
+
+.recent-reports-list > :is(div, article, li),
+.report-history-list > :is(div, article, li) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.recent-reports-list > :is(div, article, li) > *,
+.report-history-list > :is(div, article, li) > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* title */
+.recent-reports-list :is(h2, h3, h4),
+.report-history-list :is(h2, h3, h4) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* location + description lines wrap inside the card */
+.recent-reports-list :is([class*="location"], [class*="description"], [class*="desc"]),
+.report-history-list :is([class*="location"], [class*="description"], [class*="desc"]) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* the date / number tag can never push past the right-hand buttons */
+.recent-reports-list :is([class*="number"], [class*="date"], [class*="meta"]),
+.report-history-list :is([class*="number"], [class*="date"], [class*="meta"]) {
+  max-width: 30%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .recent-reports-list :is([class*="number"], [class*="date"], [class*="meta"]),
+  .report-history-list :is([class*="number"], [class*="date"], [class*="meta"]) {
+    max-width: 100%;
+  }
+}
+
+
+/* =========================================================
+   2. HELP GUIDE PAGE (FAQ answers)
+   Matches the real markup:
+   .admin-header-help-guide-container
+     > a.admin-help-back-button, h1, h3 (FAQ label),
+       .administrator-help-container > h3 + div(p question, p answer) x N
+   ========================================================= */
+
+main:has(> .admin-header-help-guide-container) {
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* footer strip, same as the other resident pages */
+main:has(> .admin-header-help-guide-container)::after {
+  content: "\00A9  2026 TUGON'T AGAPAY";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 0;
+  background: #e8e8e8;
+  color: #666666;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.admin-header-help-guide-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* back button: round blue circle + white arrow (same as the other back buttons).
+   The "<- Back" text in the page is hidden, the circle icon replaces it. */
+.admin-help-back-button {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 4px;
+  padding: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  text-decoration: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231f3c88'/%3E%3Cpath d='M23 16H9M15.5 9.5L9 16l6.5 6.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.admin-help-back-button:hover {
+  transform: translateX(-2px);
+  filter: brightness(0.85);
+}
+
+.admin-help-back-button:focus-visible {
+  outline: 3px solid rgba(36, 63, 135, 0.45);
+  outline-offset: 2px;
+}
+
+/* "Help" title */
+.admin-header-help-guide-container > h1 {
+  margin: 14px 0 6px;
+  color: #1f3c88;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* "Frequently Asked Questions" label: round "?" icon sits to the LEFT of the text */
+.admin-header-help-guide-container > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #1f3c88;
+  font-weight: 700;
+}
+
+.admin-header-help-guide-container > h3::before {
+  content: "";
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%231f3c88'/%3E%3Ctext x='8' y='11.6' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='10' fill='%23ffffff'%3E?%3C/text%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* the white card */
+.administrator-help-container {
+  padding: 20px 32px 10px;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow:
+    0 2px 6px rgba(20, 35, 80, 0.08),
+    0 10px 24px rgba(20, 35, 80, 0.06);
+  animation: riseIn 0.45s ease backwards;
+}
+
+/* card title ("Administrator Help" / "Resident Help") with chat-bubble icon */
+.administrator-help-container > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: #1f3c88;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.administrator-help-container > h3::before {
+  content: "";
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 3h11a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H8l-3.2 2.5v-2.5H2.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z' fill='none' stroke='%231f3c88' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M6.3 6.2c0-.9.7-1.5 1.7-1.5s1.7.6 1.7 1.4c0 1-1.2 1.1-1.2 2' fill='none' stroke='%231f3c88' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* each Q/A pair, separated by a thin divider */
+.administrator-help-container > div {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.administrator-help-container > div:last-child {
+  border-bottom: none;
+}
+
+.administrator-help-container > div > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* question */
+.administrator-help-container > div > p:first-child {
+  margin-bottom: 6px;
+  color: #222222;
+  font-weight: 700;
+}
+
+/* answer */
+.administrator-help-container > div > p:last-child {
+  color: #8a8f98;
+  line-height: 1.65;
+}
+
+/* current tab on this page = "Help" (same look as the other current tabs) */
+body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-guide-container) .resident-header .nav-link[href="/resident/Help"] {
+  background: var(--nav-active, #12265a);
+  flex-grow: 1.12;
+  margin: -3px 0;
+  padding: 15px 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 5px 12px rgba(10, 22, 60, 0.45);
+}
+
+@media (max-width: 700px) {
+  body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-guide-container) .resident-header .nav-link[href="/resident/Help"] {
+    flex: 1 1 40px;
+    height: 46px;
+    margin: -3px 0;
+    padding: 0 12px;
+    gap: 8px;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .administrator-help-container {
+    padding: 16px 18px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .administrator-help-container {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   3. CONFIRMATION MODALS (match the uploaded designs)
+   Save Changes (blue) / Discard Changes, Cancel Report,
+   Discard Report (red) / Report Submitted (green).
+   The "Remove Report?" modal keeps its original look.
+   ========================================================= */
+
+/* colour per modal */
+.report-confirm-modal.save-report-modal {
+  --modal-accent: #1f3c88;
+  --modal-accent-dark: #1b306b;
+  --modal-accent-glow: rgba(31, 60, 136, 0.35);
+}
+
+.report-confirm-modal:is(.discard-report-modal, .cancel-report-modal, .discard-creation-modal) {
+  --modal-accent: #a32428;
+  --modal-accent-dark: #861c20;
+  --modal-accent-glow: rgba(163, 36, 40, 0.38);
+}
+
+.report-confirm-modal.report-submitted-modal {
+  --modal-accent: #2f7d4f;
+  --modal-accent-dark: #256640;
+  --modal-accent-glow: rgba(47, 125, 79, 0.38);
+}
+
+/* the card (sized for the global text sizes: h3 14px, p 12px) */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) {
+  width: min(440px, 92vw);
+  padding: 22px 26px 20px;
+  border: 1.5px solid var(--modal-accent);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+  color: #111111;
+  font-family: "Raleway", "Segoe UI", Arial, sans-serif;
+  animation: confirmModalIn 0.25s ease;
+}
+
+/* icon + title row */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-header, .discard-report-header, .cancel-report-header, .discard-creation-header, .report-submitted-header) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) h3 {
+  margin: 0;
+  color: var(--modal-accent);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.2px;
+}
+
+/* round red "i" icon (Discard / Cancel) and round green check (Submitted) */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.discard-report-icon, .cancel-report-icon, .discard-creation-icon, .report-submitted-icon) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--modal-accent);
+  box-shadow: 0 3px 8px var(--modal-accent-glow);
+  color: #ffffff;
+  line-height: 1;
+  overflow: hidden;
+  text-indent: -9999px;       /* the character in the JSX is pushed out of view */
+  white-space: nowrap;
+}
+
+/* the designed symbol is drawn on top of the circle, so no font-size trick is needed */
+.report-confirm-modal :is(.discard-report-icon, .cancel-report-icon, .discard-creation-icon, .report-submitted-icon)::before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--modal-accent);
+  text-indent: 0;
+  font-family: "Raleway", "Segoe UI", Arial, sans-serif;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.report-confirm-modal :is(.discard-report-icon, .cancel-report-icon, .discard-creation-icon)::before {
+  content: "i";
+}
+
+.report-confirm-modal .report-submitted-icon::before {
+  content: "\2713";
+}
+
+/* blue floppy-disk icon (Save Changes) */
+.report-confirm-modal.save-report-modal .save-report-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 5a2 2 0 0 1 2-2h18.2a2 2 0 0 1 1.4.6l4.8 4.8a2 2 0 0 1 .6 1.4V27a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' fill='%231f3c88'/%3E%3Crect x='8' y='3' width='13' height='8' fill='%23ffffff'/%3E%3Crect x='16.5' y='4.5' width='3' height='5' fill='%231f3c88'/%3E%3Crect x='7' y='17' width='18' height='12' rx='1' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* "Confirm your changes before proceeding." */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal)
+:is(.save-report-subtitle, .discard-report-subtitle, .cancel-report-subtitle, .discard-creation-subtitle) {
+  margin: 0 0 12px;
+  color: #111111;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* main question / message */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-message, .discard-report-message, .cancel-report-message, .discard-creation-message, .report-submitted-message) {
+  margin: 0 0 22px;
+  color: #111111;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* buttons row */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-actions, .discard-report-actions, .cancel-report-actions, .discard-creation-actions, .report-submitted-actions) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+}
+
+/* shared button shape */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-cancel-bttn, .save-report-confirm-bttn,
+    .discard-report-cancel-bttn, .discard-report-confirm-bttn,
+    .cancel-report-keep-bttn, .cancel-report-confirm-bttn,
+    .discard-creation-cancel-bttn, .discard-creation-confirm-bttn,
+    .report-submitted-okay-bttn) {
+  min-width: 100px;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.25s ease, transform 0.2s;
+}
+
+/* Cancel / Keep: white with a dark outline */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal)
+:is(.save-report-cancel-bttn, .discard-report-cancel-bttn, .cancel-report-keep-bttn, .discard-creation-cancel-bttn) {
+  border: 1px solid #3d3d3d;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  color: #4a4a4a;
+}
+
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal)
+:is(.save-report-cancel-bttn, .discard-report-cancel-bttn, .cancel-report-keep-bttn, .discard-creation-cancel-bttn):hover:not(:disabled) {
+  background: #f2f2f2;
+}
+
+/* Confirm: filled with the modal colour and a soft shadow */
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-confirm-bttn, .discard-report-confirm-bttn, .cancel-report-confirm-bttn,
+    .discard-creation-confirm-bttn, .report-submitted-okay-bttn) {
+  border: 1px solid var(--modal-accent);
+  background: var(--modal-accent);
+  box-shadow: 0 4px 10px var(--modal-accent-glow);
+  color: #ffffff;
+}
+
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+:is(.save-report-confirm-bttn, .discard-report-confirm-bttn, .cancel-report-confirm-bttn,
+    .discard-creation-confirm-bttn, .report-submitted-okay-bttn):hover:not(:disabled) {
+  background: var(--modal-accent-dark);
+  box-shadow: 0 6px 14px var(--modal-accent-glow);
+}
+
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) button:focus-visible {
+  outline: 3px solid var(--modal-accent-glow);
+  outline-offset: 2px;
+}
+
+.report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* the dimmed background fades in, the card pops in */
+.report-confirm-overlay {
+  animation: confirmOverlayIn 0.2s ease;
+}
+
+@keyframes confirmOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes confirmModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* phones */
+@media (max-width: 480px) {
+  .report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) {
+    padding: 18px 18px 16px;
+  }
+
+  .report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+  :is(.discard-report-icon, .cancel-report-icon, .discard-creation-icon, .report-submitted-icon, .save-report-icon) {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal)
+  :is(.save-report-actions, .discard-report-actions, .cancel-report-actions, .discard-creation-actions, .report-submitted-actions) button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-confirm-overlay,
+  .report-confirm-modal:is(.save-report-modal, .discard-report-modal, .cancel-report-modal, .discard-creation-modal, .report-submitted-modal) {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   HELP PAGE FAQ CARD: "?" icon beside the title
+   Real markup: svg + h2 + p + <a.resident-faq-link> x 8
+   ========================================================= */
+
+.resident-third-help-container {
+  display: grid !important;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+}
+
+/* "?" icon: left of the title */
+.resident-third-help-container > svg {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  color: #24458c;
+}
+
+/* title */
+.resident-third-help-container > h2 {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+/* subtitle: under the title, lined up with it */
+.resident-third-help-container > p {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 2px 0 15px;
+  padding-left: 0;
+}
+
+/* every FAQ row spans the full card width */
+.resident-third-help-container > .resident-faq-link {
+  grid-column: 1 / -1;
+}
+
+/* question text inside each row */
+.resident-faq-link > p {
+  flex: 1;
+  margin: 0;
+  text-align: left;
+}
