@@ -21,6 +21,7 @@ const markerIcon = new L.Icon({
 
 function MapClickHandler({ onLocationSelect, readOnly }) {
     useMapEvents({
+
         click(event) {
             if (readOnly || typeof onLocationSelect !== "function") return;
 

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-
+import Link from "next/link";
+import Image from "next/image";
 import{FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {
     faBell,
@@ -17,7 +18,7 @@ export default function SuperAdminHeader() {
 
                 {/*Logo and Title*/}
                 <div className="superadmin-header-brand">
-                    <image
+                    <Image
                         src="/Tugon'tAgapayLogo_superadmin.svg"
                         alt="Tugon't Agapay Logo Super Admin"
                         width={100}
@@ -55,7 +56,7 @@ export default function SuperAdminHeader() {
 
             {/*Super Admin Navigation*/}
             <nav className="superadmin-navigation">
-                <Link href="/superadmin/Reports" className="superadmin-nav-link">
+                <Link href="/superadmin/reports" className="superadmin-nav-link">
                     <FontAwesomeIcon icon={faClipboardList} />
                     <span>Reports</span>
                 </Link>

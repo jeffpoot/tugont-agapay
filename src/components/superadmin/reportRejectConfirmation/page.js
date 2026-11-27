@@ -1,37 +1,78 @@
 
-export default function ReportRejectConfirmation({ onClose }) {
+"use client";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import {
+    faCircleCheck
+} from "@fortawesome/free-solid-svg-icons";
+
+export default function ReportRejectConfirmation({
+    onClose
+}) {
+
     return (
-        <div className="reject-confirmation-overlay">
 
-            <div className="reject-confirmation-modal">
+        <div className="report-reject-confirmation-overlay">
 
-                {/* Modal Header */}
-                <div className="reject-confirmation-header">
+            <div
+                className="report-reject-confirmation-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="report-return-success-title"
+            >
 
-                    <h2>Report Has Been Rejected</h2>
+                {/* Success Icon */}
+
+                <div className="report-reject-confirmation-icon">
+
+                    <FontAwesomeIcon
+                        icon={faCircleCheck}
+                    />
 
                 </div>
 
 
-                {/* Modal Message */}
-                <div className="reject-confirmation-message">
+                {/* Success Message */}
+
+                <div className="report-reject-confirmation-message">
+
+                    <h2 id="report-return-success-title">
+
+                        Report Returned Successfully
+
+                    </h2>
 
                     <p>
-                        The report has been rejected successfully.
-                        The submitter will be notified of the decision
-                        and the reason for rejection.
+
+                        The submission has been returned to
+                        the assigned Barangay Official for
+                        further review and correction.
+
+                    </p>
+
+                    <p>
+
+                        The report remains In Progress.
+                        The assigned official has been
+                        notified of your feedback.
+
                     </p>
 
                 </div>
 
 
-                {/* Modal Actions */}
-                <div className="reject-confirmation-actions">
+                {/* Modal Action */}
+
+                <div className="report-reject-confirmation-actions">
 
                     <button
                         type="button"
+                        onClick={onClose}
                     >
+
                         Okay
+
                     </button>
 
                 </div>
@@ -39,5 +80,6 @@ export default function ReportRejectConfirmation({ onClose }) {
             </div>
 
         </div>
+
     );
 }

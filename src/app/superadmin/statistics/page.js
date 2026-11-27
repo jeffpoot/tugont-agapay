@@ -1,5 +1,5 @@
-export default function statisrtics() {
-    return (
-        <h1>Statistics Page</h1>
-    )
-};
+import Statistics from "@/components/admin/statistics/Statistics";
+
+export default function SuperAdminStatisticsPage() {
+    return <Statistics />;
+}
