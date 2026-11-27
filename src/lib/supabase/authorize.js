@@ -1,59 +1,75 @@
+
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-// For protected admin pages and other role-restricted pages.
+// Get authenticated user
+async function getAuthenticatedUser() {
+    const supabase = await createClient();
+
+    const {
+        data: { user },
+        error
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+        redirect("/login");
+    }
+
+    return { supabase, user };
+}
+
+// Check profile role
 export async function requireRole(allowedRoles = []) {
-  const supabase = await createClient();
+    const { supabase, user } = await getAuthenticatedUser();
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+    const { data: profile, error: profileError } =
+        await supabase
+            .from("profiles")
+            .select("id, role")
+            .eq("id", user.id)
+            .maybeSingle();
 
-  if (authError || !user) {
-    redirect("/login");
-  }
+    if (profileError || !profile) {
+        redirect("/unauthorized");
+    }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("id, role")
-    .eq("id", user.id)
-    .maybeSingle();
+    if (!allowedRoles.includes(profile.role)) {
+        redirect("/unauthorized");
+    }
 
-  if (profileError || !profile) {
-    redirect("/unauthorized");
-  }
-
-  if (!allowedRoles.includes(profile.role)) {
-    redirect("/unauthorized");
-  }
-
-  return { user, profile };
+    return { user, profile };
 }
 
-// For admin-only pages.
+// Barangay Official pages
 export async function requireAdmin() {
-  return requireRole(["admin"]);
+    return requireRole(["admin"]);
 }
 
-// For resident-only role-restricted pages.
+// Super Admin-only pages
+export async function requireSuperAdmin() {
+    const { supabase, user } = await getAuthenticatedUser();
+
+    const { data: isSuperAdmin, error } =
+        await supabase.rpc("is_super_admin");
+
+    if (error || isSuperAdmin !== true) {
+        redirect("/unauthorized");
+    }
+
+    return {
+        user,
+        role: "super_admin"
+    };
+}
+
+// Resident-only pages
 export async function requireResidentRole() {
-  return requireRole(["resident"]);
+    return requireRole(["resident"]);
 }
 
-// For resident pages.
-// Any authenticated user can access, including pending residents.
+// Authenticated resident pages
 export async function requireResident() {
-  const supabase = await createClient();
+    const { user } = await getAuthenticatedUser();
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    redirect("/login");
-  }
-
-  return { user };
+    return { user };
 }

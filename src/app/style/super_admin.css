@@ -1,1700 +1,2172 @@
-/* =====================================================================
-   SUPER ADMIN STYLES  (src/app/style/super_admin.css)
-
-   Arranged in the same order as the src/app/superadmin folder:
-
-     0. Colors (CSS variables)
-     1. header ................ SuperAdminHeader.js + page shell + footer
-     2. reports ............... reports/page.js (title, search, table, pagination)
-     3. reportComponent ....... ReportRow.js (rows, type + status pills, View Details)
-     4. reportPreview ......... ReportPreview.js (the "Report ID: #" modal)
-     5. Shared modal base ..... used by the 4 modals below
-     6. reportreject .......... ReportReject.js
-     7. reportRejectConfirmation
-     8. reportResolved ........ ReportResolved.js
-     9. reportResolvedConfirmation
-    10. statistics ............ (nothing yet)
-    11. Not built yet ......... shared buttons, generic modals, Manage Officials,
-                                Add New Official
-    12. Responsive
-   ===================================================================== */
 
 /* =====================================================================
-   0. COLORS (taken from the Figma)
+   13. REPORT RECORDS - UPDATED LAYOUT
    ===================================================================== */
-:root {
-  --sa-orange: #ee8a0c;        /* main orange buttons */
-  --sa-orange-dark: #c25b0a;   /* active nav button, disaster pill */
-  --sa-orange-soft: #fff3e6;
-  --sa-navy: #1d2430;          /* header + dark panel */
-  --sa-text: #1f2a29;
-  --sa-muted: #6b7673;
-  --sa-line: #d9dedd;
-  --sa-field-border: #cfd4d3;
-  --sa-field-bg: #f4f5f5;
-  --sa-page-bg: #f4f5f5;
-  --sa-red: #a31f24;           /* reject / deactivate */
-  --sa-green: #86b49a;         /* confirm / resolved / success */
-  --sa-green-dark: #3d7a59;
-  --sa-blue-soft: #e8f0fb;     /* section title bars in the review modal */
-  --sa-modal-border: #3f4fbf;  /* thin blue-purple border on the Figma modals */
+
+
+/* =====================================================================
+   A. MAIN REPORTS PAGE
+   ===================================================================== */
+
+main.superadmin-reports {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 28px 36px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    color: var(--sa-text);
+}
+
+.superadmin-reports *,
+.superadmin-reports *::before,
+.superadmin-reports *::after {
+    box-sizing: border-box;
+}
+
+.superadmin-reports button,
+.superadmin-reports input,
+.superadmin-reports select {
+    font-family: inherit;
 }
 
 
 /* =====================================================================
-   1. HEADER  (header/SuperAdminHeader.js)
+   1. SUPER ADMIN HEADER
    ===================================================================== */
 
-/* ---------- Page wrapper (footer always sits at the bottom) ---------- */
+/* ---------- Page Wrapper ---------- */
+
 .superadmin-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--sa-page-bg);
-  color: var(--sa-text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--sa-page-bg);
+    color: var(--sa-text);
 }
 
 .superadmin-shell > main {
-  flex: 1;
-  width: 100%;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
 }
 
-/* ---------- Header wrapper (see-through, only the top bar is dark) ---------- */
+
+/* =====================================================================
+   HEADER CONTAINER
+   ===================================================================== */
+
 .superadmin-header {
-  position: relative;   /* so the Log Out button can sit on the right */
+    position: relative;
+    display: block;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    box-sizing: border-box;
 }
 
-/* ---------- Dark top bar: logo + title ---------- */
-.superadmin-header-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 48px 48px;   /* extra bottom space: the nav pill overlaps it */
-  background: var(--sa-navy);
+.superadmin-header *,
+.superadmin-header *::before,
+.superadmin-header *::after {
+    box-sizing: border-box;
 }
 
-.superadmin-header-brand {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
+
+/* ---------- Dark Header Background ---------- */
+
+.superadmin-header .superadmin-header-top {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+    min-height: 140px;
+    padding: 20px 40px 48px;
+    background: #1d2430;
 }
 
-/* white circle logo */
-.superadmin-logo {
-  display: block;
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: #fff;
-  object-fit: contain;
+
+/* =====================================================================
+   LOGO AND BRANDING
+   ===================================================================== */
+
+.superadmin-header .superadmin-header-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
 }
 
-.superadmin-header-text { color: #fff; }
-
-.superadmin-title {
-  font-weight: 700;
-  line-height: 1.1;
-  color: #fff;
+.superadmin-header .superadmin-logo {
+    display: block;
+    width: 76px;
+    height: 76px;
+    max-width: none;
+    border-radius: 50%;
+    object-fit: contain;
+    background: transparent;
 }
 
-.superadmin-subtitle { color: #fff; }
 
-/* the Figma has no bell or menu button, so they are hidden */
-.superadmin-header-actions { display: none; }
+/* ---------- Header Text ---------- */
 
-/* ---------- Log Out button (white pill, right side of the dark bar) ---------- */
-.superadmin-logout-button {
-  position: absolute;
-  top: 29px;
-  right: 48px;
-  min-width: 150px;
-  height: 40px;
-  padding: 0 24px;
-  background: #fff;
-  border: none;
-  border-radius: 999px;
-  color: var(--sa-orange);
-  cursor: pointer;
-  transition: filter 0.15s ease;
+.superadmin-header .superadmin-header-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    padding-right: 155px;
+    color: #ffffff;
 }
 
-.superadmin-logout-button:hover { filter: brightness(0.95); }
-
-/* ---------- White nav pill (overlaps the dark bar) ---------- */
-.superadmin-navigation {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 36px;
-  width: fit-content;
-  margin: -30px auto 0;
-  padding: 18px 44px;
-  background: #fff;
-  border-radius: 999px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+.superadmin-header .superadmin-title {
+    margin: 0;
+    padding: 0;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
 }
 
-/* orange nav buttons: Manage Reports / Manage Officials */
-.superadmin-nav-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 172px;
-  height: 42px;
-  padding: 0 22px;
-  background: var(--sa-orange);
-  border-radius: 999px;
-  color: #fff;
-  font-weight: 500;
-  text-decoration: none;
-  transition: filter 0.15s ease;
+.superadmin-header .superadmin-subtitle {
+    margin: 0;
+    padding: 0;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
 }
 
-.superadmin-nav-link:hover { filter: brightness(0.93); }
 
-.superadmin-nav-link svg.svg-inline--fa {
-  width: 16px;
-  height: 16px;
+/* =====================================================================
+   HEADER ACTIONS
+   ===================================================================== */
+
+/*
+   Hidden to retain the original Figma header design.
+*/
+
+.superadmin-header .superadmin-header-actions {
+    display: none;
 }
 
-/* current page = darker, bolder button */
-.superadmin-nav-link.active,
-.superadmin-nav-link[aria-current="page"] {
-  background: var(--sa-orange-dark);
-  font-weight: 700;
+.superadmin-header .superadmin-notification-button,
+.superadmin-header .superadmin-menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
 }
 
-/* ---------- Grey footer bar ---------- */
+
+/* =====================================================================
+   NAVIGATION CONTAINER
+   ===================================================================== */
+
+.superadmin-header .superadmin-navigation {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+
+    width: fit-content;
+    max-width: calc(100% - 32px);
+
+    margin: -30px auto 0;
+    padding: 12px 30px;
+
+    background: #ffffff;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.20);
+}
+
+
+/* ---------- Navigation Buttons ---------- */
+
+.superadmin-header .superadmin-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 170px;
+    min-width: 170px;
+    height: 40px;
+    padding: 0 20px;
+
+    background: #ee8a0c;
+    border: none;
+    border-radius: 999px;
+
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.superadmin-header .superadmin-nav-link svg.svg-inline--fa {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.superadmin-header .superadmin-nav-link:hover {
+    background: #d77908;
+    color: #ffffff;
+    filter: none;
+}
+
+
+/* ---------- Active Navigation ---------- */
+
+.superadmin-header .superadmin-nav-link.active,
+.superadmin-header .superadmin-nav-link[aria-current="page"] {
+    background: #c25b0a;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+
+/* =====================================================================
+   LOGOUT BUTTON
+   ===================================================================== */
+
+.superadmin-header .superadmin-logout-button {
+    position: absolute;
+    top: 38px;
+    right: 40px;
+    z-index: 11;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 145px;
+    min-width: 145px;
+    height: 40px;
+    padding: 0 20px;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 999px;
+
+    color: #ee8a0c;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.superadmin-header .superadmin-logout-button:hover {
+    background: #fff3e6;
+    filter: none;
+}
+
+
+/* =====================================================================
+   SUPER ADMIN FOOTER
+   ===================================================================== */
+
 .superadmin-footer {
-  padding: 18px 16px;
-  background: #eceeed;
-  color: var(--sa-muted);
-  letter-spacing: 1px;
-  text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 100%;
+    min-height: 36px;
+    margin-top: auto;
+    padding: 10px 16px;
+
+    background: #e8e8e8;
+    color: #777777;
+
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-align: center;
 }
 
 
 /* =====================================================================
-   2. REPORTS PAGE  (reports/page.js)
+   HEADER RESPONSIVE DESIGN
    ===================================================================== */
 
-/* ---------- Page container ---------- */
-main.superadmin-reports,
-main.superadmin-officials {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 24px 40px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  color: var(--sa-text);
+@media (max-width: 900px) {
+
+    .superadmin-header .superadmin-header-top {
+        min-height: 125px;
+        padding: 18px 24px 44px;
+        gap: 12px;
+    }
+
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo {
+        width: 64px;
+        height: 64px;
+    }
+
+    .superadmin-header .superadmin-title {
+        font-size: 25px;
+    }
+
+    .superadmin-header .superadmin-subtitle {
+        font-size: 11px;
+    }
+
+    .superadmin-header .superadmin-header-text {
+        padding-right: 110px;
+    }
+
+    .superadmin-header .superadmin-logout-button {
+        top: 30px;
+        right: 24px;
+        width: 105px;
+        min-width: 105px;
+        height: 36px;
+        font-size: 12px;
+    }
+
+    .superadmin-header .superadmin-navigation {
+        gap: 16px;
+        padding: 10px 22px;
+        margin-top: -28px;
+    }
+
+    .superadmin-header .superadmin-nav-link {
+        width: 150px;
+        min-width: 150px;
+        height: 38px;
+        font-size: 13px;
+    }
 }
 
-/* ---------- Title + subtitle ("Report Records" / "Final check...") ---------- */
-.superadmin-reports-top-container h1,
-.superadmin-officials-top-container h1 {
-  font-weight: 700;
-  color: var(--sa-orange);
-  margin-bottom: 2px;
-}
 
-.superadmin-reports-top-container p,
-.superadmin-officials-top-container p {
-  color: var(--sa-muted);
-}
+@media (max-width: 600px) {
 
-/* ---------- Optional 2-column layout (table + docked details) ---------- */
-.superadmin-reports-body {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: start;
-}
+    .superadmin-header .superadmin-header-top {
+        min-height: 115px;
+        padding: 16px 14px 40px;
+        gap: 9px;
+    }
 
-.superadmin-reports-body.with-details {
-  grid-template-columns: minmax(0, 1fr) 360px;
-}
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo {
+        width: 48px;
+        height: 48px;
+    }
 
-/* ---------- Big white panel ---------- */
-.manage-reports-container {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 20px 20px;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 8px;
-}
+    .superadmin-header .superadmin-header-text {
+        padding-right: 78px;
+        gap: 3px;
+    }
 
-/* ---------- Search bar + Filters button (right aligned) ---------- */
-.manage-reports-controls,
-.manage-officials-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
+    .superadmin-header .superadmin-title {
+        font-size: 19px;
+    }
 
-.manage-reports-search,
-.manage-officials-search {
-  position: relative;
-  width: 320px;
-  max-width: 100%;
-}
+    .superadmin-header .superadmin-subtitle {
+        font-size: 10px;
+        line-height: 1.3;
+    }
 
-.manage-reports-search input,
-.manage-officials-search input {
-  width: 100%;
-  height: 36px;
-  padding: 0 40px 0 14px;
-  background: #fff;
-  border: 1px solid #8f9795;
-  border-radius: 8px;
-  color: var(--sa-text);
-}
+    .superadmin-header .superadmin-logout-button {
+        top: 26px;
+        right: 12px;
+        width: 72px;
+        min-width: 72px;
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
 
-.manage-reports-search input::placeholder,
-.manage-officials-search input::placeholder { color: var(--sa-muted); }
+    .superadmin-header .superadmin-navigation {
+        gap: 10px;
+        margin-top: -25px;
+        padding: 9px 16px;
+    }
 
-.manage-reports-search input:focus,
-.manage-officials-search input:focus {
-  outline: 2px solid var(--sa-orange);
-  outline-offset: 1px;
-}
+    .superadmin-header .superadmin-nav-link {
+        width: 120px;
+        min-width: 0;
+        height: 34px;
+        padding: 0 12px;
+        gap: 7px;
+        font-size: 12px;
+    }
 
-/* magnifying glass inside the search bar */
-.manage-reports-search svg.svg-inline--fa,
-.manage-officials-search svg.svg-inline--fa {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 15px;
-  height: 15px;
-  color: var(--sa-text);
-  pointer-events: none;
-}
+    .superadmin-header .superadmin-nav-link svg.svg-inline--fa {
+        width: 13px;
+        height: 13px;
+    }
 
-/* orange Filters button with funnel icon */
-.manage-reports-filter,
-.manage-officials-filter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 36px;
-  min-width: 108px;
-  padding: 0 18px;
-  background: var(--sa-orange);
-  border: none;
-  border-radius: 6px;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-.manage-reports-filter svg.svg-inline--fa,
-.manage-officials-filter svg.svg-inline--fa { width: 14px; height: 14px; }
-
-.manage-reports-filter:hover,
-.manage-officials-filter:hover { filter: brightness(0.92); }
-
-/* ---------- Table wrapper + grey header bar ---------- */
-.manage-reports-table-container,
-.manage-officials-table-container { overflow-x: auto; }
-
-.manage-reports-table,
-.manage-officials-table {
-  width: 100%;
-  min-width: 760px;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-}
-
-.manage-reports-table thead th,
-.manage-officials-table thead th {
-  padding: 9px 10px;
-  background: #d9d9d9;
-  font-weight: 700;
-  text-align: center;
-}
-
-.manage-reports-table thead th:first-child,
-.manage-officials-table thead th:first-child { border-radius: 4px 0 0 4px; }
-
-.manage-reports-table thead th:last-child,
-.manage-officials-table thead th:last-child { border-radius: 0 4px 4px 0; }
-
-.manage-reports-table tbody td,
-.manage-officials-table tbody td {
-  padding: 14px 10px;
-  line-height: 1.4;
-  text-align: center;
-  vertical-align: middle;
-}
-
-/* column widths (7 columns: # | title | resident | type | status | date | action) */
-.manage-reports-table th:nth-child(1), .manage-reports-table td:nth-child(1) { width: 6%; }
-.manage-reports-table th:nth-child(2), .manage-reports-table td:nth-child(2) { width: 24%; text-align: left; }
-.manage-reports-table th:nth-child(3), .manage-reports-table td:nth-child(3) { width: 14%; text-align: left; }
-.manage-reports-table th:nth-child(4), .manage-reports-table td:nth-child(4) { width: 14%; }
-.manage-reports-table th:nth-child(5), .manage-reports-table td:nth-child(5) { width: 14%; }
-.manage-reports-table th:nth-child(6), .manage-reports-table td:nth-child(6) { width: 13%; }
-.manage-reports-table th:nth-child(7), .manage-reports-table td:nth-child(7) { width: 15%; }
-
-/* header text stays centered even where the cells are left aligned */
-.manage-reports-table th:nth-child(2),
-.manage-reports-table th:nth-child(3) { text-align: center; }
-
-/* hide the Action column when the table is docked next to a details panel */
-.manage-reports-container.has-details .manage-reports-table { min-width: 0; }
-.manage-reports-container.has-details .manage-reports-table th:nth-child(7),
-.manage-reports-container.has-details .manage-reports-table td:nth-child(7) { display: none; }
-
-/* ---------- Table footer: "showing 1-10 of 30 reports" + pagination ---------- */
-.manage-reports-footer,
-.manage-officials-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 6px;
-}
-
-.manage-reports-footer > p,
-.manage-officials-footer > p { color: var(--sa-text); }
-
-.manage-reports-pagination,
-.manage-officials-pagination {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* page number buttons (white squares) */
-.manage-reports-pagination button,
-.manage-officials-pagination button {
-  min-width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 6px;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 4px;
-  color: var(--sa-text);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-/* the two arrow buttons are plain grey squares */
-.manage-reports-pagination button:first-child,
-.manage-reports-pagination button:last-child,
-.manage-officials-pagination button:first-child,
-.manage-officials-pagination button:last-child {
-  width: 32px;
-  height: 32px;
-  background: #eceeed;
-  border-color: #eceeed;
-}
-
-.manage-reports-pagination svg.svg-inline--fa,
-.manage-officials-pagination svg.svg-inline--fa { width: 13px; height: 13px; }
-
-.manage-reports-pagination button:hover,
-.manage-officials-pagination button:hover { background: var(--sa-orange-soft); }
-
-/* current page: <button className="active">1</button> */
-.manage-reports-pagination button.active,
-.manage-officials-pagination button.active {
-  background: var(--sa-orange);
-  border-color: var(--sa-orange);
-  color: #fff;
-  font-weight: 700;
-}
-
-.manage-reports-pagination button:disabled,
-.manage-officials-pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-
-/* =====================================================================
-   3. REPORT ROW  (reportComponent/ReportRow.js)
-   <tr className="manage-report-row">
-   ===================================================================== */
-
-.manage-reports-table tbody tr:hover,
-.manage-officials-table tbody tr:hover { background: #fdf7f0; }
-
-/* row currently open in the review modal: className="manage-report-row selected" */
-.manage-reports-table tbody tr.selected { background: #eaf2fd; }
-
-/* individual cells */
-.manage-report-number   { color: var(--sa-text); }
-.manage-report-title    { padding-right: 18px; }
-.manage-report-resident { font-weight: 500; }
-
-/* date and time stacked on two lines: "Sep 23, 2026" / "10:24AM" */
-.manage-report-date span { display: block; }
-
-/* ---------- Type pills (orange = community, dark orange = disaster) ---------- */
-.report-type-label,
-.manage-reports-table .report-type {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 92px;
-  min-height: 32px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  color: #fff;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  text-transform: capitalize;
-}
-
-.report-type-label.type-community,
-.report-type.type-community { background: #f28c0f; }
-
-.report-type-label.type-disaster,
-.report-type.type-disaster { background: var(--sa-orange-dark); }
-
-/* ---------- Status pills (used in the table AND in the review modal) ---------- */
-.report-status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 84px;
-  padding: 5px 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.report-status svg.svg-inline--fa { width: 10px; height: 10px; }
-
-.report-status.status-in_progress { color: #6fa3f0; background: #eaf2fd; border-color: #a9c6f5; }
-.report-status.status-pending     { color: #d98a1f; background: #fff4e0; border-color: #f2c987; }
-.report-status.status-resolved    { color: #2f9e5a; background: #e5f6ec; border-color: #8fd0aa; }
-.report-status.status-rejected    { color: #fff;    background: #e05a5a; border-color: #e05a5a; }
-
-/* ---------- "View Details" outline button with eye icon ---------- */
-.manage-report-view-bttn,
-.manage-reports-table .report-view-bttn,
-.manage-officials-table .official-view-bttn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: #fff;
-  border: 1px solid var(--sa-orange);
-  border-radius: 6px;
-  color: var(--sa-orange);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.manage-report-view-bttn svg.svg-inline--fa,
-.manage-reports-table .report-view-bttn svg.svg-inline--fa,
-.manage-officials-table .official-view-bttn svg.svg-inline--fa { width: 12px; height: 12px; }
-
-.manage-report-view-bttn:hover,
-.manage-reports-table .report-view-bttn:hover,
-.manage-officials-table .official-view-bttn:hover {
-  background: var(--sa-orange);
-  color: #fff;
+    .superadmin-footer {
+        font-size: 10px;
+    }
 }
 
 
 /* =====================================================================
-   4. REPORT PREVIEW MODAL  (reportPreview/ReportPreview.js)
-   Centered by default. The Figma shows it docked on the right of the
-   table: to dock it, change the overlay to
-     justify-content: flex-end;  align-items: flex-start;  background: transparent;
+   B. REPORTS AND PREVIEW LAYOUT
    ===================================================================== */
 
-/* ---------- Dark backdrop ---------- */
-.report-review-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.45);
+.manage-reports-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
 }
 
-/* ---------- White card (scrolls if the screen is short) ---------- */
-.report-review-modal {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: 400px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  padding: 14px 16px 16px;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  color: var(--sa-text);
+/* Table shrinks when preview is open */
+
+.manage-reports-layout.preview-open {
+    grid-template-columns:
+        minmax(0, 1.62fr)
+        minmax(340px, 1fr);
 }
 
-/* ---------- Top row: "Report ID: #001" chip + X button ---------- */
-.report-review-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.manage-reports-layout > * {
+    min-width: 0;
 }
 
-.report-review-id {
-  padding: 4px 10px;
-  background: #e0e0e0;
-  border-radius: 4px;
-  color: var(--sa-muted);
+
+/* =====================================================================
+   C. REPORTS TABLE CONTAINER
+   ===================================================================== */
+
+.superadmin-reports .manage-reports-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 620px;
+    gap: 10px;
+    padding: 10px 14px 14px;
+    background: #ffffff;
+    border: 1px solid #b8b8b8;
+    border-radius: 8px;
 }
 
-.report-review-close-bttn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  color: #000;
-  cursor: pointer;
+
+/* =====================================================================
+   D. SEARCH AND FILTER CONTROLS
+   ===================================================================== */
+
+.superadmin-reports .manage-reports-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    padding: 0 6px;
 }
 
-.report-review-close-bttn svg.svg-inline--fa { width: 16px; height: 16px; }
-
-/* ---------- Title + status tags (IN PROGRESS, URGENT) ---------- */
-.report-review-title-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.superadmin-reports .manage-reports-search {
+    position: relative;
+    width: 580px;
+    max-width: 100%;
+    min-width: 0;
 }
 
-.report-review-title-section h2 {
-  font-weight: 700;
-  color: var(--sa-text);
+.superadmin-reports .manage-reports-search input {
+    display: block;
+    width: 100%;
+    height: 38px;
+    padding: 0 40px 0 14px;
+    border: 1px solid #a7a7a7;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #222222;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease;
 }
 
-.report-review-labels {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+.superadmin-reports .manage-reports-search input:focus {
+    border-color: var(--sa-orange);
+    outline: none;
 }
 
-/* red URGENT tag with warning triangle */
-.report-tag-urgent {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  background: #fdeeee;
-  border: 1px solid #e07b7b;
-  border-radius: 999px;
-  color: var(--sa-red);
-  font-weight: 700;
-  text-transform: uppercase;
+.superadmin-reports .manage-reports-search input::placeholder {
+    color: #999999;
 }
 
-.report-tag-urgent svg.svg-inline--fa { width: 10px; height: 10px; }
-
-/* ---------- Section wrapper + light blue title bar ---------- */
-.report-review-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.superadmin-reports .manage-reports-search svg.svg-inline--fa {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: #777777;
+    pointer-events: none;
 }
 
-.report-review-section-header {
-  padding: 6px 10px;
-  background: var(--sa-blue-soft);
-  border-radius: 4px;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+
+/* ---------- Filter Button ---------- */
+
+.manage-reports-filter-wrapper {
+    position: relative;
+    flex-shrink: 0;
 }
 
-.report-review-section-header h3 { font-weight: 700; }
-
-/* ---------- Resident + report info (two halves) ---------- */
-.report-review-information {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 4px 2px;
+.superadmin-reports .manage-reports-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 135px;
+    height: 38px;
+    padding: 0 20px;
+    border: 1px solid #d47500;
+    border-radius: 10px;
+    background: #e87c00;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-/* left half: photo + name / phone / address */
-.report-review-resident {
-  display: flex;
-  gap: 8px;
+.superadmin-reports .manage-reports-filter svg.svg-inline--fa {
+    width: 18px;
+    height: 18px;
 }
 
-.report-review-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #cfe3fa;
-  object-fit: cover;
-  flex-shrink: 0;
+.superadmin-reports .manage-reports-filter:hover {
+    background: #d97100;
+    filter: none;
 }
 
-.report-review-resident-details p {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 3px;
-  line-height: 1.35;
+
+/* =====================================================================
+   E. FILTER POPUP
+   ===================================================================== */
+
+.manage-reports-filter-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 290px;
+    max-width: calc(100vw - 40px);
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.13);
 }
 
-/* first line = resident name (bold, no icon) */
-.report-review-resident-details p:first-child {
-  margin-top: 0;
-  font-weight: 700;
+.manage-filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.report-review-resident-details svg.svg-inline--fa,
-.report-review-metadata svg.svg-inline--fa {
-  width: 10px;
-  height: 10px;
-  margin-top: 2px;
-  color: #3a3a3a;
-  flex-shrink: 0;
+.manage-filter-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--sa-orange);
 }
 
-/* right half: Date Reported / Location / Type, with a divider on the left */
-.report-review-metadata {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--sa-line);
+.manage-filter-header button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #555555;
+    cursor: pointer;
 }
 
-.report-review-metadata > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
+.manage-filter-header button:hover {
+    background: #f0f0f0;
 }
 
-/* "Type" row has no icon, so line it up with the text above it */
-.report-review-metadata > div:nth-child(3) { padding-left: 16px; }
-
-.report-review-metadata label,
-.report-review-description label,
-.report-review-checked-by label,
-.report-review-date-checked label,
-.report-review-explanation label {
-  display: block;
-  font-weight: 600;
-  color: var(--sa-text);
+.manage-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
 }
 
-.report-review-metadata p,
-.report-review-checked-by p,
-.report-review-date-checked p { line-height: 1.35; }
-
-/* ---------- Report description + review remarks (label + shadowed box) ---------- */
-.report-review-description,
-.report-review-explanation {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.manage-filter-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #444444;
 }
 
-.report-review-description p,
-.report-review-explanation p {
-  padding: 8px 10px;
-  background: #fff;
-  border-radius: 6px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  line-height: 1.5;
+.manage-filter-field select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #333333;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
 }
 
-/* ---------- Supporting evidence (shadowed box, 3 photos in a row) ---------- */
+.manage-filter-field select:focus {
+    border-color: var(--sa-orange);
+}
+
+.manage-filter-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.manage-filter-actions button {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.manage-filter-actions button:first-child {
+    background: #ffffff;
+    border: 1px solid #999999;
+    color: #555555;
+}
+
+.manage-filter-actions button:last-child {
+    background: #e87c00;
+    border: 1px solid #e87c00;
+    color: #ffffff;
+}
+
+.manage-filter-actions button:hover {
+    filter: brightness(0.95);
+}
+
+
+/* =====================================================================
+   F. REPORTS TABLE
+   ===================================================================== */
+
+.superadmin-reports .manage-reports-table-container {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.superadmin-reports .manage-reports-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    table-layout: fixed;
+    color: #222222;
+}
+
+
+/* ---------- Table Header ---------- */
+
+.superadmin-reports .manage-reports-table thead th {
+    height: 29px;
+    padding: 6px 8px;
+    background: #d7d7d7;
+    color: #222222;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.superadmin-reports .manage-reports-table thead th:first-child {
+    border-radius: 6px 0 0 6px;
+}
+
+.superadmin-reports .manage-reports-table thead th:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+
+/* ---------- Table Rows ---------- */
+
+.superadmin-reports .manage-reports-table tbody td {
+    height: 62px;
+    padding: 10px 8px;
+    color: #222222;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.superadmin-reports .manage-reports-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.superadmin-reports .manage-reports-table tbody tr:hover {
+    background: #fff7ed;
+}
+
+.superadmin-reports .manage-reports-table tbody tr.selected,
+.superadmin-reports .manage-reports-table tbody tr.selected:hover {
+    background: #e8f0fb;
+}
+
+.superadmin-reports .manage-reports-table tbody td:first-child {
+    border-radius: 5px 0 0 5px;
+}
+
+.superadmin-reports .manage-reports-table tbody td:last-child {
+    border-radius: 0 5px 5px 0;
+}
+
+
+/* ---------- Normal Column Widths ---------- */
+
+.superadmin-reports .manage-reports-table th:nth-child(1),
+.superadmin-reports .manage-reports-table td:nth-child(1) {
+    width: 7%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(2),
+.superadmin-reports .manage-reports-table td:nth-child(2) {
+    width: 22%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(3),
+.superadmin-reports .manage-reports-table td:nth-child(3) {
+    width: 17%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(4),
+.superadmin-reports .manage-reports-table td:nth-child(4) {
+    width: 15%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(5),
+.superadmin-reports .manage-reports-table td:nth-child(5) {
+    width: 15%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(6),
+.superadmin-reports .manage-reports-table td:nth-child(6) {
+    width: 12%;
+}
+
+.superadmin-reports .manage-reports-table th:nth-child(7),
+.superadmin-reports .manage-reports-table td:nth-child(7) {
+    width: 12%;
+}
+
+
+/* ---------- Individual Table Cells ---------- */
+
+.superadmin-reports .manage-reports-table td.manage-report-title,
+.superadmin-reports .manage-reports-table td.manage-report-resident {
+    text-align: left;
+}
+
+.superadmin-reports .manage-report-title {
+    padding-right: 14px;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.superadmin-reports .manage-report-resident {
+    font-weight: 500;
+}
+
+.superadmin-reports .manage-report-date span {
+    display: block;
+    white-space: nowrap;
+    line-height: 1.4;
+}
+
+
+/* =====================================================================
+   G. REPORT TYPE LABELS
+   ===================================================================== */
+
+.superadmin-reports .report-type-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+}
+
+
+/* Community Complaint - Main Orange */
+
+.superadmin-reports .report-type-label.type-community,
+.superadmin-reports .report-type-label.type-community_complaint {
+    background: #e87c00;
+}
+
+
+/* Disaster Report - Dark Orange */
+
+.superadmin-reports .report-type-label.type-disaster,
+.superadmin-reports .report-type-label.type-disaster_report {
+    background: #ad5100;
+}
+
+
+/* =====================================================================
+   H. REPORT STATUS LABELS
+   ===================================================================== */
+
+.superadmin-reports .report-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.superadmin-reports .report-status svg.svg-inline--fa {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+}
+
+
+/* Pending */
+
+.superadmin-reports .report-status.status-pending {
+    background: #fff4e3;
+    border-color: #efc487;
+    color: #ce8a28;
+}
+
+
+/* In Progress */
+
+.superadmin-reports .report-status.status-in_progress {
+    background: #eef4ff;
+    border-color: #9ebfff;
+    color: #649aff;
+}
+
+
+/* Resolved */
+
+.superadmin-reports .report-status.status-resolved {
+    background: #eaf4ed;
+    border-color: #6fa984;
+    color: #4d8a63;
+}
+
+
+/* Rejected */
+
+.superadmin-reports .report-status.status-rejected {
+    background: #fcecec;
+    border-color: #e6a0a0;
+    color: #b52e32;
+}
+
+
+/* =====================================================================
+   I. VIEW DETAILS BUTTON
+   ===================================================================== */
+
+.superadmin-reports .manage-report-view-bttn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 120px;
+    max-width: 100%;
+    min-height: 29px;
+    padding: 5px 7px;
+    background: #ffffff;
+    border: 1px solid #e87c00;
+    border-radius: 7px;
+    color: #e87c00;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease,
+                color 0.15s ease;
+}
+
+.superadmin-reports .manage-report-view-bttn svg.svg-inline--fa {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.superadmin-reports .manage-report-view-bttn:hover {
+    background: #e87c00;
+    color: #ffffff;
+}
+
+
+/* =====================================================================
+   J. TABLE FOOTER AND PAGINATION
+   ===================================================================== */
+
+.superadmin-reports .manage-reports-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 8px 16px 0;
+}
+
+.superadmin-reports .manage-reports-footer > p {
+    margin: 0;
+    color: #333333;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.superadmin-reports .manage-reports-pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.superadmin-reports .manage-reports-pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+    padding: 0;
+    border: 1px solid #e3e3e3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #333333;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.superadmin-reports .manage-reports-pagination button:first-child,
+.superadmin-reports .manage-reports-pagination button:last-child {
+    background: #f0f1f2;
+    border-color: #f0f1f2;
+}
+
+.superadmin-reports .manage-reports-pagination button svg.svg-inline--fa {
+    width: 16px;
+    height: 16px;
+}
+
+.superadmin-reports .manage-reports-pagination button.active {
+    background: #e87c00;
+    border-color: #e87c00;
+    color: #ffffff;
+}
+
+.superadmin-reports .manage-reports-pagination button:not(.active):hover {
+    background: #fff0df;
+}
+
+.superadmin-reports .manage-reports-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================================
+   K. TABLE LOADING, EMPTY AND ERROR STATES
+   ===================================================================== */
+
+.superadmin-reports .manage-reports-table td.manage-reports-empty,
+.superadmin-reports .manage-reports-table td.manage-reports-error {
+    height: 250px;
+    padding: 30px 20px;
+    text-align: center;
+    color: #777777;
+    font-size: 14px;
+}
+
+.superadmin-reports .manage-reports-error p {
+    margin: 0 0 14px;
+    color: var(--sa-red);
+}
+
+.superadmin-reports .manage-reports-error button {
+    padding: 8px 16px;
+    border: 1px solid var(--sa-orange);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--sa-orange);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+
+/* =====================================================================
+   L. TABLE WITH REPORT PREVIEW OPEN
+   ===================================================================== */
+
+.preview-open .manage-reports-container {
+    padding: 10px;
+}
+
+.preview-open .manage-reports-controls {
+    gap: 10px;
+}
+
+.preview-open .manage-reports-search {
+    width: 360px;
+}
+
+.preview-open .manage-reports-filter {
+    min-width: 115px;
+}
+
+.superadmin-reports .preview-open .manage-reports-table {
+    min-width: 550px;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th,
+.superadmin-reports .preview-open .manage-reports-table td {
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 11px;
+}
+
+
+/* Six columns when Action is hidden */
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(1),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(1) {
+    width: 8%;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(2),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(2) {
+    width: 23%;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(3),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(3) {
+    width: 19%;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(4),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(4) {
+    width: 15%;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(5),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(5) {
+    width: 19%;
+}
+
+.superadmin-reports .preview-open .manage-reports-table th:nth-child(6),
+.superadmin-reports .preview-open .manage-reports-table td:nth-child(6) {
+    width: 16%;
+}
+
+.superadmin-reports .preview-open .manage-report-row {
+    cursor: pointer;
+}
+
+.superadmin-reports .preview-open .report-type-label {
+    width: 90px;
+    min-height: 38px;
+    padding: 5px 6px;
+    font-size: 10px;
+}
+
+.superadmin-reports .preview-open .report-status {
+    gap: 4px;
+    min-height: 26px;
+    padding: 4px 6px;
+    font-size: 9px;
+}
+
+.superadmin-reports .preview-open .manage-reports-footer {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.superadmin-reports .preview-open .manage-reports-footer > p {
+    font-size: 11px;
+}
+
+
+/* =====================================================================
+   M. REPORT PREVIEW - RIGHT SIDE PANEL
+   ===================================================================== */
+
+/*
+   Overrides the original centered modal.
+
+   The preview stays inside manage-reports-layout
+   instead of covering the entire browser window.
+*/
+
+.superadmin-reports .report-review-overlay.report-review-inline {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    backdrop-filter: none;
+}
+
+.superadmin-reports .report-review-inline .report-review-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    max-height: 760px;
+    padding: 12px 14px;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    color: #222222;
+    font-size: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #cccccc transparent;
+}
+
+.report-review-inline .report-review-modal::-webkit-scrollbar {
+    width: 5px;
+}
+
+.report-review-inline .report-review-modal::-webkit-scrollbar-thumb {
+    background: #cccccc;
+    border-radius: 8px;
+}
+
+.report-review-inline p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.report-review-inline h2,
+.report-review-inline h3 {
+    margin: 0;
+}
+
+
+/* =====================================================================
+   N. REPORT PREVIEW HEADER
+   ===================================================================== */
+
+.superadmin-reports .report-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.superadmin-reports .report-review-id {
+    display: inline-flex;
+    align-items: center;
+    min-height: 23px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #dedede;
+    color: #555555;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.superadmin-reports .report-review-close-bttn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: #222222;
+    cursor: pointer;
+}
+
+.superadmin-reports .report-review-close-bttn:hover {
+    background: #eeeeee;
+}
+
+.superadmin-reports .report-review-close-bttn svg.svg-inline--fa {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ---------- Report Title ---------- */
+
+.superadmin-reports .report-review-title-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.superadmin-reports .report-review-title-section h2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #222222;
+    overflow-wrap: anywhere;
+}
+
+.superadmin-reports .report-review-labels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.superadmin-reports .report-review-labels .report-status {
+    min-height: 22px;
+    padding: 3px 9px;
+    font-size: 10px;
+}
+
+
+/* =====================================================================
+   O. REPORT PRIORITY LABELS
+   ===================================================================== */
+
+.superadmin-reports .report-review-labels .report-priority {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 22px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+.superadmin-reports .report-review-labels .report-priority svg.svg-inline--fa {
+    width: 10px;
+    height: 10px;
+}
+
+.superadmin-reports .report-priority.priority-urgent {
+    background: #fff2f2;
+    border-color: #d98383;
+    color: #a31f24;
+}
+
+.superadmin-reports .report-priority.priority-attention_needed {
+    background: #fff5e4;
+    border-color: #e8ba79;
+    color: #c18532;
+}
+
+.superadmin-reports .report-priority.priority-non_urgent {
+    background: #edf4fc;
+    border-color: #afc6e8;
+    color: #6083b5;
+}
+
+
+/* =====================================================================
+   P. REPORT PREVIEW SECTIONS
+   ===================================================================== */
+
+.superadmin-reports .report-review-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-section-header {
+    padding: 6px 9px;
+    background: #e8f0fb;
+    border-radius: 5px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.14);
+}
+
+.superadmin-reports .report-review-section-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #222222;
+}
+
+
+/* =====================================================================
+   Q. RESIDENT AND REPORT INFORMATION
+   ===================================================================== */
+
+.superadmin-reports .report-review-information {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 6px 4px;
+}
+
+
+/* ---------- Resident Profile ---------- */
+
+.superadmin-reports .report-review-resident {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #dce8f7;
+    object-fit: cover;
+}
+
+.superadmin-reports .report-review-resident-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-resident-details p {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin: 0;
+    color: #333333;
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.superadmin-reports .report-review-resident-details p:first-child {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.superadmin-reports .report-review-resident-details svg.svg-inline--fa {
+    width: 11px;
+    height: 11px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    color: #444444;
+}
+
+
+/* ---------- Report Metadata ---------- */
+
+.superadmin-reports .report-review-metadata {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid #e1e1e1;
+}
+
+.superadmin-reports .report-review-metadata > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-metadata > div > div {
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-metadata > div:nth-child(3) {
+    padding-left: 0;
+}
+
+.superadmin-reports .report-review-metadata svg.svg-inline--fa {
+    width: 13px;
+    height: 13px;
+    margin-top: 3px;
+    flex-shrink: 0;
+    color: #444444;
+}
+
+.superadmin-reports .report-review-metadata label {
+    display: block;
+    margin-bottom: 2px;
+    color: #555555;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.superadmin-reports .report-review-metadata p {
+    color: #222222;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================================
+   R. REPORT DESCRIPTION AND REVIEW REMARKS
+   ===================================================================== */
+
+.superadmin-reports .report-review-description,
+.superadmin-reports .report-review-explanation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-description label,
+.superadmin-reports .report-review-explanation label {
+    display: block;
+    color: #222222;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.superadmin-reports .report-review-description p,
+.superadmin-reports .report-review-explanation p {
+    margin: 0;
+    padding: 10px 12px;
+    background: #f6f7f8;
+    border: 1px solid #e2e2e2;
+    border-radius: 7px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
+    color: #333333;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.superadmin-reports .report-review-explanation p {
+    background: #ffffff;
+    border-color: #c9c9c9;
+    box-shadow: none;
+}
+
+
+/* =====================================================================
+   S. SUPPORTING EVIDENCE
+   ===================================================================== */
+
+.superadmin-reports .report-review-evidence {
+    min-width: 0;
+    padding: 9px 10px;
+    background: #f6f7f8;
+    border: 1px solid #e2e2e2;
+    border-radius: 7px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
+}
+
+.superadmin-reports .report-review-evidence h3 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.superadmin-reports .report-review-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.superadmin-reports .report-review-photo-item {
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-photo-item > a {
+    display: block;
+    width: 100%;
+}
+
+.superadmin-reports .report-review-photos img {
+    display: block;
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #dddddd;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.superadmin-reports .report-review-photos img:hover {
+    opacity: 0.85;
+}
+
+.superadmin-reports .report-review-photos > p {
+    grid-column: 1 / -1;
+    padding: 10px 0;
+    color: #888888;
+    font-size: 11px;
+    text-align: center;
+}
+
+.superadmin-reports .report-review-photo-item p {
+    font-size: 11px;
+    color: #888888;
+}
+
+
+/* ---------- PDF Attachments ---------- */
+
+.superadmin-reports .report-review-document {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 90px;
+    padding: 10px 6px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #444444;
+    text-decoration: none;
+    text-align: center;
+}
+
+.superadmin-reports .report-review-document svg.svg-inline--fa {
+    width: 23px;
+    height: 23px;
+    color: #bd3434;
+}
+
+.superadmin-reports .report-review-document span {
+    display: block;
+    width: 100%;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.superadmin-reports .report-review-document:hover {
+    background: #fff5f5;
+}
+
+
+/* =====================================================================
+   T. BARANGAY OFFICIAL CHECKING INFORMATION
+   ===================================================================== */
+
+.superadmin-reports .report-review-official-information {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+}
+
+
+/* ---------- Checked By ---------- */
+
+.superadmin-reports .report-review-checked-by {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.superadmin-reports .report-review-checked-by > label,
+.superadmin-reports .report-review-date-checked label {
+    display: block;
+    color: #555555;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.superadmin-reports .report-review-checked-by > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
+}
+
+.superadmin-reports .report-review-official-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: #d9d9d9;
+    border-radius: 50%;
+    color: #ffffff;
+    object-fit: cover;
+}
+
+.superadmin-reports .report-review-official-avatar svg.svg-inline--fa {
+    width: 15px;
+    height: 15px;
+}
+
+.superadmin-reports .report-review-checked-by p {
+    font-size: 11px;
+    color: #333333;
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------- Date Checked ---------- */
+
+.superadmin-reports .report-review-date-checked {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid #e1e1e1;
+}
+
+.superadmin-reports .report-review-date-checked svg.svg-inline--fa {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: #444444;
+}
+
+.superadmin-reports .report-review-date-checked p {
+    margin-top: 3px;
+    color: #333333;
+    font-size: 11px;
+}
+
+
+/* =====================================================================
+   U. RESOLUTION AND REJECTION SUBMISSIONS
+   ===================================================================== */
+
+.superadmin-reports .report-review-submission {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 7px;
+}
+
+.superadmin-reports .report-review-submission > h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333333;
+}
+
+.superadmin-reports .report-review-submission
+.report-review-description p {
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.superadmin-reports .report-review-submission
 .report-review-evidence {
-  padding: 8px 10px;
-  background: #fff;
-  border-radius: 6px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-
-.report-review-evidence h3 { font-weight: 600; }
-
-.report-review-photos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.report-review-photos img {
-  width: 100%;
-  height: 66px;
-  border-radius: 6px;
-  object-fit: cover;
-  background: #ddd;
-}
-
-/* "No supporting evidence attached." message spans the whole row */
-.report-review-photos p {
-  grid-column: 1 / -1;
-  color: var(--sa-muted);
-}
-
-/* ---------- Barangay official checking info: Checked By + Date Checked ---------- */
-.report-review-official-information {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  align-items: center;
-}
-
-.report-review-checked-by > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-/* grey circle with person icon */
-.report-review-official-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #d9d9d9;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.report-review-official-avatar svg.svg-inline--fa { width: 12px; height: 12px; }
-
-/* calendar icon + label + date, with a divider on its left */
-.report-review-date-checked {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 10px;
-  border-left: 1px solid var(--sa-line);
-}
-
-.report-review-date-checked svg.svg-inline--fa {
-  width: 12px;
-  height: 12px;
-  color: #3a3a3a;
-}
-
-/* ---------- Bottom buttons: Reject Report + Confirm Report ---------- */
-.report-review-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.report-review-reject-bttn,
-.report-review-confirm-bttn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-/* white with red border + red X-circle icon */
-.report-review-reject-bttn {
-  background: #fff;
-  border: 1px solid var(--sa-red);
-  color: var(--sa-red);
-}
-
-.report-review-reject-bttn svg.svg-inline--fa { width: 13px; height: 13px; }
-
-/* soft green */
-.report-review-confirm-bttn {
-  background: var(--sa-green);
-  border: 1px solid var(--sa-green);
-  color: #fff;
-}
-
-.report-review-reject-bttn:hover,
-.report-review-confirm-bttn:hover { filter: brightness(0.93); }
-
-
-/* =====================================================================
-   5. SHARED MODAL BASE
-   Used by: ReportReject, ReportRejectConfirmation, ReportResolved,
-            ReportResolvedConfirmation
-   ===================================================================== */
-
-/* ---------- Backdrop (above the review modal) ---------- */
-.report-reject-overlay,
-.reject-confirmation-overlay,
-.report-resolved-overlay,
-.resolved-confirmation-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-/* ---------- White card ---------- */
-.report-reject-modal,
-.reject-confirmation-modal,
-.report-resolved-modal,
-.resolved-confirmation-modal {
-  width: 100%;
-  max-width: 460px;
-  padding: 22px 26px;
-  background: #fff;
-  border: 1.5px solid var(--sa-modal-border);
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-}
-
-/* ---------- Header (icon + title on one line) ---------- */
-.report-reject-header,
-.reject-confirmation-header,
-.report-resolved-header,
-.resolved-confirmation-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.report-reject-header h2,
-.reject-confirmation-header h2,
-.report-resolved-header h2,
-.resolved-confirmation-header h2 { font-weight: 700; }
-
-/* ---------- Message text ---------- */
-.report-reject-message p,
-.reject-confirmation-message p,
-.report-resolved-message p,
-.resolved-confirmation-message p {
-  line-height: 1.5;
-  color: #333;
-}
-
-/* ---------- Buttons row ---------- */
-.report-reject-actions,
-.reject-confirmation-actions,
-.report-resolved-actions,
-.resolved-confirmation-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.report-reject-actions button,
-.reject-confirmation-actions button,
-.report-resolved-actions button,
-.resolved-confirmation-actions button {
-  min-width: 90px;
-  min-height: 36px;
-  padding: 0 22px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-.report-reject-actions button:hover,
-.reject-confirmation-actions button:hover,
-.report-resolved-actions button:hover,
-.resolved-confirmation-actions button:hover { filter: brightness(0.93); }
-
-
-/* =====================================================================
-   6. REPORT REJECT  (reportreject/ReportReject.js)  "Reject Report?"
-   ===================================================================== */
-
-.report-reject-modal { border-color: var(--sa-red); }
-
-.report-reject-header svg.svg-inline--fa {
-  width: 38px;
-  height: 38px;
-  color: var(--sa-red);
-}
-
-.report-reject-header h2 { color: var(--sa-red); }
-
-/* optional reason box */
-.report-reject-modal textarea {
-  width: 100%;
-  min-height: 80px;
-  margin-top: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 6px;
-  resize: vertical;
-}
-
-/* Cancel = white with grey border */
-.report-reject-actions button:first-child {
-  background: #fff;
-  border-color: #6b6b6b;
-  color: #333;
-}
-
-/* Reject = dark red */
-.report-reject-actions button:last-child {
-  background: var(--sa-red);
-  color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: none;
 }
 
 
 /* =====================================================================
-   7. REPORT REJECT CONFIRMATION  (reportRejectConfirmation/...)
-   "Report Has Been Rejected" (title only, Okay centered)
+   V. PREVIEW MESSAGES
    ===================================================================== */
 
-.reject-confirmation-modal { border-color: var(--sa-red); }
+.superadmin-reports .report-review-loading {
+    padding: 10px;
+    border-radius: 6px;
+    background: #f2f5f8;
+    color: #777777;
+    font-size: 12px;
+    text-align: center;
+}
 
-.reject-confirmation-header h2 { color: var(--sa-red); }
+.superadmin-reports .report-review-error {
+    padding: 10px;
+    border: 1px solid #edc1c1;
+    border-radius: 6px;
+    background: #fff2f2;
+    color: var(--sa-red);
+    font-size: 12px;
+}
 
-.reject-confirmation-actions { justify-content: center; }
+.superadmin-reports .report-review-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #dce5ef;
+    border-radius: 6px;
+    background: #f1f5fa;
+    color: #637287;
+}
 
-/* Okay = white with grey border */
-.reject-confirmation-actions button {
-  background: #fff;
-  border-color: #6b6b6b;
-  color: #333;
+.superadmin-reports .report-review-notice p {
+    color: inherit;
+    font-size: 11px;
+}
+
+.superadmin-reports .report-review-notice svg.svg-inline--fa {
+    flex-shrink: 0;
+    margin-top: 2px;
 }
 
 
 /* =====================================================================
-   8. REPORT RESOLVED  (reportResolved/page.js)  "Mark Report as Resolved?"
+   W. REPORT PREVIEW ACTION BUTTONS
    ===================================================================== */
 
-.report-resolved-header h2 { color: var(--sa-green); }
-
-/* Cancel = white with grey border */
-.report-resolved-actions button:first-child {
-  background: #fff;
-  border-color: #6b6b6b;
-  color: #333;
+.superadmin-reports .report-review-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 12px;
+    margin-top: 4px;
 }
 
-/* Confirm = soft green */
-.report-resolved-actions button:last-child {
-  background: var(--sa-green);
-  color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+.superadmin-reports .report-review-reject-bttn,
+.superadmin-reports .report-review-confirm-bttn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
+    transition: filter 0.15s ease;
+}
+
+
+/* Reject Report */
+
+.superadmin-reports .report-review-reject-bttn {
+    background: #ffffff;
+    border: 1px solid #a31f24;
+    color: #a31f24;
+}
+
+.superadmin-reports .report-review-reject-bttn svg.svg-inline--fa {
+    width: 14px;
+    height: 14px;
+}
+
+.superadmin-reports .report-review-reject-bttn:hover {
+    background: #fff3f3;
+    filter: none;
+}
+
+
+/* Confirm Report */
+
+.superadmin-reports .report-review-confirm-bttn {
+    background: #86b49a;
+    border: 1px solid #86b49a;
+    color: #ffffff;
+}
+
+.superadmin-reports .report-review-confirm-bttn:hover {
+    background: #75a68a;
+    filter: none;
 }
 
 
 /* =====================================================================
-   9. REPORT RESOLVED CONFIRMATION  (reportResolvedConfirmation/page.js)
-   "Report Resolved Successfully" (green check square)
+   X. CONFIRMATION MODALS
    ===================================================================== */
 
-.resolved-confirmation-modal { border-color: var(--sa-green); }
-
-.resolved-confirmation-header h2 { color: var(--sa-green); }
-
-.resolved-confirmation-header svg.svg-inline--fa {
-  box-sizing: content-box;
-  width: 22px;
-  height: 22px;
-  padding: 9px;
-  background: var(--sa-green);
-  border-radius: 6px;
-  color: #fff;
+.superadmin-reports .report-reject-overlay,
+.superadmin-reports .reject-confirmation-overlay,
+.superadmin-reports .report-resolved-overlay,
+.superadmin-reports .resolved-confirmation-overlay {
+    z-index: 1200;
 }
 
-.resolved-confirmation-actions { justify-content: center; }
+.superadmin-reports .report-reject-modal,
+.superadmin-reports .reject-confirmation-modal,
+.superadmin-reports .report-resolved-modal,
+.superadmin-reports .resolved-confirmation-modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+    overflow-y: auto;
+    border-radius: 10px;
+}
 
-/* Okay = soft green */
-.resolved-confirmation-actions button {
-  background: var(--sa-green);
-  color: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+.superadmin-reports .report-reject-header h2,
+.superadmin-reports .reject-confirmation-header h2,
+.superadmin-reports .report-resolved-header h2,
+.superadmin-reports .resolved-confirmation-header h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.superadmin-reports .report-reject-message p,
+.superadmin-reports .reject-confirmation-message p,
+.superadmin-reports .report-resolved-message p,
+.superadmin-reports .resolved-confirmation-message p {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.superadmin-reports .report-reject-error,
+.superadmin-reports .report-resolved-error {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    background: #fff0f0;
+    border: 1px solid #ecc0c0;
+    border-radius: 6px;
+    color: #a31f24;
+    font-size: 12px;
+}
+
+.superadmin-reports .report-reject-actions button:disabled,
+.superadmin-reports .report-resolved-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 
 /* =====================================================================
-   10. STATISTICS  (statistics/page.js)
-   Only an <h1> for now, no styles needed yet.
+   Y. RESPONSIVE REPORT RECORDS PAGE
    ===================================================================== */
 
-
-/* =====================================================================
-   11. NOT BUILT YET (no JS files for these in the folder yet)
-   Kept so they are ready when you add the components.
-   ===================================================================== */
-
-/* ---------- A. Shared buttons (.sa-btn) ---------- */
-.sa-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 22px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: filter 0.15s ease, background 0.15s ease;
-}
-
-.sa-btn svg.svg-inline--fa { width: 13px; height: 13px; }
-.sa-btn:hover { filter: brightness(0.93); }
-.sa-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.sa-btn-outline        { background: #fff; border-color: #6b6b6b; color: #333; }
-.sa-btn-orange         { background: var(--sa-orange); color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
-.sa-btn-danger         { background: var(--sa-red); color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
-.sa-btn-green          { background: var(--sa-green); color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
-.sa-btn-outline-danger { background: #fff; border-color: var(--sa-red); color: var(--sa-red); }
-.sa-btn-outline-green  { background: #fff; border-color: var(--sa-green); color: #2f5d45; }
-.sa-btn-outline-orange { background: #fff; border-color: var(--sa-orange); color: var(--sa-orange); }
-
-/* ---------- B. Generic modals (filters, deactivate, update, create account) ---------- */
-.sa-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.sa-modal {
-  width: 100%;
-  max-width: 460px;
-  padding: 22px 26px;
-  background: #fff;
-  border: 1.5px solid var(--sa-modal-border);
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-}
-
-.sa-modal.sa-modal-danger  { border-color: var(--sa-red); }
-.sa-modal.sa-modal-success { border-color: var(--sa-green); }
-.sa-modal.sa-modal-orange  { border-color: #e04a4a; }
-
-.sa-modal-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.sa-modal-head h2 { font-weight: 700; }
-
-.sa-modal-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.sa-modal-icon svg.svg-inline--fa { width: 20px; height: 20px; }
-
-.sa-modal-danger .sa-modal-icon { background: var(--sa-red); }
-.sa-modal-success .sa-modal-icon { background: var(--sa-green); border-radius: 6px; }
-.sa-modal-success .sa-modal-icon.plain { background: none; color: var(--sa-green); }
-
-.sa-modal-danger .sa-modal-head h2  { color: var(--sa-red); }
-.sa-modal-success .sa-modal-head h2 { color: var(--sa-green); }
-.sa-modal-orange .sa-modal-head h2  { color: var(--sa-orange); }
-
-.sa-modal p { line-height: 1.5; color: #333; }
-
-.sa-modal p.sa-modal-strong {
-  margin-top: 10px;
-  font-weight: 700;
-  color: #000;
-}
-
-.sa-modal textarea {
-  width: 100%;
-  min-height: 80px;
-  margin-top: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 6px;
-  resize: vertical;
-}
-
-.sa-modal textarea:focus { outline: 2px solid var(--sa-red); outline-offset: 1px; }
-
-.sa-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.sa-modal.sa-modal-center { text-align: center; }
-.sa-modal.sa-modal-center .sa-modal-head { justify-content: center; }
-.sa-modal.sa-modal-center .sa-modal-actions { justify-content: center; }
-
-.sa-modal .sa-modal-title-text {
-  margin-bottom: 10px;
-  font-weight: 700;
-}
-
-.sa-modal-danger .sa-modal-title-text { color: var(--sa-red); }
-
-/* Filters modal (chips) */
-.sa-modal.sa-filter-modal {
-  max-width: 320px;
-  padding: 18px 20px;
-  border: none;
-  border-radius: 8px;
-}
-
-.sa-filter-modal h2 {
-  margin-bottom: 10px;
-  font-weight: 700;
-  color: var(--sa-orange);
-}
-
-.sa-filter-label {
-  display: block;
-  margin: 10px 0 6px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  color: var(--sa-muted);
-}
-
-.sa-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.sa-chip {
-  padding: 6px 14px;
-  background: #fff;
-  border: 1px solid var(--sa-orange);
-  border-radius: 999px;
-  color: var(--sa-orange);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.sa-chip:hover { background: var(--sa-orange-soft); }
-
-.sa-chip.active {
-  background: var(--sa-orange);
-  color: #fff;
-  font-weight: 700;
-}
-
-.sa-filter-modal .sa-modal-actions { gap: 10px; margin-top: 18px; }
-.sa-filter-modal .sa-modal-actions .sa-btn:first-child { flex: 0 0 90px; }
-.sa-filter-modal .sa-modal-actions .sa-btn:last-child { flex: 1; }
-
-/* ---------- C. Manage Officials ---------- */
-.superadmin-officials-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 370px;
-  gap: 16px;
-  align-items: start;
-}
-
-.manage-officials-container {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 20px 20px;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 8px;
-}
-
-.manage-officials-table { min-width: 620px; }
-
-.manage-officials-table th:nth-child(1), .manage-officials-table td:nth-child(1) { width: 6%; }
-.manage-officials-table th:nth-child(2), .manage-officials-table td:nth-child(2) { width: 9%; }
-.manage-officials-table th:nth-child(3), .manage-officials-table td:nth-child(3) { width: 20%; text-align: left; font-weight: 700; }
-.manage-officials-table th:nth-child(4), .manage-officials-table td:nth-child(4) { width: 17%; }
-.manage-officials-table th:nth-child(5), .manage-officials-table td:nth-child(5) { width: 30%; }
-.manage-officials-table th:nth-child(6), .manage-officials-table td:nth-child(6) { width: 18%; }
-
-.manage-officials-table th:nth-child(3) { text-align: left; }
-.manage-officials-table tbody td { padding: 12px 10px; }
-
-.manage-officials-table .official-avatar {
-  display: block;
-  width: 28px;
-  height: 28px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: #d9d9d9;
-  object-fit: cover;
-}
-
-.manage-officials-table .official-email { color: #1a6fdc; }
-.manage-officials-table tbody tr.selected { background: #fdf7f0; }
-
-.officials-side {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.official-add-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 78px;
-  padding: 10px 16px;
-  overflow: visible;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-}
-
-.official-add-banner {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 60%;
-  border-radius: 8px 0 0 8px;
-  background: linear-gradient(135deg, #b5651d, #7a3b10);
-  background-size: cover;
-  background-position: center;
-  clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
-}
-
-.official-add-card h3 {
-  position: relative;
-  z-index: 1;
-  max-width: 130px;
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: right;
-  color: var(--sa-orange);
-}
-
-.official-add-plus {
-  position: absolute;
-  left: 52%;
-  bottom: -24px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  background: var(--sa-orange);
-  border: 3px solid #fff;
-  border-radius: 50%;
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.official-add-plus svg.svg-inline--fa { width: 20px; height: 20px; }
-
-.official-profile-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 16px;
-  background: #fff;
-  border: 1px solid var(--sa-field-border);
-  border-radius: 8px;
-}
-
-.official-profile-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.official-profile-head h2 { font-weight: 700; }
-
-.official-profile-id {
-  padding: 3px 10px;
-  background: #e0e0e0;
-  border-radius: 4px;
-  color: var(--sa-muted);
-}
-
-.official-profile-section {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  background: #ffeedb;
-  border-radius: 4px;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
-  font-weight: 700;
-}
-
-.official-profile-section svg.svg-inline--fa { width: 14px; height: 14px; color: var(--sa-orange); }
-
-.official-profile-body {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 12px;
-}
-
-.official-photo-box {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 8px;
-  background: #fff;
-  border-radius: 6px;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
-  align-self: start;
-}
-
-.official-photo {
-  position: relative;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: #cfe3fa;
-  object-fit: cover;
-  overflow: hidden;
-}
-
-.official-photo-box h4 { font-weight: 700; text-align: center; }
-
-.official-photo-box ul {
-  margin: 0;
-  padding-left: 12px;
-  line-height: 1.5;
-  color: #333;
-}
-
-.official-photo-upload {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: rgba(70, 80, 90, 0.7);
-  color: #fff;
-  text-align: center;
-  cursor: pointer;
-}
-
-.official-photo-upload svg.svg-inline--fa { width: 18px; height: 18px; color: var(--sa-orange); }
-
-.official-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.official-field-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-.official-field-label svg.svg-inline--fa { width: 13px; height: 13px; color: var(--sa-orange); }
-
-.official-field-value {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 26px;
-  padding: 4px 8px;
-  background: var(--sa-field-bg);
-  border-radius: 3px;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.18);
-  color: var(--sa-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.official-field-value input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  color: var(--sa-text);
-}
-
-.official-field-value input:focus { outline: none; }
-.official-field-value:focus-within { outline: 2px solid var(--sa-orange); }
-
-.official-field-value svg.svg-inline--fa {
-  width: 11px;
-  height: 11px;
-  color: var(--sa-orange);
-  flex-shrink: 0;
-}
-
-.official-profile-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.official-profile-card.editing .official-profile-actions {
-  display: flex;
-  justify-content: center;
-}
-
-.official-profile-card.editing .official-profile-actions .sa-btn { min-width: 170px; }
-
-/* ---------- D. Add New Barangay Official ---------- */
-.official-create-page {
-  display: flex;
-  justify-content: center;
-  padding: 40px 24px 64px;
-}
-
-.official-create-card {
-  width: 100%;
-  max-width: 1100px;
-  padding: 24px 32px 40px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
-.official-create-head {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 22px;
-}
-
-.official-create-head h1 { font-weight: 700; color: #333; }
-
-.official-create-back { background: none; border: none; color: var(--sa-orange); cursor: pointer; }
-.official-create-back svg.svg-inline--fa { width: 18px; height: 18px; }
-
-.official-create-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 48px;
-  align-items: start;
-}
-
-.official-create-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 12px 0 0 36px;
-}
-
-.official-form-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #333;
-}
-
-.official-form-label svg.svg-inline--fa { width: 15px; height: 15px; color: var(--sa-orange); }
-
-.official-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.official-input {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 0 12px;
-  background: var(--sa-field-bg);
-  border-radius: 3px;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
-}
-
-.official-input input,
-.official-input textarea {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 0;
-  background: transparent;
-  border: none;
-  color: var(--sa-text);
-  resize: none;
-}
-
-.official-input input:focus,
-.official-input textarea:focus { outline: none; }
-.official-input:focus-within { outline: 2px solid var(--sa-orange); }
-
-.official-input svg.svg-inline--fa {
-  width: 14px;
-  height: 14px;
-  margin-left: 8px;
-  color: var(--sa-orange);
-  flex-shrink: 0;
-}
-
-.official-account-note h4 { margin-bottom: 4px; font-weight: 700; }
-.official-account-note p  { font-weight: 700; color: #222; }
-
-.official-create-submit { display: flex; justify-content: center; margin-top: 10px; }
-.official-create-submit .sa-btn { min-width: 140px; min-height: 34px; }
-
-.official-photo-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 22px 22px 18px;
-  background: var(--sa-navy);
-  border-radius: 8px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  color: #fff;
-}
-
-.official-photo-panel h2 { font-weight: 700; color: #fff; }
-.official-photo-panel p  { color: #fff; }
-
-.official-photo-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 70px;
-  height: 70px;
-  margin: 10px auto;
-  overflow: hidden;
-  background: #fff;
-  border: 4px solid var(--sa-orange);
-  border-radius: 50%;
-  color: var(--sa-orange);
-}
-
-.official-photo-preview svg.svg-inline--fa { width: 38px; height: 38px; }
-.official-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
-
-.official-upload-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 14px 10px;
-  background: #fff;
-  border: none;
-  border-radius: 6px;
-  color: #222;
-  text-align: center;
-  cursor: pointer;
-}
-
-.official-upload-box svg.svg-inline--fa { width: 22px; height: 22px; color: var(--sa-orange); }
-.official-upload-box span { color: var(--sa-muted); }
-
-.official-photo-panel .official-photo-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.official-photo-panel .sa-btn-outline {
-  background: transparent;
-  border-color: #aeb4bd;
-  color: #fff;
+@media (min-width: 1600px) {
+
+    main.superadmin-reports {
+        padding-left: 40px;
+        padding-right: 40px;
+    }
+
+    .superadmin-reports .manage-reports-container {
+        min-height: 670px;
+    }
+
+    .superadmin-reports .manage-reports-table tbody td {
+        height: 68px;
+    }
+
+    .superadmin-reports .report-review-inline .report-review-modal {
+        max-height: 820px;
+    }
 }
 
 
-/* =====================================================================
-   12. RESPONSIVE
-   ===================================================================== */
+/* ---------- Smaller Desktop ---------- */
+
+@media (max-width: 1400px) {
+
+    main.superadmin-reports {
+        padding: 24px 28px 36px;
+    }
+
+    .manage-reports-layout.preview-open {
+        grid-template-columns:
+            minmax(0, 1.6fr)
+            minmax(320px, 1fr);
+        gap: 12px;
+    }
+
+    .superadmin-reports .manage-reports-table tbody td {
+        font-size: 11px;
+    }
+
+    .superadmin-reports .report-type-label {
+        width: 110px;
+        font-size: 11px;
+    }
+
+    .superadmin-reports .report-status {
+        padding: 5px 8px;
+        font-size: 9px;
+    }
+
+    .superadmin-reports .manage-report-view-bttn {
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .superadmin-reports .report-review-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .superadmin-reports .report-review-section-header h3 {
+        font-size: 13px;
+    }
+
+    .superadmin-reports .report-review-photos img {
+        height: 78px;
+    }
+}
+
+
+/* ---------- Tablet / Narrow Desktop ---------- */
 
 @media (max-width: 1100px) {
-  .superadmin-reports-body.with-details,
-  .superadmin-officials-body { grid-template-columns: 1fr; }
 
-  .official-create-body { grid-template-columns: 1fr; gap: 24px; }
-  .official-create-form { padding-left: 0; }
+    main.superadmin-reports {
+        padding: 20px 18px 32px;
+    }
+
+    .manage-reports-layout.preview-open {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .superadmin-reports .report-review-inline .report-review-modal {
+        max-height: none;
+        overflow-y: visible;
+    }
+
+    .superadmin-reports .preview-open .manage-reports-table {
+        min-width: 600px;
+    }
+
+    .superadmin-reports .report-review-photos img {
+        height: 120px;
+    }
+
+    .superadmin-reports .report-review-information {
+        gap: 20px;
+    }
 }
 
-@media (max-width: 1000px) {
-  main.superadmin-reports,
-  main.superadmin-officials { padding: 16px; }
 
-  .superadmin-header-top { padding: 14px 20px 40px; }
-  .superadmin-logout-button { right: 20px; }
+/* ---------- Mobile ---------- */
+
+@media (max-width: 640px) {
+
+    main.superadmin-reports {
+        padding: 16px 12px 24px;
+    }
+
+    .superadmin-reports-top-container {
+        padding: 0 4px;
+    }
+
+    .superadmin-reports-top-container h1 {
+        font-size: 23px;
+    }
+
+    .superadmin-reports-top-container p {
+        font-size: 12px;
+    }
+
+    .superadmin-reports .manage-reports-container {
+        min-height: 0;
+        padding: 10px;
+    }
+
+    .superadmin-reports .manage-reports-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .superadmin-reports .manage-reports-search,
+    .superadmin-reports .preview-open .manage-reports-search {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .superadmin-reports .manage-reports-filter,
+    .superadmin-reports .preview-open .manage-reports-filter {
+        min-width: 85px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .superadmin-reports .manage-reports-filter svg.svg-inline--fa {
+        width: 13px;
+        height: 13px;
+    }
+
+    .superadmin-reports .manage-reports-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding: 8px 0 0;
+    }
+
+    .superadmin-reports .manage-reports-footer > p {
+        width: 100%;
+        text-align: center;
+    }
+
+    .superadmin-reports .report-review-inline .report-review-modal {
+        padding: 12px;
+    }
+
+    .superadmin-reports .report-review-information,
+    .superadmin-reports .report-review-official-information {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .superadmin-reports .report-review-metadata,
+    .superadmin-reports .report-review-date-checked {
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .superadmin-reports .report-review-metadata {
+        padding-top: 12px;
+        border-top: 1px solid #e3e3e3;
+    }
+
+    .superadmin-reports .report-review-photos {
+        gap: 6px;
+    }
+
+    .superadmin-reports .report-review-photos img {
+        height: 85px;
+    }
+
+    .superadmin-reports .report-review-section-header h3 {
+        font-size: 13px;
+    }
+}
+
+/* ---------- Disabled Review Actions ---------- */
+
+.superadmin-reports .report-review-reject-bttn:disabled,
+.superadmin-reports .report-review-confirm-bttn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.superadmin-reports .report-review-reject-bttn:disabled:hover {
+    background: #ffffff;
+    filter: none;
+}
+
+.superadmin-reports .report-review-confirm-bttn:disabled:hover {
+    background: #86b49a;
+    filter: none;
+}
+
+/* ---------- Reports Page Appearance ---------- */
+
+main.superadmin-reports {
+    width: 100%;
+    max-width: none;
+    padding: 24px 32px 36px;
+    background: #f3f4f5;
+    box-sizing: border-box;
+}
+
+.superadmin-reports .superadmin-reports-top-container h1 {
+    color: #e87c00;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.superadmin-reports .superadmin-reports-top-container p {
+    color: #6b7673;
+    font-size: 13px;
+    margin: 0;
 }
 
 @media (max-width: 640px) {
-  .manage-reports-controls,
-  .manage-officials-controls { flex-direction: column; align-items: stretch; }
-
-  .manage-reports-search,
-  .manage-officials-search { width: 100%; }
-
-  .manage-reports-filter,
-  .manage-officials-filter { align-self: flex-end; }
-
-  .manage-reports-footer,
-  .manage-officials-footer { flex-direction: column; align-items: flex-start; }
-
-  .superadmin-navigation {
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 20px;
-    border-radius: 24px;
-  }
-
-  .superadmin-subtitle { display: none; }
-  .superadmin-logout-button { min-width: 100px; padding: 0 14px; }
-
-  .official-form-row,
-  .report-review-information,
-  .report-review-official-information { grid-template-columns: 1fr; }
-
-  .report-review-metadata,
-  .report-review-date-checked { padding-left: 0; border-left: none; }
+    main.superadmin-reports {
+        padding: 16px 12px 24px;
+    }
 }
