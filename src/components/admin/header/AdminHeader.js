@@ -1,8 +1,14 @@
+
 "use client";
 
+import "@/app/style/admin.css";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -15,10 +21,46 @@ import {
     faBookOpen,
 } from "@fortawesome/free-solid-svg-icons";
 
+import AdminUserServices from "@/components/modals/Admin/Admin_UserServices/page";
+
 import "@/app/style/admin.css";
 
 export default function AdminHeader() {
+    const [isUserServicesOpen, setIsUserServicesOpen] = useState(false);
+
+    const userServicesRef = useRef(null);
     const pathname = usePathname();
+
+    useEffect(() => {
+        setIsUserServicesOpen(false);
+    }, [pathname]);
+
+    useEffect(() => {
+        if (!isUserServicesOpen) return;
+
+        function handleOutsideClick(event) {
+            if (
+                userServicesRef.current &&
+                !userServicesRef.current.contains(event.target)
+            ) {
+                setIsUserServicesOpen(false);
+            }
+        }
+
+        function handleEscape(event) {
+            if (event.key === "Escape") {
+                setIsUserServicesOpen(false);
+            }
+        }
+
+        document.addEventListener("pointerdown", handleOutsideClick);
+        document.addEventListener("keydown", handleEscape);
+
+        return () => {
+            document.removeEventListener("pointerdown", handleOutsideClick);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [isUserServicesOpen]);
 
     const navigation = [
         {
@@ -51,11 +93,10 @@ export default function AdminHeader() {
     return (
         <header className="admin-header">
 
-            {/* Header Top */}
             <div className="admin-header-top">
 
-                {/* Logo and Title */}
                 <div className="admin-header-brand">
+
 
                     <Image
                         src="/Tugon'tAgapayLogo_admin.svg"
@@ -73,11 +114,11 @@ export default function AdminHeader() {
                         <p className="admin-subtitle">
                             Community Complaint and Disaster Report System
                         </p>
+
                     </div>
 
                 </div>
 
-                {/* Header Actions */}
                 <div className="admin-header-actions">
 
                     {/* Notifications */}
@@ -89,20 +130,40 @@ export default function AdminHeader() {
                         <FontAwesomeIcon icon={faBell} />
                     </button>
 
-                    {/* Menu */}
-                    <button
-                        type="button"
-                        className="admin-menu-button"
-                        aria-label="Open menu"
+                    <div
+                        className="admin-user-services-wrapper"
+                        ref={userServicesRef}
                     >
-                        <FontAwesomeIcon icon={faBars} />
-                    </button>
+                        <button
+                            type="button"
+                            className="admin-menu-button"
+                            aria-label={
+                                isUserServicesOpen
+                                    ? "Close user services"
+                                    : "Open user services"
+                            }
+                            aria-expanded={isUserServicesOpen}
+                            aria-controls="admin-user-services-menu"
+                            aria-haspopup="menu"
+                            onClick={() =>
+                                setIsUserServicesOpen(previous => !previous)
+                            }
+                        >
+                            <FontAwesomeIcon icon={faBars} />
+                        </button>
+
+                        {isUserServicesOpen && (
+                            <AdminUserServices
+                                onClose={() =>
+                                    setIsUserServicesOpen(false)
+                                }
+                            />
+                        )}
+                    </div>
 
                 </div>
-
             </div>
 
-            {/* Admin Navigation */}
             <nav className="admin-navigation">
 
                 {navigation.map((item) => {
@@ -129,3 +190,4 @@ export default function AdminHeader() {
         </header>
     );
 }
+

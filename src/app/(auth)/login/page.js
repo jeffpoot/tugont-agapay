@@ -1,8 +1,8 @@
-
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -16,7 +16,6 @@ import {
     faFacebook
 } from "@fortawesome/free-brands-svg-icons";
 
-import { useRouter } from "next/navigation";
 import AuthHeader from "@/components/auth/header";
 
 
@@ -49,53 +48,104 @@ export default function LoginPage() {
     const [facebookError, setFacebookError] = useState("");
     const [error, setError] = useState("");
 
+    const [registrationRequired, setRegistrationRequired] =
+        useState(false);
+
+    const actionLock = useRef(false);
+
     const router = useRouter();
+
+    const isLoading =
+        loginLoading ||
+        googleLoading ||
+        facebookLoading;
 
 
     /* =================================================
-       GOOGLE LOGIN
+       CLEAR LOGIN ERRORS
        ================================================= */
 
-    async function handleGoogleLogin() {
+    function clearErrors() {
 
-        if (googleLoading || facebookLoading || loginLoading) {
+        setError("");
+        setGoogleError("");
+        setFacebookError("");
+        setRegistrationRequired(false);
+
+    }
+
+
+    /* =================================================
+       GOOGLE AND FACEBOOK OAUTH LOGIN
+       ================================================= */
+
+    async function handleOAuthLogin(provider) {
+
+        if (actionLock.current || isLoading) {
             return;
         }
 
-        setGoogleLoading(true);
-        setGoogleError("");
-        setFacebookError("");
-        setError("");
+        actionLock.current = true;
+
+        clearErrors();
+
+        const isGoogle = provider === "google";
+
+        const setProviderLoading = isGoogle
+            ? setGoogleLoading
+            : setFacebookLoading;
+
+        const setProviderError = isGoogle
+            ? setGoogleError
+            : setFacebookError;
+
+        const providerName = isGoogle
+            ? "Google"
+            : "Facebook";
+
+        setProviderLoading(true);
 
         try {
 
             const supabase = createClient();
 
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: "google",
+            const {
+                error: oauthError
+            } = await supabase.auth.signInWithOAuth({
+
+                provider,
 
                 options: {
                     redirectTo:
-                        `${window.location.origin}/auth/callback?next=/resident`
+                        `${window.location.origin}/auth/callback?next=/auth/role-redirect`
                 }
+
             });
 
-            if (error) {
-
-                setGoogleError(error.message);
-                setGoogleLoading(false);
-
+            if (oauthError) {
+                throw oauthError;
             }
+
+            /*
+                Keep the loading state active while
+                redirecting to the OAuth provider.
+            */
 
         } catch (err) {
 
-            console.error("Google login error:", err);
-
-            setGoogleError(
-                "Unable to connect to Google. Please try again."
+            console.error(
+                `${providerName} login error:`,
+                err
             );
 
-            setGoogleLoading(false);
+            setProviderError(
+                err?.message ||
+                `Unable to connect to ${providerName}. Please try again.`
+            );
+
+            setProviderLoading(false);
+
+            actionLock.current = false;
 
         }
 
@@ -103,51 +153,23 @@ export default function LoginPage() {
 
 
     /* =================================================
-       FACEBOOK LOGIN
+       GOOGLE LOGIN HANDLER
        ================================================= */
 
-    async function handleFacebookLogin() {
+    function handleGoogleLogin() {
 
-        if (googleLoading || facebookLoading || loginLoading) {
-            return;
-        }
+        return handleOAuthLogin("google");
 
-        setFacebookLoading(true);
-        setGoogleError("");
-        setFacebookError("");
-        setError("");
+    }
 
-        try {
 
-            const supabase = createClient();
+    /* =================================================
+       FACEBOOK LOGIN HANDLER
+       ================================================= */
 
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: "facebook",
+    function handleFacebookLogin() {
 
-                options: {
-                    redirectTo:
-                        `${window.location.origin}/auth/callback?next=/resident`
-                }
-            });
-
-            if (error) {
-
-                setFacebookError(error.message);
-                setFacebookLoading(false);
-
-            }
-
-        } catch (err) {
-
-            console.error("Facebook login error:", err);
-
-            setFacebookError(
-                "Unable to connect to Facebook. Please try again."
-            );
-
-            setFacebookLoading(false);
-
-        }
+        return handleOAuthLogin("facebook");
 
     }
 
@@ -160,13 +182,11 @@ export default function LoginPage() {
 
         event.preventDefault();
 
-        if (loginLoading || googleLoading || facebookLoading) {
+        if (actionLock.current || isLoading) {
             return;
         }
 
-        setError("");
-        setGoogleError("");
-        setFacebookError("");
+        clearErrors();
 
 
         /* Validate login credentials */
@@ -181,13 +201,21 @@ export default function LoginPage() {
 
         }
 
+        actionLock.current = true;
+
         setLoginLoading(true);
 
-        const supabase = createClient();
+        let supabase = null;
 
         let authenticated = false;
 
+        let redirecting = false;
+
+
         try {
+
+            supabase = createClient();
+
 
             /* -----------------------------------------
                Authenticate User
@@ -204,16 +232,7 @@ export default function LoginPage() {
             });
 
             if (loginError) {
-
-                console.error(
-                    "Normal login error:",
-                    loginError
-                );
-
-                setError(loginError.message);
-
-                return;
-
+                throw loginError;
             }
 
             authenticated = true;
@@ -238,7 +257,7 @@ export default function LoginPage() {
 
 
             /* -----------------------------------------
-               Verify Account Profile
+               Retrieve Account Profile
                ----------------------------------------- */
 
             const {
@@ -250,7 +269,7 @@ export default function LoginPage() {
                 .eq("id", user.id)
                 .maybeSingle();
 
-            if (profileError || !profile) {
+            if (profileError) {
 
                 console.error(
                     "Profile retrieval error:",
@@ -263,15 +282,26 @@ export default function LoginPage() {
 
             }
 
+            if (!profile) {
+
+                throw new Error(
+                    "Your account profile could not be found. Please contact the administrator."
+                );
+
+            }
+
 
             /* -----------------------------------------
                Retrieve Actual Account Role
 
-               IMPORTANT:
-               profiles.role is retained for compatibility.
+               profiles.role:
+               - resident
+               - admin
 
-               user_roles.role determines whether the user
-               is a resident, barangay official, or super admin.
+               user_roles.role:
+               - resident
+               - barangay_official
+               - super_admin
                ----------------------------------------- */
 
             const {
@@ -282,7 +312,6 @@ export default function LoginPage() {
                 .select("role")
                 .eq("user_id", user.id)
                 .maybeSingle();
-
 
             if (roleError) {
 
@@ -299,11 +328,10 @@ export default function LoginPage() {
 
 
             /* -----------------------------------------
-               Validate Assigned Role
+               Validate Actual Role
                ----------------------------------------- */
 
             const actualRole = userRole?.role;
-
 
             if (
                 !actualRole ||
@@ -321,14 +349,16 @@ export default function LoginPage() {
 
 
             /* -----------------------------------------
-               Verify Legacy Profile Role Compatibility
+               Validate Legacy Profile Role
+
+               Both barangay officials and super admins
+               must have profiles.role = "admin".
                ----------------------------------------- */
 
             const expectedProfileRole =
                 actualRole === "resident"
                     ? "resident"
                     : "admin";
-
 
             if (profile.role !== expectedProfileRole) {
 
@@ -347,17 +377,13 @@ export default function LoginPage() {
                 ROLE_DESTINATIONS[actualRole];
 
 
-            console.log("LOGIN ROLE VERIFIED:", {
-                role: actualRole,
-                destination
-            });
-
-
             /* -----------------------------------------
-               Redirect To Correct Dashboard
+               Redirect to Correct Dashboard
                ----------------------------------------- */
 
             router.replace(destination);
+
+            redirecting = true;
 
             router.refresh();
 
@@ -365,29 +391,44 @@ export default function LoginPage() {
         } catch (err) {
 
             console.error(
-                "Unexpected login error:",
+                "Login error:",
                 err
             );
 
-            // Clear the authenticated session if role
-            // verification fails after a successful login.
 
-            if (authenticated) {
+            /* -----------------------------------------
+               Clear Session If Verification Fails
+               ----------------------------------------- */
 
-                const {
-                    error: signOutError
-                } = await supabase.auth.signOut();
+            if (authenticated && supabase) {
 
-                if (signOutError) {
+                try {
+
+                    const {
+                        error: signOutError
+                    } = await supabase.auth.signOut();
+
+                    if (signOutError) {
+
+                        console.error(
+                            "Session cleanup error:",
+                            signOutError
+                        );
+
+                    }
+
+                } catch (cleanupError) {
 
                     console.error(
-                        "Session cleanup error:",
-                        signOutError
+                        "Unable to clear session:",
+                        cleanupError
                     );
 
                 }
 
             }
+
+            redirecting = false;
 
             setError(
                 err?.message ||
@@ -396,7 +437,13 @@ export default function LoginPage() {
 
         } finally {
 
-            setLoginLoading(false);
+            if (!redirecting) {
+
+                setLoginLoading(false);
+
+                actionLock.current = false;
+
+            }
 
         }
 
@@ -413,20 +460,29 @@ export default function LoginPage() {
             window.location.search
         );
 
-        const authError =
-            params.get("auth_error");
-
-
         const fragment = new URLSearchParams(
             window.location.hash.substring(1)
         );
 
-        const fragmentError =
+        const authError =
+            params.get("auth_error");
+
+        const oauthError =
+            params.get("error") ||
             fragment.get("error");
 
         const errorDescription =
+            params.get("error_description") ||
             fragment.get("error_description");
 
+        const provider =
+            params.get("provider") ||
+            fragment.get("provider");
+
+
+        /* ---------------------------------------------
+           GOOGLE REGISTRATION REQUIRED
+           --------------------------------------------- */
 
         if (
 
@@ -438,27 +494,110 @@ export default function LoginPage() {
 
         ) {
 
+            setRegistrationRequired(true);
+
             setGoogleError(
                 "This Google account is not registered yet. Please create an account first."
             );
 
-        } else if (
-            fragmentError === "access_denied"
+        }
+
+
+        /* ---------------------------------------------
+           FACEBOOK REGISTRATION REQUIRED
+           --------------------------------------------- */
+
+        else if (
+            authError === "facebook_registration_required"
         ) {
 
-            setGoogleError(
-                "Google sign-in was unsuccessful. Please try again or register first."
+            setFacebookError(
+                "This Facebook account is not registered yet. Please create an account first."
             );
 
-        } else if (
+        }
+
+
+        /* ---------------------------------------------
+           OAUTH ACCESS DENIED
+           --------------------------------------------- */
+
+        else if (oauthError === "access_denied") {
+
+            if (provider === "facebook") {
+
+                setFacebookError(
+                    "Facebook sign-in was unsuccessful. Please try again."
+                );
+
+            } else if (provider === "google") {
+
+                setGoogleError(
+                    "Google sign-in was unsuccessful. Please try again or register first."
+                );
+
+            } else {
+
+                setError(
+                    "Social sign-in was unsuccessful. Please try again."
+                );
+
+            }
+
+        }
+
+
+        /* ---------------------------------------------
+           AUTH CALLBACK FAILED
+           --------------------------------------------- */
+
+        else if (
             authError === "auth_callback_failed"
         ) {
 
-            setGoogleError(
-                "Google sign-in was unsuccessful. Please try again."
+            if (provider === "facebook") {
+
+                setFacebookError(
+                    "Facebook sign-in was unsuccessful. Please try again."
+                );
+
+            } else if (provider === "google") {
+
+                setGoogleError(
+                    "Google sign-in was unsuccessful. Please try again."
+                );
+
+            } else {
+
+                setError(
+                    "Social sign-in was unsuccessful. Please try again."
+                );
+
+            }
+
+        }
+
+
+        /* ---------------------------------------------
+           PROFILE NOT FOUND
+           --------------------------------------------- */
+
+        else if (
+            authError === "profile_not_found"
+        ) {
+
+            setError(
+                "Unable to retrieve your account profile."
             );
 
-        } else if (
+        }
+
+
+        /* ---------------------------------------------
+           INVALID ROLE
+           --------------------------------------------- */
+
+        else if (
             authError === "invalid_role"
         ) {
 
@@ -469,20 +608,134 @@ export default function LoginPage() {
         }
 
 
-        if (
-            window.location.search ||
-            window.location.hash
+        /* ---------------------------------------------
+           ROLE VERIFICATION FAILED
+           --------------------------------------------- */
+
+        else if (
+            authError === "role_check_failed"
         ) {
 
+            setError(
+                "Unable to verify your account role. Please try again."
+            );
+
+        }
+
+
+        /* ---------------------------------------------
+           INCONSISTENT ROLE CONFIGURATION
+           --------------------------------------------- */
+
+        else if (
+            authError === "role_mismatch" ||
+            authError === "role_inconsistent"
+        ) {
+
+            setError(
+                "Your account role configuration is inconsistent. Please contact the administrator."
+            );
+
+        }
+
+
+        /* ---------------------------------------------
+           OTHER AUTHENTICATION ERRORS
+           --------------------------------------------- */
+
+        else if (authError || oauthError) {
+
+            setError(
+                "Authentication was unsuccessful. Please try again."
+            );
+
+        }
+
+
+        /* ---------------------------------------------
+           CLEAN AUTH ERROR PARAMETERS FROM URL
+           --------------------------------------------- */
+
+        if (authError || oauthError || errorDescription) {
+
+            const url = new URL(
+                window.location.href
+            );
+
+            url.searchParams.delete("auth_error");
+            url.searchParams.delete("error");
+            url.searchParams.delete("error_code");
+            url.searchParams.delete("error_description");
+            url.searchParams.delete("provider");
+
+            if (
+                fragment.has("error") ||
+                fragment.has("error_description")
+            ) {
+
+                url.hash = "";
+
+            }
+
             window.history.replaceState(
-                {},
+                window.history.state,
                 "",
-                window.location.pathname
+                `${url.pathname}${url.search}${url.hash}`
             );
 
         }
 
     }, []);
+
+
+    /* =================================================
+       RESET LOADING ON BROWSER BACK NAVIGATION
+       ================================================= */
+
+    useEffect(() => {
+
+        function handlePageShow(event) {
+
+            if (event.persisted) {
+
+                actionLock.current = false;
+
+                setGoogleLoading(false);
+                setFacebookLoading(false);
+                setLoginLoading(false);
+
+            }
+
+        }
+
+        window.addEventListener(
+            "pageshow",
+            handlePageShow
+        );
+
+        return () => {
+
+            window.removeEventListener(
+                "pageshow",
+                handlePageShow
+            );
+
+        };
+
+    }, []);
+
+
+    /* =================================================
+       DISMISS GOOGLE ERROR
+       ================================================= */
+
+    function dismissGoogleError() {
+
+        setGoogleError("");
+
+        setRegistrationRequired(false);
+
+    }
 
 
     /* =================================================
@@ -493,7 +746,9 @@ export default function LoginPage() {
 
         <main>
 
-            {/* Google Registration Error Notification */}
+            {/* ========================================
+                GOOGLE ERROR NOTIFICATION
+                ======================================== */}
 
             {googleError && (
 
@@ -501,7 +756,7 @@ export default function LoginPage() {
 
                     <div
                         className="auth-notification-backdrop"
-                        onClick={() => setGoogleError("")}
+                        onClick={dismissGoogleError}
                         aria-hidden="true"
                     />
 
@@ -512,29 +767,39 @@ export default function LoginPage() {
                     >
 
                         <strong>
-                            Registration Required
+
+                            {registrationRequired
+                                ? "Registration Required"
+                                : "Google Sign-in"}
+
                         </strong>
 
                         <p>{googleError}</p>
 
+
+                        {registrationRequired && (
+
+                            <button
+                                type="button"
+                                onClick={() => {
+
+                                    dismissGoogleError();
+
+                                    router.push("/register");
+
+                                }}
+                            >
+
+                                Go to Registration
+
+                            </button>
+
+                        )}
+
+
                         <button
                             type="button"
-                            onClick={() => {
-
-                                setGoogleError("");
-
-                                router.push("/register");
-
-                            }}
-                        >
-
-                            Go to Registration
-
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setGoogleError("")}
+                            onClick={dismissGoogleError}
                         >
 
                             Dismiss
@@ -548,11 +813,14 @@ export default function LoginPage() {
             )}
 
 
-            {/* Login Form */}
+            {/* ========================================
+                LOGIN FORM
+                ======================================== */}
 
             <form
                 className="login-form"
                 onSubmit={handleSubmit}
+                aria-busy={isLoading}
             >
 
                 <AuthHeader />
@@ -573,11 +841,12 @@ export default function LoginPage() {
                     placeholder="Enter your email address"
                     className="login-input"
                     value={email}
-                    onChange={e =>
-                        setEmail(e.target.value)
+                    onChange={event =>
+                        setEmail(event.target.value)
                     }
                     autoComplete="email"
                     required
+                    disabled={isLoading}
                 />
 
 
@@ -600,11 +869,12 @@ export default function LoginPage() {
                     placeholder="Password"
                     className="login-input"
                     value={password}
-                    onChange={e =>
-                        setPassword(e.target.value)
+                    onChange={event =>
+                        setPassword(event.target.value)
                     }
                     autoComplete="current-password"
                     required
+                    disabled={isLoading}
                 />
 
 
@@ -614,13 +884,14 @@ export default function LoginPage() {
                     type="button"
                     className="password-toggle"
                     onClick={() =>
-                        setShowPassword(prev => !prev)
+                        setShowPassword(previous => !previous)
                     }
                     aria-label={
                         showPassword
                             ? "Hide password"
                             : "Show password"
                     }
+                    aria-pressed={showPassword}
                 >
 
                     <FontAwesomeIcon
@@ -642,6 +913,7 @@ export default function LoginPage() {
                         type="checkbox"
                         id="remember-me"
                         name="rememberMe"
+                        disabled={isLoading}
                     />
 
                     <label htmlFor="remember-me">
@@ -679,7 +951,7 @@ export default function LoginPage() {
                 )}
 
 
-                {/* Facebook Error */}
+                {/* Facebook Login Error */}
 
                 {facebookError && (
 
@@ -700,11 +972,7 @@ export default function LoginPage() {
                 <button
                     type="submit"
                     className="login-button"
-                    disabled={
-                        loginLoading ||
-                        googleLoading ||
-                        facebookLoading
-                    }
+                    disabled={isLoading}
                 >
 
                     {loginLoading
@@ -714,16 +982,13 @@ export default function LoginPage() {
                 </button>
 
 
-                {/* Google Login */}
+                {/* Google Login Button */}
 
                 <button
                     type="button"
                     onClick={handleGoogleLogin}
-                    disabled={
-                        googleLoading ||
-                        facebookLoading ||
-                        loginLoading
-                    }
+                    disabled={isLoading}
+                    aria-label="Sign in with Google"
                 >
 
                     <FontAwesomeIcon icon={faGoogle} />
@@ -735,16 +1000,13 @@ export default function LoginPage() {
                 </button>
 
 
-                {/* Facebook Login */}
+                {/* Facebook Login Button */}
 
                 <button
                     type="button"
                     onClick={handleFacebookLogin}
-                    disabled={
-                        facebookLoading ||
-                        googleLoading ||
-                        loginLoading
-                    }
+                    disabled={isLoading}
+                    aria-label="Sign in with Facebook"
                 >
 
                     <FontAwesomeIcon icon={faFacebook} />

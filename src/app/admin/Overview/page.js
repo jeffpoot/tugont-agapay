@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -29,7 +28,6 @@ import {
     faCircleInfo,
     faEye
 } from "@fortawesome/free-solid-svg-icons";
-
 
 /* =====================================================================
    REPORT LABELS AND ICONS
@@ -62,7 +60,6 @@ const priorityLabels = {
     non_urgent: "Non-Urgent"
 };
 
-
 /* =====================================================================
    REJECTION REASON VALUES
    ===================================================================== */
@@ -93,7 +90,6 @@ const REJECTION_REASON_VALUES = {
         "other"
 };
 
-
 /* =====================================================================
    FILE VALIDATION
    ===================================================================== */
@@ -106,7 +102,6 @@ const ALLOWED_FILE_TYPES = [
     "image/webp",
     "application/pdf"
 ];
-
 
 /* =====================================================================
    HELPER FUNCTIONS
@@ -130,7 +125,6 @@ function formatDate(date) {
     });
 }
 
-
 function getTimestamp(value) {
 
     if (!value) return 0;
@@ -142,7 +136,6 @@ function getTimestamp(value) {
         : 0;
 }
 
-
 function normalizeText(value) {
 
     return String(value ?? "")
@@ -152,7 +145,6 @@ function normalizeText(value) {
         .replace(/\s+/g, " ");
 
 }
-
 
 function matchesSearch(report, search) {
 
@@ -170,7 +162,6 @@ function matchesSearch(report, search) {
                 ? "Disaster Report"
 
                 : report.report_type;
-
 
     const searchableFields = [
 
@@ -191,6 +182,12 @@ function matchesSearch(report, search) {
         report.priority,
         priorityLabels[report.priority],
         report.assigned_official,
+        report.submission_source,
+        report.walk_in_resident_name,
+        report.walk_in_resident_address,
+        report.submission_source === "walk_in"
+            ? "Walk-in Official Submission"
+            : "Online Submission",
         report.created_at,
         formatDate(report.created_at),
 
@@ -204,7 +201,6 @@ function matchesSearch(report, search) {
 
     ];
 
-
     const searchableText = searchableFields
 
         .filter(value =>
@@ -216,14 +212,12 @@ function matchesSearch(report, search) {
 
         .join(" ");
 
-
     return query
         .split(" ")
         .every(word =>
             searchableText.includes(word)
         );
 }
-
 
 /* =====================================================================
    DETERMINE LATEST OFFICIAL SUBMISSION
@@ -242,7 +236,6 @@ function getLatestSubmission(
         rejection?.rejected_at
     );
 
-
     if (
         rejection &&
         (
@@ -258,7 +251,6 @@ function getLatestSubmission(
 
     }
 
-
     if (resolution) {
 
         return {
@@ -268,10 +260,8 @@ function getLatestSubmission(
 
     }
 
-
     return null;
 }
-
 
 /* =====================================================================
    REPORT STATUS COMPONENT
@@ -286,7 +276,6 @@ function ReportStatus({ status }) {
         .toLowerCase()
 
         .replace(/[\s-]+/g, "_");
-
 
     return (
 
@@ -311,7 +300,6 @@ function ReportStatus({ status }) {
 
     );
 }
-
 
 /* =====================================================================
    REPORT PRIORITY COMPONENT
@@ -343,7 +331,6 @@ function ReportPriority({ priority }) {
     );
 }
 
-
 /* =====================================================================
    SUBMISSION STATUS INDICATOR
    ===================================================================== */
@@ -356,7 +343,6 @@ function SubmissionIndicator({
     if (report.status !== "in_progress") {
         return null;
     }
-
 
     if (report.pending_submission) {
 
@@ -376,7 +362,6 @@ function SubmissionIndicator({
 
     }
 
-
     if (report.returned_submission) {
 
         return (
@@ -395,10 +380,8 @@ function SubmissionIndicator({
 
     }
 
-
     return null;
 }
-
 
 /* =====================================================================
    REPORT CARD COMPONENT
@@ -417,11 +400,9 @@ function ReportCard({
 
     );
 
-
     return (
 
         <article className="assigned-report-card">
-
 
             {/* Assignment Header */}
 
@@ -444,7 +425,6 @@ function ReportCard({
 
             </div>
 
-
             {/* Report Content */}
 
             <div className="assigned-report-content">
@@ -461,11 +441,9 @@ function ReportCard({
 
                 </div>
 
-
                 <h2>
                     {report.title}
                 </h2>
-
 
                 <p className="assigned-report-date">
 
@@ -477,14 +455,12 @@ function ReportCard({
 
                 </p>
 
-
                 {/* Submission Approval Indicator */}
 
                 <SubmissionIndicator
                     report={report}
                     className="assigned-report-date"
                 />
-
 
                 {/* Report Actions */}
 
@@ -514,7 +490,6 @@ function ReportCard({
 
     );
 }
-
 
 /* =====================================================================
    RECENT REPORT CARD COMPONENT
@@ -551,13 +526,11 @@ function RecentReportCard({
 
             </div>
 
-
             <p className="compact-report-location">
 
                 {report.location}
 
             </p>
-
 
             <p className="compact-report-description">
 
@@ -565,14 +538,12 @@ function RecentReportCard({
 
             </p>
 
-
             {/* Submission Approval Indicator */}
 
             <SubmissionIndicator
                 report={report}
                 className="compact-report-date"
             />
-
 
             <div className="compact-report-actions">
 
@@ -603,7 +574,6 @@ function RecentReportCard({
     );
 }
 
-
 /* =====================================================================
    MAIN ADMIN OVERVIEW
    ===================================================================== */
@@ -614,7 +584,6 @@ export default function Overview() {
         () => createClient(),
         []
     );
-
 
     /* =================================================================
        STATES
@@ -654,7 +623,6 @@ export default function Overview() {
 
     const actionLock = useRef(false);
 
-
     /* =================================================================
        FETCH LOGGED-IN OFFICIAL
        ================================================================= */
@@ -678,7 +646,6 @@ export default function Overview() {
 
                 if (!user) return;
 
-
                 const {
                     data: profile,
                     error: profileError
@@ -691,11 +658,9 @@ export default function Overview() {
                     .eq("id", user.id)
                     .maybeSingle();
 
-
                 if (profileError) {
                     throw profileError;
                 }
-
 
                 if (!cancelled && profile) {
 
@@ -724,9 +689,7 @@ export default function Overview() {
             }
         }
 
-
         loadOfficial();
-
 
         return () => {
 
@@ -735,7 +698,6 @@ export default function Overview() {
         };
 
     }, [supabase]);
-
 
     /* =================================================================
        FETCH REPORTS
@@ -746,7 +708,6 @@ export default function Overview() {
         setLoading(true);
 
         setError("");
-
 
         try {
 
@@ -773,14 +734,11 @@ export default function Overview() {
                     ascending: false
                 });
 
-
             if (fetchError) {
                 throw fetchError;
             }
 
-
             const reportList = data || [];
-
 
             /* ---------------------------------------------
                Collect In Progress Report IDs
@@ -794,11 +752,9 @@ export default function Overview() {
 
                 .map(report => report.id);
 
-
             let resolutionSubmissions = [];
 
             let rejectionSubmissions = [];
-
 
             /* ---------------------------------------------
                Fetch Official Submissions
@@ -833,7 +789,6 @@ export default function Overview() {
                             activeReportIds
                         ),
 
-
                     supabase
                         .from("report_rejections")
                         .select(`
@@ -853,7 +808,6 @@ export default function Overview() {
 
                 ]);
 
-
                 if (resolutionResult.error) {
 
                     console.error(
@@ -864,7 +818,6 @@ export default function Overview() {
                     throw resolutionResult.error;
 
                 }
-
 
                 if (rejectionResult.error) {
 
@@ -877,7 +830,6 @@ export default function Overview() {
 
                 }
 
-
                 resolutionSubmissions =
                     resolutionResult.data || [];
 
@@ -885,7 +837,6 @@ export default function Overview() {
                     rejectionResult.data || [];
 
             }
-
 
             /* ---------------------------------------------
                Format Reports And Assignments
@@ -906,10 +857,8 @@ export default function Overview() {
                                 getTimestamp(a.assigned_at)
                             )[0];
 
-
                     const official =
                         activeAssignment?.profiles;
-
 
                     const assignedOfficialName =
                         official
@@ -922,7 +871,6 @@ export default function Overview() {
                                 .join(" ")
 
                             : null;
-
 
                     /* -------------------------------------
                        Submission Tracking
@@ -940,7 +888,6 @@ export default function Overview() {
 
                     let latestSubmissionId = null;
 
-
                     /* -------------------------------------
                        Determine Latest Official Submission
                        ------------------------------------- */
@@ -953,7 +900,6 @@ export default function Overview() {
                         const assignedTime = getTimestamp(
                             activeAssignment.assigned_at
                         );
-
 
                         /* Latest Resolution Submission */
 
@@ -990,7 +936,6 @@ export default function Overview() {
 
                                 )[0];
 
-
                         /* Latest Rejection Submission */
 
                         const latestRejection =
@@ -1026,7 +971,6 @@ export default function Overview() {
 
                                 )[0];
 
-
                         /* Determine Latest Submission */
 
                         const latestSubmission =
@@ -1034,7 +978,6 @@ export default function Overview() {
                                 latestResolution,
                                 latestRejection
                             );
-
 
                         if (latestSubmission) {
 
@@ -1052,7 +995,6 @@ export default function Overview() {
                                 latestSubmission.reviewed_at ||
                                 null;
 
-
                             /* Awaiting Approval */
 
                             if (
@@ -1064,7 +1006,6 @@ export default function Overview() {
                                     latestSubmission.submission_type;
 
                             }
-
 
                             /* Returned For Revision */
 
@@ -1081,7 +1022,6 @@ export default function Overview() {
                         }
 
                     }
-
 
                     /* -------------------------------------
                        Return Formatted Report
@@ -1124,9 +1064,7 @@ export default function Overview() {
                 }
             );
 
-
             setReports(formattedReports);
-
 
             /* Refresh the currently opened report */
 
@@ -1150,7 +1088,6 @@ export default function Overview() {
 
             });
 
-
         } catch (fetchError) {
 
             console.error(
@@ -1171,7 +1108,6 @@ export default function Overview() {
 
     }, [supabase]);
 
-
     /* =================================================================
        INITIAL REPORT FETCH
        ================================================================= */
@@ -1181,7 +1117,6 @@ export default function Overview() {
         fetchReports();
 
     }, [fetchReports]);
-
 
     /* =================================================================
        REFRESH REPORTS WHEN RETURNING TO THE PAGE
@@ -1199,12 +1134,10 @@ export default function Overview() {
 
         }
 
-
         window.addEventListener(
             "focus",
             handleWindowFocus
         );
-
 
         return () => {
 
@@ -1216,7 +1149,6 @@ export default function Overview() {
         };
 
     }, [fetchReports]);
-
 
     /* =================================================================
        STATISTICS
@@ -1232,7 +1164,6 @@ export default function Overview() {
 
     );
 
-
     const inProgressCount = useMemo(
 
         () => reports.filter(report =>
@@ -1242,7 +1173,6 @@ export default function Overview() {
         [reports]
 
     );
-
 
     const resolvedCount = useMemo(
 
@@ -1254,7 +1184,6 @@ export default function Overview() {
 
     );
 
-
     const rejectedCount = useMemo(
 
         () => reports.filter(report =>
@@ -1264,7 +1193,6 @@ export default function Overview() {
         [reports]
 
     );
-
 
     /* =================================================================
        CASES - PENDING REPORTS ONLY
@@ -1284,7 +1212,6 @@ export default function Overview() {
 
     );
 
-
     const disasterReports = useMemo(
 
         () => reports.filter(report =>
@@ -1298,7 +1225,6 @@ export default function Overview() {
         [reports]
 
     );
-
 
     /* =================================================================
        CASES SEARCH
@@ -1318,7 +1244,6 @@ export default function Overview() {
 
     );
 
-
     const filteredDisasterReports = useMemo(
 
         () => disasterReports.filter(
@@ -1332,7 +1257,6 @@ export default function Overview() {
         [disasterReports, casesSearch]
 
     );
-
 
     /* =================================================================
        CURRENT CASES - IN PROGRESS REPORTS
@@ -1348,7 +1272,6 @@ export default function Overview() {
 
     );
 
-
     const filteredCurrentCases = useMemo(
 
         () => currentCases.filter(
@@ -1363,7 +1286,6 @@ export default function Overview() {
 
     );
 
-
     /* =================================================================
        RECENT REPORTS - ALL STATUSES
        ================================================================= */
@@ -1376,7 +1298,6 @@ export default function Overview() {
 
     );
 
-
     /* =================================================================
        PREPARE REPORT
        ================================================================= */
@@ -1387,7 +1308,6 @@ export default function Overview() {
             reports.find(
                 item => item.id === report.id
             ) || report;
-
 
         return {
 
@@ -1416,7 +1336,6 @@ export default function Overview() {
 
     }
 
-
     function handleViewDetails(report) {
 
         setSelectedReport(
@@ -1424,7 +1343,6 @@ export default function Overview() {
         );
 
     }
-
 
     /* =================================================================
        ACTION LOCK
@@ -1445,7 +1363,6 @@ export default function Overview() {
         return true;
     }
 
-
     function endAction() {
 
         actionLock.current = false;
@@ -1453,7 +1370,6 @@ export default function Overview() {
         setActionLoading(false);
 
     }
-
 
     /* =================================================================
        VALIDATE LOGGED-IN OFFICIAL
@@ -1466,11 +1382,9 @@ export default function Overview() {
             error: authError
         } = await supabase.auth.getUser();
 
-
         if (authError) {
             throw authError;
         }
-
 
         if (!user) {
 
@@ -1479,7 +1393,6 @@ export default function Overview() {
             );
 
         }
-
 
         const {
             data: profile,
@@ -1490,11 +1403,9 @@ export default function Overview() {
             .eq("id", user.id)
             .single();
 
-
         if (profileError) {
             throw profileError;
         }
-
 
         if (profile.role !== "admin") {
 
@@ -1503,7 +1414,6 @@ export default function Overview() {
             );
 
         }
-
 
         /* Verify actual official role */
 
@@ -1516,11 +1426,9 @@ export default function Overview() {
             .eq("user_id", user.id)
             .maybeSingle();
 
-
         if (roleError) {
             throw roleError;
         }
-
 
         if (
             userRole?.role !== "barangay_official"
@@ -1532,10 +1440,8 @@ export default function Overview() {
 
         }
 
-
         return user;
     }
-
 
     /* =================================================================
        CHECK ACTIVE ASSIGNMENT
@@ -1564,17 +1470,14 @@ export default function Overview() {
             )
             .maybeSingle();
 
-
         if (assignmentError) {
 
             throw assignmentError;
 
         }
 
-
         return assignment || null;
     }
-
 
     /* =================================================================
        CHECK EXISTING PENDING SUBMISSION
@@ -1589,7 +1492,6 @@ export default function Overview() {
     ) {
 
         if (!assignment) return null;
-
 
         const [
             resolutionResult,
@@ -1628,7 +1530,6 @@ export default function Overview() {
                 .limit(1)
                 .maybeSingle(),
 
-
             supabase
                 .from("report_rejections")
                 .select(`
@@ -1663,20 +1564,17 @@ export default function Overview() {
 
         ]);
 
-
         if (resolutionResult.error) {
 
             throw resolutionResult.error;
 
         }
 
-
         if (rejectionResult.error) {
 
             throw rejectionResult.error;
 
         }
-
 
         const latestPendingSubmission =
             getLatestSubmission(
@@ -1687,14 +1585,12 @@ export default function Overview() {
 
             );
 
-
         return (
             latestPendingSubmission?.submission_type ||
             null
         );
 
     }
-
 
     /* =================================================================
        VALIDATE RESOLUTION OR REJECTION SUBMISSION
@@ -1710,10 +1606,8 @@ export default function Overview() {
 
         }
 
-
         const user =
             await getAuthenticatedOfficial();
-
 
         const {
             data: currentReport,
@@ -1731,13 +1625,11 @@ export default function Overview() {
             )
             .single();
 
-
         if (reportError) {
 
             throw reportError;
 
         }
-
 
         if (
 
@@ -1753,12 +1645,10 @@ export default function Overview() {
 
         }
 
-
         const assignment =
             await getActiveAssignment(
                 report.id
             );
-
 
         if (!assignment) {
 
@@ -1768,7 +1658,6 @@ export default function Overview() {
 
         }
 
-
         if (assignment.official_id !== user.id) {
 
             throw new Error(
@@ -1776,7 +1665,6 @@ export default function Overview() {
             );
 
         }
-
 
         /* Only pending submissions block resubmission */
 
@@ -1786,7 +1674,6 @@ export default function Overview() {
                 assignment
             );
 
-
         if (pendingSubmission) {
 
             throw new Error(
@@ -1795,14 +1682,12 @@ export default function Overview() {
 
         }
 
-
         return {
             user,
             assignment
         };
 
     }
-
 
     /* =================================================================
        UPLOAD OFFICIAL SUPPORTING EVIDENCE
@@ -1817,7 +1702,6 @@ export default function Overview() {
 
         if (!file) return [];
 
-
         if (!ALLOWED_FILE_TYPES.includes(file.type)) {
 
             throw new Error(
@@ -1825,7 +1709,6 @@ export default function Overview() {
             );
 
         }
-
 
         if (file.size > MAX_FILE_SIZE) {
 
@@ -1835,19 +1718,16 @@ export default function Overview() {
 
         }
 
-
         const safeFileName = file.name.replace(
             /[^a-zA-Z0-9._-]/g,
             "_"
         );
-
 
         const filePath =
 
             `${officialId}/${reportId}/` +
 
             `${submissionType}-${crypto.randomUUID()}-${safeFileName}`;
-
 
         const {
             data,
@@ -1866,17 +1746,14 @@ export default function Overview() {
                 }
             );
 
-
         if (uploadError) {
 
             throw uploadError;
 
         }
 
-
         return [data.path];
     }
-
 
     /* =================================================================
        REMOVE FAILED SUBMISSION ATTACHMENTS
@@ -1885,7 +1762,6 @@ export default function Overview() {
     async function cleanupEvidence(paths) {
 
         if (!paths?.length) return;
-
 
         try {
 
@@ -1896,7 +1772,6 @@ export default function Overview() {
                 .from("report-attachments")
 
                 .remove(paths);
-
 
             if (cleanupError) {
 
@@ -1918,7 +1793,6 @@ export default function Overview() {
 
     }
 
-
     /* =================================================================
        ACCEPT CASE
        ================================================================= */
@@ -1939,7 +1813,6 @@ export default function Overview() {
 
         }
 
-
         if (
             !window.confirm(
                 "Accept this case and assign it to yourself?"
@@ -1950,15 +1823,12 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) return;
-
 
         try {
 
             const user =
                 await getAuthenticatedOfficial();
-
 
             /* ---------------------------------------------
                Verify Current Report Status
@@ -1980,11 +1850,9 @@ export default function Overview() {
                 )
                 .single();
 
-
             if (reportError) {
                 throw reportError;
             }
-
 
             if (
 
@@ -2000,7 +1868,6 @@ export default function Overview() {
 
             }
 
-
             /* ---------------------------------------------
                Check Existing Assignment
                --------------------------------------------- */
@@ -2010,7 +1877,6 @@ export default function Overview() {
                     report.id
                 );
 
-
             if (existing) {
 
                 throw new Error(
@@ -2018,7 +1884,6 @@ export default function Overview() {
                 );
 
             }
-
 
             /* ---------------------------------------------
                Create Assignment
@@ -2044,13 +1909,11 @@ export default function Overview() {
                 .select()
                 .single();
 
-
             if (assignError) {
 
                 throw assignError;
 
             }
-
 
             /* ---------------------------------------------
                Set Report To In Progress
@@ -2084,7 +1947,6 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (
 
                 updateError ||
@@ -2114,7 +1976,6 @@ export default function Overview() {
                         null
                     );
 
-
                 if (rollbackError) {
 
                     console.error(
@@ -2124,7 +1985,6 @@ export default function Overview() {
 
                 }
 
-
                 throw updateError ||
 
                     new Error(
@@ -2133,11 +1993,9 @@ export default function Overview() {
 
             }
 
-
             setSelectedReport(null);
 
             await fetchReports();
-
 
         } catch (acceptError) {
 
@@ -2145,7 +2003,6 @@ export default function Overview() {
                 "Accept case error:",
                 acceptError
             );
-
 
             window.alert(
                 `Failed to accept case: ${
@@ -2160,7 +2017,6 @@ export default function Overview() {
         }
 
     }
-
 
     /* =================================================================
        WITHDRAW CASE
@@ -2182,7 +2038,6 @@ export default function Overview() {
 
         }
 
-
         if (
             !window.confirm(
                 "Withdraw your assignment from this case?"
@@ -2193,21 +2048,17 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) return;
-
 
         try {
 
             const user =
                 await getAuthenticatedOfficial();
 
-
             const assignment =
                 await getActiveAssignment(
                     report.id
                 );
-
 
             if (!assignment) {
 
@@ -2216,7 +2067,6 @@ export default function Overview() {
                 );
 
             }
-
 
             if (
                 assignment.official_id !== user.id
@@ -2227,7 +2077,6 @@ export default function Overview() {
                 );
 
             }
-
 
             /* ---------------------------------------------
                Verify Current Report Status
@@ -2249,13 +2098,11 @@ export default function Overview() {
                 )
                 .single();
 
-
             if (reportError) {
 
                 throw reportError;
 
             }
-
 
             if (
 
@@ -2271,7 +2118,6 @@ export default function Overview() {
 
             }
 
-
             /* ---------------------------------------------
                Prevent Withdrawal During Approval
                --------------------------------------------- */
@@ -2282,7 +2128,6 @@ export default function Overview() {
                     assignment
                 );
 
-
             if (pendingSubmission) {
 
                 throw new Error(
@@ -2291,14 +2136,12 @@ export default function Overview() {
 
             }
 
-
             /* ---------------------------------------------
                Close Assignment
                --------------------------------------------- */
 
             const withdrawnAt =
                 new Date().toISOString();
-
 
             const {
                 data: updatedAssignments,
@@ -2325,13 +2168,11 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (withdrawError) {
 
                 throw withdrawError;
 
             }
-
 
             if (!updatedAssignments?.length) {
 
@@ -2340,7 +2181,6 @@ export default function Overview() {
                 );
 
             }
-
 
             /* ---------------------------------------------
                Return Report To Pending
@@ -2374,7 +2214,6 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (
 
                 updateError ||
@@ -2399,7 +2238,6 @@ export default function Overview() {
                     )
                     .maybeSingle();
 
-
                 if (
 
                     latestReport?.status === "in_progress" &&
@@ -2412,7 +2250,6 @@ export default function Overview() {
                         await getActiveAssignment(
                             report.id
                         );
-
 
                     if (!replacement) {
 
@@ -2434,7 +2271,6 @@ export default function Overview() {
                                 withdrawnAt
                             );
 
-
                         if (rollbackError) {
 
                             console.error(
@@ -2448,7 +2284,6 @@ export default function Overview() {
 
                 }
 
-
                 throw updateError ||
 
                     new Error(
@@ -2457,11 +2292,9 @@ export default function Overview() {
 
             }
 
-
             setSelectedReport(null);
 
             await fetchReports();
-
 
         } catch (withdrawError) {
 
@@ -2469,7 +2302,6 @@ export default function Overview() {
                 "Withdraw assignment error:",
                 withdrawError
             );
-
 
             window.alert(
                 `Failed to withdraw assignment: ${
@@ -2484,7 +2316,6 @@ export default function Overview() {
         }
 
     }
-
 
     /* =================================================================
        UPDATE LOCAL SUBMISSION INDICATOR
@@ -2533,7 +2364,6 @@ export default function Overview() {
 
     }
 
-
     /* =================================================================
        SUBMIT RESOLUTION FOR SUPER ADMIN APPROVAL
 
@@ -2551,10 +2381,8 @@ export default function Overview() {
         const resolutionDetails =
             resolutionData?.resolutionDetails?.trim();
 
-
         const attachedFile =
             resolutionData?.attachedFile || null;
-
 
         if (!resolutionDetails) {
 
@@ -2564,7 +2392,6 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) {
 
             throw new Error(
@@ -2573,11 +2400,9 @@ export default function Overview() {
 
         }
 
-
         let evidenceUrls = [];
 
         let submitted = false;
-
 
         try {
 
@@ -2591,7 +2416,6 @@ export default function Overview() {
                 report
             );
 
-
             /* ---------------------------------------------
                Upload Supporting Evidence
                --------------------------------------------- */
@@ -2604,7 +2428,6 @@ export default function Overview() {
                     "resolution"
                 );
 
-
             /* ---------------------------------------------
                Recheck Assignment After Upload
                --------------------------------------------- */
@@ -2612,7 +2435,6 @@ export default function Overview() {
             await validateOfficialSubmission(
                 report
             );
-
 
             /* ---------------------------------------------
                Save Resolution Submission
@@ -2653,16 +2475,13 @@ export default function Overview() {
 
                 });
 
-
             if (submissionError) {
 
                 throw submissionError;
 
             }
 
-
             submitted = true;
-
 
             /* ---------------------------------------------
                Update Local Approval Indicator
@@ -2673,7 +2492,6 @@ export default function Overview() {
                 "resolution"
             );
 
-
             /* ---------------------------------------------
                Close Details And Refresh Reports
                --------------------------------------------- */
@@ -2682,7 +2500,6 @@ export default function Overview() {
 
             await fetchReports();
 
-
             window.alert(
 
                 "Resolution submitted successfully. " +
@@ -2690,7 +2507,6 @@ export default function Overview() {
                 "Waiting for Super Admin approval."
 
             );
-
 
         } catch (resolutionError) {
 
@@ -2702,12 +2518,10 @@ export default function Overview() {
 
             }
 
-
             console.error(
                 "Resolution submission error:",
                 resolutionError
             );
-
 
             throw resolutionError;
 
@@ -2718,7 +2532,6 @@ export default function Overview() {
         }
 
     }
-
 
     /* =================================================================
        SUBMIT REJECTION FOR SUPER ADMIN APPROVAL
@@ -2737,7 +2550,6 @@ export default function Overview() {
         const selectedReason =
             rejectionData?.rejectionReason?.trim();
 
-
         const rejectionReason =
             REJECTION_REASON_VALUES[selectedReason] ||
 
@@ -2751,15 +2563,12 @@ export default function Overview() {
                     : null
             );
 
-
         const additionalDetails =
             rejectionData?.additionalDetails?.trim() ||
             "";
 
-
         const attachedFile =
             rejectionData?.attachedFile || null;
-
 
         if (!rejectionReason) {
 
@@ -2768,7 +2577,6 @@ export default function Overview() {
             );
 
         }
-
 
         if (
 
@@ -2784,7 +2592,6 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) {
 
             throw new Error(
@@ -2793,11 +2600,9 @@ export default function Overview() {
 
         }
 
-
         let attachmentUrls = [];
 
         let submitted = false;
-
 
         try {
 
@@ -2811,7 +2616,6 @@ export default function Overview() {
                 report
             );
 
-
             /* ---------------------------------------------
                Upload Supporting Evidence
                --------------------------------------------- */
@@ -2824,7 +2628,6 @@ export default function Overview() {
                     "rejection"
                 );
 
-
             /* ---------------------------------------------
                Recheck Assignment After Upload
                --------------------------------------------- */
@@ -2832,7 +2635,6 @@ export default function Overview() {
             await validateOfficialSubmission(
                 report
             );
-
 
             /* ---------------------------------------------
                Save Rejection Request
@@ -2876,16 +2678,13 @@ export default function Overview() {
 
                 });
 
-
             if (submissionError) {
 
                 throw submissionError;
 
             }
 
-
             submitted = true;
-
 
             /* ---------------------------------------------
                Update Local Approval Indicator
@@ -2896,7 +2695,6 @@ export default function Overview() {
                 "rejection"
             );
 
-
             /* ---------------------------------------------
                Close Details And Refresh Reports
                --------------------------------------------- */
@@ -2905,7 +2703,6 @@ export default function Overview() {
 
             await fetchReports();
 
-
             window.alert(
 
                 "Rejection request submitted successfully. " +
@@ -2913,7 +2710,6 @@ export default function Overview() {
                 "Waiting for Super Admin approval."
 
             );
-
 
         } catch (rejectionError) {
 
@@ -2925,12 +2721,10 @@ export default function Overview() {
 
             }
 
-
             console.error(
                 "Rejection submission error:",
                 rejectionError
             );
-
 
             throw rejectionError;
 
@@ -2941,7 +2735,6 @@ export default function Overview() {
         }
 
     }
-
 
     /* =================================================================
        VIEW RESIDENT PROFILE
@@ -2957,7 +2750,6 @@ export default function Overview() {
 
     }
 
-
     /* =================================================================
        MAIN JSX
        ================================================================= */
@@ -2965,7 +2757,6 @@ export default function Overview() {
     return (
 
         <main className="admin-overview-page">
-
 
             {/* =============================================
                 OVERVIEW WELCOME AND STATISTICS
@@ -2981,7 +2772,6 @@ export default function Overview() {
 
                 </h1>
 
-
                 <p>
 
                     Manage your community reports and
@@ -2989,9 +2779,7 @@ export default function Overview() {
 
                 </p>
 
-
                 <div className="overview-statistics">
-
 
                     {/* Pending Statistics */}
 
@@ -3013,7 +2801,6 @@ export default function Overview() {
 
                     </div>
 
-
                     {/* In Progress Statistics */}
 
                     <div className="overview-statistics-in-progress">
@@ -3034,7 +2821,6 @@ export default function Overview() {
 
                     </div>
 
-
                     {/* Resolved Statistics */}
 
                     <div className="overview-statistics-resolved">
@@ -3054,7 +2840,6 @@ export default function Overview() {
                         </div>
 
                     </div>
-
 
                     {/* Rejected Statistics */}
 
@@ -3080,13 +2865,11 @@ export default function Overview() {
 
             </section>
 
-
             {/* =============================================
                 CASES LAYOUT
                 ============================================= */}
 
             <section className="overview-cases-layout">
-
 
                 {/* =========================================
                     CASES CONTAINER
@@ -3101,7 +2884,6 @@ export default function Overview() {
                         <h2>
                             Cases
                         </h2>
-
 
                         {/* Cases Search */}
 
@@ -3127,11 +2909,9 @@ export default function Overview() {
 
                     </div>
 
-
                     {/* Case Categories */}
 
                     <div className="overview-case-categories">
-
 
                         {/* Community Complaints */}
 
@@ -3140,7 +2920,6 @@ export default function Overview() {
                             <h3>
                                 Community Complaints
                             </h3>
-
 
                             <div className="overview-case-list">
 
@@ -3184,7 +2963,6 @@ export default function Overview() {
 
                         </div>
 
-
                         {/* Disaster Reports */}
 
                         <div className="overview-case-category">
@@ -3192,7 +2970,6 @@ export default function Overview() {
                             <h3>
                                 Disaster Reports
                             </h3>
-
 
                             <div className="overview-case-list">
 
@@ -3240,7 +3017,6 @@ export default function Overview() {
 
                 </div>
 
-
                 {/* =========================================
                     CURRENT CASES CONTAINER
 
@@ -3254,7 +3030,6 @@ export default function Overview() {
                         <h2>
                             Current Cases
                         </h2>
-
 
                         {/* Current Cases Search */}
 
@@ -3280,7 +3055,6 @@ export default function Overview() {
 
                     </div>
 
-
                     {/* Current Cases Count */}
 
                     <div className="overview-current-cases-count">
@@ -3292,7 +3066,6 @@ export default function Overview() {
                         </h2>
 
                     </div>
-
 
                     {/* Current Cases List */}
 
@@ -3340,7 +3113,6 @@ export default function Overview() {
 
             </section>
 
-
             {/* =============================================
                 RECENT FILED COMPLAINTS / REPORTS
                 ============================================= */}
@@ -3356,7 +3128,6 @@ export default function Overview() {
                     </h2>
 
                 </div>
-
 
                 <div className="overview-recent-reports-list">
 
@@ -3394,7 +3165,6 @@ export default function Overview() {
 
             </section>
 
-
             {/* =============================================
                 ERROR MESSAGE
                 ============================================= */}
@@ -3411,7 +3181,6 @@ export default function Overview() {
                 </p>
 
             )}
-
 
             {/* =============================================
                 REPORT DETAILS MODAL
@@ -3448,7 +3217,6 @@ export default function Overview() {
                 />
 
             )}
-
 
             {/* =============================================
                 RESIDENT PROFILE MODAL

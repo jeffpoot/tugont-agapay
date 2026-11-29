@@ -1,17 +1,66 @@
 "use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
-import { useRouter } from "next/navigation";
+
 import DiscardCreationModal from "@/components/modals/Resident/discardCreation/page";
 import ReportSubmittedModal from "@/components/modals/Resident/submitCreation/page";
 
+import ReportPriority from "@/components/reports/ReportPriority/page";
+
+import {
+    getReportCategories,
+    getReportPriority
+} from "@/lib/reports/priorityManager";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+    faLocationDot,
+    faCircleCheck
+} from "@fortawesome/free-solid-svg-icons";
+
+const MAX_IMAGES = 5;
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+const allowedImageTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+];
+
+const emptyCoordinates = {
+    latitude: null,
+    longitude: null
+};
+
+function validCoordinates(value) {
+    return (
+        value?.latitude != null &&
+        value?.longitude != null &&
+        Number.isFinite(Number(value.latitude)) &&
+        Number.isFinite(Number(value.longitude)) &&
+        Math.abs(Number(value.latitude)) <= 90 &&
+        Math.abs(Number(value.longitude)) <= 180
+    );
+}
 
 export default function CreateComplaint() {
 
-    const supabase = createClient();
-    const [locatingCurrentLocation, setLocatingCurrentLocation] = useState(false);
+    const supabase = useMemo(() => createClient(), []);
+    const router = useRouter();
+
+    const locationRequestRef = useRef(0);
+    const imagesRef = useRef([]);
+    const submittingRef = useRef(false);
+
+    /* ========================================================
+       FORM STATES
+       ======================================================== */
+
     const [fullName, setFullName] = useState("");
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
@@ -19,116 +68,472 @@ export default function CreateComplaint() {
     const [incidentDateTime, setIncidentDateTime] = useState("");
     const [description, setDescription] = useState("");
     const [consentGiven, setConsentGiven] = useState(false);
-    const [showMapModal, setShowMapModal] = useState(false);
-    const [selectedCoordinates, setSelectedCoordinates] = useState({
-        latitude: null,
-        longitude: null
-    });
-    const [locationLoading, setLocationLoading] = useState(false);
-    const router = useRouter();
 
-    const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false);
-    const [showSubmittedModal, setShowSubmittedModal] = useState(false);
-
-
-    // Selected images
     const [images, setImages] = useState([]);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-    const handleUseCurrentLocation = () => {
-            if (!navigator.geolocation) {
-                setError("Your browser does not support location services.");
-                return;
-            }
+    const [submissionBlocked, setSubmissionBlocked] = useState(false);
 
-            setLocatingCurrentLocation(true);
-            setError("");
+    /* ========================================================
+       MODAL STATES
+       ======================================================== */
 
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const coordinates = {
-                        latitude: position.coords.latitude,
-                        longitude: position.coords.longitude,
-                    };
+    const [showDiscardConfirmation, setShowDiscardConfirmation] =
+        useState(false);
 
-                    setSelectedCoordinates(coordinates);
-                    setShowMapModal(true);
-                    setLocatingCurrentLocation(false);
-                },
-                (error) => {
-                    let message = "Unable to retrieve your current location.";
+    const [showSubmittedModal, setShowSubmittedModal] =
+        useState(false);
 
-                    if (error.code === error.PERMISSION_DENIED) {
-                        message = "Location permission was denied. Please allow location access in your browser.";
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        message = "Your current location is unavailable.";
-                    } else if (error.code === error.TIMEOUT) {
-                        message = "Location request timed out. Please try again.";
-                    }
+    const [showMapModal, setShowMapModal] =
+        useState(false);
 
-                    setError(message);
-                    setLocatingCurrentLocation(false);
-                },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0,
-                }
-            );
-        };
+    /* ========================================================
+       LOCATION STATES
+       ======================================================== */
 
+    const [selectedCoordinates, setSelectedCoordinates] =
+        useState({ ...emptyCoordinates });
 
-    
+    const [mapCoordinates, setMapCoordinates] =
+        useState({ ...emptyCoordinates });
 
-    // Image upload limits
-    const MAX_IMAGES = 5;
-    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    const [locationLoading, setLocationLoading] =
+        useState(false);
 
-    const allowedImageTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
+    const [locatingCurrentLocation, setLocatingCurrentLocation] =
+        useState(false);
 
-    // Complaint Categories
-    const complaintCategories = [
-        "Infrastructure & Roads",
-        "Environment & Sanitation",
-        "Animals & Community Complaints",
-        "Utilities & Public Service",
-        "Accidents"
-    ];
+    const [locationSuggestions, setLocationSuggestions] =
+        useState([]);
 
-    // Get authenticated resident name
+    const [searchingLocation, setSearchingLocation] =
+        useState(false);
+
+    const [locationSearchError, setLocationSearchError] =
+        useState("");
+
+    const [locationSearchQuery, setLocationSearchQuery] =
+        useState("");
+
+    const [locationConfirmed, setLocationConfirmed] =
+        useState(false);
+
+    /* ========================================================
+       CATEGORY AND PRIORITY
+       ======================================================== */
+
+    const complaintCategories =
+        getReportCategories("community_complaint");
+
+    const automaticPriority =
+        getReportPriority(category);
+
+    const hasCoordinates =
+        validCoordinates(selectedCoordinates);
+
+    const formBusy =
+        loading ||
+        locationLoading ||
+        searchingLocation ||
+        locatingCurrentLocation ||
+        showMapModal ||
+        showDiscardConfirmation ||
+        showSubmittedModal;
+
+    /* ========================================================
+       FETCH AUTHENTICATED RESIDENT
+       ======================================================== */
+
     useEffect(() => {
+        let cancelled = false;
+
         async function getUserName() {
-            const {
-                data: { user },
-                error
-            } = await supabase.auth.getUser();
+            try {
+                const {
+                    data: { user },
+                    error
+                } = await supabase.auth.getUser();
 
-            if (error || !user) {
-                setFullName("Resident");
-                return;
+                if (error || !user) {
+                    if (!cancelled) {
+                        setFullName("Resident");
+                    }
+                    return;
+                }
+
+                const { data: profile } = await supabase
+                    .from("profiles")
+                    .select("first_name, last_name")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+                const profileName = [
+                    profile?.first_name,
+                    profile?.last_name
+                ].filter(Boolean).join(" ").trim();
+
+                if (!cancelled) {
+                    setFullName(
+                        profileName ||
+                        user.user_metadata?.full_name ||
+                        "Resident"
+                    );
+                }
+
+            } catch (error) {
+                console.error("Resident profile error:", error);
+
+                if (!cancelled) {
+                    setFullName("Resident");
+                }
             }
-
-            setFullName(
-                user.user_metadata?.full_name || "Resident"
-            );
         }
 
         getUserName();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [supabase]);
+
+    /* ========================================================
+       AUTOMATIC ADDRESS SEARCH
+       ======================================================== */
+
+    useEffect(() => {
+
+        const query = locationSearchQuery.trim();
+        const requestId = ++locationRequestRef.current;
+
+        const controller = new AbortController();
+
+        if (query.length < 4) {
+            setSearchingLocation(false);
+            return;
+        }
+
+        setSearchingLocation(true);
+
+        const timer = setTimeout(async () => {
+            try {
+                const response = await fetch(
+                    `/api/geocode?q=${encodeURIComponent(query)}`,
+                    {
+                        signal: controller.signal
+                    }
+                );
+
+                const data = await response.json();
+
+                if (
+                    controller.signal.aborted ||
+                    requestId !== locationRequestRef.current
+                ) {
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to search for locations."
+                    );
+                }
+
+                const results = (
+                    Array.isArray(data.results)
+                        ? data.results
+                        : []
+                ).filter(validCoordinates);
+
+                setLocationSuggestions(results);
+
+                if (!results.length) {
+                    setLocationSearchError(
+                        "No matching location found. Try another address or select a location on the map."
+                    );
+                    return;
+                }
+
+                // Automatically preview the best matching location.
+                const bestMatch = results[0];
+
+                const coordinates = {
+                    latitude: Number(bestMatch.latitude),
+                    longitude: Number(bestMatch.longitude)
+                };
+
+                setSelectedCoordinates(coordinates);
+                setMapCoordinates(coordinates);
+                setLocationConfirmed(false);
+
+            } catch (error) {
+                if (
+                    controller.signal.aborted ||
+                    requestId !== locationRequestRef.current
+                ) {
+                    return;
+                }
+
+                setLocationSuggestions([]);
+
+                setLocationSearchError(
+                    error.message || "Unable to search for locations."
+                );
+
+            } finally {
+                if (
+                    !controller.signal.aborted &&
+                    requestId === locationRequestRef.current
+                ) {
+                    setSearchingLocation(false);
+                }
+            }
+
+        }, 800);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+
+    }, [locationSearchQuery]);
+
+    /* ========================================================
+       CLEAR LOCATION SEARCH
+       ======================================================== */
+
+    function clearLocationSearch() {
+        locationRequestRef.current += 1;
+
+        setLocationSearchQuery("");
+        setLocationSuggestions([]);
+        setLocationSearchError("");
+        setSearchingLocation(false);
+    }
+
+    /* ========================================================
+       MANUAL LOCATION INPUT
+       ======================================================== */
+
+    function handleLocationChange(event) {
+        const value = event.target.value;
+
+        if (value === location) return;
+
+        locationRequestRef.current += 1;
+
+        setLocation(value);
+
+        setLocationSuggestions([]);
+        setLocationSearchError("");
+
+        // Remove the previous pin when the address changes.
+        setSelectedCoordinates({ ...emptyCoordinates });
+        setMapCoordinates({ ...emptyCoordinates });
+
+        setLocationConfirmed(false);
+
+        setSearchingLocation(value.trim().length >= 4);
+        setLocationSearchQuery(value);
+    }
+
+    /* ========================================================
+       SELECT ADDRESS SUGGESTION
+       ======================================================== */
+
+    function handleSelectLocationSuggestion(suggestion) {
+
+        if (!validCoordinates(suggestion)) return;
+
+        clearLocationSearch();
+
+        const coordinates = {
+            latitude: Number(suggestion.latitude),
+            longitude: Number(suggestion.longitude)
+        };
+
+        setLocation(suggestion.location);
+
+        setSelectedCoordinates(coordinates);
+        setMapCoordinates(coordinates);
+
+        setLocationConfirmed(true);
+    }
+
+    /* ========================================================
+       OPEN MAP PICKER
+       ======================================================== */
+
+    function handleOpenMap() {
+        if (formBusy) return;
+
+        setMapCoordinates({
+            ...selectedCoordinates
+        });
+
+        setShowMapModal(true);
+    }
+
+    /* ========================================================
+       SAVE MAP LOCATION
+       ======================================================== */
+
+    async function handleMapSave(coordinates) {
+
+        if (!validCoordinates(coordinates)) {
+            setLocationSearchError(
+                "Please select a valid incident location."
+            );
+            return;
+        }
+
+        clearLocationSearch();
+
+        const latitude = Number(coordinates.latitude);
+        const longitude = Number(coordinates.longitude);
+
+        const newCoordinates = {
+            latitude,
+            longitude
+        };
+
+        setSelectedCoordinates(newCoordinates);
+        setMapCoordinates(newCoordinates);
+
+        setLocationConfirmed(true);
+        setShowMapModal(false);
+        setLocationLoading(true);
+
+        setLocation("");
+        setError("");
+
+        try {
+            const response = await fetch(
+                `/api/reverse-geocode?lat=${latitude}&lon=${longitude}`
+            );
+
+            const data = await response.json();
+
+            if (
+                !response.ok ||
+                !data.location ||
+                data.location === "Unknown location"
+            ) {
+                throw new Error(
+                    data.error || "Unable to identify location."
+                );
+            }
+
+            setLocation(data.location);
+
+        } catch (error) {
+            console.error("Reverse geocoding error:", error);
+
+            // Keep the confirmed pin and use coordinates as a fallback.
+            setLocation(
+                `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
+            );
+
+            setLocationSearchError(
+                "The map pin was saved, but its address could not be identified."
+            );
+
+        } finally {
+            setLocationLoading(false);
+        }
+    }
+
+    /* ========================================================
+       USE CURRENT LOCATION
+       ======================================================== */
+
+    function handleUseCurrentLocation() {
+
+        if (formBusy) return;
+
+        if (!navigator.geolocation) {
+            setLocationSearchError(
+                "Your browser does not support location services."
+            );
+            return;
+        }
+
+        setLocatingCurrentLocation(true);
+        setLocationSearchError("");
+
+        navigator.geolocation.getCurrentPosition(
+
+            position => {
+
+                setMapCoordinates({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                });
+
+                setLocatingCurrentLocation(false);
+                setShowMapModal(true);
+            },
+
+            error => {
+
+                const messages = {
+                    1: "Location permission was denied.",
+                    2: "Your current location is unavailable.",
+                    3: "Location request timed out. Please try again."
+                };
+
+                setLocationSearchError(
+                    messages[error.code] ||
+                    "Unable to retrieve your current location."
+                );
+
+                setLocatingCurrentLocation(false);
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    /* ========================================================
+       IMAGE CLEANUP
+       ======================================================== */
+
+    useEffect(() => {
+        return () => {
+            imagesRef.current.forEach(image => {
+                URL.revokeObjectURL(image.previewUrl);
+            });
+        };
     }, []);
 
-    // Handle image selection
+    /* ========================================================
+       HANDLE IMAGE SELECTION
+       ======================================================== */
+
     function handleImageChange(event) {
-        const selectedFiles = Array.from(event.target.files || []);
+
+        if (submittingRef.current) return;
+
+        const selectedFiles = Array.from(
+            event.target.files || []
+        );
 
         setError("");
 
-        if (images.length + selectedFiles.length > MAX_IMAGES) {
-            setError(`You can only upload a maximum of ${MAX_IMAGES} images.`);
+        if (
+            imagesRef.current.length + selectedFiles.length >
+            MAX_IMAGES
+        ) {
+            setError(
+                `You can only upload a maximum of ${MAX_IMAGES} images.`
+            );
+
             event.target.value = "";
             return;
         }
@@ -136,142 +541,258 @@ export default function CreateComplaint() {
         const validImages = [];
 
         for (const file of selectedFiles) {
+
             if (!allowedImageTypes.includes(file.type)) {
-                setError("Only JPG, PNG, and WebP images are allowed.");
+                setError(
+                    "Only JPG, PNG, and WebP images are allowed."
+                );
                 continue;
             }
 
             if (file.size > MAX_FILE_SIZE) {
-                setError(`${file.name} exceeds the 5 MB file size limit.`);
+                setError(
+                    `${file.name} exceeds the 5 MB file size limit.`
+                );
                 continue;
             }
 
             validImages.push({
-                file: file,
+                id: crypto.randomUUID(),
+                file,
                 previewUrl: URL.createObjectURL(file)
             });
         }
 
-        setImages((previous) => [...previous, ...validImages]);
+        const updatedImages = [
+            ...imagesRef.current,
+            ...validImages
+        ];
+
+        imagesRef.current = updatedImages;
+        setImages(updatedImages);
 
         event.target.value = "";
     }
 
-    // Remove selected image
-    function removeImage(index) {
-        setImages((previous) => {
-            const imageToRemove = previous[index];
+    /* ========================================================
+       REMOVE IMAGE
+       ======================================================== */
 
-            if (imageToRemove?.previewUrl) {
-                URL.revokeObjectURL(imageToRemove.previewUrl);
-            }
+    function removeImage(imageId) {
 
-            return previous.filter((_, i) => i !== index);
-        });
+        if (submittingRef.current) return;
+
+        const image = imagesRef.current.find(
+            item => item.id === imageId
+        );
+
+        if (image) {
+            URL.revokeObjectURL(image.previewUrl);
+        }
+
+        const updatedImages = imagesRef.current.filter(
+            item => item.id !== imageId
+        );
+
+        imagesRef.current = updatedImages;
+        setImages(updatedImages);
     }
 
-    // Submit Complaint
+    /* ========================================================
+       RESET FORM
+       ======================================================== */
+
+    function resetForm() {
+
+        clearLocationSearch();
+
+        setTitle("");
+        setCategory("");
+        setLocation("");
+        setIncidentDateTime("");
+        setDescription("");
+        setConsentGiven(false);
+
+        setSelectedCoordinates({ ...emptyCoordinates });
+        setMapCoordinates({ ...emptyCoordinates });
+
+        setLocationConfirmed(false);
+        setShowMapModal(false);
+
+        imagesRef.current.forEach(image => {
+            URL.revokeObjectURL(image.previewUrl);
+        });
+
+        imagesRef.current = [];
+        setImages([]);
+    }
+
+    /* ========================================================
+       SUBMIT COMPLAINT
+       ======================================================== */
+
     async function handleSubmit(event) {
+
         event.preventDefault();
 
-        if (loading) return;
+        if (
+            formBusy ||
+            submittingRef.current ||
+            submissionBlocked
+        ) {
+            return;
+        }
 
         setError("");
         setSuccess("");
 
-        // Validate required fields
         if (
             !title.trim() ||
             !category ||
             !location.trim() ||
             !incidentDateTime ||
             !description.trim()
-            
         ) {
             setError("Please complete all required fields.");
             return;
         }
 
-        // Map location validation
+        if (title.trim().length > 200) {
+            setError("Title cannot exceed 200 characters.");
+            return;
+        }
+
         if (
-            selectedCoordinates.latitude === null ||
-            selectedCoordinates.longitude === null
+            !complaintCategories.includes(category) ||
+            !automaticPriority
         ) {
-            setError("Please select the incident location on the map.");
+            setError("Please select a valid complaint category.");
             return;
         }
 
-        // Description length validation
+        if (!hasCoordinates || !locationConfirmed) {
+            setError(
+                "Please select a location suggestion or confirm the incident location on the map."
+            );
+            return;
+        }
+
         if (description.trim().length < 10) {
-            setError("Description must contain at least 10 characters.");
+            setError(
+                "Description must contain at least 10 characters."
+            );
             return;
         }
 
-        // Consent validation
         if (!consentGiven) {
-            setError("Please agree to the consent statement before submitting.");
+            setError(
+                "Please agree to the consent statement before submitting."
+            );
             return;
         }
 
         const incidentDate = new Date(incidentDateTime);
 
         if (Number.isNaN(incidentDate.getTime())) {
-            setError("Please enter a valid incident date and time.");
+            setError(
+                "Please enter a valid incident date and time."
+            );
             return;
         }
 
+        if (incidentDate.getTime() > Date.now()) {
+            setError(
+                "The incident date cannot be in the future."
+            );
+            return;
+        }
+
+        submittingRef.current = true;
         setLoading(true);
 
+        let reportId = null;
         let reportCreated = false;
-        let uploadedPaths = [];
+        let insertionAttempted = false;
+        let attachmentsSaved = false;
+
+        const uploadedPaths = [];
 
         try {
-            // Step 1: Get authenticated user
+
+            /* Step 1: Authenticate resident */
+
             const {
                 data: { user },
                 error: authError
             } = await supabase.auth.getUser();
 
-            if (authError) {
-                throw new Error(authError.message);
-            }
+            if (authError) throw authError;
 
             if (!user) {
-                throw new Error("Please log in before submitting a complaint.");
+                throw new Error(
+                    "Please log in before submitting a complaint."
+                );
             }
 
-            // Step 2: Insert complaint into reports table
+            /* Step 2: Insert complaint */
+
+            reportId = crypto.randomUUID();
+            insertionAttempted = true;
+
             const {
                 data: report,
                 error: insertError
             } = await supabase
                 .from("reports")
                 .insert({
+                    id: reportId,
+
                     resident_id: user.id,
+                    submitted_by: user.id,
+                    submission_source: "online",
+
                     report_type: "community_complaint",
+
                     title: title.trim(),
                     category,
                     description: description.trim(),
                     location: location.trim(),
+
                     latitude: selectedCoordinates.latitude,
                     longitude: selectedCoordinates.longitude,
-                    incident_datetime: incidentDate.toISOString(),
+
+                    incident_datetime:
+                        incidentDate.toISOString(),
+
+                    priority: automaticPriority,
+                    status: "pending",
                     consent_given: true
                 })
                 .select("id")
                 .single();
 
             if (insertError) {
-                throw new Error(insertError.message);
+
+                if (
+                    typeof insertError.code === "string" &&
+                    /^(22|23|42)/.test(insertError.code)
+                ) {
+                    insertionAttempted = false;
+                }
+
+                throw insertError;
             }
 
-            reportCreated = true;// Step 3: Upload selected images
-            if (images.length > 0) {
+            reportCreated = true;
+
+            /* Step 3: Upload images */
+
+            if (imagesRef.current.length > 0) {
+
                 const attachmentRecords = [];
 
-                for (const image of images) {
+                for (const image of imagesRef.current) {
 
-                    // Get the actual File object
                     const file = image.file;
 
                     const safeFileName = file.name.replace(
@@ -279,15 +800,18 @@ export default function CreateComplaint() {
                         "_"
                     );
 
-                    const filePath = `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
+                    const filePath =
+                        `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
 
-                    const { data: uploadData, error: uploadError } =
-                        await supabase.storage
-                            .from("report-attachments")
-                            .upload(filePath, file, {
-                                contentType: file.type,
-                                upsert: false
-                            });
+                    const {
+                        data: uploadData,
+                        error: uploadError
+                    } = await supabase.storage
+                        .from("report-attachments")
+                        .upload(filePath, file, {
+                            contentType: file.type,
+                            upsert: false
+                        });
 
                     if (uploadError) {
                         throw new Error(
@@ -297,7 +821,6 @@ export default function CreateComplaint() {
 
                     uploadedPaths.push(uploadData.path);
 
-                    // Prepare attachment database record
                     attachmentRecords.push({
                         report_id: report.id,
                         file_url: uploadData.path,
@@ -307,62 +830,126 @@ export default function CreateComplaint() {
                     });
                 }
 
-                // Step 4: Save attachment information
-                const { error: attachmentError } = await supabase
+                /* Step 4: Save attachment records */
+
+                const {
+                    error: attachmentError
+                } = await supabase
                     .from("report_attachments")
                     .insert(attachmentRecords);
 
                 if (attachmentError) {
-                    throw new Error(attachmentError.message);
+                    throw attachmentError;
+                }
+
+                attachmentsSaved = true;
+            }
+
+            /* Step 5: Successful submission */
+
+            resetForm();
+            setShowSubmittedModal(true);
+
+        } catch (err) {
+
+            console.error("Complaint submission error:", err);
+
+            let insertionUncertain = false;
+
+            if (!reportCreated && insertionAttempted) {
+                try {
+                    const {
+                        data: existingReport,
+                        error: verificationError
+                    } = await supabase
+                        .from("reports")
+                        .select("id")
+                        .eq("id", reportId)
+                        .maybeSingle();
+
+                    if (!verificationError && existingReport) {
+                        reportCreated = true;
+                    } else {
+                        insertionUncertain = true;
+                    }
+
+                } catch {
+                    insertionUncertain = true;
                 }
             }
 
-            // Step 5: Display success message
-            setSuccess("");
-            setShowSubmittedModal(true);
+            /* Remove only unlinked uploaded files */
 
-            // Step 6: Clear form
-            setTitle("");
-            setCategory("");
-            setLocation("");
-            setSelectedCoordinates({
-                latitude: null,
-                longitude: null
-            });
-            setIncidentDateTime("");
-            setDescription("");
-            setConsentGiven(false);
-            setImages([]);
+            if (
+                uploadedPaths.length > 0 &&
+                !attachmentsSaved
+            ) {
+                try {
+                    const {
+                        data: savedAttachments,
+                        error: verificationError
+                    } = await supabase
+                        .from("report_attachments")
+                        .select("file_url")
+                        .eq("report_id", reportId)
+                        .in("file_url", uploadedPaths);
 
+                    if (!verificationError) {
 
-        } catch (err) {
-            console.error("Complaint submission error:", err);
+                        const linkedPaths = new Set(
+                            (savedAttachments || []).map(
+                                item => item.file_url
+                            )
+                        );
 
-            // Remove uploaded files if attachment saving failed
-            if (uploadedPaths.length > 0) {
-                const { error: cleanupError } = await supabase.storage
-                    .from("report-attachments")
-                    .remove(uploadedPaths);
+                        const unlinkedPaths = uploadedPaths.filter(
+                            path => !linkedPaths.has(path)
+                        );
 
-                if (cleanupError) {
-                    console.error("Attachment cleanup error:", cleanupError);
+                        if (unlinkedPaths.length > 0) {
+                            const { error: cleanupError } =
+                                await supabase.storage
+                                    .from("report-attachments")
+                                    .remove(unlinkedPaths);
+
+                            if (cleanupError) {
+                                console.error(
+                                    "Attachment cleanup error:",
+                                    cleanupError
+                                );
+                            }
+                        }
+                    }
+
+                } catch (cleanupError) {
+                    console.error(
+                        "Attachment cleanup error:",
+                        cleanupError
+                    );
                 }
             }
 
             if (reportCreated) {
-                setSuccess("Your complaint was submitted, but its images could not be saved.");
-                setError(
-                    `Please do not submit the complaint again. Attachment error: ${err.message}`
+
+                resetForm();
+                setSubmissionBlocked(true);
+
+                setSuccess(
+                    "Your complaint was submitted successfully."
                 );
 
-                // Clear the form because the report itself was already created
-                setTitle("");
-                setCategory("");
-                setLocation("");
-                setIncidentDateTime("");
-                setDescription("");
-                setConsentGiven(false);
-                setImages([]);
+                setError(
+                    "Some supporting images could not be saved or confirmed. Please check your report history instead of submitting again."
+                );
+
+            } else if (insertionUncertain) {
+
+                setSubmissionBlocked(true);
+
+                setError(
+                    "Your submission could not be verified. Please check your report history before submitting again."
+                );
+
             } else {
                 setError(
                     err?.message ||
@@ -371,52 +958,31 @@ export default function CreateComplaint() {
             }
 
         } finally {
+            submittingRef.current = false;
             setLoading(false);
         }
     }
 
-    //Location reverse geocoding
-    async function handleMapSave(coordinates) {
-        setSelectedCoordinates({
-            latitude: coordinates.latitude,
-            longitude: coordinates.longitude
-        });
+    /* ========================================================
+       PAGE INTERFACE
+       ======================================================== */
 
-        setLocationLoading(true);
-        setError("");
-
-        try {
-            const response = await fetch(
-                `/api/reverse-geocode?lat=${coordinates.latitude}&lon=${coordinates.longitude}`
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || "Unable to identify location.");
-            }
-
-            setLocation(data.location);
-
-        } catch (err) {
-            console.error("Location lookup error:", err);
-            setError("The map pin was saved, but its address could not be identified. Please enter the location manually.");
-
-        } finally {
-            setLocationLoading(false);
-        }
-    }
     return (
         <main>
+
             <div className="LeftSidePanel-container">
+
+                {/* Header */}
 
                 <div className="Complaint-header">
 
                     <button
                         type="button"
                         className="complaint-back-bttn"
-                        onClick={() => setShowDiscardConfirmation(true)}
-                        disabled={loading}
+                        onClick={() =>
+                            setShowDiscardConfirmation(true)
+                        }
+                        disabled={formBusy}
                     >
                         Back
                     </button>
@@ -424,14 +990,16 @@ export default function CreateComplaint() {
                     <h1>Complaint Details</h1>
 
                     <p>
-                        Tell us about the issue you'd like to complain, {fullName}
+                        Tell us about the issue you'd like to
+                        complain about, {fullName}
                     </p>
 
                 </div>
 
                 <form onSubmit={handleSubmit}>
 
-                    {/* Title Container */}
+                    {/* Title */}
+
                     <div className="Complaint-title-container">
 
                         <label htmlFor="Complaint-title">
@@ -443,14 +1011,18 @@ export default function CreateComplaint() {
                             type="text"
                             placeholder="What is your complaint all about?"
                             value={title}
-                            onChange={(e) => setTitle(e.target.value)}
+                            onChange={event =>
+                                setTitle(event.target.value)
+                            }
                             maxLength={200}
+                            disabled={loading}
                             required
                         />
 
                     </div>
 
-                    {/* Category Container */}
+                    {/* Category */}
+
                     <div className="Complaint-category-container">
 
                         <label htmlFor="Complaint-category">
@@ -461,14 +1033,18 @@ export default function CreateComplaint() {
                             id="Complaint-category"
                             className="Complaint-category-dropdown"
                             value={category}
-                            onChange={(e) => setCategory(e.target.value)}
+                            onChange={event =>
+                                setCategory(event.target.value)
+                            }
+                            disabled={loading}
                             required
                         >
+
                             <option value="" disabled>
                                 Select complaint category
                             </option>
 
-                            {complaintCategories.map((item) => (
+                            {complaintCategories.map(item => (
                                 <option key={item} value={item}>
                                     {item}
                                 </option>
@@ -476,54 +1052,197 @@ export default function CreateComplaint() {
 
                         </select>
 
-                    </div>
+                        {category && (
+                            <div className="resident-automatic-priority">
 
-                    {/* Location Container */}
-                    <div className="Complaint-location-container">
-                        <p>**Note:** You can manually edit the location field to provide a more specific address or nearby landmark.</p>
-                        <label htmlFor="Complaint-location">
-                            Location
-                        </label>
-                              
-                        <input
-                            id="Complaint-location"
-                            type="text"
-                            placeholder={
-                                locationLoading
-                                    ? "Identifying location..."
-                                    : "Street, address, landmark, area"
-                            }
-                            value={location}
-                            onChange={(e) => setLocation(e.target.value)}
-                            required
-                        />
-                    
-                        {locationLoading && (
-                            <p>Identifying selected location...</p>
+                                <span>Priority:</span>
+
+                                <ReportPriority category={category} />
+
+                            </div>
                         )}
 
                     </div>
-                    
-            
 
-                    {/* Time & Date Container */}
+                    {/* Automatic Location Search */}
+
+                    <div className="Complaint-location-container resident-location-search">
+
+                        <p className="resident-location-note">
+                            <strong>Note:</strong> Type the incident
+                            address or select a location on the map.
+                        </p>
+
+                        <label htmlFor="Complaint-location">
+                            Location
+                        </label>
+
+                        <div className="resident-location-input-wrapper">
+
+                            <input
+                                id="Complaint-location"
+                                type="text"
+                                placeholder={
+                                    locationLoading
+                                        ? "Identifying location..."
+                                        : "Street, barangay, city, or landmark"
+                                }
+                                value={location}
+                                onChange={handleLocationChange}
+                                autoComplete="off"
+                                disabled={
+                                    loading ||
+                                    locationLoading ||
+                                    locatingCurrentLocation ||
+                                    showMapModal
+                                }
+                                required
+                            />
+
+                            {searchingLocation && (
+                                <span
+                                    className="resident-location-spinner"
+                                    aria-hidden="true"
+                                />
+                            )}
+
+                            {locationConfirmed &&
+                                !searchingLocation &&
+                                !locationLoading && (
+
+                                <FontAwesomeIcon
+                                    icon={faCircleCheck}
+                                    className="resident-location-confirmed-icon"
+                                />
+
+                            )}
+
+                        </div>
+
+                        {/* Address Suggestions */}
+
+                        {locationSuggestions.length > 0 && (
+
+                            <div className="resident-location-suggestions">
+
+                                {locationSuggestions.map(
+                                    (suggestion, index) => (
+
+                                        <button
+                                            key={suggestion.id || index}
+                                            type="button"
+                                            className="resident-location-suggestion"
+                                            onClick={() =>
+                                                handleSelectLocationSuggestion(
+                                                    suggestion
+                                                )
+                                            }
+                                            disabled={
+                                                loading ||
+                                                showMapModal ||
+                                                locatingCurrentLocation
+                                            }
+                                        >
+
+                                            <FontAwesomeIcon
+                                                icon={faLocationDot}
+                                            />
+
+                                            <span>
+                                                {suggestion.location}
+                                            </span>
+
+                                        </button>
+
+                                    )
+                                )}
+
+                                <small className="resident-geocoder-credit">
+                                    Search powered by Geoapify
+                                </small>
+
+                            </div>
+
+                        )}
+
+                        {/* Location Feedback */}
+
+                        <div
+                            className="resident-location-feedback"
+                            aria-live="polite"
+                        >
+
+                            {searchingLocation ? (
+
+                                <small>
+                                    Searching for matching locations...
+                                </small>
+
+                            ) : locationLoading ? (
+
+                                <small>
+                                    Identifying selected location...
+                                </small>
+
+                            ) : locationSearchError ? (
+
+                                <small className="resident-location-error">
+                                    {locationSearchError}
+                                </small>
+
+                            ) : locationConfirmed ? (
+
+                                <small className="resident-location-confirmed">
+
+                                    <FontAwesomeIcon icon={faCircleCheck} />
+
+                                    Location confirmed.
+
+                                </small>
+
+                            ) : hasCoordinates ? (
+
+                                <small>
+                                    Select a suggestion or confirm
+                                    the location on the map.
+                                </small>
+
+                            ) : (
+
+                                <small>
+                                    Enter at least 4 characters
+                                    to search for a location.
+                                </small>
+
+                            )}
+
+                        </div>
+
+                    </div>
+
+                    {/* Time & Date */}
+
                     <div className="Complaint-time&date-container">
 
                         <label htmlFor="Complaint-time&date">
-                            Time & Date
+                            Time &amp; Date
                         </label>
 
                         <input
                             id="Complaint-time&date"
                             type="datetime-local"
                             value={incidentDateTime}
-                            onChange={(e) => setIncidentDateTime(e.target.value)}
+                            onChange={event =>
+                                setIncidentDateTime(event.target.value)
+                            }
+                            disabled={loading}
                             required
                         />
 
                     </div>
 
-                    {/* Description Container */}
+                    {/* Description */}
+
                     <div className="Compaint-Description-Container">
 
                         <label htmlFor="Complaint-Description">
@@ -534,19 +1253,24 @@ export default function CreateComplaint() {
                             id="Complaint-Description"
                             placeholder="Provide a detailed description/explanation of the issue. Include when and how you noticed it affects the community."
                             value={description}
-                            onChange={(e) => setDescription(e.target.value)}
+                            onChange={event =>
+                                setDescription(event.target.value)
+                            }
                             minLength={10}
+                            disabled={loading}
                             required
                         />
 
                         <p>
-                            Minimum of 10 characters. Please be specific to help
-                            us understand and resolve the issue/complaint faster.
+                            Minimum of 10 characters. Please be
+                            specific to help us understand and
+                            resolve the issue/complaint faster.
                         </p>
 
                     </div>
 
-                    {/* Image Upload Container */}
+                    {/* Image Upload */}
+
                     <div className="Complaint-image-container">
 
                         <label htmlFor="Complaint-images">
@@ -559,29 +1283,40 @@ export default function CreateComplaint() {
                             accept="image/jpeg,image/png,image/webp"
                             multiple
                             onChange={handleImageChange}
-                            disabled={images.length >= MAX_IMAGES || loading}
+                            disabled={
+                                images.length >= MAX_IMAGES ||
+                                loading
+                            }
                         />
 
                         <p>
-                            JPG, PNG, or WebP. Maximum of 5 images, 5 MB each.
+                            JPG, PNG, or WebP. Maximum of
+                            5 images, 5 MB each.
                         </p>
 
-                        {/* Selected Images */}
                         {images.length > 0 && (
+
                             <div className="Complaint-selected-images">
 
                                 <div className="Complaint-selected-images-header">
+
                                     <h3>Selected Photos</h3>
-                                    <span>{images.length}/5 images</span>
+
+                                    <span>
+                                        {images.length}/{MAX_IMAGES} images
+                                    </span>
+
                                 </div>
 
                                 <div className="Complaint-image-carousel">
 
-                                    {images.map((image, index) => (
+                                    {images.map(image => (
+
                                         <div
                                             className="Complaint-image-preview"
-                                            key={`${image.file.name}-${index}`}
+                                            key={image.id}
                                         >
+
                                             <img
                                                 src={image.previewUrl}
                                                 alt={image.file.name}
@@ -590,7 +1325,9 @@ export default function CreateComplaint() {
                                             <button
                                                 type="button"
                                                 className="Complaint-remove-image"
-                                                onClick={() => removeImage(index)}
+                                                onClick={() =>
+                                                    removeImage(image.id)
+                                                }
                                                 disabled={loading}
                                                 aria-label={`Remove ${image.file.name}`}
                                             >
@@ -600,80 +1337,123 @@ export default function CreateComplaint() {
                                             <p title={image.file.name}>
                                                 {image.file.name}
                                             </p>
+
                                         </div>
+
                                     ))}
 
                                 </div>
+
                             </div>
+
                         )}
 
                     </div>
 
                     {/* Map Container */}
+
                     <div className="Complaint-map-container">
-                       <button
+
+                        <button
                             type="button"
                             className="Complaint-map-preview"
-                            onClick={() => setShowMapModal(true)}
-                            disabled={loading}
+                            onClick={handleOpenMap}
+                            disabled={formBusy}
                         >
+
                             <MapPreviewWrapper
                                 latitude={selectedCoordinates.latitude}
                                 longitude={selectedCoordinates.longitude}
                             />
 
                             <div className="Complaint-map-overlay">
+
                                 <span>
-                                    {selectedCoordinates.latitude !== null
+                                    {hasCoordinates
                                         ? "Change Pinned Location"
                                         : "Select Location on Map"}
                                 </span>
+
                             </div>
+
                         </button>
 
-                        {selectedCoordinates.latitude !== null && (
+                        {hasCoordinates && (
+
                             <p className="Complaint-map-selected">
-                                <span>Location pinned</span>
+
                                 <span>
-                                    {selectedCoordinates.latitude.toFixed(6)},
-                                    {selectedCoordinates.longitude.toFixed(6)}
+                                    {locationConfirmed
+                                        ? "Location pinned"
+                                        : "Previewing matching location"}
                                 </span>
+
+                                <span>
+                                    {Number(selectedCoordinates.latitude).toFixed(6)},
+                                    {" "}
+                                    {Number(selectedCoordinates.longitude).toFixed(6)}
+                                </span>
+
                             </p>
+
                         )}
+
                     </div>
-                    
-                    <div className="Complaint-current-location-container">
+
+                    {/* Current Location */}
+
+                    <div className="Complaint-current-location-container resident-current-location-container">
+
                         <button
-                        type="button"
-                        onClick={handleUseCurrentLocation}
-                        disabled={loading || locatingCurrentLocation}
-                    >
-                        {locatingCurrentLocation
-                            ? "Locating..."
-                            : "Use My Current Location"}
-                    </button>
+                            type="button"
+                            onClick={handleUseCurrentLocation}
+                            disabled={formBusy}
+                        >
+
+                            {locatingCurrentLocation
+                                ? "Locating..."
+                                : "Use My Current Location"}
+
+                        </button>
+
                     </div>
-                    {/* Consent Container */}
+
+                    {/* Consent Declaration */}
+
                     <div className="Complaint-consent-container">
+
                         <h3>Consent Declaration</h3>
-                        <p>I agree that the information I provide may be collected and processed 
-                            for the purpose of evaluating and resolving my complaint, 
-                            in accordance with applicable data privacy laws.</p>
+
+                        <p>
+                            I agree that the information I provide
+                            may be collected and processed for the
+                            purpose of evaluating and resolving my
+                            complaint, in accordance with applicable
+                            data privacy laws.
+                        </p>
+
                         <label htmlFor="Complaint-consent">
+
                             <input
                                 id="Complaint-consent"
                                 type="checkbox"
                                 checked={consentGiven}
-                                onChange={(e) => setConsentGiven(e.target.checked)}
+                                onChange={event =>
+                                    setConsentGiven(event.target.checked)
+                                }
+                                disabled={loading}
                                 required
                             />
 
-                            I agree and consent to the processing of my information.
+                            I agree and consent to the processing
+                            of my information.
+
                         </label>
 
                     </div>
 
                     {/* Error Message */}
+
                     {error && (
                         <p className="error-message" role="alert">
                             {error}
@@ -681,6 +1461,7 @@ export default function CreateComplaint() {
                     )}
 
                     {/* Success Message */}
+
                     {success && (
                         <p className="success-message" role="status">
                             {success}
@@ -688,36 +1469,59 @@ export default function CreateComplaint() {
                     )}
 
                     {/* Submit Button */}
+
                     <button
                         type="submit"
                         className="Complaint-submit-bttn"
-                        disabled={loading}
+                        disabled={formBusy || submissionBlocked}
                     >
-                        {loading ? "Submitting..." : "Submit Complaint"}
+                        {loading
+                            ? "Submitting..."
+                            : "Submit Complaint"}
                     </button>
+
+                    {submissionBlocked && (
+                        <button
+                            type="button"
+                            className="resident-return-home"
+                            onClick={() => router.push("/resident")}
+                        >
+                            Return to Home
+                        </button>
+                    )}
 
                 </form>
 
             </div>
+
+            {/* Report Submitted Modal */}
+
             <ReportSubmittedModal
                 isOpen={showSubmittedModal}
                 onClose={() => router.push("/resident")}
             />
 
+            {/* Discard Confirmation Modal */}
+
             <DiscardCreationModal
                 isOpen={showDiscardConfirmation}
-                onCancel={() => setShowDiscardConfirmation(false)}
+                onCancel={() =>
+                    setShowDiscardConfirmation(false)
+                }
                 onConfirm={() => router.push("/resident")}
             />
 
             {/* Map Modal */}
+
             <MapModal
                 isOpen={showMapModal}
                 onClose={() => setShowMapModal(false)}
-                latitude={selectedCoordinates.latitude}
-                longitude={selectedCoordinates.longitude}
+                latitude={mapCoordinates.latitude}
+                longitude={mapCoordinates.longitude}
                 onSave={handleMapSave}
+                readOnly={false}
             />
+
         </main>
     );
 }

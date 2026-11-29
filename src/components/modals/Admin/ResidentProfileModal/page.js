@@ -23,7 +23,7 @@ export default function ResidentProfileModal({
     onClose,
     onViewDetails
 }) {
-    const supabase = createClient();
+    const supabase = useMemo(() => createClient(), []);
 
     const [reports, setReports] = useState([]);
     const [loadingReports, setLoadingReports] = useState(true);
@@ -33,6 +33,23 @@ export default function ResidentProfileModal({
     const [typeFilter, setTypeFilter] = useState("all");
 
     const residentId = resident?.id;
+
+    const isOfficial =
+        ["admin", "super_admin"].includes(
+            resident?.role
+        );
+
+    const accountType =
+
+        resident?.role === "super_admin"
+
+            ? "Super Admin"
+
+            : resident?.role === "admin"
+
+                ? "Barangay Official"
+
+                : "Registered Resident";
 
     const fullName = [
         resident?.first_name,
@@ -44,50 +61,143 @@ export default function ResidentProfileModal({
 
     const displayName = fullName || resident?.full_name || "Resident";
 
-    // Fetch resident reports
+    /* ============================================================
+    FETCH SUBMITTED REPORTS
+    ============================================================ */
+
     useEffect(() => {
+
         let cancelled = false;
 
         async function loadReports() {
+
+            setLoadingReports(true);
+            setReportError("");
+            setReports([]);
+
             try {
-                setLoadingReports(true);
-                setReportError("");
-                setReports([]);
 
                 if (!residentId) {
-                    throw new Error("Resident ID is missing.");
+
+                    throw new Error(
+                        "User account ID is missing."
+                    );
+
                 }
 
-                const { data, error } = await supabase
-                    .from("reports")
-                    .select("*")
-                    .eq("resident_id", residentId)
-                    .order("created_at", { ascending: false });
+                const PAGE_SIZE = 500;
 
-                if (error) throw error;
+                let offset = 0;
+                let allReports = [];
+
+                while (true) {
+
+                    let query = supabase
+                        .from("reports")
+                        .select("*")
+                        .is("archived_at", null);
+
+                    if (isOfficial) {
+
+                        /* Official-created walk-in reports */
+
+                        query = query
+
+                            .eq("submitted_by", residentId)
+
+                            .eq("submission_source", "walk_in");
+
+                    } else {
+
+                        /* Resident-created online reports */
+
+                        query = query
+                            .eq("resident_id", residentId)
+                            .eq("submission_source", "online");
+
+                    }
+
+                    const {
+                        data,
+                        error
+                    } = await query
+
+                        .order("created_at", {
+                            ascending: false
+                        })
+
+                        .order("id", {
+                            ascending: true
+                        })
+
+                        .range(
+                            offset,
+                            offset + PAGE_SIZE - 1
+                        );
+
+                    if (error) throw error;
+
+                    const batch = data || [];
+
+                    allReports = [
+                        ...allReports,
+                        ...batch
+                    ];
+
+                    if (batch.length < PAGE_SIZE) {
+                        break;
+                    }
+
+                    offset += PAGE_SIZE;
+
+                }
 
                 if (!cancelled) {
-                    setReports(data || []);
+
+                    setReports(allReports);
+
                 }
+
             } catch (error) {
-                console.error("Resident reports loading error:", error);
+
+                console.error(
+                    "User reports loading error:",
+                    error
+                );
 
                 if (!cancelled) {
-                    setReportError("Unable to load resident reports.");
+
+                    setReportError(
+                        "Unable to load submitted reports."
+                    );
+
                 }
+
             } finally {
+
                 if (!cancelled) {
+
                     setLoadingReports(false);
+
                 }
+
             }
+
         }
 
         loadReports();
 
         return () => {
+
             cancelled = true;
+
         };
-    }, [residentId]);
+
+    }, [
+        supabase,
+        residentId,
+        isOfficial
+    ]);
 
     // Report counts
     const communityReports = reports.filter(

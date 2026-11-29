@@ -27,8 +27,8 @@ main {
     display: grid;
     grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
 
-    /* header | title, category, location, date (4 EQUAL rows) | consent | submit */
-    grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto auto;
+    /* Content-sized rows allow location suggestions and priority indicators to expand. */
+    grid-template-rows: auto repeat(4, auto) auto auto;
     column-gap: 40px;
     width: 100%;
     max-width: 1100px;
@@ -122,12 +122,12 @@ main {
 
 .Complaint-time\&date-container {
     grid-row: 5;
-    padding-top: 46px;   /* room for the Location note above it */
+    padding-top: 22px;
 }
 
 .Compaint-Description-Container {
     grid-row: 6 / 8;
-    padding-top: 46px;   /* keeps Time & Date -> Description spacing even */
+    padding-top: 22px;
     padding-bottom: 28px;
     border-radius: 0 0 12px 12px;
 }
@@ -237,43 +237,13 @@ main {
     text-align: center;
 }
 
-/* Location note: sits just under the input WITHOUT making the row taller,
-   so all four rows stay exactly equal. The raw "**Note:**" text is covered by
-   the clean note (a white layer drawn on top), so no font-size trick is needed. */
+/* Location notes follow the input in normal document flow. */
 .Complaint-location-container > p {
+    position: static;
     margin: 0;
     font-style: italic;
     color: var(--muted);
-}
-
-.Complaint-location-container > p:first-child {
-    position: absolute;
-    top: 94px;            /* just under the input; lower number = closer */
-    left: 46px;
-    right: 46px;
-    line-height: 1.35;
-}
-
-.Complaint-location-container > p:first-child::before {
-    content: "Note: You can manually edit the location field to provide a more specific address or nearby landmark.";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    min-height: 100%;
-    background: var(--card);
-    line-height: 1.35;
-}
-
-/* "Identifying selected location..." takes the same spot while loading */
-.Complaint-location-container > p:nth-of-type(2) {
-    position: absolute;
-    top: 94px;
-    left: 46px;
-    right: 46px;
-    z-index: 1;
-    background: var(--card);
-    line-height: 1.35;
+    line-height: 1.5;
 }
 
 /*---------- RIGHT COLUMN, CARD 1: upload + map ----------*/
@@ -975,8 +945,8 @@ main {
     display: grid;
     grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
 
-    /* header | title, category, location, date (4 EQUAL rows) | consent | submit */
-    grid-template-rows: auto repeat(4, minmax(0, 1fr)) auto auto;
+    /* Content-sized rows allow location suggestions and priority indicators to expand. */
+    grid-template-rows: auto repeat(4, auto) auto auto;
     column-gap: 40px;
     width: 100%;
     max-width: 1100px;
@@ -1070,12 +1040,12 @@ main {
 
 .Disaster-time\&date-container {
     grid-row: 5;
-    padding-top: 46px;   /* room for the Location note above it */
+    padding-top: 22px;
 }
 
 .Disaster-Description-Container {
     grid-row: 6 / 8;
-    padding-top: 46px;   /* keeps Time & Date -> Description spacing even */
+    padding-top: 22px;
     padding-bottom: 28px;
     border-radius: 0 0 12px 12px;
 }
@@ -1185,31 +1155,13 @@ main {
     text-align: center;
 }
 
-/* Location note: sits just under the input WITHOUT making the row taller,
-   so all four rows stay exactly equal. */
+/* Location notes follow the input in normal document flow. */
 .Disaster-location-container > p {
+    position: static;
     margin: 0;
     font-style: italic;
     color: var(--muted);
-}
-
-.Disaster-location-container > p:first-child {
-    position: absolute;
-    top: 94px;            /* just under the input; lower number = closer */
-    left: 46px;
-    right: 46px;
-    line-height: 1.35;
-}
-
-/* "Identifying selected location..." takes the same spot while loading */
-.Disaster-location-container > p:nth-of-type(2) {
-    position: absolute;
-    top: 94px;
-    left: 46px;
-    right: 46px;
-    z-index: 1;
-    background: var(--card);
-    line-height: 1.35;
+    line-height: 1.5;
 }
 
 /*---------- RIGHT COLUMN, CARD 1: upload + map ----------*/
@@ -4194,12 +4146,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     padding-right: 32px;
   }
 
-  /* location note + "Identifying..." text follow the new side padding */
-  .Complaint-location-container > p:first-child,
-  .Complaint-location-container > p:nth-of-type(2) {
-    left: 32px;
-    right: 32px;
-  }
 
   .Complaint-image-container,
   .Complaint-map-container,
@@ -4254,11 +4200,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     padding-right: 20px;
   }
 
-  .Complaint-location-container > p:first-child,
-  .Complaint-location-container > p:nth-of-type(2) {
-    left: 20px;
-    right: 20px;
-  }
 
   .Complaint-image-container {
     padding: 20px 18px 10px;
@@ -4301,11 +4242,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     padding-right: 32px;
   }
 
-  .Disaster-location-container > p:first-child,
-  .Disaster-location-container > p:nth-of-type(2) {
-    left: 32px;
-    right: 32px;
-  }
 
   .Disaster-image-container,
   .Disaster-map-container {
@@ -4361,11 +4297,6 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
     padding-right: 20px;
   }
 
-  .Disaster-location-container > p:first-child,
-  .Disaster-location-container > p:nth-of-type(2) {
-    left: 20px;
-    right: 20px;
-  }
 
   .Disaster-image-container {
     padding: 20px 18px 10px;
@@ -7110,4 +7041,273 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-g
   flex: 1;
   margin: 0;
   text-align: left;
+}
+
+
+/* =========================================================
+   COMPLAINT AND DISASTER: AUTOMATIC LOCATION SEARCH
+   Scoped to report creation; preserves the resident blue theme.
+   ========================================================= */
+
+.LeftSidePanel-container :is(.Complaint-location-container, .Disaster-location-container) {
+    position: relative;
+    min-width: 0;
+    overflow: visible;
+}
+
+.LeftSidePanel-container .resident-location-search > .resident-location-note {
+    order: 2;
+    position: static;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+.LeftSidePanel-container .resident-location-search > label { order: 0; }
+.LeftSidePanel-container .resident-location-input-wrapper {
+    order: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+.LeftSidePanel-container .resident-location-input-wrapper input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding-right: 42px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.LeftSidePanel-container .resident-location-suggestions {
+    order: 3;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-height: 250px;
+    margin: 2px 0 0;
+    padding: 0;
+    gap: 0;
+    background: #fff;
+    border: 1px solid #d6deef;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(31, 60, 136, .08);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    box-sizing: border-box;
+}
+.LeftSidePanel-container .resident-location-suggestions > button.resident-location-suggestion {
+    appearance: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+    margin: 0;
+    padding: 12px 14px;
+    gap: 10px;
+    background: #fff;
+    color: var(--text);
+    border: 0;
+    border-bottom: 1px solid #e8ebf1;
+    border-radius: 0;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color .15s ease, color .15s ease;
+}
+.LeftSidePanel-container .resident-location-suggestions > button.resident-location-suggestion:hover:not(:disabled),
+.LeftSidePanel-container .resident-location-suggestions > button.resident-location-suggestion:focus-visible {
+    background: #edf2fc;
+    color: var(--blue);
+}
+.LeftSidePanel-container .resident-location-suggestion:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+}
+.LeftSidePanel-container .resident-location-suggestion > svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: var(--blue);
+}
+.LeftSidePanel-container .resident-location-suggestion > span {
+    position: static;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.LeftSidePanel-container .resident-location-suggestions > .resident-geocoder-credit {
+    position: static;
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    margin: 0;
+    padding: 7px 12px;
+    background: #f5f7fb;
+    color: #717b8e;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: right;
+    box-sizing: border-box;
+}
+.LeftSidePanel-container .resident-location-feedback {
+    order: 4;
+    position: static;
+    width: 100%;
+    min-height: 17px;
+    margin: 2px 0 0;
+    padding: 0;
+}
+.LeftSidePanel-container .resident-location-feedback > small {
+    display: block;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.LeftSidePanel-container .resident-location-feedback > .resident-location-error { color: #d9444a; }
+.LeftSidePanel-container .resident-location-feedback > .resident-location-confirmed {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #478961;
+    font-weight: 500;
+}
+.LeftSidePanel-container .resident-location-confirmed svg { width: 12px; height: 12px; flex-shrink: 0; }
+.LeftSidePanel-container .resident-location-spinner,
+.LeftSidePanel-container .resident-location-confirmed-icon {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    box-sizing: border-box;
+}
+.LeftSidePanel-container .resident-location-spinner {
+    border: 2px solid #dce3f2;
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: residentLocationSpin .7s linear infinite;
+}
+.LeftSidePanel-container .resident-location-confirmed-icon { color: #6FA984; }
+@keyframes residentLocationSpin {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Automatic priority indicator */
+.LeftSidePanel-container .resident-automatic-priority {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text);
+}
+.LeftSidePanel-container .resident-automatic-priority > span:first-child { font-weight: 600; }
+.LeftSidePanel-container .resident-automatic-priority .report-priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.LeftSidePanel-container .resident-automatic-priority .report-priority svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+/* Both updated pages now use a wrapper around the GPS button. */
+.LeftSidePanel-container :is(.Complaint-current-location-container, .Disaster-current-location-container).resident-current-location-container {
+    grid-column: 2;
+    grid-row: 4 / 6;
+    z-index: 3;
+    display: flex;
+    justify-content: flex-end;
+    align-self: end;
+    padding: 0 36px 14px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+.LeftSidePanel-container .resident-current-location-container > button {
+    min-height: 22px;
+    padding: 0 12px;
+    border: 1px solid #5b9bd5;
+    border-radius: 20px;
+    background: #fff;
+    color: #2a6fb8;
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.LeftSidePanel-container .resident-current-location-container > button:hover:not(:disabled) { background: #eaf3fc; }
+/* Avoid overlapping the GPS button and map caption on narrow cards. */
+.LeftSidePanel-container :is(.Complaint-map-container, .Disaster-map-container):has(+ .resident-current-location-container)::after {
+    margin-bottom: 30px;
+}
+.LeftSidePanel-container .resident-return-home {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--blue);
+    font: inherit;
+    cursor: pointer;
+}
+@media (max-width: 1080px) {
+    .LeftSidePanel-container :is(.Complaint-current-location-container, .Disaster-current-location-container).resident-current-location-container { padding-inline: 20px; }
+}
+@media (max-width: 900px) {
+    .LeftSidePanel-container :is(.Complaint-current-location-container, .Disaster-current-location-container).resident-current-location-container {
+        align-self: stretch;
+        margin-top: -36px;
+        flex-shrink: 0;
+    }
+}
+@media (max-width: 520px) {
+    .LeftSidePanel-container .resident-location-suggestions { max-height: 220px; }
+    .LeftSidePanel-container .resident-location-suggestions > button.resident-location-suggestion { min-height: 44px; padding: 10px 12px; font-size: 12px; }
+    .LeftSidePanel-container :is(.Complaint-current-location-container, .Disaster-current-location-container).resident-current-location-container { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .LeftSidePanel-container .resident-location-spinner { animation: none; }
 }
