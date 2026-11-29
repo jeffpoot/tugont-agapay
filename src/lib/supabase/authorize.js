@@ -15,6 +15,14 @@ async function getAuthenticatedUser() {
         redirect("/login");
     }
 
+    const { data: aal, error: aalError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+    if (aalError || !aal?.currentLevel || !aal?.nextLevel ||
+        (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2")) {
+        redirect("/auth/verify-mfa");
+    }
+
     return { supabase, user };
 }
 

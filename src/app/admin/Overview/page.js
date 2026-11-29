@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -128,6 +127,7 @@ function formatDate(date) {
         year: "numeric",
         timeZone: "Asia/Manila"
     });
+
 }
 
 
@@ -140,6 +140,7 @@ function getTimestamp(value) {
     return Number.isFinite(timestamp)
         ? timestamp
         : 0;
+
 }
 
 
@@ -171,7 +172,6 @@ function matchesSearch(report, search) {
 
                 : report.report_type;
 
-
     const searchableFields = [
 
         report.report_number,
@@ -191,6 +191,14 @@ function matchesSearch(report, search) {
         report.priority,
         priorityLabels[report.priority],
         report.assigned_official,
+        report.submission_source,
+        report.walk_in_resident_name,
+        report.walk_in_resident_address,
+
+        report.submission_source === "walk_in"
+            ? "Walk-in Official Submission"
+            : "Online Submission",
+
         report.created_at,
         formatDate(report.created_at),
 
@@ -204,7 +212,6 @@ function matchesSearch(report, search) {
 
     ];
 
-
     const searchableText = searchableFields
 
         .filter(value =>
@@ -216,12 +223,12 @@ function matchesSearch(report, search) {
 
         .join(" ");
 
-
     return query
         .split(" ")
         .every(word =>
             searchableText.includes(word)
         );
+
 }
 
 
@@ -242,7 +249,6 @@ function getLatestSubmission(
         rejection?.rejected_at
     );
 
-
     if (
         rejection &&
         (
@@ -258,7 +264,6 @@ function getLatestSubmission(
 
     }
 
-
     if (resolution) {
 
         return {
@@ -268,8 +273,8 @@ function getLatestSubmission(
 
     }
 
-
     return null;
+
 }
 
 
@@ -286,7 +291,6 @@ function ReportStatus({ status }) {
         .toLowerCase()
 
         .replace(/[\s-]+/g, "_");
-
 
     return (
 
@@ -310,6 +314,7 @@ function ReportStatus({ status }) {
         </span>
 
     );
+
 }
 
 
@@ -341,6 +346,7 @@ function ReportPriority({ priority }) {
         </span>
 
     );
+
 }
 
 
@@ -356,7 +362,6 @@ function SubmissionIndicator({
     if (report.status !== "in_progress") {
         return null;
     }
-
 
     if (report.pending_submission) {
 
@@ -376,7 +381,6 @@ function SubmissionIndicator({
 
     }
 
-
     if (report.returned_submission) {
 
         return (
@@ -395,8 +399,8 @@ function SubmissionIndicator({
 
     }
 
-
     return null;
+
 }
 
 
@@ -417,11 +421,9 @@ function ReportCard({
 
     );
 
-
     return (
 
         <article className="assigned-report-card">
-
 
             {/* Assignment Header */}
 
@@ -461,11 +463,9 @@ function ReportCard({
 
                 </div>
 
-
                 <h2>
                     {report.title}
                 </h2>
-
 
                 <p className="assigned-report-date">
 
@@ -513,6 +513,7 @@ function ReportCard({
         </article>
 
     );
+
 }
 
 
@@ -551,13 +552,11 @@ function RecentReportCard({
 
             </div>
 
-
             <p className="compact-report-location">
 
                 {report.location}
 
             </p>
-
 
             <p className="compact-report-description">
 
@@ -572,7 +571,6 @@ function RecentReportCard({
                 report={report}
                 className="compact-report-date"
             />
-
 
             <div className="compact-report-actions">
 
@@ -601,6 +599,7 @@ function RecentReportCard({
         </article>
 
     );
+
 }
 
 
@@ -649,7 +648,19 @@ export default function Overview() {
         setIsResidentProfileOpen
     ] = useState(false);
 
+
+    /* ---------- Logged-in Official Information ---------- */
+
     const [officialName, setOfficialName] =
+        useState("");
+
+    const [officialId, setOfficialId] =
+        useState(null);
+
+    const [officialLoading, setOfficialLoading] =
+        useState(true);
+
+    const [officialError, setOfficialError] =
         useState("");
 
     const actionLock = useRef(false);
@@ -657,13 +668,53 @@ export default function Overview() {
 
     /* =================================================================
        FETCH LOGGED-IN OFFICIAL
+
+       The authenticated user's UUID is used to determine
+       which Current Cases belong to this account.
        ================================================================= */
 
     useEffect(() => {
 
         let cancelled = false;
 
+        let authVersion = 0;
+
+        const {
+            data: { subscription }
+        } = supabase.auth.onAuthStateChange(
+            (event, session) => {
+
+                authVersion += 1;
+
+                if (cancelled) return;
+
+                const currentUserId =
+                    session?.user?.id || null;
+
+                setOfficialId(currentUserId);
+
+                setOfficialLoading(false);
+
+                setOfficialError("");
+
+                if (!currentUserId) {
+
+                    setOfficialName("");
+
+                    setSelectedReport(null);
+
+                    setSelectedResident(null);
+
+                    setIsResidentProfileOpen(false);
+
+                }
+
+            }
+        );
+
         async function loadOfficial() {
+
+            const requestVersion = authVersion;
 
             try {
 
@@ -672,12 +723,100 @@ export default function Overview() {
                     error: authError
                 } = await supabase.auth.getUser();
 
+                if (
+                    cancelled ||
+                    requestVersion !== authVersion
+                ) {
+                    return;
+                }
+
                 if (authError) {
                     throw authError;
                 }
 
-                if (!user) return;
+                if (!user) {
 
+                    setOfficialId(null);
+
+                    setOfficialError(
+                        "Unable to identify the logged-in official."
+                    );
+
+                    return;
+
+                }
+
+                setOfficialId(user.id);
+
+                setOfficialError("");
+
+            } catch (err) {
+
+                if (
+                    cancelled ||
+                    requestVersion !== authVersion
+                ) {
+                    return;
+                }
+
+                console.error(
+                    "Official authentication error:",
+                    err
+                );
+
+                setOfficialId(null);
+
+                setOfficialError(
+                    err?.message ||
+                    "Unable to identify the logged-in official."
+                );
+
+            } finally {
+
+                if (
+                    !cancelled &&
+                    requestVersion === authVersion
+                ) {
+
+                    setOfficialLoading(false);
+
+                }
+
+            }
+
+        }
+
+        loadOfficial();
+
+        return () => {
+
+            cancelled = true;
+
+            subscription.unsubscribe();
+
+        };
+
+    }, [supabase]);
+
+
+    /* =================================================================
+       FETCH OFFICIAL PROFILE
+
+       Profile loading is separate from assignment ownership.
+       A missing profile name will not affect Current Cases.
+       ================================================================= */
+
+    useEffect(() => {
+
+        let cancelled = false;
+
+        setOfficialName("");
+
+        if (!officialId) return;
+
+        async function loadOfficialProfile() {
+
+            try {
 
                 const {
                     data: profile,
@@ -688,14 +827,12 @@ export default function Overview() {
                         first_name,
                         last_name
                     `)
-                    .eq("id", user.id)
+                    .eq("id", officialId)
                     .maybeSingle();
-
 
                 if (profileError) {
                     throw profileError;
                 }
-
 
                 if (!cancelled && profile) {
 
@@ -716,17 +853,20 @@ export default function Overview() {
 
             } catch (err) {
 
-                console.error(
-                    "Official profile error:",
-                    err
-                );
+                if (!cancelled) {
+
+                    console.error(
+                        "Official profile error:",
+                        err
+                    );
+
+                }
 
             }
+
         }
 
-
-        loadOfficial();
-
+        loadOfficialProfile();
 
         return () => {
 
@@ -734,7 +874,7 @@ export default function Overview() {
 
         };
 
-    }, [supabase]);
+    }, [supabase, officialId]);
 
 
     /* =================================================================
@@ -746,7 +886,6 @@ export default function Overview() {
         setLoading(true);
 
         setError("");
-
 
         try {
 
@@ -773,11 +912,9 @@ export default function Overview() {
                     ascending: false
                 });
 
-
             if (fetchError) {
                 throw fetchError;
             }
-
 
             const reportList = data || [];
 
@@ -794,7 +931,6 @@ export default function Overview() {
 
                 .map(report => report.id);
 
-
             let resolutionSubmissions = [];
 
             let rejectionSubmissions = [];
@@ -802,11 +938,6 @@ export default function Overview() {
 
             /* ---------------------------------------------
                Fetch Official Submissions
-
-               Includes:
-               - Pending submissions
-               - Returned submissions
-               - Approved submissions
                --------------------------------------------- */
 
             if (activeReportIds.length > 0) {
@@ -833,7 +964,6 @@ export default function Overview() {
                             activeReportIds
                         ),
 
-
                     supabase
                         .from("report_rejections")
                         .select(`
@@ -853,7 +983,6 @@ export default function Overview() {
 
                 ]);
 
-
                 if (resolutionResult.error) {
 
                     console.error(
@@ -865,7 +994,6 @@ export default function Overview() {
 
                 }
 
-
                 if (rejectionResult.error) {
 
                     console.error(
@@ -876,7 +1004,6 @@ export default function Overview() {
                     throw rejectionResult.error;
 
                 }
-
 
                 resolutionSubmissions =
                     resolutionResult.data || [];
@@ -906,10 +1033,8 @@ export default function Overview() {
                                 getTimestamp(a.assigned_at)
                             )[0];
 
-
                     const official =
                         activeAssignment?.profiles;
-
 
                     const assignedOfficialName =
                         official
@@ -1035,7 +1160,6 @@ export default function Overview() {
                                 latestRejection
                             );
 
-
                         if (latestSubmission) {
 
                             latestSubmissionId =
@@ -1124,11 +1248,10 @@ export default function Overview() {
                 }
             );
 
-
             setReports(formattedReports);
 
 
-            /* Refresh the currently opened report */
+            /* Refresh Currently Opened Report */
 
             setSelectedReport(previous => {
 
@@ -1149,7 +1272,6 @@ export default function Overview() {
                 };
 
             });
-
 
         } catch (fetchError) {
 
@@ -1174,13 +1296,33 @@ export default function Overview() {
 
     /* =================================================================
        INITIAL REPORT FETCH
+
+       Wait until the authenticated official is identified.
        ================================================================= */
 
     useEffect(() => {
 
+        if (officialLoading) return;
+
+        if (!officialId) {
+
+            setReports([]);
+
+            setLoading(false);
+
+            setSelectedReport(null);
+
+            return;
+
+        }
+
         fetchReports();
 
-    }, [fetchReports]);
+    }, [
+        fetchReports,
+        officialId,
+        officialLoading
+    ]);
 
 
     /* =================================================================
@@ -1188,6 +1330,8 @@ export default function Overview() {
        ================================================================= */
 
     useEffect(() => {
+
+        if (!officialId) return;
 
         function handleWindowFocus() {
 
@@ -1199,12 +1343,10 @@ export default function Overview() {
 
         }
 
-
         window.addEventListener(
             "focus",
             handleWindowFocus
         );
-
 
         return () => {
 
@@ -1215,11 +1357,11 @@ export default function Overview() {
 
         };
 
-    }, [fetchReports]);
+    }, [fetchReports, officialId]);
 
 
     /* =================================================================
-       STATISTICS
+       STATISTICS - OVERALL REPORT COUNTS
        ================================================================= */
 
     const pendingCount = useMemo(
@@ -1232,7 +1374,6 @@ export default function Overview() {
 
     );
 
-
     const inProgressCount = useMemo(
 
         () => reports.filter(report =>
@@ -1243,7 +1384,6 @@ export default function Overview() {
 
     );
 
-
     const resolvedCount = useMemo(
 
         () => reports.filter(report =>
@@ -1253,7 +1393,6 @@ export default function Overview() {
         [reports]
 
     );
-
 
     const rejectedCount = useMemo(
 
@@ -1268,6 +1407,8 @@ export default function Overview() {
 
     /* =================================================================
        CASES - PENDING REPORTS ONLY
+
+       Available to Barangay Officials for assignment.
        ================================================================= */
 
     const communityComplaints = useMemo(
@@ -1283,7 +1424,6 @@ export default function Overview() {
         [reports]
 
     );
-
 
     const disasterReports = useMemo(
 
@@ -1318,7 +1458,6 @@ export default function Overview() {
 
     );
 
-
     const filteredDisasterReports = useMemo(
 
         () => disasterReports.filter(
@@ -1335,19 +1474,51 @@ export default function Overview() {
 
 
     /* =================================================================
-       CURRENT CASES - IN PROGRESS REPORTS
+       CURRENT CASES - LOGGED-IN OFFICIAL ONLY
+
+       Requirements:
+       1. An authenticated official must exist.
+       2. The report must be In Progress.
+       3. The report must have an active assignment.
+       4. The assigned official UUID must match
+          the authenticated official's UUID.
        ================================================================= */
 
-    const currentCases = useMemo(
+    const currentCases = useMemo(() => {
 
-        () => reports.filter(report =>
-            report.status === "in_progress"
-        ),
+        if (
+            officialLoading ||
+            !officialId
+        ) {
 
-        [reports]
+            return [];
 
-    );
+        }
 
+        return reports.filter(report =>
+
+            report.status === "in_progress" &&
+
+            report.is_assigned === true &&
+
+            report.assigned_official_id === officialId &&
+
+            !report.archived_at
+
+        );
+
+    }, [
+        reports,
+        officialId,
+        officialLoading
+    ]);
+
+
+    /* =================================================================
+       CURRENT CASES SEARCH
+
+       Search only within the logged-in official's assignments.
+       ================================================================= */
 
     const filteredCurrentCases = useMemo(
 
@@ -1387,7 +1558,6 @@ export default function Overview() {
             reports.find(
                 item => item.id === report.id
             ) || report;
-
 
         return {
 
@@ -1443,6 +1613,7 @@ export default function Overview() {
         setActionLoading(true);
 
         return true;
+
     }
 
 
@@ -1466,11 +1637,9 @@ export default function Overview() {
             error: authError
         } = await supabase.auth.getUser();
 
-
         if (authError) {
             throw authError;
         }
-
 
         if (!user) {
 
@@ -1479,7 +1648,6 @@ export default function Overview() {
             );
 
         }
-
 
         const {
             data: profile,
@@ -1490,11 +1658,9 @@ export default function Overview() {
             .eq("id", user.id)
             .single();
 
-
         if (profileError) {
             throw profileError;
         }
-
 
         if (profile.role !== "admin") {
 
@@ -1505,7 +1671,7 @@ export default function Overview() {
         }
 
 
-        /* Verify actual official role */
+        /* Verify Actual Official Role */
 
         const {
             data: userRole,
@@ -1516,11 +1682,9 @@ export default function Overview() {
             .eq("user_id", user.id)
             .maybeSingle();
 
-
         if (roleError) {
             throw roleError;
         }
-
 
         if (
             userRole?.role !== "barangay_official"
@@ -1532,8 +1696,8 @@ export default function Overview() {
 
         }
 
-
         return user;
+
     }
 
 
@@ -1564,15 +1728,14 @@ export default function Overview() {
             )
             .maybeSingle();
 
-
         if (assignmentError) {
 
             throw assignmentError;
 
         }
 
-
         return assignment || null;
+
     }
 
 
@@ -1589,7 +1752,6 @@ export default function Overview() {
     ) {
 
         if (!assignment) return null;
-
 
         const [
             resolutionResult,
@@ -1628,7 +1790,6 @@ export default function Overview() {
                 .limit(1)
                 .maybeSingle(),
 
-
             supabase
                 .from("report_rejections")
                 .select(`
@@ -1663,20 +1824,17 @@ export default function Overview() {
 
         ]);
 
-
         if (resolutionResult.error) {
 
             throw resolutionResult.error;
 
         }
 
-
         if (rejectionResult.error) {
 
             throw rejectionResult.error;
 
         }
-
 
         const latestPendingSubmission =
             getLatestSubmission(
@@ -1686,7 +1844,6 @@ export default function Overview() {
                 rejectionResult.data
 
             );
-
 
         return (
             latestPendingSubmission?.submission_type ||
@@ -1710,10 +1867,8 @@ export default function Overview() {
 
         }
 
-
         const user =
             await getAuthenticatedOfficial();
-
 
         const {
             data: currentReport,
@@ -1731,13 +1886,11 @@ export default function Overview() {
             )
             .single();
 
-
         if (reportError) {
 
             throw reportError;
 
         }
-
 
         if (
 
@@ -1753,12 +1906,10 @@ export default function Overview() {
 
         }
 
-
         const assignment =
             await getActiveAssignment(
                 report.id
             );
-
 
         if (!assignment) {
 
@@ -1767,7 +1918,6 @@ export default function Overview() {
             );
 
         }
-
 
         if (assignment.official_id !== user.id) {
 
@@ -1778,14 +1928,13 @@ export default function Overview() {
         }
 
 
-        /* Only pending submissions block resubmission */
+        /* Only Pending Submissions Block Resubmission */
 
         const pendingSubmission =
             await checkExistingSubmission(
                 report.id,
                 assignment
             );
-
 
         if (pendingSubmission) {
 
@@ -1794,7 +1943,6 @@ export default function Overview() {
             );
 
         }
-
 
         return {
             user,
@@ -1817,7 +1965,6 @@ export default function Overview() {
 
         if (!file) return [];
 
-
         if (!ALLOWED_FILE_TYPES.includes(file.type)) {
 
             throw new Error(
@@ -1825,7 +1972,6 @@ export default function Overview() {
             );
 
         }
-
 
         if (file.size > MAX_FILE_SIZE) {
 
@@ -1835,19 +1981,16 @@ export default function Overview() {
 
         }
 
-
         const safeFileName = file.name.replace(
             /[^a-zA-Z0-9._-]/g,
             "_"
         );
-
 
         const filePath =
 
             `${officialId}/${reportId}/` +
 
             `${submissionType}-${crypto.randomUUID()}-${safeFileName}`;
-
 
         const {
             data,
@@ -1866,15 +2009,14 @@ export default function Overview() {
                 }
             );
 
-
         if (uploadError) {
 
             throw uploadError;
 
         }
 
-
         return [data.path];
+
     }
 
 
@@ -1886,7 +2028,6 @@ export default function Overview() {
 
         if (!paths?.length) return;
 
-
         try {
 
             const {
@@ -1896,7 +2037,6 @@ export default function Overview() {
                 .from("report-attachments")
 
                 .remove(paths);
-
 
             if (cleanupError) {
 
@@ -1939,7 +2079,6 @@ export default function Overview() {
 
         }
 
-
         if (
             !window.confirm(
                 "Accept this case and assign it to yourself?"
@@ -1950,9 +2089,7 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) return;
-
 
         try {
 
@@ -1980,11 +2117,9 @@ export default function Overview() {
                 )
                 .single();
 
-
             if (reportError) {
                 throw reportError;
             }
-
 
             if (
 
@@ -2010,7 +2145,6 @@ export default function Overview() {
                     report.id
                 );
 
-
             if (existing) {
 
                 throw new Error(
@@ -2021,7 +2155,7 @@ export default function Overview() {
 
 
             /* ---------------------------------------------
-               Create Assignment
+               Create Assignment For Logged-in Official
                --------------------------------------------- */
 
             const {
@@ -2043,7 +2177,6 @@ export default function Overview() {
                 })
                 .select()
                 .single();
-
 
             if (assignError) {
 
@@ -2084,7 +2217,6 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (
 
                 updateError ||
@@ -2093,7 +2225,8 @@ export default function Overview() {
 
             ) {
 
-                /* Roll back created assignment */
+
+                /* Roll Back Created Assignment */
 
                 const {
                     error: rollbackError
@@ -2114,7 +2247,6 @@ export default function Overview() {
                         null
                     );
 
-
                 if (rollbackError) {
 
                     console.error(
@@ -2124,7 +2256,6 @@ export default function Overview() {
 
                 }
 
-
                 throw updateError ||
 
                     new Error(
@@ -2133,11 +2264,9 @@ export default function Overview() {
 
             }
 
-
             setSelectedReport(null);
 
             await fetchReports();
-
 
         } catch (acceptError) {
 
@@ -2145,7 +2274,6 @@ export default function Overview() {
                 "Accept case error:",
                 acceptError
             );
-
 
             window.alert(
                 `Failed to accept case: ${
@@ -2182,7 +2310,6 @@ export default function Overview() {
 
         }
 
-
         if (
             !window.confirm(
                 "Withdraw your assignment from this case?"
@@ -2193,21 +2320,17 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) return;
-
 
         try {
 
             const user =
                 await getAuthenticatedOfficial();
 
-
             const assignment =
                 await getActiveAssignment(
                     report.id
                 );
-
 
             if (!assignment) {
 
@@ -2216,7 +2339,6 @@ export default function Overview() {
                 );
 
             }
-
 
             if (
                 assignment.official_id !== user.id
@@ -2249,13 +2371,11 @@ export default function Overview() {
                 )
                 .single();
 
-
             if (reportError) {
 
                 throw reportError;
 
             }
-
 
             if (
 
@@ -2282,7 +2402,6 @@ export default function Overview() {
                     assignment
                 );
 
-
             if (pendingSubmission) {
 
                 throw new Error(
@@ -2298,7 +2417,6 @@ export default function Overview() {
 
             const withdrawnAt =
                 new Date().toISOString();
-
 
             const {
                 data: updatedAssignments,
@@ -2325,13 +2443,11 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (withdrawError) {
 
                 throw withdrawError;
 
             }
-
 
             if (!updatedAssignments?.length) {
 
@@ -2374,7 +2490,6 @@ export default function Overview() {
                 )
                 .select();
 
-
             if (
 
                 updateError ||
@@ -2382,6 +2497,7 @@ export default function Overview() {
                 !updatedReports?.length
 
             ) {
+
 
                 /* Restore Assignment If Possible */
 
@@ -2399,7 +2515,6 @@ export default function Overview() {
                     )
                     .maybeSingle();
 
-
                 if (
 
                     latestReport?.status === "in_progress" &&
@@ -2412,7 +2527,6 @@ export default function Overview() {
                         await getActiveAssignment(
                             report.id
                         );
-
 
                     if (!replacement) {
 
@@ -2434,7 +2548,6 @@ export default function Overview() {
                                 withdrawnAt
                             );
 
-
                         if (rollbackError) {
 
                             console.error(
@@ -2448,7 +2561,6 @@ export default function Overview() {
 
                 }
 
-
                 throw updateError ||
 
                     new Error(
@@ -2457,11 +2569,9 @@ export default function Overview() {
 
             }
 
-
             setSelectedReport(null);
 
             await fetchReports();
-
 
         } catch (withdrawError) {
 
@@ -2469,7 +2579,6 @@ export default function Overview() {
                 "Withdraw assignment error:",
                 withdrawError
             );
-
 
             window.alert(
                 `Failed to withdraw assignment: ${
@@ -2537,10 +2646,7 @@ export default function Overview() {
     /* =================================================================
        SUBMIT RESOLUTION FOR SUPER ADMIN APPROVAL
 
-       This function DOES NOT finalize the original report.
-
-       New submissions and revised submissions are saved
-       as separate pending records in report_resolutions.
+       The original report remains In Progress.
        ================================================================= */
 
     async function handleResolve(
@@ -2551,10 +2657,8 @@ export default function Overview() {
         const resolutionDetails =
             resolutionData?.resolutionDetails?.trim();
 
-
         const attachedFile =
             resolutionData?.attachedFile || null;
-
 
         if (!resolutionDetails) {
 
@@ -2564,7 +2668,6 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) {
 
             throw new Error(
@@ -2573,13 +2676,12 @@ export default function Overview() {
 
         }
 
-
         let evidenceUrls = [];
 
         let submitted = false;
 
-
         try {
+
 
             /* ---------------------------------------------
                Validate Official And Report
@@ -2653,13 +2755,11 @@ export default function Overview() {
 
                 });
 
-
             if (submissionError) {
 
                 throw submissionError;
 
             }
-
 
             submitted = true;
 
@@ -2682,7 +2782,6 @@ export default function Overview() {
 
             await fetchReports();
 
-
             window.alert(
 
                 "Resolution submitted successfully. " +
@@ -2690,7 +2789,6 @@ export default function Overview() {
                 "Waiting for Super Admin approval."
 
             );
-
 
         } catch (resolutionError) {
 
@@ -2702,12 +2800,10 @@ export default function Overview() {
 
             }
 
-
             console.error(
                 "Resolution submission error:",
                 resolutionError
             );
-
 
             throw resolutionError;
 
@@ -2723,10 +2819,7 @@ export default function Overview() {
     /* =================================================================
        SUBMIT REJECTION FOR SUPER ADMIN APPROVAL
 
-       This function DOES NOT reject the original report.
-
-       A revised rejection request creates a new record
-       instead of overwriting a returned submission.
+       The original report remains In Progress.
        ================================================================= */
 
     async function handleReject(
@@ -2736,7 +2829,6 @@ export default function Overview() {
 
         const selectedReason =
             rejectionData?.rejectionReason?.trim();
-
 
         const rejectionReason =
             REJECTION_REASON_VALUES[selectedReason] ||
@@ -2751,15 +2843,12 @@ export default function Overview() {
                     : null
             );
 
-
         const additionalDetails =
             rejectionData?.additionalDetails?.trim() ||
             "";
 
-
         const attachedFile =
             rejectionData?.attachedFile || null;
-
 
         if (!rejectionReason) {
 
@@ -2768,7 +2857,6 @@ export default function Overview() {
             );
 
         }
-
 
         if (
 
@@ -2784,7 +2872,6 @@ export default function Overview() {
 
         }
 
-
         if (!beginAction()) {
 
             throw new Error(
@@ -2793,13 +2880,12 @@ export default function Overview() {
 
         }
 
-
         let attachmentUrls = [];
 
         let submitted = false;
 
-
         try {
+
 
             /* ---------------------------------------------
                Validate Official And Report
@@ -2876,13 +2962,11 @@ export default function Overview() {
 
                 });
 
-
             if (submissionError) {
 
                 throw submissionError;
 
             }
-
 
             submitted = true;
 
@@ -2905,7 +2989,6 @@ export default function Overview() {
 
             await fetchReports();
 
-
             window.alert(
 
                 "Rejection request submitted successfully. " +
@@ -2913,7 +2996,6 @@ export default function Overview() {
                 "Waiting for Super Admin approval."
 
             );
-
 
         } catch (rejectionError) {
 
@@ -2925,12 +3007,10 @@ export default function Overview() {
 
             }
 
-
             console.error(
                 "Rejection submission error:",
                 rejectionError
             );
-
 
             throw rejectionError;
 
@@ -2981,14 +3061,12 @@ export default function Overview() {
 
                 </h1>
 
-
                 <p>
 
                     Manage your community reports and
                     monitor their progress.
 
                 </p>
-
 
                 <div className="overview-statistics">
 
@@ -3141,10 +3219,9 @@ export default function Overview() {
                                 Community Complaints
                             </h3>
 
-
                             <div className="overview-case-list">
 
-                                {loading ? (
+                                {loading || officialLoading ? (
 
                                     <p>
                                         Loading complaints...
@@ -3193,10 +3270,9 @@ export default function Overview() {
                                 Disaster Reports
                             </h3>
 
-
                             <div className="overview-case-list">
 
-                                {loading ? (
+                                {loading || officialLoading ? (
 
                                     <p>
                                         Loading disaster reports...
@@ -3244,7 +3320,7 @@ export default function Overview() {
                 {/* =========================================
                     CURRENT CASES CONTAINER
 
-                    IN PROGRESS REPORTS ONLY
+                    LOGGED-IN OFFICIAL'S ASSIGNMENTS ONLY
                     ========================================= */}
 
                 <div className="overview-current-cases-container">
@@ -3263,8 +3339,12 @@ export default function Overview() {
                             <input
                                 type="search"
                                 placeholder="Search..."
-                                aria-label="Search current cases"
+                                aria-label="Search your current cases"
                                 value={currentCasesSearch}
+                                disabled={
+                                    officialLoading ||
+                                    !officialId
+                                }
                                 onChange={event =>
                                     setCurrentCasesSearch(
                                         event.target.value
@@ -3281,27 +3361,63 @@ export default function Overview() {
                     </div>
 
 
-                    {/* Current Cases Count */}
+                    {/* Personal Current Cases Count */}
 
                     <div className="overview-current-cases-count">
 
                         <h2>
 
-                            Total Cases: {currentCases.length}
+                            Total Cases:{" "}
+
+                            {loading || officialLoading
+
+                                ? "..."
+
+                                : currentCases.length}
 
                         </h2>
 
                     </div>
 
 
-                    {/* Current Cases List */}
+                    {/* Personal Current Cases List */}
 
                     <div className="overview-current-cases-list">
 
-                        {loading ? (
+                        {loading || officialLoading ? (
 
                             <p>
-                                Loading current cases...
+
+                                Loading your current cases...
+
+                            </p>
+
+                        ) : officialError ? (
+
+                            <p
+                                className="overview-error-message"
+                                role="alert"
+                            >
+
+                                {officialError}
+
+                            </p>
+
+                        ) : !officialId ? (
+
+                            <p>
+
+                                Please log in to view
+                                your assigned cases.
+
+                            </p>
+
+                        ) : error ? (
+
+                            <p>
+
+                                Unable to load your current cases.
+
                             </p>
 
                         ) : filteredCurrentCases.length > 0 ? (
@@ -3326,9 +3442,9 @@ export default function Overview() {
 
                                 {currentCasesSearch.trim()
 
-                                    ? "No matching current cases found."
+                                    ? "No matching assigned cases found."
 
-                                    : "No current cases found."}
+                                    : "You currently have no assigned cases."}
 
                             </p>
 
@@ -3357,13 +3473,14 @@ export default function Overview() {
 
                 </div>
 
-
                 <div className="overview-recent-reports-list">
 
-                    {loading ? (
+                    {loading || officialLoading ? (
 
                         <p>
+
                             Loading recent reports...
+
                         </p>
 
                     ) : recentReports.length > 0 ? (
@@ -3385,7 +3502,9 @@ export default function Overview() {
                     ) : (
 
                         <p>
+
                             No reports submitted yet.
+
                         </p>
 
                     )}

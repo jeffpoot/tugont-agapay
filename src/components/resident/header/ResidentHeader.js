@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import "@/app/style/resident.css";
-import ResidentNotification from "@/components/resident/notification/resident_notification";
+import ResidentNotification from "@/components/resident/residentNotification/page";
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     faBell,
     faFileCirclePlus,
@@ -14,7 +15,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function ResidentHeader() {
-    const [showNotifications, setShowNotifications] = useState(false);
+    
 
 
 
@@ -39,17 +40,10 @@ export default function ResidentHeader() {
                     </p>
 
                     {/* Notifications */}
-                <button
-                    type="button"
-                    className="notification-button"
-                    onClick={() => setShowNotifications(!showNotifications)}    
-                >
-                    <FontAwesomeIcon icon={faBell} />
-                </button>
-                {showNotifications && <ResidentNotification />}
+                    <div className="notification-button">
+                        <ResidentNotification />
+                    </div>
                 </div>
-
-                
             </div>
 
             {/* Navigation buttons */}

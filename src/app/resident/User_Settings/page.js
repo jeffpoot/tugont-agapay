@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import ChangePassword from "@/components/modals/ChangePassword/page";
+import TwoFactorAuth from "@/components/modals/TwoFactorAuth/page";
+import "@/app/style/resident.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -25,6 +28,26 @@ export default function UserSettings() {
     const fileInputRef = useRef(null);
 
     const [userId, setUserId] = useState(null);
+    const [showChangePassword, setShowChangePassword] = useState(false);
+    const [showTwoFactor, setShowTwoFactor] = useState(false);
+    const [mfaEnabled, setMfaEnabled] = useState(null);
+
+    useEffect(() => {
+        if (!userId) return;
+        let active = true;
+        setMfaEnabled(null);
+        async function loadMfaStatus() {
+            try {
+                const { data, error } = await supabase.auth.mfa.listFactors();
+                if (error) throw error;
+                if (active) setMfaEnabled(data.totp.some(f => f.status === "verified"));
+            } catch {
+                if (active) setMfaEnabled(null);
+            }
+        }
+        loadMfaStatus();
+        return () => { active = false; };
+    }, [supabase, userId]);
 
     const [fullname, setFullname] = useState("");
     const [email, setEmail] = useState("");
@@ -461,20 +484,28 @@ export default function UserSettings() {
 
                 </form>
 
-                {/* Security */}
+                {/* Security and Privacy */}
                 <div className="Resident-SecurityAndPrivacy-Container">
                     <FontAwesomeIcon icon={faKey} />
                     <h2>Security and Privacy</h2>
-
-                    <div>
-                        <p>Change Password</p>
+                    <button type="button" className="resident-security-row"
+                        disabled={!userId || loading || saving || uploading || loggingOut}
+                        aria-haspopup="dialog" aria-expanded={showChangePassword}
+                        onClick={() => setShowChangePassword(true)}>
+                        <span>Change Password</span>
                         <FontAwesomeIcon icon={faAngleRight} />
-                    </div>
-
-                    <div>
-                        <p>Two-Factor Authentication</p>
+                    </button>
+                    <button type="button" className="resident-security-row"
+                        disabled={!userId || loading || saving || uploading || loggingOut}
+                        aria-haspopup="dialog" aria-expanded={showTwoFactor}
+                        onClick={() => setShowTwoFactor(true)}>
+                        <span>Two-Factor Authentication
+                            <small className={mfaEnabled === true ? "resident-mfa-enabled" : "resident-mfa-status"}>
+                                {mfaEnabled === null ? "Status unavailable" : mfaEnabled ? "Enabled" : "Not configured"}
+                            </small>
+                        </span>
                         <FontAwesomeIcon icon={faAngleRight} />
-                    </div>
+                    </button>
                 </div>
 
                 {/* Logout */}
@@ -488,6 +519,11 @@ export default function UserSettings() {
                 </button>
 
             </div>
+            <ChangePassword isOpen={showChangePassword}
+                onClose={() => setShowChangePassword(false)} role="resident" />
+            <TwoFactorAuth isOpen={showTwoFactor}
+                onClose={() => setShowTwoFactor(false)}
+                onStatusChange={setMfaEnabled} role="resident" />
         </main>
     );
 }

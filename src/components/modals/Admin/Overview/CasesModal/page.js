@@ -1,4 +1,3 @@
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -6,88 +5,117 @@ import {
     faSpinner,
     faCircleCheck,
     faCircleXmark,
-    faTriangleExclamation,
     faCircleInfo,
     faCalendarDays,
     faEye
 } from "@fortawesome/free-solid-svg-icons";
 
-export default function CasesModal({ report, onViewDetails }) {
+import ReportPriority from "@/components/reports/ReportPriority/page";
 
-    function formatDate(date) {
-        if (!date) return "N/A";
+/* ============================================================
+   STATUS CONFIGURATION
+   ============================================================ */
 
-        const parsedDate = new Date(date);
+const statusLabels = {
+    pending: "Pending",
+    in_progress: "In Progress",
+    rejected: "Rejected",
+    resolved: "Resolved"
+};
 
-        if (Number.isNaN(parsedDate.getTime())) {
-            return "N/A";
-        }
+const statusIcons = {
+    pending: faClock,
+    in_progress: faSpinner,
+    rejected: faCircleXmark,
+    resolved: faCircleCheck
+};
 
-        return parsedDate.toLocaleDateString("en-PH", {
-            month: "2-digit",
-            day: "2-digit",
-            year: "numeric"
-        });
+const statusClasses = {
+    pending: "status-pending",
+    in_progress: "status-progress",
+    rejected: "status-rejected",
+    resolved: "status-resolved"
+};
+
+const statusColors = {
+    pending: {
+        color: "#d98a1f",
+        background: "#fff4e0",
+        border: "#f2c987"
+    },
+
+    in_progress: {
+        color: "#3b6fd4",
+        background: "#e9f0fe",
+        border: "#b4c9f3"
+    },
+
+    rejected: {
+        color: "#d93a3a",
+        background: "#fdeaea",
+        border: "#f2b0b0"
+    },
+
+    resolved: {
+        color: "#6FA984",
+        background: "#eaf5ee",
+        border: "#a8dcbc"
+    }
+};
+
+/* ============================================================
+   FORMAT DATE
+   ============================================================ */
+
+function formatDate(date) {
+
+    if (!date) return "N/A";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "N/A";
     }
 
-    const statusLabels = {
-        pending: "Pending",
-        in_progress: "In Progress",
-        rejected: "Rejected",
-        resolved: "Resolved"
-    };
+    return parsedDate.toLocaleDateString("en-PH", {
+        month: "2-digit",
+        day: "2-digit",
+        year: "numeric"
+    });
 
-    const statusIcons = {
-        pending: faClock,
-        in_progress: faSpinner,
-        rejected: faCircleXmark,
-        resolved: faCircleCheck
-    };
+}
 
-    const statusClasses = {
-        pending: "status-pending",
-        in_progress: "status-progress",
-        rejected: "status-rejected",
-        resolved: "status-resolved"
-    };
+/* ============================================================
+   NORMALIZE VALUES
+   ============================================================ */
 
-    const statusColors = {
-        pending: {
-            color: "#d98a1f",
-            background: "#fff4e0",
-            border: "#f2c987"
-        },
-        in_progress: {
-            color: "#3b6fd4",
-            background: "#e9f0fe",
-            border: "#b4c9f3"
-        },
-        rejected: {
-            color: "#d93a3a",
-            background: "#fdeaea",
-            border: "#f2b0b0"
-        },
-        resolved: {
-            color: "#6FA984",
-            background: "#eaf5ee",
-            border: "#a8dcbc"
-        }
-    };
+function normalizeValue(value) {
 
-    const priorityLabels = {
-        urgent: "Urgent",
-        non_urgent: "Non-Urgent"
-    };
-
-    const status = String(report.status || "")
+    return String(value || "")
         .trim()
         .toLowerCase()
         .replace(/[\s-]+/g, "_");
 
-    const priority = String(report.priority || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[\s-]+/g, "_");
+}
+
+/* ============================================================
+   CASES MODAL / REPORT CARD
+   ============================================================ */
+
+export default function CasesModal({
+    report,
+    onViewDetails
+}) {
+
+    if (!report) return null;
+
+    /* ========================================================
+       REPORT STATUS
+       ======================================================== */
+
+    const status = normalizeValue(report.status);
+
+    const priority = normalizeValue(report.priority);
 
     const currentStatusColors = statusColors[status] || {
         color: "#6b7673",
@@ -95,25 +123,50 @@ export default function CasesModal({ report, onViewDetails }) {
         border: "#d9dedd"
     };
 
-    const isAssigned = Boolean(report.assigned_official);
+    /* ========================================================
+       ASSIGNMENT INFORMATION
+       ======================================================== */
+
+    const isAssigned = Boolean(
+        report.assigned_official_id ||
+        report.is_assigned ||
+        report.assigned_official
+    );
+
+    const assignedOfficial =
+        report.assigned_official || "Official";
+
+    /* ========================================================
+       REPORT CARD INTERFACE
+       ======================================================== */
 
     return (
+
         <article className="assigned-report-card">
+
+            {/* Assignment Header */}
 
             <div
                 className={`assigned-report-header ${
                     isAssigned ? "assigned" : "unassigned"
                 }`}
             >
+
                 {isAssigned
-                    ? `ASSIGNED TO | BRGY. ${report.assigned_official}`
-                    : "UNASSIGNED"
-                }
+                    ? `ASSIGNED TO | BRGY. ${assignedOfficial}`
+                    : "UNASSIGNED"}
+
             </div>
+
+            {/* Report Content */}
 
             <div className="assigned-report-content">
 
+                {/* Status and Priority Labels */}
+
                 <div className="assigned-report-labels">
+
+                    {/* Report Status */}
 
                     <span
                         className={`report-status status-pill status-${status} ${
@@ -126,15 +179,21 @@ export default function CasesModal({ report, onViewDetails }) {
                             padding: "4px 12px",
                             borderRadius: "999px",
                             color: currentStatusColors.color,
-                            backgroundColor: currentStatusColors.background,
-                            border: `1px solid ${currentStatusColors.border}`,
+                            backgroundColor:
+                                currentStatusColors.background,
+                            border:
+                                `1px solid ${currentStatusColors.border}`,
                             fontSize: "11px",
                             fontWeight: 600,
                             textTransform: "uppercase"
                         }}
                     >
+
                         <FontAwesomeIcon
-                            icon={statusIcons[status] || faCircleInfo}
+                            icon={
+                                statusIcons[status] ||
+                                faCircleInfo
+                            }
                             style={{
                                 color: currentStatusColors.color,
                                 width: "13px",
@@ -142,31 +201,38 @@ export default function CasesModal({ report, onViewDetails }) {
                             }}
                         />
 
-                        {statusLabels[status] || report.status}
+                        {statusLabels[status] ||
+                            report.status ||
+                            "Unknown"}
+
                     </span>
 
-                    <span
-                        className={`report-priority priority-${priority}`}
-                    >
-                        <FontAwesomeIcon
-                            icon={
-                                priority === "urgent"
-                                    ? faTriangleExclamation
-                                    : faCircleInfo
-                            }
-                        />
+                    {/* Centralized Report Priority */}
 
-                        {priorityLabels[priority] || report.priority}
-                    </span>
+                    <ReportPriority
+                        priority={priority || undefined}
+                        category={report.category}
+                    />
 
                 </div>
 
-                <h2>{report.title}</h2>
+                {/* Report Title */}
+
+                <h2>
+                    {report.title || "Untitled Report"}
+                </h2>
+
+                {/* Report Date */}
 
                 <p className="assigned-report-date">
+
                     <FontAwesomeIcon icon={faCalendarDays} />
+
                     {formatDate(report.created_at)}
+
                 </p>
+
+                {/* Report Actions */}
 
                 <div className="assigned-report-actions">
 
@@ -175,8 +241,11 @@ export default function CasesModal({ report, onViewDetails }) {
                         className="view-details-bttn"
                         onClick={() => onViewDetails?.(report)}
                     >
+
                         <FontAwesomeIcon icon={faEye} />
+
                         View Details
+
                     </button>
 
                 </div>
@@ -184,5 +253,7 @@ export default function CasesModal({ report, onViewDetails }) {
             </div>
 
         </article>
+
     );
+
 }

@@ -6,7 +6,7 @@ export default function AuthHeader() {
     return (
         <header className="auth-header">
             <Image
-                src="/TugontLogo.svg"
+                src="/LoginLogo.svg"
                 alt="Logo"
                 width={100}
                 height={100}

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -10,7 +9,9 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
-
+import SuperAdminFilter, {
+    DEFAULT_FILTERS
+} from "@/components/modals/superAdminFilter/page";
 import ReportRow from "@/components/superadmin/reportComponent/page";
 import ReportPreview from "@/components/superadmin/reportPreview/page";
 import ReportReject from "@/components/superadmin/reportreject/page";
@@ -24,17 +25,10 @@ import {
     faMagnifyingGlass,
     faFilter,
     faChevronLeft,
-    faChevronRight,
-    faXmark
+    faChevronRight
 } from "@fortawesome/free-solid-svg-icons";
 
 const REPORTS_PER_PAGE = 8;
-
-const DEFAULT_FILTERS = {
-    type: "",
-    status: "",
-    sort: "newest"
-};
 
 export default function SuperAdminReportRecords() {
 
@@ -158,7 +152,9 @@ export default function SuperAdminReportRecords() {
                 return {
                     ...report,
                     resident_name:
-                        fullName || "Unknown Resident",
+                        report.submission_source === "walk_in"
+                            ? report.walk_in_resident_name?.trim() || "Unknown Walk-in Resident"
+                            : fullName || "Unknown Resident",
                     resident: resident || null
                 };
             });
@@ -227,7 +223,8 @@ export default function SuperAdminReportRecords() {
                 report.category,
                 report.location,
                 reportTypeLabel,
-                report.status?.replaceAll("_", " ")
+                report.status?.replaceAll("_", " "),
+                report.priority?.replaceAll("_", " ")
             ];
 
             const matchesSearch =
@@ -246,10 +243,14 @@ export default function SuperAdminReportRecords() {
                 !filters.status ||
                 report.status === filters.status;
 
+            const matchesPriority =
+                !filters.priority || report.priority === filters.priority;
+
             return (
                 matchesSearch &&
                 matchesType &&
-                matchesStatus
+                matchesStatus &&
+                matchesPriority
             );
 
         });
@@ -259,9 +260,13 @@ export default function SuperAdminReportRecords() {
             const dateA = new Date(a.created_at).getTime();
             const dateB = new Date(b.created_at).getTime();
 
-            return filters.sort === "oldest"
-                ? dateA - dateB
-                : dateB - dateA;
+            if (filters.sort === "az") {
+                return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+            }
+            if (filters.sort === "za") {
+                return String(b.title || "").localeCompare(String(a.title || ""), undefined, { sensitivity: "base" });
+            }
+            return filters.sort === "oldest" ? dateA - dateB : dateB - dateA;
 
         });
 
@@ -449,12 +454,6 @@ export default function SuperAdminReportRecords() {
 
     async function handleFinalizeReport() {
 
-        console.log("APPROVAL HANDLER DEBUG:", {
-            actionModal,
-            recommendedStatus,
-            reportId: selectedReport?.id
-        });
-
         if (
             !selectedReport ||
             actionLoading ||
@@ -466,47 +465,141 @@ export default function SuperAdminReportRecords() {
         }
 
         const reportId = selectedReport.id;
-        const finalStatus = recommendedStatus;
+
+        const requestedStatus = recommendedStatus;
 
         actionLock.current = true;
 
         setActionLoading(true);
         setActionError("");
 
+        let approvalCompleted = false;
+
         try {
 
-            console.log("Calling finalize_report RPC");
+            console.log("APPROVAL REQUEST:", {
+                reportId,
+                requestedStatus
+            });
+
+            /* =============================================
+            FINALIZE REPORT THROUGH SUPABASE RPC
+            ============================================= */
 
             const { error: finalizeError } =
                 await supabase.rpc("finalize_report", {
                     p_report_id: reportId,
-                    p_final_status: finalStatus
+                    p_final_status: requestedStatus
                 });
 
             if (finalizeError) throw finalizeError;
 
-            console.log("Report approved successfully");
+            approvalCompleted = true;
+
+            /* =============================================
+            FETCH ACTUAL FINAL REPORT STATUS
+            ============================================= */
+
+            const {
+                data: updatedReport,
+                error: fetchError
+            } = await supabase
+                .from("reports")
+                .select("id, report_number, title, status")
+                .eq("id", reportId)
+                .single();
+
+            if (fetchError) throw fetchError;
+
+            const actualFinalStatus = String(
+                updatedReport?.status || ""
+            )
+                .trim()
+                .toLowerCase();
+
+            console.log("APPROVAL RESULT:", {
+                reportId,
+                requestedStatus,
+                actualFinalStatus
+            });
+
+            /* =============================================
+            VERIFY FINAL STATUS
+            ============================================= */
+
+            if (
+                !["resolved", "rejected"].includes(
+                    actualFinalStatus
+                )
+            ) {
+                throw new Error(
+                    "The approval completed, but the final report status could not be verified."
+                );
+            }
+
+            if (requestedStatus !== actualFinalStatus) {
+
+                console.warn(
+                    "Report status mismatch:",
+                    {
+                        requestedStatus,
+                        actualFinalStatus
+                    }
+                );
+
+            }
+
+            /* =============================================
+            CLOSE ACTION MODAL
+            ============================================= */
 
             setActionModal(null);
             setRecommendedStatus(null);
             setSelectedReportId(null);
 
-            setSuccessModal(finalStatus);
+            /* =============================================
+            DISPLAY ACTUAL APPROVED OUTCOME
+            ============================================= */
+
+            setSuccessModal(actualFinalStatus);
+
+            /* =============================================
+            REFRESH REPORT RECORDS
+            ============================================= */
 
             await fetchReports();
 
         } catch (err) {
 
-            console.error("Report approval error:", {
-                message: err?.message,
-                details: err?.details,
-                code: err?.code
-            });
-
-            setActionError(
-                err?.message ||
-                "Unable to approve the official's submission."
+            console.error(
+                "Report approval error:",
+                err?.message || err,
+                {
+                    details: err?.details,
+                    code: err?.code
+                }
             );
+
+            if (approvalCompleted) {
+
+                setActionModal(null);
+                setRecommendedStatus(null);
+                setSelectedReportId(null);
+
+                setActionError(
+                    "The approval request succeeded, but its final status could not be verified. Please check the report records."
+                );
+
+                await fetchReports();
+
+            } else {
+
+                setActionError(
+                    err?.message ||
+                    "Unable to approve the official's submission."
+                );
+
+            }
 
         } finally {
 
@@ -697,171 +790,14 @@ export default function SuperAdminReportRecords() {
                             </button>
 
 
-                            {/* Filter Popup */}
-
-                            {showFilters && (
-
-                                <div className="manage-reports-filter-popup">
-
-                                    <div className="manage-filter-header">
-
-                                        <h3>Filters</h3>
-
-                                        <button
-                                            type="button"
-                                            aria-label="Close filters"
-                                            onClick={() =>
-                                                setShowFilters(false)
-                                            }
-                                        >
-
-                                            <FontAwesomeIcon
-                                                icon={faXmark}
-                                            />
-
-                                        </button>
-
-                                    </div>
-
-
-                                    {/* Sort By */}
-
-                                    <div className="manage-filter-field">
-
-                                        <label htmlFor="report-sort">
-                                            Sort By
-                                        </label>
-
-                                        <select
-                                            id="report-sort"
-                                            name="reportSort"
-                                            value={draftFilters.sort}
-                                            onChange={event =>
-                                                setDraftFilters(previous => ({
-                                                    ...previous,
-                                                    sort: event.target.value
-                                                }))
-                                            }
-                                        >
-
-                                            <option value="newest">
-                                                Newest First
-                                            </option>
-
-                                            <option value="oldest">
-                                                Oldest First
-                                            </option>
-
-                                        </select>
-
-                                    </div>
-
-
-                                    {/* Report Type */}
-
-                                    <div className="manage-filter-field">
-
-                                        <label htmlFor="report-type">
-                                            Report Type
-                                        </label>
-
-                                        <select
-                                            id="report-type"
-                                            name="reportType"
-                                            value={draftFilters.type}
-                                            onChange={event =>
-                                                setDraftFilters(previous => ({
-                                                    ...previous,
-                                                    type: event.target.value
-                                                }))
-                                            }
-                                        >
-
-                                            <option value="">
-                                                All Types
-                                            </option>
-
-                                            <option value="community_complaint">
-                                                Community Complaint
-                                            </option>
-
-                                            <option value="disaster_report">
-                                                Disaster Report
-                                            </option>
-
-                                        </select>
-
-                                    </div>
-
-
-                                    {/* Status */}
-
-                                    <div className="manage-filter-field">
-
-                                        <label htmlFor="report-status">
-                                            Status
-                                        </label>
-
-                                        <select
-                                            id="report-status"
-                                            name="reportStatus"
-                                            value={draftFilters.status}
-                                            onChange={event =>
-                                                setDraftFilters(previous => ({
-                                                    ...previous,
-                                                    status: event.target.value
-                                                }))
-                                            }
-                                        >
-
-                                            <option value="">
-                                                All Statuses
-                                            </option>
-
-                                            <option value="pending">
-                                                Pending
-                                            </option>
-
-                                            <option value="in_progress">
-                                                In Progress
-                                            </option>
-
-                                            <option value="resolved">
-                                                Resolved
-                                            </option>
-
-                                            <option value="rejected">
-                                                Rejected
-                                            </option>
-
-                                        </select>
-
-                                    </div>
-
-
-                                    {/* Filter Actions */}
-
-                                    <div className="manage-filter-actions">
-
-                                        <button
-                                            type="button"
-                                            onClick={handleResetFilters}
-                                        >
-                                            Reset
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={handleApplyFilters}
-                                        >
-                                            Apply Filters
-                                        </button>
-
-                                    </div>
-
-                                </div>
-
-                            )}
+                            <SuperAdminFilter
+                                isOpen={showFilters}
+                                draftFilters={draftFilters}
+                                setDraftFilters={setDraftFilters}
+                                onApply={handleApplyFilters}
+                                onReset={handleResetFilters}
+                                onClose={() => setShowFilters(false)}
+                            />
 
                         </div>
 

@@ -78,33 +78,6 @@ svg.svg-inline--fa {
 }
 
 
-
-
-/* notification */
-.notification-popup {
-    position: absolute;
-    top: 70px;
-    right: 20px;
-    width: 280px;
-    padding: 16px;
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-}
-
-.notification-popup h2 {
-    margin: 0 0 10px;
-    font-size: 18px;
-}
-
-.notification-popup p {
-    margin: 0;
-    font-size: 14px;
-    color: #666;
-}
-
 body {
   font-family: Arial, sans-serif;
 }
@@ -114,4 +87,2104 @@ input,
 textarea,
 select {
   font: inherit;
+}
+/* =========================================================
+   UNIVERSAL CHANGE PASSWORD MODAL
+   ========================================================= */
+
+.ChangePassword-overlay {
+
+    --cp-primary: #347573;
+    --cp-primary-dark: #285e5c;
+    --cp-primary-light: #edf5f4;
+
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.48);
+
+    backdrop-filter: blur(2px);
+
+    box-sizing: border-box;
+
+    z-index: 99999;
+
+    animation: ChangePassword-fade-in 0.2s ease;
+}
+
+
+/* =========================================================
+   RESIDENT THEME
+   ========================================================= */
+
+.ChangePassword-overlay.ChangePassword-resident {
+
+    --cp-primary: #34509a;
+    --cp-primary-dark: #253d7a;
+    --cp-primary-light: #edf1fa;
+
+}
+
+
+/* =========================================================
+   ADMIN THEME
+   ========================================================= */
+
+.ChangePassword-overlay.ChangePassword-admin {
+
+    --cp-primary: #347573;
+    --cp-primary-dark: #285e5c;
+    --cp-primary-light: #edf5f4;
+
+}
+
+
+/* =========================================================
+   MODAL CONTAINER
+   ========================================================= */
+
+.ChangePassword-modal {
+
+    width: 100%;
+    max-width: 460px;
+
+    max-height: calc(100dvh - 40px);
+
+    padding: 25px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce3e3;
+    border-radius: 14px;
+
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.2);
+
+    box-sizing: border-box;
+
+    color: #333333;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+
+    outline: none;
+
+    text-align: left;
+
+    animation: ChangePassword-slide-in 0.2s ease;
+
+}
+
+.ChangePassword-modal * {
+
+    box-sizing: border-box;
+
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.ChangePassword-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 10px;
+
+}
+
+.ChangePassword-title-group {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.ChangePassword-title-group > svg {
+
+    width: 20px;
+    height: 20px;
+
+    color: var(--cp-primary);
+
+}
+
+.ChangePassword-title-group > h2 {
+
+    margin: 0;
+
+    color: var(--cp-primary);
+
+    font-size: 21px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+   ========================================================= */
+
+.ChangePassword-modal .ChangePassword-close {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+
+    color: #777777;
+
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+
+    flex-shrink: 0;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+
+}
+
+.ChangePassword-modal .ChangePassword-close:hover {
+
+    background: var(--cp-primary-light);
+
+    color: var(--cp-primary);
+
+}
+
+.ChangePassword-close > svg {
+
+    width: 17px;
+    height: 17px;
+
+}
+
+
+/* =========================================================
+   DESCRIPTION
+   ========================================================= */
+
+.ChangePassword-modal .ChangePassword-description {
+
+    margin: 0 0 20px;
+
+    color: #777777;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================================
+   PASSWORD FORM
+   ========================================================= */
+
+.ChangePassword-modal .ChangePassword-form {
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    gap: 16px;
+
+    margin: 0;
+    padding: 0;
+
+}
+
+
+/* =========================================================
+   PASSWORD FIELD
+   ========================================================= */
+
+.ChangePassword-field {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    width: 100%;
+
+}
+
+.ChangePassword-field > label {
+
+    color: #333333;
+
+    font-size: 13px;
+    font-weight: 600;
+
+}
+
+
+/* =========================================================
+   INPUT WRAPPER
+   ========================================================= */
+
+.ChangePassword-input-wrapper {
+
+    position: relative;
+
+    width: 100%;
+
+}
+
+
+/* =========================================================
+   INPUT ICON
+   ========================================================= */
+
+.ChangePassword-input-wrapper
+.ChangePassword-input-icon {
+
+    position: absolute;
+
+    left: 13px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 13px;
+    height: 13px;
+
+    color: var(--cp-primary);
+
+    pointer-events: none;
+
+}
+
+
+/* =========================================================
+   PASSWORD INPUT
+   ========================================================= */
+
+.ChangePassword-modal
+.ChangePassword-input-wrapper > input {
+
+    width: 100%;
+    height: 43px;
+
+    margin: 0;
+
+    padding: 0 43px 0 37px;
+
+    background: #f7f8f8;
+
+    color: #333333;
+
+    border: 1px solid #d7dede;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-input-wrapper > input:focus {
+
+    background: #ffffff;
+
+    border-color: var(--cp-primary);
+
+    box-shadow:
+        0 0 0 3px var(--cp-primary-light);
+
+}
+
+.ChangePassword-modal
+.ChangePassword-input-wrapper > input::placeholder {
+
+    color: #999999;
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   SHOW / HIDE PASSWORD
+   ========================================================= */
+
+.ChangePassword-modal
+.ChangePassword-toggle {
+
+    position: absolute;
+
+    right: 5px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+
+    color: #777777;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-toggle:hover {
+
+    background: var(--cp-primary-light);
+
+    color: var(--cp-primary);
+
+}
+
+.ChangePassword-toggle > svg {
+
+    width: 14px;
+    height: 14px;
+
+}
+
+
+/* =========================================================
+   PASSWORD REQUIREMENTS
+   ========================================================= */
+
+.ChangePassword-requirements {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 14px 16px;
+
+    background: #f5f7f7;
+
+    border: 1px solid #e4e9e8;
+    border-radius: 8px;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-requirements > h3 {
+
+    margin: 0 0 3px;
+
+    color: #333333;
+
+    font-size: 12px;
+    font-weight: 600;
+
+}
+
+.ChangePassword-requirement {
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: #888888;
+
+    font-size: 11px;
+
+    line-height: 1.4;
+
+}
+
+.ChangePassword-requirement > svg {
+
+    width: 10px;
+    height: 10px;
+
+    flex-shrink: 0;
+
+    color: #a8a8a8;
+
+}
+
+.ChangePassword-requirement.passed {
+
+    color: #47875d;
+
+}
+
+.ChangePassword-requirement.passed > svg {
+
+    color: #47875d;
+
+}
+
+
+/* =========================================================
+   PASSWORD VALIDATION ERRORS
+   ========================================================= */
+
+.ChangePassword-modal
+.ChangePassword-validation-error {
+
+    margin: -7px 0 0;
+
+    color: #c74343;
+
+    font-size: 11px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   ERROR AND INFORMATION MESSAGES
+   ========================================================= */
+
+.ChangePassword-error,
+.ChangePassword-message {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 12px;
+
+    margin-bottom: 15px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+.ChangePassword-error {
+
+    background: #fff0f0;
+
+    border-color: #f0c3c3;
+
+    color: #b33d3d;
+
+}
+
+.ChangePassword-message {
+
+    background: var(--cp-primary-light);
+
+    border-color: var(--cp-primary);
+
+    color: var(--cp-primary-dark);
+
+}
+
+.ChangePassword-error > svg,
+.ChangePassword-message > svg {
+
+    width: 14px;
+    height: 14px;
+
+    margin-top: 2px;
+
+    flex-shrink: 0;
+
+}
+
+
+/* =========================================================
+   EMAIL VERIFICATION SECTION
+   ========================================================= */
+
+.ChangePassword-verification {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 16px;
+
+    background: var(--cp-primary-light);
+
+    border: 1px solid var(--cp-primary);
+    border-radius: 8px;
+
+}
+
+.ChangePassword-verification-heading {
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    color: var(--cp-primary);
+
+}
+
+.ChangePassword-verification-heading > svg {
+
+    width: 17px;
+    height: 17px;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-verification-heading > h3 {
+
+    margin: 0;
+
+    color: var(--cp-primary);
+
+    font-size: 15px;
+    font-weight: 600;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-verification > p {
+
+    margin: 0;
+
+    color: #555555;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+}
+
+.ChangePassword-verification > label {
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #333333;
+
+}
+
+
+/* =========================================================
+   VERIFICATION CODE INPUT
+   ========================================================= */
+
+.ChangePassword-modal
+.ChangePassword-verification > input {
+
+    width: 100%;
+    height: 46px;
+
+    margin: 0;
+    padding: 10px;
+
+    background: #ffffff;
+
+    color: #333333;
+
+    border: 1px solid #cfd9d7;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 23px;
+    font-weight: 600;
+
+    letter-spacing: 9px;
+
+    text-align: center;
+
+    outline: none;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-verification > input:focus {
+
+    border-color: var(--cp-primary);
+
+    box-shadow:
+        0 0 0 2px var(--cp-primary-light);
+
+}
+
+.ChangePassword-modal
+.ChangePassword-verification > input::placeholder {
+
+    color: #b5b5b5;
+
+}
+
+
+/* =========================================================
+   RESEND CODE BUTTON
+   ========================================================= */
+
+.ChangePassword-modal
+.ChangePassword-resend {
+
+    margin: 0;
+    padding: 4px;
+
+    background: transparent;
+
+    color: var(--cp-primary);
+
+    border: none;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-resend:hover:not(:disabled) {
+
+    text-decoration: underline;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-resend:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================================
+   MODAL FOOTER
+   ========================================================= */
+
+.ChangePassword-footer {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1.6fr;
+
+    gap: 10px;
+
+    margin-top: 4px;
+    padding-top: 16px;
+
+    border-top: 1px solid #e4e8e7;
+
+}
+
+
+/* =========================================================
+   CANCEL AND SUBMIT BUTTONS
+   ========================================================= */
+
+.ChangePassword-modal .ChangePassword-cancel,
+.ChangePassword-modal .ChangePassword-submit {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+    min-height: 42px;
+
+    margin: 0;
+    padding: 11px 14px;
+
+    border: 1px solid var(--cp-primary);
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        opacity 0.2s;
+
+}
+
+
+/* CANCEL */
+
+.ChangePassword-modal .ChangePassword-cancel {
+
+    background: #ffffff;
+
+    color: var(--cp-primary);
+
+}
+
+.ChangePassword-modal
+.ChangePassword-cancel:hover:not(:disabled) {
+
+    background: var(--cp-primary-light);
+
+}
+
+
+/* SUBMIT */
+
+.ChangePassword-modal .ChangePassword-submit {
+
+    background: var(--cp-primary);
+
+    color: #ffffff;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-submit:hover:not(:disabled) {
+
+    background: var(--cp-primary-dark);
+
+    border-color: var(--cp-primary-dark);
+
+}
+
+.ChangePassword-modal button:disabled {
+
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================================
+   SUCCESS CONFIRMATION
+   ========================================================= */
+
+.ChangePassword-success {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 25px 5px 5px;
+
+    text-align: center;
+
+}
+
+.ChangePassword-success-icon {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 78px;
+    height: 78px;
+
+    background: #e4f2e8;
+
+    color: #55976b;
+
+    border-radius: 50%;
+
+}
+
+.ChangePassword-success-icon > svg {
+
+    width: 43px;
+    height: 43px;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-success > h3 {
+
+    margin: 0;
+
+    color: #34754c;
+
+    font-size: 19px;
+    font-weight: 700;
+
+}
+
+.ChangePassword-modal
+.ChangePassword-success > p {
+
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+}
+
+.ChangePassword-success > button {
+
+    margin-top: 8px !important;
+
+}
+
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.ChangePassword-modal button:focus-visible {
+
+    outline: 2px solid var(--cp-primary);
+
+    outline-offset: 3px;
+
+}
+
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes ChangePassword-fade-in {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+@keyframes ChangePassword-slide-in {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media screen and (max-width: 480px) {
+
+    .ChangePassword-overlay {
+
+        padding: 12px;
+
+    }
+
+    .ChangePassword-modal {
+
+        padding: 19px;
+
+        max-height: calc(100dvh - 24px);
+
+    }
+
+    .ChangePassword-title-group > h2 {
+
+        font-size: 18px;
+
+    }
+
+    .ChangePassword-modal .ChangePassword-form {
+
+        gap: 13px;
+
+    }
+
+    .ChangePassword-modal
+    .ChangePassword-input-wrapper > input {
+
+        height: 42px;
+
+    }
+
+    .ChangePassword-footer {
+
+        grid-template-columns: 1fr 1.5fr;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ChangePassword-overlay,
+    .ChangePassword-modal {
+
+        animation: none;
+
+    }
+
+    .ChangePassword-modal * {
+
+        transition: none;
+
+    }
+
+}
+/* =========================================================
+   UNIVERSAL TWO-FACTOR AUTHENTICATION MODAL
+   ========================================================= */
+
+.TwoFactorAuth-overlay {
+
+    --mfa-primary: #347573;
+    --mfa-primary-dark: #285e5c;
+    --mfa-primary-light: #edf5f4;
+
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.48);
+
+    backdrop-filter: blur(2px);
+
+    box-sizing: border-box;
+
+    z-index: 99999;
+
+    animation: TwoFactorAuth-fade-in 0.2s ease;
+
+}
+
+
+/* =========================================================
+   RESIDENT THEME
+   ========================================================= */
+
+.TwoFactorAuth-overlay.TwoFactorAuth-resident {
+
+    --mfa-primary: #34509a;
+    --mfa-primary-dark: #253d7a;
+    --mfa-primary-light: #edf1fa;
+
+}
+
+
+/* =========================================================
+   ADMIN THEME
+   ========================================================= */
+
+.TwoFactorAuth-overlay.TwoFactorAuth-admin {
+
+    --mfa-primary: #347573;
+    --mfa-primary-dark: #285e5c;
+    --mfa-primary-light: #edf5f4;
+
+}
+
+
+/* =========================================================
+   MODAL CONTAINER
+   ========================================================= */
+
+.TwoFactorAuth-modal {
+
+    width: 100%;
+    max-width: 460px;
+
+    max-height: calc(100dvh - 40px);
+
+    padding: 25px;
+
+    background: #ffffff;
+
+    color: #333333;
+
+    border: 1px solid #dce3e3;
+    border-radius: 14px;
+
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.2);
+
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+
+    text-align: left;
+
+    animation: TwoFactorAuth-slide-in 0.2s ease;
+
+}
+
+.TwoFactorAuth-modal * {
+
+    box-sizing: border-box;
+
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.TwoFactorAuth-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+}
+
+.TwoFactorAuth-heading {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.TwoFactorAuth-heading > svg {
+
+    width: 22px;
+    height: 22px;
+
+    color: var(--mfa-primary);
+
+    flex-shrink: 0;
+
+}
+
+.TwoFactorAuth-heading > h2 {
+
+    margin: 0;
+
+    color: var(--mfa-primary);
+
+    font-size: 19px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+   ========================================================= */
+
+.TwoFactorAuth-modal .TwoFactorAuth-close {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+
+    color: #777777;
+
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+
+    flex-shrink: 0;
+
+}
+
+.TwoFactorAuth-close:hover {
+
+    background: var(--mfa-primary-light);
+
+    color: var(--mfa-primary);
+
+}
+
+
+/* =========================================================
+   DESCRIPTION
+   ========================================================= */
+
+.TwoFactorAuth-modal .TwoFactorAuth-description {
+
+    margin: 0 0 18px;
+
+    color: #777777;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================================
+   AUTHENTICATION STATUS
+   ========================================================= */
+
+.TwoFactorAuth-status {
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px;
+
+    margin-bottom: 20px;
+
+    background: var(--mfa-primary-light);
+
+    border: 1px solid #dce5e3;
+    border-radius: 8px;
+
+}
+
+.TwoFactorAuth-status > svg {
+
+    width: 25px;
+    height: 25px;
+
+    color: var(--mfa-primary);
+
+    flex-shrink: 0;
+
+}
+
+.TwoFactorAuth-status > div {
+
+    flex: 1;
+
+    min-width: 0;
+
+}
+
+.TwoFactorAuth-status strong {
+
+    display: block;
+
+    color: #333333;
+
+    font-size: 12px;
+    font-weight: 600;
+
+}
+
+.TwoFactorAuth-status p {
+
+    margin: 4px 0 0;
+
+    color: #777777;
+
+    font-size: 11px;
+
+}
+
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
+
+.TwoFactorAuth-badge {
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+}
+
+.TwoFactorAuth-badge.enabled {
+
+    background: #dcefe2;
+
+    color: #43825a;
+
+}
+
+.TwoFactorAuth-badge.disabled {
+
+    background: #e2e5e5;
+
+    color: #777777;
+
+}
+
+
+/* =========================================================
+   SETUP INSTRUCTIONS
+   ========================================================= */
+
+.TwoFactorAuth-instructions {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+    padding: 15px;
+
+    background: #f5f7f7;
+
+    border: 1px solid #e3e8e7;
+    border-radius: 8px;
+
+}
+
+.TwoFactorAuth-instructions > h3 {
+
+    margin: 0 0 3px;
+
+    color: #333333;
+
+    font-size: 13px;
+    font-weight: 600;
+
+}
+
+.TwoFactorAuth-instructions > p {
+
+    margin: 0;
+
+    color: #666666;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================================
+   CONNECTED AUTHENTICATORS
+   ========================================================= */
+
+.TwoFactorAuth-devices {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+
+}
+
+.TwoFactorAuth-devices > h3 {
+
+    margin: 0;
+
+    color: #333333;
+
+    font-size: 13px;
+    font-weight: 600;
+
+}
+
+.TwoFactorAuth-device {
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 12px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce3e3;
+    border-radius: 7px;
+
+}
+
+.TwoFactorAuth-device > svg {
+
+    width: 19px;
+    height: 19px;
+
+    color: var(--mfa-primary);
+
+    flex-shrink: 0;
+
+}
+
+.TwoFactorAuth-device-info {
+
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-width: 0;
+
+    gap: 5px;
+
+}
+
+.TwoFactorAuth-device-info > strong {
+
+    font-size: 12px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+
+}
+
+.TwoFactorAuth-device-info > small {
+
+    color: #888888;
+
+    font-size: 11px;
+
+}
+
+
+/* =========================================================
+   REMOVE DEVICE BUTTON
+   ========================================================= */
+
+.TwoFactorAuth-modal .TwoFactorAuth-remove {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    background: #fff0f0;
+
+    color: #c74343;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+
+}
+
+.TwoFactorAuth-remove:hover {
+
+    background: #f8dede;
+
+}
+
+
+/* =========================================================
+   FORM AND FIELDS
+   ========================================================= */
+
+.TwoFactorAuth-form {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+
+    margin: 0;
+    padding: 0;
+
+}
+
+.TwoFactorAuth-field {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    width: 100%;
+
+}
+
+.TwoFactorAuth-field > label {
+
+    color: #333333;
+
+    font-size: 13px;
+    font-weight: 600;
+
+}
+
+.TwoFactorAuth-modal .TwoFactorAuth-field > input,
+.TwoFactorAuth-modal .TwoFactorAuth-field > select {
+
+    width: 100%;
+    min-height: 43px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    background: #f7f8f8;
+
+    color: #333333;
+
+    border: 1px solid #d7dede;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+}
+
+.TwoFactorAuth-field > input:focus,
+.TwoFactorAuth-field > select:focus {
+
+    border-color: var(--mfa-primary);
+
+    box-shadow:
+        0 0 0 3px var(--mfa-primary-light);
+
+}
+
+.TwoFactorAuth-field > small {
+
+    color: #888888;
+
+    font-size: 11px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   QR CODE
+   ========================================================= */
+
+.TwoFactorAuth-qr-container {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    align-self: center;
+
+    padding: 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce3e3;
+    border-radius: 10px;
+
+}
+
+.TwoFactorAuth-qr {
+
+    display: block;
+
+    width: 180px;
+    height: 180px;
+
+    object-fit: contain;
+
+}
+
+
+/* =========================================================
+   MANUAL SETUP KEY
+   ========================================================= */
+
+.TwoFactorAuth-secret {
+
+    padding: 12px;
+
+    background: #f5f7f7;
+
+    border: 1px solid #dce3e3;
+    border-radius: 7px;
+
+}
+
+.TwoFactorAuth-secret > p {
+
+    margin: 0 0 10px;
+
+    color: #777777;
+
+    font-size: 11px;
+
+    line-height: 1.5;
+
+}
+
+.TwoFactorAuth-secret > div {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.TwoFactorAuth-secret code {
+
+    flex: 1;
+
+    color: var(--mfa-primary-dark);
+
+    font-size: 12px;
+
+    overflow-wrap: anywhere;
+
+    user-select: all;
+
+}
+
+.TwoFactorAuth-secret button {
+
+    padding: 8px;
+
+    background: var(--mfa-primary-light);
+
+    color: var(--mfa-primary);
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+
+}
+
+
+/* =========================================================
+   VERIFICATION CODE INPUT
+   ========================================================= */
+
+.TwoFactorAuth-modal
+.TwoFactorAuth-field > .TwoFactorAuth-code {
+
+    min-height: 52px;
+
+    background: #ffffff;
+
+    font-size: 24px;
+    font-weight: 600;
+
+    letter-spacing: 10px;
+
+    text-align: center;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.TwoFactorAuth-footer {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1.6fr;
+
+    gap: 10px;
+
+    margin-top: 8px;
+    padding-top: 16px;
+
+    border-top: 1px solid #e3e8e7;
+
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+   ========================================================= */
+
+.TwoFactorAuth-modal .TwoFactorAuth-primary,
+.TwoFactorAuth-modal .TwoFactorAuth-secondary,
+.TwoFactorAuth-modal .TwoFactorAuth-danger {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+    min-height: 42px;
+
+    padding: 11px 14px;
+
+    border: 1px solid var(--mfa-primary);
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        opacity 0.2s;
+
+}
+
+
+/* PRIMARY BUTTON */
+
+.TwoFactorAuth-modal .TwoFactorAuth-primary {
+
+    background: var(--mfa-primary);
+
+    color: #ffffff;
+
+}
+
+.TwoFactorAuth-primary:hover:not(:disabled) {
+
+    background: var(--mfa-primary-dark);
+
+}
+
+
+/* SECONDARY BUTTON */
+
+.TwoFactorAuth-modal .TwoFactorAuth-secondary {
+
+    background: #ffffff;
+
+    color: var(--mfa-primary);
+
+}
+
+.TwoFactorAuth-secondary:hover:not(:disabled) {
+
+    background: var(--mfa-primary-light);
+
+}
+
+
+/* DANGER BUTTON */
+
+.TwoFactorAuth-modal .TwoFactorAuth-danger {
+
+    background: #c74343;
+
+    color: #ffffff;
+
+    border-color: #c74343;
+
+}
+
+.TwoFactorAuth-danger:hover:not(:disabled) {
+
+    background: #a83232;
+
+}
+
+
+/* LINK BUTTON */
+
+.TwoFactorAuth-modal .TwoFactorAuth-link {
+
+    align-self: center;
+
+    padding: 5px;
+
+    background: transparent;
+
+    color: var(--mfa-primary);
+
+    border: none;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.TwoFactorAuth-link:hover {
+
+    text-decoration: underline;
+
+}
+
+.TwoFactorAuth-modal button:disabled {
+
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================================
+   ERROR AND INFORMATION MESSAGES
+   ========================================================= */
+
+.TwoFactorAuth-error,
+.TwoFactorAuth-message {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+    padding: 12px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+.TwoFactorAuth-error {
+
+    background: #fff0f0;
+
+    color: #b33d3d;
+
+    border-color: #f0c3c3;
+
+}
+
+.TwoFactorAuth-error > svg {
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+}
+
+.TwoFactorAuth-message {
+
+    background: var(--mfa-primary-light);
+
+    color: var(--mfa-primary-dark);
+
+    border-color: var(--mfa-primary);
+
+}
+
+
+/* =========================================================
+   REMOVE AUTHENTICATOR WARNING
+   ========================================================= */
+
+.TwoFactorAuth-warning {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px;
+
+    text-align: center;
+
+}
+
+.TwoFactorAuth-warning > svg {
+
+    width: 43px;
+    height: 43px;
+
+    color: #c74343;
+
+}
+
+.TwoFactorAuth-warning > h3 {
+
+    margin: 0;
+
+    color: #c74343;
+
+    font-size: 18px;
+    font-weight: 700;
+
+}
+
+.TwoFactorAuth-warning > p {
+
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================================
+   SUCCESS CONFIRMATION
+   ========================================================= */
+
+.TwoFactorAuth-success {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 20px 5px 5px;
+
+    text-align: center;
+
+}
+
+.TwoFactorAuth-success-icon {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 78px;
+    height: 78px;
+
+    background: #e4f2e8;
+
+    color: #55976b;
+
+    border-radius: 50%;
+
+}
+
+.TwoFactorAuth-success-icon > svg {
+
+    width: 43px;
+    height: 43px;
+
+}
+
+.TwoFactorAuth-success > h3 {
+
+    margin: 0;
+
+    color: #34754c;
+
+    font-size: 19px;
+    font-weight: 700;
+
+}
+
+.TwoFactorAuth-success > p {
+
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.TwoFactorAuth-loading {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 35px 10px;
+
+    color: var(--mfa-primary);
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+.TwoFactorAuth-modal button:focus-visible {
+
+    outline: 2px solid var(--mfa-primary);
+
+    outline-offset: 3px;
+
+}
+
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes TwoFactorAuth-fade-in {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+@keyframes TwoFactorAuth-slide-in {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media screen and (max-width: 480px) {
+
+    .TwoFactorAuth-overlay {
+
+        padding: 12px;
+
+    }
+
+    .TwoFactorAuth-modal {
+
+        padding: 19px;
+
+        max-height: calc(100dvh - 24px);
+
+    }
+
+    .TwoFactorAuth-heading > h2 {
+
+        font-size: 16px;
+
+    }
+
+    .TwoFactorAuth-qr {
+
+        width: 160px;
+        height: 160px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .TwoFactorAuth-overlay,
+    .TwoFactorAuth-modal {
+
+        animation: none;
+
+    }
+
+    .TwoFactorAuth-modal * {
+
+        transition: none;
+
+    }
+
 }

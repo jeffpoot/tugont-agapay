@@ -1090,6 +1090,17 @@ export default function ReportPreview({
 
     if (!report) return null;
 
+    const isWalkIn = report.submission_source === "walk_in";
+    const reporterName = isWalkIn
+        ? report.walk_in_resident_name?.trim() || "Unknown Walk-in Resident"
+        : getFullName(resident) || report.resident_name || "Unknown Resident";
+    const reporterPhone = isWalkIn
+        ? report.walk_in_resident_phone
+        : resident?.phone_number;
+    const reporterAddress = isWalkIn
+        ? report.walk_in_resident_address
+        : resident?.address;
+
 
     /* =================================================================
        REPORT STATUS AND REVIEW CONDITIONS
@@ -1435,7 +1446,7 @@ export default function ReportPreview({
                     <div className="report-review-section-header">
 
                         <h3>
-                            Original Report (from Resident)
+                            {isWalkIn ? "Original Report (Walk-in)" : "Original Report (from Resident)"}
                         </h3>
 
                     </div>
@@ -1451,7 +1462,7 @@ export default function ReportPreview({
                         <div className="report-review-resident">
 
                             <ProfileImage
-                                profile={resident}
+                                profile={isWalkIn ? null : resident}
                                 className="report-review-avatar"
                             />
 
@@ -1459,11 +1470,7 @@ export default function ReportPreview({
 
                                 <p>
 
-                                    {getFullName(resident) ||
-
-                                        report.resident_name ||
-
-                                        "Unknown Resident"}
+                                    {reporterName}
 
                                 </p>
 
@@ -1473,7 +1480,7 @@ export default function ReportPreview({
                                         icon={faPhone}
                                     />
 
-                                    {resident?.phone_number ||
+                                    {reporterPhone ||
                                         "No phone number"}
 
                                 </p>
@@ -1484,12 +1491,14 @@ export default function ReportPreview({
                                         icon={faLocationDot}
                                     />
 
-                                    {resident?.address ||
+                                    {reporterAddress ||
                                         "No address provided"}
 
                                 </p>
 
-                                {profileError && (
+                                {isWalkIn && <p>Walk-in / Official Encoded</p>}
+
+                                {!isWalkIn && profileError && (
 
                                     <p>
                                         Profile information is incomplete.
@@ -1781,16 +1790,7 @@ export default function ReportPreview({
 
                         </label>
 
-                        <p>
-
-                            {loading
-
-                                ? "Loading review remarks..."
-
-                                : reviewRemarks ||
-                                  "No review remarks submitted yet."}
-
-                        </p>
+                        
 
                     </div>
 
@@ -2068,14 +2068,13 @@ export default function ReportPreview({
 
                 {/* =============================================
                     REVIEW ACTIONS
-                    ============================================= */}
+                ============================================= */}
 
                 {!isClosed && (
 
                     <div className="report-review-actions">
 
-
-                        {/* Reject Official Submission */}
+                        {/* Return Official Submission for Revision */}
 
                         <button
                             type="button"
@@ -2083,9 +2082,7 @@ export default function ReportPreview({
                             disabled={!canReject}
                             title={
                                 canReject
-
                                     ? "Return the submission to the assigned Barangay Official"
-
                                     : "No eligible submission awaiting review"
                             }
                             onClick={() => {
@@ -2105,12 +2102,12 @@ export default function ReportPreview({
                                 icon={faCircleXmark}
                             />
 
-                            Reject Report
+                            Return for Revision
 
                         </button>
 
 
-                        {/* Confirm Official Submission */}
+                        {/* Approve Official Submission */}
 
                         <button
                             type="button"
@@ -2118,9 +2115,7 @@ export default function ReportPreview({
                             disabled={!canResolve}
                             title={
                                 canResolve
-
                                     ? `Approve the official's recommendation to mark this report as ${recommendedStatus}`
-
                                     : "No eligible submission awaiting review"
                             }
                             onClick={() => {
@@ -2140,7 +2135,11 @@ export default function ReportPreview({
                                 icon={faCircleCheck}
                             />
 
-                            Confirm Report
+                            {recommendedStatus === "resolved"
+                                ? "Approve Resolution"
+                                : recommendedStatus === "rejected"
+                                    ? "Approve Rejection"
+                                    : "Approve Submission"}
 
                         </button>
 
