@@ -21,7 +21,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
     faLocationDot,
-    faCircleCheck
+    faCircleCheck,
+    faLock
 } from "@fortawesome/free-solid-svg-icons";
 
 const MAX_IMAGES = 5;
@@ -46,6 +47,58 @@ function validCoordinates(value) {
         Number.isFinite(Number(value.longitude)) &&
         Math.abs(Number(value.latitude)) <= 90 &&
         Math.abs(Number(value.longitude)) <= 180
+    );
+}
+
+// Resolve coordinates from the visible preview, or retry the same geocoder.
+async function resolveSubmissionCoordinates(address, coordinates) {
+    if (validCoordinates(coordinates)) {
+        return { latitude: Number(coordinates.latitude), longitude: Number(coordinates.longitude) };
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+        const response = await fetch(`/api/geocode?q=${encodeURIComponent(address.trim())}`, {
+            signal: controller.signal,
+            cache: "no-store"
+        });
+        if (!response.ok) return { ...emptyCoordinates };
+        const data = await response.json();
+        const match = Array.isArray(data.results) ? data.results.find(validCoordinates) : null;
+        return match ? { latitude: Number(match.latitude), longitude: Number(match.longitude) } : { ...emptyCoordinates };
+    } catch (error) {
+        console.warn("Submission geocoding unavailable:", error);
+        return { ...emptyCoordinates };
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+async function readVerificationStatus(supabase, userId) {
+    const { data, error } = await supabase
+        .from("resident_verifications")
+        .select("status")
+        .eq("resident_id", userId)
+        .maybeSingle();
+    if (error) throw error;
+    return data?.status || "missing";
+}
+
+function VerificationNotice({ status, onRetry }) {
+    const messages = {
+        loading: ["Checking Barangay ID", "Please wait while your verification status is checked."],
+        missing: ["Barangay ID Required", "You can browse your account, but you must submit a Barangay ID and have it verified before filing reports."],
+        pending: ["Barangay ID Verification Pending", "Your ID is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
+        rejected: ["Barangay ID Not Verified", "Your ID was not accepted. Contact your barangay office for assistance with verification."],
+        error: ["Unable to Check Verification", "Report creation is locked until your verification status can be confirmed."]
+    };
+    const [heading, message] = messages[status] || messages.error;
+    return (
+        <section className="resident-verification-notice" role="status" data-status={status}>
+            <FontAwesomeIcon icon={faLock} aria-hidden="true" />
+            <div><h2>{heading}</h2><p>{message}</p></div>
+            {status !== "loading" && <button type="button" onClick={onRetry}>Check Status</button>}
+        </section>
     );
 }
 
@@ -89,6 +142,109 @@ export default function CreateDisaster() {
 
     const [showMapModal, setShowMapModal] =
         useState(false);
+
+    const [verificationStatus, setVerificationStatus] = useState("loading");
+    const [verificationRetry, setVerificationRetry] = useState(0);
+
+    useEffect(() => {
+        let cancelled = false;
+        let requestId = 0;
+        async function checkVerification() {
+            const id = ++requestId;
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                if (error || !user) throw error || new Error("Please log in.");
+                const status = await readVerificationStatus(supabase, user.id);
+                if (!cancelled && id === requestId) setVerificationStatus(status);
+            } catch (error) {
+                console.error("Verification status check failed:", error);
+                if (!cancelled && id === requestId) setVerificationStatus("error");
+            }
+        }
+        checkVerification();
+        return () => {
+            cancelled = true;
+        };
+    }, [supabase, verificationRetry]);
+
+    const canCreateReports = verificationStatus === "verified";
+
+    // Keep the intended destination until the resident confirms discard.
+    const leaveAllowedRef = useRef(false);
+    const pendingDestinationRef = useRef("/resident");
+    const savedRef = useRef(false);
+
+    function requestDiscard(destination = "/resident") {
+        if (submittingRef.current) return;
+        pendingDestinationRef.current = destination;
+        setShowDiscardConfirmation(true);
+    }
+
+    function confirmDiscard() {
+        if (submittingRef.current) return;
+        leaveAllowedRef.current = true;
+        setShowDiscardConfirmation(false);
+        const destination = new URL(pendingDestinationRef.current, window.location.href);
+        if (destination.origin === window.location.origin) {
+            router.push(destination.pathname + destination.search + destination.hash);
+        } else {
+            window.location.assign(destination.href);
+        }
+    }
+
+    useEffect(() => {
+        if (!canCreateReports) return;
+        const currentUrl = window.location.href;
+        const originalState = window.history.state;
+        // A same-document entry catches ordinary browser Back before leaving.
+        if (!originalState?.__residentDiscardGuard) {
+            window.history.pushState({ ...originalState, __residentDiscardGuard: true }, "", currentUrl);
+        }
+
+        function guarded() {
+            return !leaveAllowedRef.current && !savedRef.current;
+        }
+
+        function beforeUnload(event) {
+            if (!guarded()) return;
+            event.preventDefault();
+            event.returnValue = "";
+        }
+
+        function onLinkClick(event) {
+            if (!guarded() || event.defaultPrevented || event.button !== 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+            if (!anchor || anchor.hasAttribute("download") ||
+                (anchor.target && anchor.target !== "_self")) return;
+            const target = new URL(anchor.href, window.location.href);
+            if (!/^https?:$/.test(target.protocol)) return;
+            if (target.origin === window.location.origin &&
+                target.pathname === window.location.pathname &&
+                target.search === window.location.search) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            requestDiscard(target.href);
+        }
+
+        function onPopState(event) {
+            if (!guarded()) return;
+            // Restore the creation URL before Next.js processes the traversal.
+            event.stopImmediatePropagation();
+            const destination = window.location.href;
+            window.history.pushState({ ...originalState, __residentDiscardGuard: true }, "", currentUrl);
+            requestDiscard(destination === currentUrl ? "/resident" : destination);
+        }
+
+        window.addEventListener("beforeunload", beforeUnload);
+        document.addEventListener("click", onLinkClick, true);
+        window.addEventListener("popstate", onPopState, true);
+        return () => {
+            window.removeEventListener("beforeunload", beforeUnload);
+            document.removeEventListener("click", onLinkClick, true);
+            window.removeEventListener("popstate", onPopState, true);
+        };
+    }, [canCreateReports]);
 
     /* ========================================================
        LOCATION STATES
@@ -135,9 +291,9 @@ export default function CreateDisaster() {
         validCoordinates(selectedCoordinates);
 
     const formBusy =
+        !canCreateReports ||
         loading ||
         locationLoading ||
-        searchingLocation ||
         locatingCurrentLocation ||
         showMapModal ||
         showDiscardConfirmation ||
@@ -265,7 +421,7 @@ export default function CreateDisaster() {
                 if (!results.length) {
 
                     setLocationSearchError(
-                        "No matching location found. Try another address or select a location on the map."
+                        "No matching location found. You may submit the typed address or optionally select a location on the map."
                     );
 
                     return;
@@ -757,17 +913,6 @@ export default function CreateDisaster() {
             return;
         }
 
-        /* Validate map coordinates */
-
-        if (!hasCoordinates || !locationConfirmed) {
-
-            setError(
-                "Please select a location suggestion or confirm the disaster location on the map."
-            );
-
-            return;
-        }
-
         /* Validate description */
 
         if (description.trim().length < 10) {
@@ -847,6 +992,15 @@ export default function CreateDisaster() {
                STEP 2 - INSERT DISASTER REPORT
                ================================================ */
 
+            // Recheck immediately before insertion; the database RLS is the final authority.
+            const latestVerification = await readVerificationStatus(supabase, user.id);
+            if (latestVerification !== "verified") {
+                throw new Error("Your Barangay ID is not verified. Report submission is unavailable. Your draft has been kept.");
+            }
+
+            const submissionCoordinates = await resolveSubmissionCoordinates(location, selectedCoordinates);
+            console.debug("Report coordinates before insertion:", submissionCoordinates);
+
             reportId = crypto.randomUUID();
             insertionAttempted = true;
 
@@ -875,9 +1029,9 @@ export default function CreateDisaster() {
 
                     location: location.trim(),
 
-                    latitude: selectedCoordinates.latitude,
+                    latitude: submissionCoordinates.latitude,
 
-                    longitude: selectedCoordinates.longitude,
+                    longitude: submissionCoordinates.longitude,
 
                     incident_datetime:
                         incidentDate.toISOString(),
@@ -889,7 +1043,7 @@ export default function CreateDisaster() {
                     consent_given: true
 
                 })
-                .select("id")
+                .select("id, latitude, longitude")
                 .single();
 
             if (insertError) {
@@ -904,6 +1058,7 @@ export default function CreateDisaster() {
                 throw insertError;
             }
 
+            console.debug("Report coordinates returned by Supabase:", { latitude: report.latitude, longitude: report.longitude });
             reportCreated = true;
 
             /* ================================================
@@ -984,6 +1139,7 @@ export default function CreateDisaster() {
                STEP 5 - SUCCESSFUL SUBMISSION
                ================================================ */
 
+            savedRef.current = true;
             resetForm();
             setShowSubmittedModal(true);
 
@@ -1095,6 +1251,7 @@ export default function CreateDisaster() {
 
             if (reportCreated) {
 
+                savedRef.current = true;
                 resetForm();
                 setSubmissionBlocked(true);
 
@@ -1135,6 +1292,15 @@ export default function CreateDisaster() {
     /* ========================================================
        PAGE INTERFACE
        ======================================================== */
+    if (!canCreateReports) {
+        return (
+            <main className="resident-verification-gate">
+                <VerificationNotice status={verificationStatus} onRetry={() => setVerificationRetry(value => value + 1)} />
+                <button type="button" className="resident-verification-home" onClick={() => router.replace("/resident")}>Return to Home</button>
+            </main>
+        );
+    }
+
 
     return (
 
@@ -1151,9 +1317,7 @@ export default function CreateDisaster() {
                     <button
                         type="button"
                         className="Disaster-back-bttn"
-                        onClick={() =>
-                            setShowDiscardConfirmation(true)
-                        }
+                        onClick={() => requestDiscard("/resident")}
                         disabled={formBusy}
                     >
 
@@ -1409,7 +1573,7 @@ export default function CreateDisaster() {
 
                                 <small className="resident-location-error">
 
-                                    {locationSearchError}
+                                    {locationSearchError} {location.trim() && "You can still submit the typed address."}
 
                                 </small>
 
@@ -1425,12 +1589,11 @@ export default function CreateDisaster() {
 
                                 </small>
 
-                            ) : hasCoordinates ? (
+                            ) : location.trim() ? (
 
                                 <small>
 
-                                    Select a suggestion or confirm
-                                    the location on the map.
+                                    You may submit the typed address. The matching map preview will be saved automatically when available. Selecting a suggestion or map pin is optional.
 
                                 </small>
 
@@ -1438,8 +1601,7 @@ export default function CreateDisaster() {
 
                                 <small>
 
-                                    Enter at least 4 characters
-                                    to search for a location.
+                                    Enter an address. Suggestions and map pins are optional.
 
                                 </small>
 
@@ -1651,7 +1813,7 @@ export default function CreateDisaster() {
 
                                     {locationConfirmed
                                         ? "Location pinned"
-                                        : "Previewing matching location"}
+                                        : "Approximate location (saved on submission)"}
 
                                 </span>
 
@@ -1793,9 +1955,7 @@ export default function CreateDisaster() {
                         <button
                             type="button"
                             className="resident-return-home"
-                            onClick={() =>
-                                router.push("/resident")
-                            }
+                            onClick={() => savedRef.current ? router.push("/resident") : requestDiscard("/resident")}
                         >
 
                             Return to Home
@@ -1828,9 +1988,7 @@ export default function CreateDisaster() {
                 onCancel={() =>
                     setShowDiscardConfirmation(false)
                 }
-                onConfirm={() =>
-                    router.push("/resident")
-                }
+                onConfirm={confirmDiscard}
             />
 
             {/* ================================================

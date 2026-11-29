@@ -1,0 +1,47 @@
+/* Role-specific inactivity warning */
+.SessionTimeout-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .5);
+    backdrop-filter: blur(2px);
+}
+.SessionTimeout-modal {
+    width: min(100%, 420px);
+    max-height: 90dvh;
+    overflow: auto;
+    padding: 28px;
+    border-radius: 14px;
+    background: #fff;
+    color: #333;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,.22);
+    box-sizing: border-box;
+}
+.SessionTimeout-icon {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    background: #fff3df;
+    color: #a56c22;
+    border-radius: 50%;
+    font-size: 45px;
+    line-height: 1;
+}
+.SessionTimeout-modal h2 { margin: 0 0 12px; color: #347573; font-size: 22px; }
+.SessionTimeout-modal p { margin: 0; color: #666; font-size: 14px; line-height: 1.6; }
+.SessionTimeout-countdown { margin: 18px 0; font-size: 36px; font-weight: 700; color: #347573; font-variant-numeric: tabular-nums; }
+.SessionTimeout-actions { display: flex; gap: 10px; border-top: 1px solid #e4e8e7; padding-top: 16px; }
+.SessionTimeout-modal .SessionTimeout-actions button {
+    flex: 1; min-height: 43px; padding: 10px; border-radius: 7px; border: 1px solid #347573;
+    background: #fff; color: #347573; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.SessionTimeout-modal .SessionTimeout-actions button + button { background: #347573; color: white; flex: 1.5; }
+.SessionTimeout-modal button:focus-visible { outline: 3px solid #347573; outline-offset: 3px; }
+.SessionTimeout-modal button:disabled { opacity: .6; cursor: not-allowed; }
+.SessionTimeout-modal .SessionTimeout-error { color: #b33d3d; margin: 10px 0; }

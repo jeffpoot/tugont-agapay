@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faLock } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
@@ -12,8 +12,36 @@ import ResidentFilter from "@/components/modals/ResidentFilter/page";
 import CancelReportModal from "@/components/modals/Resident/cancelReport/page";
 
 import Image from "next/image";
+async function readVerificationStatus(supabase, userId) {
+    const { data, error } = await supabase
+        .from("resident_verifications")
+        .select("status")
+        .eq("resident_id", userId)
+        .maybeSingle();
+    if (error) throw error;
+    return data?.status || "missing";
+}
+
+function VerificationNotice({ status, onRetry }) {
+    const messages = {
+        loading: ["Checking Barangay ID", "Please wait while your verification status is checked."],
+        missing: ["Barangay ID Required", "You can browse your account, but you must submit a Barangay ID and have it verified before filing reports."],
+        pending: ["Barangay ID Verification Pending", "Your ID is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
+        rejected: ["Barangay ID Not Verified", "Your ID was not accepted. Contact your barangay office for assistance with verification."],
+        error: ["Unable to Check Verification", "Report creation is locked until your verification status can be confirmed."]
+    };
+    const [heading, message] = messages[status] || messages.error;
+    return (
+        <section className="resident-verification-notice" role="status" data-status={status}>
+            <FontAwesomeIcon icon={faLock} aria-hidden="true" />
+            <div><h2>{heading}</h2><p>{message}</p></div>
+            {status !== "loading" && <button type="button" onClick={onRetry}>Check Status</button>}
+        </section>
+    );
+}
+
 export default function ResidentPage() {
-    const supabase = createClient();
+    const supabase = useMemo(() => createClient(), []);
 
     const [reports, setReports] = useState([]);
     const [search, setSearch] = useState("");
@@ -25,6 +53,38 @@ export default function ResidentPage() {
     const [discardLoading, setDiscardLoading] = useState(false);
 
     
+    const [verificationStatus, setVerificationStatus] = useState("loading");
+    const [verificationRetry, setVerificationRetry] = useState(0);
+
+    useEffect(() => {
+        let cancelled = false;
+        let requestId = 0;
+        async function checkVerification() {
+            const id = ++requestId;
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                if (error || !user) throw error || new Error("Please log in.");
+                const status = await readVerificationStatus(supabase, user.id);
+                if (!cancelled && id === requestId) setVerificationStatus(status);
+            } catch (error) {
+                console.error("Verification status check failed:", error);
+                if (!cancelled && id === requestId) setVerificationStatus("error");
+            }
+        }
+        checkVerification();
+        window.addEventListener("focus", checkVerification);
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === "visible") checkVerification();
+        }, 30000);
+        return () => {
+            cancelled = true;
+            window.removeEventListener("focus", checkVerification);
+            window.clearInterval(timer);
+        };
+    }, [supabase, verificationRetry]);
+
+    const canCreateReports = verificationStatus === "verified";
+
     // Fetch resident reports
     useEffect(() => {
         async function fetchReports() {
@@ -216,47 +276,23 @@ export default function ResidentPage() {
     return (
     <main>
 
-        {/* Create Report Buttons */}
+        {!canCreateReports && <VerificationNotice status={verificationStatus} onRetry={() => setVerificationRetry(value => value + 1)} />}
         <div className="Create_bttn_container">
-
-            <Link href="/resident/Complaint">
-                <div className="community_complaint_create_bttn">
-
-                    <Image
-                        src="/images/CC%20image.jpg"
-                        alt="Community Complaint"
-                        width={300}
-                        height={200}
-                    />
-
-                    <button type="button">
-                        File Community Complaint
-                    </button>
-
-                </div>
-            </Link>
-
-            <Link href="/resident/Disaster">
-                <div className="disaster_report_create_bttn">
-
-                    <Image
-                        src="/images/DR%20image.jpg"
-                        alt="Disaster Report"
-                        width={300}
-                        height={200}
-                    />
-
-                    <button type="button">
-                        File Disaster Report
-                    </button>
-
-                </div>
-            </Link>
-
+            {[
+                { href: "/resident/Complaint", className: "community_complaint_create_bttn", image: "/images/CC%20image.jpg", label: "File Community Complaint" },
+                { href: "/resident/Disaster", className: "disaster_report_create_bttn", image: "/images/DR%20image.jpg", label: "File Disaster Report" }
+            ].map(item => {
+                const card = <div className={item.className}>
+                    <Image src={item.image} alt="" width={300} height={200} />
+                    <span className="resident-create-card-label">{!canCreateReports && <FontAwesomeIcon icon={faLock} />} {item.label}</span>
+                </div>;
+                return canCreateReports ? (
+                    <Link key={item.href} href={item.href}>{card}</Link>
+                ) : (
+                    <div key={item.href} className="resident-create-disabled" aria-disabled="true">{card}</div>
+                );
+            })}
         </div>
-
-   
-
 
             {/* Recent Complaints / Reports Header */}
             <div className="Recent_complaint_report_header">

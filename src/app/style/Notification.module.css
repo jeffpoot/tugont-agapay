@@ -1,0 +1,652 @@
+/* =========================================================
+   NOTIFICATION SYSTEM
+   ========================================================= */
+
+.container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   ROLE COLORS
+   ========================================================= */
+
+.admin {
+    --notification-primary: #347573;
+    --notification-light: #edf6f5;
+}
+
+.resident {
+    --notification-primary: #34509a;
+    --notification-light: #edf2ff;
+}
+
+/* =========================================================
+   BELL BUTTON
+   ========================================================= */
+
+.bellButton {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 8px;
+
+    background: transparent;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.bellButton:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.container .bellButton svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* =========================================================
+   UNREAD NOTIFICATION BADGE
+   ========================================================= */
+
+.badge {
+    position: absolute;
+
+    top: 0;
+    right: -3px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 20px;
+    height: 20px;
+
+    padding: 0 4px;
+
+    background: #d9363e;
+    color: #ffffff;
+
+    border: 2px solid var(--notification-primary);
+    border-radius: 999px;
+
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+
+    pointer-events: none;
+}
+
+/* =========================================================
+   NOTIFICATION DROPDOWN
+   ========================================================= */
+
+.popup {
+    position: absolute;
+
+    top: calc(100% + 12px);
+    right: 0;
+
+    width: 420px;
+    max-width: calc(100vw - 24px);
+
+    background: #ffffff;
+    color: #253238;
+
+    border: 1px solid #dce1e4;
+    border-radius: 12px;
+
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+
+    text-align: left;
+
+    overflow: hidden;
+
+    z-index: 1200;
+
+    animation: notificationAppear 0.18s ease;
+}
+
+@keyframes notificationAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* =========================================================
+   DROPDOWN HEADER
+   ========================================================= */
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 20px;
+
+    border-bottom: 1px solid #edf0f2;
+}
+
+.header h2 {
+    margin: 0 0 5px;
+
+    color: var(--notification-primary);
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.header p {
+    margin: 0;
+
+    color: #7b838b;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    background: transparent;
+    color: #727980;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    flex-shrink: 0;
+}
+
+.closeButton:hover {
+    background: #f1f3f5;
+}
+
+.container .closeButton svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* =========================================================
+   FILTER AND MARK AS READ CONTROLS
+   ========================================================= */
+
+.controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    padding: 12px 16px;
+
+    border-bottom: 1px solid #edf0f2;
+}
+
+.tabs {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+}
+
+.tab,
+.activeTab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 7px 12px;
+
+    background: transparent;
+    color: #697179;
+
+    border: none;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.tab:hover {
+    background: #f2f4f6;
+}
+
+.activeTab {
+    background: var(--notification-light);
+    color: var(--notification-primary);
+
+    font-weight: 700;
+}
+
+.markAll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 5px 0;
+
+    background: transparent;
+    color: var(--notification-primary);
+
+    border: none;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.container .markAll svg {
+    width: 13px;
+    height: 13px;
+}
+
+.markAll:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* =========================================================
+   NOTIFICATION LIST
+   ========================================================= */
+
+.list {
+    display: flex;
+    flex-direction: column;
+
+    max-height: min(440px, 55vh);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: #c8cfd3 transparent;
+}
+
+.item {
+    position: relative;
+
+    display: flex;
+    align-items: flex-start;
+
+    flex-shrink: 0;
+
+    gap: 12px;
+
+    width: 100%;
+
+    padding: 16px;
+
+    background: #ffffff;
+    color: inherit;
+
+    border: none;
+    border-bottom: 1px solid #edf0f2;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: background 0.15s ease;
+}
+
+.item:hover {
+    background: #f5f7f8;
+}
+
+.unread {
+    background: var(--notification-light);
+}
+
+.unread:hover {
+    filter: brightness(0.98);
+}
+
+.item:last-child {
+    border-bottom: none;
+}
+
+/* =========================================================
+   NOTIFICATION ICON
+   ========================================================= */
+
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    flex: 0 0 42px;
+
+    border-radius: 50%;
+}
+
+.container .icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* =========================================================
+   NOTIFICATION TEXT
+   ========================================================= */
+
+.content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-width: 0;
+}
+
+.itemTitle {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #273238;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+.message {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #626c73;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.time {
+    display: block;
+
+    color: #8b939a;
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* =========================================================
+   UNREAD INDICATOR
+   ========================================================= */
+
+.unreadDot {
+    display: block;
+
+    width: 8px;
+    height: 8px;
+
+    flex: 0 0 8px;
+
+    margin-top: 6px;
+
+    background: var(--notification-primary);
+
+    border-radius: 50%;
+}
+
+/* =========================================================
+   LOAD MORE BUTTON
+   ========================================================= */
+
+.loadMore {
+    width: 100%;
+
+    padding: 14px;
+
+    background: #ffffff;
+    color: var(--notification-primary);
+
+    border: none;
+    border-top: 1px solid #edf0f2;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.loadMore:hover {
+    background: var(--notification-light);
+}
+
+/* =========================================================
+   EMPTY AND LOADING STATE
+   ========================================================= */
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    min-height: 220px;
+
+    padding: 30px 20px;
+
+    text-align: center;
+}
+
+.container .empty svg {
+    width: 36px;
+    height: 36px;
+
+    color: #b8c1c9;
+}
+
+.empty h3 {
+    margin: 0;
+
+    color: #4b555e;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.empty p {
+    margin: 0;
+
+    color: #8b939a;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   ERROR STATE
+   ========================================================= */
+
+.error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin: 10px 12px;
+    padding: 12px;
+
+    background: #fceaea;
+    color: #ae3030;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+}
+
+.error button {
+    padding: 5px 8px;
+
+    background: transparent;
+    color: #ae3030;
+
+    border: 1px solid #ae3030;
+    border-radius: 4px;
+
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+/* =========================================================
+   NOTIFICATION FOOTER
+   ========================================================= */
+
+.footer {
+    padding: 12px 16px;
+
+    background: #fafbfc;
+    color: #858d94;
+
+    border-top: 1px solid #edf0f2;
+
+    text-align: center;
+
+    font-size: 11px;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.container button:focus-visible {
+    outline: 2px solid var(--notification-primary);
+    outline-offset: -2px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media screen and (max-width: 600px) {
+
+    .popup {
+        position: fixed;
+
+        top: 85px;
+        left: 12px;
+        right: 12px;
+
+        width: auto;
+        max-width: none;
+    }
+
+    .header {
+        padding: 16px;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .controls {
+        padding: 10px 12px;
+    }
+
+    .item {
+        padding: 13px 12px;
+    }
+
+    .list {
+        max-height: 55vh;
+    }
+
+    .bellButton {
+        width: 36px;
+        height: 36px;
+    }
+
+    .container .bellButton svg {
+        width: 20px;
+        height: 20px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .popup {
+        animation: none;
+    }
+
+    .bellButton,
+    .item {
+        transition: none;
+    }
+
+}
+/* Resident notification bell overrides */
+
+.resident .bellButton {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
+    border-radius: 50%;
+}
+
+.resident .bellButton:hover {
+    background: transparent;
+}
+
+.resident .bellButton svg {
+    width: 22px;
+    height: 22px;
+}

@@ -1,33 +1,3 @@
-/* =====================================================================
-   ADMIN STYLES  (src/app/style/admin.css)
-
-   Arranged in the same order as the src/app/admin folder, so you can
-   search for the folder name and jump straight to its CSS:
-
-     1. header ............................ components/admin/header/AdminHeader.js
-     2. Admin_Help ........................ Admin_Help/page.js (+ Admin_Help_Guide)
-     3. Admin_User_Settings ............... Admin_User_Settings/page.js
-     4. Create_Case ....................... Create_Case/page.js
-          (starts with the shared variables for Create_Case, Overview, Records)
-     5. Overview .......................... Overview/page.js
-     6. Records ........................... Records/page.js
-     7. Statistics ........................ Statistics/page.js
-     8. UserAccounts ...................... UserAccounts/page.js
-          (starts with the shared pills + filter panel)
-     9. UserAccounts/ResidentsProfile ..... ResidentsProfile/Page.js
-
-   Each section ends with its own @media (responsive) block.
-   Fonts, resets and base h1/h2/h3/p sizes come from globals.css.
-   ===================================================================== */
-
-
-/* =====================================================================
-   1. HEADER  (components/admin/header/AdminHeader.js)
-   ===================================================================== */
-
-/* Space on the left and right of the page content. The header uses 5% too,
-   so the content lines up with the logo. Change this one value to make the
-   side margin bigger or smaller on every wide admin page. */
 :root {
     --admin-side-gutter: 5%;
 }
@@ -603,344 +573,525 @@ main:has(.admin-header-help-container) {
 }
 
 
-/* =====================================================================
-   3. ADMIN_USER_SETTINGS  (Admin_User_Settings/page.js)
-   ===================================================================== */
+/* =========================================================
+   ADMIN USER SETTINGS PAGE
+   Scoped to the User Settings <main> only
+   ========================================================= */
 
-main:has(.Admin-UserSettings-container) {
-  --teal: #2f6b66;
-  --teal-dark: #1f4f4b;
-  --text: #1f2a29;
-  --muted: #6b7673;
-  --field: #f3f4f5;
-  --red: #d93a3a;
-
-  background: #f4f5f5;
-  padding: 24px;
+main.admin-user-settings-page {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 176px);
+  padding: 32px 4% 60px;
+  background: #f3f4f6;
+  box-sizing: border-box;
 }
 
-/* Whole white panel is a grid:  [spacer] [photo card] [col A] [col B] [spacer] */
+/*---------- WHITE CARD ----------*/
+
 .Admin-UserSettings-container {
-  display: grid;
-  grid-template-columns: 24px 400px 1fr 1fr 24px;
-  column-gap: 24px;
-  row-gap: 24px;
-  max-width: 1200px;
+  max-width: 1300px;
   margin: 0 auto;
-  padding: 32px 0 40px;
-  background: #fff;
-  border-radius: 6px;
-  color: var(--text);
-}
-
-/* ---------- Title with back arrow ---------- */
-.Admin-UserSettings-container > h1 {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  padding-left: 56px;
-  font-size: 25px;
-  font-weight: 600;
-  color: var(--teal-dark);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.Admin-UserSettings-container > h1::before {
-  content: "\2190";
-  color: var(--teal);
-  font-size: 24px;
-}
-
-/* ---------- Account Information: heading + photo card ---------- */
-.Admin-Account-Profile {
-  grid-column: 2;
-  grid-row: 2 / span 2;
-  align-self: start;
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  row-gap: 10px;
-  align-items: center;
-}
-
-/* heading icon = white icon on a teal rounded square */
-.Admin-Account-Profile > svg.svg-inline--fa:first-of-type {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  width: 28px;
-  height: 28px;
-  padding: 6px;
-  background: var(--teal);
-  color: #fff;
-  border-radius: 6px;
-}
-
-.Admin-Account-Profile > h2 {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  padding-left: 38px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-/* the white bordered card sits behind the photo + text */
-.Admin-Account-Profile::before {
-  content: "";
-  grid-column: 1 / -1;
-  grid-row: 2;
-  align-self: stretch;
-  background: #fff;
-  border: 1px solid #cfd4d3;
+  padding: 28px 48px 24px 56px;
   border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }
 
-.Admin-Account-Profile > img.logo {
-  grid-column: 1;
-  grid-row: 2;
-  width: 150px;
-  height: 150px;
-  margin: 20px 0 20px 20px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #bfe0fb;
-}
-
-.Admin-Account-Profile > p {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 20px 20px 20px 0;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-/* "Profile Photo Requirements" line is bold */
-.Admin-Account-Profile > p::first-line {
+.Admin-UserSettings-container > h1 {
+  margin: 0 0 15px;
+  color: #222222;
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1.3;
 }
 
-/* Edit photo button + pencil, small teal link under the card */
-.Admin-Account-Profile > button {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  justify-self: start;
-  padding: 4px 4px 4px 24px;
-  background: none;
-  border: none;
-  color: var(--teal);
+/* error / success messages */
+.Admin-UserSettings-container > p[role="alert"],
+.Admin-UserSettings-container > p[role="status"] {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 6px;
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+  line-height: 1.5;
 }
 
-.Admin-Account-Profile > button:hover {
-  text-decoration: underline;
+.Admin-UserSettings-container > p[role="alert"] {
+  background: #fff0f0;
+  border-color: #f0c5c5;
+  color: #a52828;
 }
 
-.Admin-Account-Profile > svg.svg-inline--fa:last-of-type {
-  grid-column: 1;
-  grid-row: 3;
-  justify-self: start;
-  width: 12px;
-  height: 12px;
-  margin-left: 6px;
-  color: var(--teal);
-  pointer-events: none;
+.Admin-UserSettings-container > p[role="status"] {
+  background: #edf8ef;
+  border-color: #c4e6cb;
+  color: #24763a;
 }
 
-/* ---------- Fields (Full Name, Email, Phone, Address) ---------- */
-/* container disappears so each field becomes a cell of the big grid */
+/*---------- FORM GRID ----------
+   col 1 = photo card | col 3 = left field | col 5 = right field
+   (cols 2 and 4 are the gaps)                                    */
+
+.Admin-UserSettings-container > form {
+  display: grid;
+  grid-template-columns: minmax(270px, 300px) 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+  margin-left: 30px;
+}
+
+/* the two wrappers disappear so their children become grid items */
+.Admin-Account-Profile,
 .Admin-Top-Account-Information-Container {
   display: contents;
 }
 
-.Admin-Top-Account-Information-Container > div:nth-child(1) {
-  grid-column: 3 / 5;
-  grid-row: 2;
-  margin-top: 44px;
+/*---------- "Account Information" heading ----------*/
+
+.Admin-Account-Profile > div:first-child {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 3px -33px;
 }
 
-.Admin-Top-Account-Information-Container > div:nth-child(2) {
+.Admin-Account-Profile > div:first-child > svg.svg-inline--fa {
+  width: 29px;
+  height: 29px;
+  color: #347573;
+}
+
+.Admin-Account-Profile > div:first-child > h2 {
+  margin: 0;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/*---------- PROFILE PHOTO CARD ----------*/
+
+.Admin-Profile-Header {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 14px 8px 12px 14px;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+/* round photo (click to change) */
+.Admin-Profile-Photo-Container {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #dcece9;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.Admin-Profile-Photo-Container:focus-visible {
+  outline: 3px solid rgba(52, 117, 115, 0.45);
+  outline-offset: 2px;
+}
+
+.Admin-Profile-Photo-Container > .Admin-Profile-Photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.Admin-Profile-Photo-Container > svg.Admin-Profile-Photo-Placeholder {
+  width: 64px;
+  height: 64px;
+  color: #80aaa6;
+}
+
+/* camera overlay appears on hover */
+.Admin-Profile-Photo-Overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.Admin-Profile-Photo-Overlay > svg.svg-inline--fa {
+  width: 26px;
+  height: 26px;
+}
+
+.Admin-Profile-Photo-Container:hover .Admin-Profile-Photo-Overlay,
+.Admin-Profile-Photo-Container:focus-visible .Admin-Profile-Photo-Overlay {
+  opacity: 1;
+}
+
+/* text next to the photo */
+.Admin-Profile-Description {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.Admin-Profile-Description > h3 {
+  margin: 0 0 6px;
+  color: #222222;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.Admin-Profile-Description > p {
+  margin: 0 0 5px;
+  color: #444444;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+/* teal "Edit" pill */
+.Admin-Edit-Profile-Photo-Bttn {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: #347573;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.Admin-Edit-Profile-Photo-Bttn > svg.svg-inline--fa {
+  display: none;           /* the design shows text only */
+}
+
+.Admin-Edit-Profile-Photo-Bttn:hover:not(:disabled) {
+  background: #1f4f4b;
+}
+
+.Admin-Edit-Profile-Photo-Bttn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- ACCOUNT FIELDS ----------*/
+
+/* every field block: icon + title on top, grey input below, pencil inside the input */
+.Admin-Top-Account-Information-Container > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  column-gap: 9px;
+  row-gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* placement (matches the design) */
+.Admin-Top-Account-Information-Container > div:nth-child(1) {   /* Full Name */
+  grid-column: 3 / 6;
+  grid-row: 2;
+  align-self: start;
+  margin: 15px 0 40px;
+}
+
+.Admin-Top-Account-Information-Container > div:nth-child(2) {   /* Email */
   grid-column: 3;
   grid-row: 3;
 }
 
-.Admin-Top-Account-Information-Container > div:nth-child(3) {
-  grid-column: 4;
+.Admin-Top-Account-Information-Container > div:nth-child(3) {   /* Phone */
+  grid-column: 5;
   grid-row: 3;
 }
 
-.Admin-Top-Account-Information-Container > div:nth-child(4) {
-  grid-column: 2 / 5;
+.Admin-Top-Account-Information-Container > div:nth-child(4) {   /* Address */
+  grid-column: 1 / 6;
   grid-row: 4;
+  margin-top: 13px;
 }
 
-.Admin-Top-Account-Information-Container > div {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  row-gap: 10px;
-  align-items: center;
-  align-self: start;
+/* title icon (teal) */
+.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  width: 15px;
+  height: 15px;
+  color: #347573;
 }
 
-.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:first-of-type {
-  width: 16px;
-  height: 16px;
-  color: var(--teal-dark);
-}
-
+/* title text */
 .Admin-Top-Account-Information-Container > div > h2 {
-  font-size: 16px;
-  font-weight: 600;
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  color: #222222;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-/* label is hidden visually (the h2 already says it) but kept for screen readers */
+/* the <label> is already shown as the title, so keep it for screen readers only */
 .Admin-Top-Account-Information-Container > div > label {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
 
+/* grey input with a soft bottom shadow */
 .Admin-Top-Account-Information-Container > div > input {
   grid-column: 1 / -1;
   grid-row: 2;
   width: 100%;
-  height: 44px;
-  padding: 0 44px 0 16px;
-  background: var(--field);
+  height: 40px;
+  padding: 0 44px 0 12px;
   border: none;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  font-size: 12px;
-  color: var(--text);
+  border-radius: 3px;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+  color: #444444;
+  font-family: inherit;
+  font-size: 11px;
+  box-sizing: border-box;
+  outline: none;
+  transition: box-shadow 0.2s, background 0.2s;
 }
 
 .Admin-Top-Account-Information-Container > div > input::placeholder {
-  color: var(--muted);
+  color: #8a8a8a;
+  opacity: 1;
 }
 
 .Admin-Top-Account-Information-Container > div > input:focus {
-  outline: 2px solid var(--teal);
-  outline-offset: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(52, 117, 115, 0.35);
 }
 
-/* pencil sits inside the right end of the input */
-.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:last-of-type {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: end;
-  width: 16px;
-  height: 16px;
-  margin-right: 16px;
-  color: var(--teal);
+/* pencil icon inside the input (right side) */
+.Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:last-child {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  width: 18px;
+  min-height: 28px;
+  color: #347573;
   pointer-events: none;
 }
 
-/* ---------- Security and Privacy ---------- */
-.Admin-SecurityAndPrivacy-Container {
-  grid-column: 2 / 5;
+/*---------- SAVE CHANGES (not in the design, but the page needs it) ----------*/
+
+.Admin-UserSettings-container > form > button[type="submit"] {
+  grid-column: 1 / -1;
   grid-row: 5;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  align-items: center;
+  justify-self: end;
+  height: 34px;
+  margin-top: 16px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 6px;
+  background: #347573;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.Admin-SecurityAndPrivacy-Container > svg.svg-inline--fa {
-  width: 20px;
-  height: 20px;
-  color: var(--teal-dark);
+.Admin-UserSettings-container > form > button[type="submit"]:hover:not(:disabled) {
+  background: #1f4f4b;
+}
+
+.Admin-UserSettings-container > form > button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- SECURITY AND PRIVACY ----------*/
+
+.Admin-SecurityAndPrivacy-Container {
+  position: relative;
+  margin: 28px 0 0 30px;
+}
+
+/* shield / key icon hangs to the left of the rows */
+.Admin-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
+  position: absolute;
+  top: 0;
+  left: -30px;
+  width: 24px;
+  height: 26px;
+  color: #347573;
 }
 
 .Admin-SecurityAndPrivacy-Container > h2 {
-  font-size: 16px;
-  font-weight: 600;
+  margin: 0 0 14px 6px;
+  color: #222222;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 26px;
 }
 
+/* clickable grey rows */
 .Admin-SecurityAndPrivacy-Container > div {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
-  padding: 0 16px;
-  height: 44px;
-  background: var(--field);
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  height: 35px;
+  margin-bottom: 19px;
+  padding: 0 14px 0 8px;
+  border-radius: 3px;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.2s;
+}
+
+.Admin-SecurityAndPrivacy-Container > div:last-of-type {
+  margin-bottom: 0;
 }
 
 .Admin-SecurityAndPrivacy-Container > div:hover {
-  background: #e8ebeb;
+  background: #eceef3;
 }
 
 .Admin-SecurityAndPrivacy-Container > div > p {
-  font-size: 12px;
-  font-weight: 600;
+  margin: 0;
+  color: #333333;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .Admin-SecurityAndPrivacy-Container > div > svg.svg-inline--fa {
-  width: 14px;
-  height: 14px;
-  color: var(--teal-dark);
+  width: 16px;
+  height: 16px;
+  color: #347573;
 }
 
-/* ---------- Logout ---------- */
+/*---------- LOG OUT ----------*/
+
 .Admin-UserSettings-container > .logout-button {
-  grid-column: 2 / 5;
-  grid-row: 6;
-  justify-self: center;
-  width: 280px;
-  height: 42px;
-  background: #fff;
-  border: 1px solid var(--red);
+  display: block;
+  width: 221px;
+  height: 35px;
+  margin: 22px auto 0;
+  padding: 0;
+  border: 1px solid #e0525b;
   border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-  color: var(--red);
-  font-size: 12px;
-  font-weight: 600;
+  background: #f4f5f7;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+  color: #d63a45;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.2s;
 }
 
-.Admin-UserSettings-container > .logout-button:hover {
-  background: #fdeaea;
+.Admin-UserSettings-container > .logout-button:hover:not(:disabled) {
+  background: #fdeeef;
 }
 
-/* ---------- User Settings responsive: stack everything ---------- */
+.Admin-UserSettings-container > .logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*---------- SMALLER SCREENS ----------*/
+
 @media (max-width: 900px) {
   .Admin-UserSettings-container {
-    grid-template-columns: 1fr;
-    column-gap: 0;
-    padding: 24px 16px 32px;
+    padding: 20px 18px 16px;
   }
 
-  .Admin-UserSettings-container > h1 {
-    padding-left: 0;
+  .Admin-UserSettings-container > form {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+    margin-left: 0;
   }
 
-  .Admin-UserSettings-container > .Admin-Account-Profile,
-  .Admin-UserSettings-container > .Admin-SecurityAndPrivacy-Container,
-  .Admin-UserSettings-container > .logout-button,
-  .Admin-Top-Account-Information-Container > div:nth-child(n) {
+  .Admin-Account-Profile > div:first-child,
+  .Admin-Profile-Header,
+  .Admin-Top-Account-Information-Container > div:nth-child(n),
+  .Admin-UserSettings-container > form > button[type="submit"] {
     grid-column: 1;
     grid-row: auto;
-    margin-top: 0;
+    margin: 0;
   }
 
-  .Admin-UserSettings-container > .Admin-Account-Profile {
-    max-width: 400px;
+  .Admin-UserSettings-container > form > button[type="submit"] {
+    justify-self: stretch;
+  }
+
+  .Admin-SecurityAndPrivacy-Container {
+    margin-left: 0;
+  }
+
+  .Admin-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
+    display: none;
+  }
+
+  .Admin-SecurityAndPrivacy-Container > h2 {
+    margin-left: 0;
   }
 }
 
+
+
+/* Settings-only overrides and security controls */
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > h2 { justify-self: start; text-align: left; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > input { min-width: 0; max-width: none; justify-self: stretch; }
+.admin-user-settings-page .Admin-Profile-Header { background: linear-gradient(180deg,#fff,#f5f9f8); }
+.admin-user-settings-page .Admin-Profile-Photo-Container { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #dcece9; }
+.admin-user-settings-page .admin-settings-security-row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; margin:0 0 16px; padding:8px 12px; border:0; border-radius:4px; background:#f4f5f7; box-shadow:0 2px 3px #0002; color:#333; font:inherit; font-size:12px; font-weight:600; text-align:left; cursor:pointer; }
+.admin-user-settings-page .admin-settings-security-row svg { color:#347573; width:16px; height:16px; }
+.admin-user-settings-page .admin-settings-security-row:hover:not(:disabled) { background:#e7f1ef; }
+.admin-user-settings-page .admin-settings-security-row:disabled { opacity:.65; cursor:not-allowed; }
+.admin-user-settings-page .admin-settings-security-row small { font-weight:400; margin-left:8px; }
+.admin-user-settings-page .admin-settings-password-form { display:grid; gap:8px; padding:16px; margin:0 0 16px; border:1px solid #dce4e3; border-radius:6px; }
+.admin-user-settings-page .admin-settings-password-form label { font-size:12px; font-weight:600; }
+.admin-user-settings-page .admin-settings-password-form input { width:100%; min-width:0; padding:10px; border:1px solid #cfd4d3; border-radius:4px; }
+.admin-user-settings-page .admin-settings-password-form button { justify-self:end; padding:10px 18px; border:0; border-radius:6px; background:#347573; color:white; font-size:12px; cursor:pointer; }
+.admin-user-settings-page button:focus-visible { outline:2px solid #347573; outline-offset:3px; }
+@media(max-width:480px) { .admin-user-settings-page .Admin-Profile-Header { grid-template-columns:1fr; grid-template-rows:auto; gap:12px; padding:16px; text-align:center; } .admin-user-settings-page .Admin-Profile-Photo-Container, .admin-user-settings-page .Admin-Profile-Description, .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn { grid-column:1; grid-row:auto; justify-self:center; } }
 
 /* =====================================================================
    4. CREATE_CASE  (Create_Case/page.js)
@@ -2394,12 +2545,12 @@ main.resident-profile-page {
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .user-accounts-table {
   width: 100%;
-  min-width: 900px;
+  min-width: 0;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -2432,19 +2583,14 @@ main.resident-profile-page {
   background: #f7f9f9;
 }
 
-/* column widths */
-.user-accounts-table th:nth-child(1),
-.user-accounts-table td:nth-child(1) { width: 6%; }
-.user-accounts-table th:nth-child(2),
-.user-accounts-table td:nth-child(2) { width: 22%; }
-.user-accounts-table th:nth-child(3),
-.user-accounts-table td:nth-child(3) { width: 17%; }
-.user-accounts-table th:nth-child(4),
-.user-accounts-table td:nth-child(4) { width: 26%; }
-.user-accounts-table th:nth-child(5),
-.user-accounts-table td:nth-child(5) { width: 14%; }
-.user-accounts-table th:nth-child(6),
-.user-accounts-table td:nth-child(6) { width: 15%; }
+/* Seven columns share exactly 100% of the available width. */
+.user-accounts-table th:nth-child(1) { width: 5%; }
+.user-accounts-table th:nth-child(2) { width: 21%; }
+.user-accounts-table th:nth-child(3) { width: 15%; }
+.user-accounts-table th:nth-child(4) { width: 23%; }
+.user-accounts-table th:nth-child(5) { width: 11%; }
+.user-accounts-table th:nth-child(6) { width: 12%; }
+.user-accounts-table th:nth-child(7) { width: 13%; }
 
 /* user cell = grey avatar circle + name, left aligned */
 .user-account-name {
@@ -6896,8 +7042,8 @@ main.resident-profile-page {
     .user-accounts-page .user-accounts-search,
     .user-accounts-page .user-accounts-filter-wrapper { flex: 1 1 100%; width: 100%; }
     .user-accounts-page .user-accounts-summary { flex-wrap: wrap; }
-    .user-accounts-page .user-accounts-table-container { overflow-x: auto; }
-    .user-accounts-page .user-accounts-table { min-width: 900px; }
+    .user-accounts-page .user-accounts-table-container { overflow: visible; }
+    .user-accounts-page .user-accounts-table { min-width: 0; }
 }
 /* =====================================================================
    USER ACCOUNTS - ADMIN FILTER MODAL
@@ -7338,4 +7484,1840 @@ main.resident-profile-page {
         animation: none;
     }
 
+}
+
+/* ============================================================
+   DETAILED REPORT MODAL - RETURNED SUBMISSION FEEDBACK
+   ============================================================ */
+.report-details-modal .report-returned-review {
+    margin: 0 24px 20px;
+    border: 1px solid #e8c98b;
+    border-left: 4px solid #d99a32;
+    border-radius: 8px;
+    background: #fff9ed;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.report-details-modal .report-returned-review-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #fff0d2;
+    color: #87570e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.report-returned-review-header > svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+.report-details-modal .report-returned-review-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    color: #59472e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.report-details-modal .report-returned-review-content p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.report-returned-review-type,
+.report-returned-review-date {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.report-returned-review-type > strong,
+.report-returned-review-date > strong,
+.report-returned-review-feedback > strong {
+    color: #87570e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.report-details-modal .report-returned-review-feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid #ead8b5;
+    border-radius: 6px;
+    background: #ffffff;
+    min-width: 0;
+}
+
+.report-details-modal .report-returned-review-feedback > p {
+    color: #333333;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   DETAILED REPORT MODAL - REPORT DECISION ACTIONS
+   ============================================================ */
+.report-details-modal .report-details-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0 24px 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.report-details-modal .report-details-actions:empty {
+    display: none;
+}
+
+.report-details-modal .report-details-actions > p {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #d9dedd;
+    border-radius: 6px;
+    background: #f4f5f5;
+    color: #596764;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.report-details-modal .report-details-actions > p[role="alert"] {
+    border-color: #efb6b6;
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+/* Awaiting Super Admin Approval */
+.report-details-modal .report-awaiting-review {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 100%;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #b4c9f3;
+    border-left: 4px solid #4f8ef7;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #294e89;
+    box-sizing: border-box;
+}
+
+.report-awaiting-review > svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: #3b6fd4;
+}
+
+.report-awaiting-review > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-details-modal .report-awaiting-review strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #294e89;
+}
+
+.report-details-modal .report-awaiting-review p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #405b80;
+    overflow-wrap: anywhere;
+}
+
+/* Resolve and Reject buttons */
+.report-details-modal .report-details-actions > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 140px;
+    min-width: 0;
+    max-width: 240px;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease;
+}
+
+.report-details-modal .report-details-actions > .resolve-case-bttn {
+    background: #6fa984;
+    border: 1px solid #5f9574;
+    color: #173b25;
+}
+
+.report-details-modal .report-details-actions > .reject-case-bttn {
+    background: #9b1c1c;
+    border: 1px solid #7a1414;
+}
+
+.report-details-modal .report-details-actions > .resolve-case-bttn:hover:not(:disabled) {
+    background: #81b794;
+}
+
+.report-details-modal .report-details-actions > .reject-case-bttn:hover:not(:disabled) {
+    background: #7a1414;
+}
+
+.report-details-modal .report-details-actions > button:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: 3px;
+}
+
+.report-details-modal .report-details-actions > button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: none;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .report-details-modal .report-returned-review {
+        margin: 0 20px 16px;
+    }
+
+    .report-details-modal .report-details-actions {
+        padding: 0 20px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .report-details-modal .report-returned-review {
+        margin: 0 12px 14px;
+    }
+
+    .report-details-modal .report-details-actions {
+        padding: 0 12px 16px;
+        flex-direction: column;
+    }
+
+    .report-details-modal .report-details-actions > button,
+    .report-details-modal .report-details-actions > p,
+    .report-details-modal .report-awaiting-review {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+    }
+
+    .report-details-modal .report-returned-review-content,
+    .report-details-modal .report-awaiting-review {
+        padding: 12px;
+    }
+}
+/* =========================================================
+   ADMIN HELP GUIDE PAGE
+   ========================================================= */
+
+main.admin-help-guide-page {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 32px 4% 60px;
+
+    background-color: #f4f5f5;
+
+    box-sizing: border-box;
+}
+
+.admin-help-guide-page
+.admin-header-help-guide-container {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 960px;
+
+    margin: 0 auto;
+
+    gap: 10px;
+
+    box-sizing: border-box;
+}
+
+.admin-help-guide-page
+.admin-header-help-guide-container > h1 {
+    margin: 0 0 4px;
+
+    color: #1f4f4b;
+
+    font-size: 28px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   BACK BUTTON
+   ========================================================= */
+
+.admin-help-guide-page
+.admin-help-back-button {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+
+    gap: 8px;
+
+    width: fit-content;
+
+    margin: 0 0 10px;
+    padding: 0;
+
+    background: transparent;
+
+    color: #347573;
+
+    border: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: opacity 0.2s ease;
+}
+
+.admin-help-guide-page
+.admin-help-back-button:hover {
+    opacity: 0.7;
+}
+
+.admin-help-guide-page
+.admin-help-back-button svg.svg-inline--fa {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   FREQUENTLY ASKED QUESTIONS HEADER
+   ========================================================= */
+
+.admin-help-guide-page
+.admin-faq-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    width: 100%;
+
+    margin: 0 0 8px;
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+}
+
+.admin-help-guide-page
+.admin-faq-header > svg.svg-inline--fa {
+    width: 19px;
+    height: 19px;
+
+    color: #347573;
+
+    flex-shrink: 0;
+}
+
+.admin-help-guide-page
+.admin-faq-header > h2 {
+    margin: 0;
+
+    color: #555555;
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   ADMINISTRATOR HELP CONTAINER
+   ========================================================= */
+
+.admin-help-guide-page
+.admin-faq-container {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: none;
+
+    margin: 0;
+    padding: 26px 28px 30px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #dce2e1;
+    border-radius: 10px;
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.07);
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   ADMINISTRATOR HELP TITLE
+   ========================================================= */
+
+.admin-help-guide-page
+.admin-faq-title {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    margin: 0 0 6px;
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+}
+
+.admin-help-guide-page
+.admin-faq-title > svg.svg-inline--fa {
+    width: 20px;
+    height: 20px;
+
+    color: #347573;
+
+    flex-shrink: 0;
+}
+
+.admin-help-guide-page
+.admin-faq-title > h3 {
+    margin: 0;
+
+    color: #1f4f4b;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.admin-help-guide-description {
+    margin: 0 0 22px;
+
+    color: #777777;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FAQ LIST
+   ========================================================= */
+
+.admin-help-faq-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    gap: 12px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   INDIVIDUAL FAQ ITEM
+   ========================================================= */
+
+.admin-help-faq-item {
+    width: 100%;
+
+    background-color: #ffffff;
+
+    border: 1px solid #dce2e1;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    scroll-margin-top: 150px;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.admin-help-faq-item:hover {
+    border-color: #347573;
+}
+
+.admin-help-faq-item.expanded {
+    border-color: #347573;
+
+    box-shadow:
+        0 3px 10px rgba(52, 117, 115, 0.09);
+}
+
+
+/* =========================================================
+   FAQ QUESTION HEADING
+   ========================================================= */
+
+.admin-help-faq-heading {
+    margin: 0;
+    padding: 0;
+}
+
+
+/* =========================================================
+   FAQ QUESTION BUTTON
+   ========================================================= */
+
+.admin-help-faq-question {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 60px;
+
+    margin: 0;
+    padding: 18px 20px;
+
+    background-color: #ffffff;
+
+    color: #333333;
+
+    border: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    line-height: 1.5;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.admin-help-faq-question:hover {
+    background-color: #f0f7f6;
+
+    color: #347573;
+}
+
+.admin-help-faq-item.expanded
+.admin-help-faq-question {
+    background-color: #e8f3f1;
+
+    color: #1f4f4b;
+}
+
+.admin-help-faq-question:focus-visible {
+    outline: 2px solid #347573;
+
+    outline-offset: -3px;
+}
+
+
+/* =========================================================
+   FAQ QUESTION NUMBER AND TEXT
+   ========================================================= */
+
+.admin-help-faq-number {
+    color: #347573;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+.admin-help-faq-question-text {
+    flex: 1;
+
+    min-width: 0;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FAQ ARROW ICON
+   ========================================================= */
+
+.admin-help-faq-question
+.admin-help-faq-arrow {
+    width: 14px;
+    height: 14px;
+
+    margin-left: auto;
+
+    color: #347573;
+
+    flex-shrink: 0;
+
+    transition: transform 0.25s ease;
+}
+
+.admin-help-faq-question
+.admin-help-faq-arrow.rotated {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   EXPANDABLE FAQ ANSWER
+   ========================================================= */
+
+.admin-help-faq-answer-wrapper {
+    display: grid;
+
+    grid-template-rows: 0fr;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        grid-template-rows 0.25s ease,
+        opacity 0.2s ease,
+        visibility 0.25s ease;
+}
+
+.admin-help-faq-answer-wrapper.expanded {
+    grid-template-rows: 1fr;
+
+    opacity: 1;
+    visibility: visible;
+}
+
+.admin-help-faq-answer-inner {
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   FAQ ANSWER CONTENT
+   ========================================================= */
+
+.admin-help-faq-answer {
+    padding: 20px 24px 24px;
+
+    background-color: #ffffff;
+
+    border-top: 1px solid #e1e7e6;
+}
+
+.admin-help-faq-answer > p {
+    margin: 0;
+
+    color: #555555;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+
+    line-height: 1.8;
+
+    overflow-wrap: break-word;
+}
+
+
+/* =========================================================
+   IMPORTANT FAQ NOTES
+   ========================================================= */
+
+.admin-help-faq-note {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    width: 100%;
+
+    margin-top: 16px;
+    padding: 12px 16px;
+
+    background-color: #edf6f5;
+
+    border-left: 3px solid #347573;
+    border-radius: 0 6px 6px 0;
+
+    box-sizing: border-box;
+}
+
+.admin-help-faq-note > strong {
+    color: #1f4f4b;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-help-faq-note > p {
+    margin: 0;
+
+    color: #4b6461;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+
+    main.admin-help-guide-page {
+        padding: 26px 4% 50px;
+    }
+
+    .admin-help-guide-page
+    .admin-header-help-guide-container > h1 {
+        font-size: 25px;
+    }
+
+    .admin-help-guide-page
+    .admin-faq-container {
+        padding: 20px;
+    }
+
+    .admin-help-faq-item {
+        scroll-margin-top: 130px;
+    }
+
+    .admin-help-faq-question {
+        min-height: 56px;
+
+        padding: 15px 16px;
+
+        font-size: 13px;
+    }
+
+    .admin-help-faq-number {
+        font-size: 13px;
+    }
+
+    .admin-help-faq-answer {
+        padding: 18px;
+    }
+
+    .admin-help-faq-answer > p {
+        font-size: 13px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+   ========================================================= */
+
+@media screen and (max-width: 480px) {
+
+    main.admin-help-guide-page {
+        padding: 24px 12px 40px;
+    }
+
+    .admin-help-guide-page
+    .admin-faq-container {
+        padding: 15px;
+    }
+
+    .admin-help-guide-page
+    .admin-faq-title > h3 {
+        font-size: 17px;
+    }
+
+    .admin-help-guide-page
+    .admin-faq-header > h2 {
+        font-size: 15px;
+    }
+
+    .admin-help-faq-list {
+        gap: 9px;
+    }
+
+    .admin-help-faq-question {
+        gap: 8px;
+
+        padding: 14px 12px;
+    }
+
+    .admin-help-faq-answer {
+        padding: 15px;
+    }
+
+    .admin-help-faq-note {
+        padding: 10px 12px;
+    }
+
+    .admin-help-faq-question
+    .admin-help-faq-arrow {
+        width: 12px;
+        height: 12px;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-help-faq-item,
+    .admin-help-faq-question,
+    .admin-help-faq-arrow,
+    .admin-help-faq-answer-wrapper {
+        transition: none;
+    }
+
+}/* =========================================================
+   ADMIN HELP PAGE - FREQUENTLY ASKED QUESTIONS
+   ========================================================= */
+
+.admin-third-help-container {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+
+    align-items: center;
+
+    column-gap: 12px;
+    row-gap: 0;
+
+    padding: 24px 32px 28px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #c9d9d7;
+    border-radius: 12px;
+
+    box-shadow: 0 4px 10px rgba(31, 79, 75, 0.08);
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   FAQ HEADER ICON
+   ========================================================= */
+
+.admin-third-help-container > svg.svg-inline--fa {
+    grid-column: 1;
+    grid-row: 1;
+
+    width: 19px;
+    height: 19px;
+
+    margin: 0;
+
+    color: #1f4f4b;
+
+    justify-self: start;
+    align-self: center;
+}
+
+
+/* =========================================================
+   FAQ HEADER TITLE
+   ========================================================= */
+
+.admin-third-help-container > h2 {
+    grid-column: 2;
+    grid-row: 1;
+
+    margin: 0;
+    padding: 0;
+
+    color: #1f4f4b;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    text-align: left;
+}
+
+
+/* =========================================================
+   FAQ DESCRIPTION
+   ========================================================= */
+
+.admin-third-help-container > p {
+    grid-column: 2;
+    grid-row: 2;
+
+    margin: 2px 0 16px;
+    padding: 0;
+
+    color: #333333;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    text-align: left;
+}
+
+
+/* =========================================================
+   FAQ LINK - FULL WIDTH ROW
+   ========================================================= */
+
+.admin-third-help-container > a.admin-faq-link {
+    grid-column: 1 / -1;
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    background-color: transparent;
+
+    color: #1f2937;
+
+    border: none;
+    border-bottom: 1px solid #dfe4e5;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    text-decoration: none;
+
+    box-sizing: border-box;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.admin-third-help-container > a.admin-faq-link:last-child {
+    border-bottom: none;
+}
+
+.admin-third-help-container > a.admin-faq-link:visited,
+.admin-third-help-container > a.admin-faq-link:active {
+    color: #1f2937;
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   FAQ LINK INNER CONTENT
+   ========================================================= */
+
+.admin-third-help-container > .admin-faq-link > div {
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    width: 100%;
+    min-height: 39px;
+
+    margin: 0;
+    padding: 10px 6px;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   FAQ QUESTION TEXT
+   ========================================================= */
+
+.admin-third-help-container
+> .admin-faq-link
+> div
+> p {
+    flex: 1;
+
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    color: #1f2937;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    text-align: left;
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   FAQ RIGHT ARROW
+   ========================================================= */
+
+.admin-third-help-container
+> .admin-faq-link
+> div
+> svg.svg-inline--fa {
+    display: block;
+
+    width: 10px;
+    height: 12px;
+
+    margin: 0 2px 0 auto;
+    padding: 0;
+
+    color: #1f2937;
+
+    flex-shrink: 0;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* =========================================================
+   FAQ HOVER EFFECT
+   ========================================================= */
+
+.admin-third-help-container > a.admin-faq-link:hover {
+    background-color: #f0f6f5;
+
+    color: #347573;
+
+    text-decoration: none;
+}
+
+.admin-third-help-container
+> .admin-faq-link:hover
+> div
+> p {
+    color: #347573;
+}
+
+.admin-third-help-container
+> .admin-faq-link:hover
+> div
+> svg.svg-inline--fa {
+    color: #347573;
+
+    transform: translateX(2px);
+}
+
+.admin-third-help-container > .admin-faq-link:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: -2px;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+
+    .admin-third-help-container {
+        padding: 20px;
+
+        column-gap: 10px;
+    }
+
+    .admin-third-help-container > h2 {
+        font-size: 18px;
+    }
+
+    .admin-third-help-container
+    > .admin-faq-link
+    > div {
+        min-height: 42px;
+
+        padding: 10px 5px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+   ========================================================= */
+
+@media screen and (max-width: 480px) {
+
+    .admin-third-help-container {
+        padding: 16px;
+
+        column-gap: 8px;
+
+        border-radius: 10px;
+    }
+
+    .admin-third-help-container > h2 {
+        font-size: 16px;
+    }
+
+    .admin-third-help-container > p {
+        font-size: 11px;
+    }
+
+    .admin-third-help-container
+    > .admin-faq-link
+    > div
+    > p {
+        font-size: 12px;
+    }
+
+}
+
+/* =========================================================
+   ADMIN RECORDS FILTER - anchored popup
+   ========================================================= */
+.report-records-controls {
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+}
+.RecordsAdminFilter-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.RecordsAdminFilter-modal {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    width: 440px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #347573;
+    border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(0,0,0,.12);
+    box-sizing: border-box;
+    text-align: left;
+    animation: RecordsAdminFilter-enter .18s ease-out;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-title {
+    margin: 0 0 20px;
+    padding: 0;
+    color: #347573;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin: 0 0 18px;
+    padding: 0;
+    box-sizing: border-box;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section > h3 {
+    margin: 0;
+    padding: 0;
+    color: #347573;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 17px;
+    background: #fff;
+    color: #347573;
+    border: 1px solid #b9b9b9;
+    border-radius: 50px;
+    box-shadow: 0 4px 8px rgba(0,0,0,.08);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color .2s, border-color .2s, color .2s;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-option:hover {
+    background: #edf5f4;
+    border-color: #347573;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-option.selected {
+    background: #306969;
+    border-color: #306969;
+    color: #fff;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-option.selected:hover {
+    background: #285b5b;
+    border-color: #285b5b;
+    color: #fff;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section:first-of-type .RecordsAdminFilter-option {
+    min-width: 88px;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section:first-of-type .RecordsAdminFilter-option:last-child {
+    min-width: 62px;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section:nth-of-type(2) .RecordsAdminFilter-options {
+    gap: 8px;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-section:nth-of-type(2) .RecordsAdminFilter-option {
+    flex: 1 0 auto;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-footer {
+    display: grid;
+    grid-template-columns: 1fr 1.85fr;
+    gap: 8px;
+    width: 100%;
+    margin: 17px 0 0;
+    padding: 0;
+    border: none;
+    box-sizing: border-box;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-reset,
+.RecordsAdminFilter-modal .RecordsAdminFilter-apply {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 49px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid #347573;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,.08);
+    box-sizing: border-box;
+    transition: background-color .2s, color .2s;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-reset {
+    background: #fff;
+    color: #347573;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-reset:hover { background: #edf5f4; }
+.RecordsAdminFilter-modal .RecordsAdminFilter-apply {
+    background: #306969;
+    border-color: #306969;
+    color: #fff;
+}
+.RecordsAdminFilter-modal .RecordsAdminFilter-apply:hover {
+    background: #285b5b;
+    border-color: #285b5b;
+}
+.RecordsAdminFilter-modal button:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: 3px;
+}
+@keyframes RecordsAdminFilter-enter {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 480px) {
+    .RecordsAdminFilter-modal {
+        position: fixed;
+        top: min(130px, 20dvh);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+        max-height: calc(80dvh - 12px);
+        padding: 18px;
+    }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-title { font-size: 20px; }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-option {
+        min-height: 38px;
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-section:nth-of-type(2) .RecordsAdminFilter-option { flex: 0 1 auto; }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-footer { margin-top: 10px; }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-reset,
+    .RecordsAdminFilter-modal .RecordsAdminFilter-apply { min-height: 44px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .RecordsAdminFilter-modal { animation: none; }
+    .RecordsAdminFilter-modal button { transition: none; }
+}
+
+/* =========================================================
+   ADMIN REPORT RECORDS - PAGINATION
+   ========================================================= */
+.report-records-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 6px 0;
+    box-sizing: border-box;
+}
+.report-records-pagination-info {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+}
+.report-records-pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.report-records-page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: #fff;
+    color: #347573;
+    border: 1px solid #d6e0df;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+}
+.report-records-page-button:hover:not(:disabled) {
+    background: #e8f3f1;
+    border-color: #347573;
+}
+.report-records-page-button:disabled {
+    background: #f3f4f4;
+    color: #aaa;
+    cursor: not-allowed;
+}
+.report-records-page-button:focus-visible { outline: 2px solid #347573; outline-offset: 2px; }
+.report-records-page-button svg.svg-inline--fa { width: 11px; height: 11px; }
+.report-records-page-number { color: #555; font-size: 12px; font-weight: 500; white-space: nowrap; }
+@media (max-width: 600px) {
+    .report-records-pagination { flex-direction: column; align-items: center; gap: 12px; }
+}
+/* TWO-FACTOR AUTHENTICATION STATUS */
+
+.admin-settings-security-row
+.settings-mfa-enabled {
+
+    color: #55976b;
+
+    font-size: 11px;
+    font-weight: 600;
+
+}
+
+.admin-settings-security-row
+.settings-mfa-disabled {
+
+    color: #888888;
+
+    font-size: 11px;
+    font-weight: 500;
+
+}
+/* Resident Profile filter: reuse existing RecordsAdminFilter styles. */
+.resident-profile-modal .resident-profile-filter-wrapper {
+    position: relative;
+    flex: 0 0 auto;
+    width: 170px;
+}
+.resident-profile-modal .resident-profile-filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #347573;
+    border-radius: 8px;
+    background: #fff;
+    color: #347573;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.resident-profile-modal .resident-profile-filter-button:hover,
+.resident-profile-modal .resident-profile-filter-button[aria-expanded="true"] {
+    background: #edf5f4;
+}
+.resident-profile-modal .resident-profile-filter-button:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: 2px;
+}
+.resident-profile-modal .resident-profile-filter-button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+.RecordsAdminFilter-modal.RecordsAdminFilter-profile {
+    max-height: min(540px, 65dvh);
+}
+@media (max-width: 900px) {
+    .resident-profile-modal .resident-profile-filter-wrapper { width: min(170px, 100%); }
+}
+@media (max-width: 480px) {
+    .RecordsAdminFilter-modal.RecordsAdminFilter-profile { max-height: calc(80dvh - 12px); }
+}
+/* =========================================================
+   CREATE CASE - RESIDENT ADDRESS AUTOCOMPLETE
+   ========================================================= */
+
+.create-case-resident-address {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.create-case-resident-address .create-case-input-icon {
+    position: relative;
+    width: 100%;
+}
+
+/* Suggestions dropdown */
+
+.create-case-resident-address-suggestions {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+
+    max-height: 250px;
+    overflow-y: auto;
+
+    background: #ffffff;
+    border: 1px solid #ccd9d7;
+    border-radius: 7px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Individual address suggestion */
+
+.create-case-resident-address-suggestions > button {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 42px;
+
+    padding: 10px 12px;
+
+    background: #ffffff;
+    border: none;
+    border-bottom: 1px solid #eeeeee;
+
+    color: #333333;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: left;
+    line-height: 1.5;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s ease;
+}
+
+/* Location icons */
+
+.create-case-resident-address-suggestions
+> button > svg.svg-inline--fa {
+    position: static;
+
+    width: 14px;
+    height: 14px;
+
+    flex-shrink: 0;
+
+    color: #347573;
+
+    transform: none;
+}
+
+/* Address text */
+
+.create-case-resident-address-suggestions
+> button > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Hover and keyboard focus */
+
+.create-case-resident-address-suggestions
+> button:hover,
+
+.create-case-resident-address-suggestions
+> button:focus-visible {
+    background: #eaf4f2;
+    color: #347573;
+}
+
+/* Search feedback */
+
+.create-case-resident-address-suggestions > p {
+    margin: 0;
+    padding: 12px;
+
+    color: #6b7673;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Geoapify attribution */
+
+.create-case-resident-address-suggestions > small {
+    display: block;
+
+    padding: 8px 12px;
+
+    background: #f6f8f8;
+    color: #888888;
+
+    font-size: 10px;
+    text-align: right;
+}
+
+/* Scrollbar */
+
+.create-case-resident-address-suggestions {
+    scrollbar-width: thin;
+    scrollbar-color: #b7cdca transparent;
+}
+
+/* CREATE CASE: incident location autocomplete */
+.create-case-page .create-case-location-search { position: relative; min-width: 0; }
+.create-case-page .create-case-location-input-wrapper { position: relative; width: 100%; }
+.create-case-page .create-case-location-input-wrapper input { padding-right: 34px; }
+.create-case-page .create-case-location-suggestions {
+    display: flex; flex-direction: column; width: 100%; min-width: 0;
+    max-height: 230px; overflow-y: auto; box-sizing: border-box;
+    background: #fff; border: 1px solid #ccd9d7; border-radius: 7px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12); scrollbar-width: thin;
+}
+.create-case-page .create-case-location-suggestion {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 42px; flex-shrink: 0; padding: 10px 12px; box-sizing: border-box;
+    background: #fff; border: 0; border-bottom: 1px solid #eee;
+    color: #333; font: inherit; font-size: 12px; line-height: 1.5;
+    text-align: left; cursor: pointer; white-space: normal;
+    transition: background-color .15s ease;
+}
+.create-case-page .create-case-location-suggestion > svg.svg-inline--fa {
+    position: static; transform: none; width: 14px; height: 14px;
+    flex-shrink: 0; color: #347573;
+}
+.create-case-page .create-case-location-suggestion > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.create-case-page .create-case-location-suggestion:hover:not(:disabled),
+.create-case-page .create-case-location-suggestion:focus-visible { background: #eaf4f2; color: #285e5c; }
+.create-case-page .create-case-location-suggestion:focus-visible { outline: 2px solid #347573; outline-offset: -2px; }
+.create-case-page .create-case-location-suggestion:disabled { opacity: .6; cursor: not-allowed; }
+.create-case-page .create-case-geocoder-credit { display: block; padding: 7px 12px; background: #f6f8f8; color: #6b7673; font-size: 10px; text-align: right; flex-shrink: 0; }
+.create-case-page .create-case-location-error { font-size: 11px; line-height: 1.45; color: #6b7673; }
+.create-case-page .create-case-location-spinner { position: absolute; right: 12px; top: calc(50% - 7px); width: 14px; height: 14px; border: 2px solid #dcece9; border-top-color: #347573; border-radius: 50%; animation: createCaseLocationSpin .75s linear infinite; pointer-events: none; box-sizing: border-box; }
+@keyframes createCaseLocationSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .create-case-page .create-case-location-spinner { animation: none; } }
+
+/* =========================================================
+   CREATE CASE MESSAGE MODAL
+   ========================================================= */
+.CreateCaseMessageModal-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 30px 26px;
+    box-sizing: border-box;
+    border: 1px solid #e1e8e6;
+    border-radius: 12px;
+    background: #fff;
+    color: #263534;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow-y: auto;
+    box-shadow: 0 12px 40px #0003;
+}
+.CreateCaseMessageModal-dialog[open] { animation: createCaseMessageEnter .2s ease-out both; }
+.CreateCaseMessageModal-dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
+.CreateCaseMessageModal-icon {
+    display: grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #e4f2ed;
+    color: #347573;
+}
+.CreateCaseMessageModal-icon svg.svg-inline--fa { width: 36px; height: 36px; }
+.CreateCaseMessageModal-icon.warning { background: #fff2dc; color: #a76b15; }
+.CreateCaseMessageModal-dialog h2 { margin: 0 0 12px; color: #347573; font-size: 22px; line-height: 1.3; }
+.CreateCaseMessageModal-dialog p { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.CreateCaseMessageModal-dialog .CreateCaseMessageModal-warning { margin-top: 14px; padding: 12px; background: #fff6e8; border-radius: 6px; color: #875713; }
+.CreateCaseMessageModal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.CreateCaseMessageModal-actions button { flex: 1 1 150px; min-height: 42px; padding: 10px 12px; border: 1px solid #347573; border-radius: 7px; font: 600 13px Arial, sans-serif; cursor: pointer; }
+.CreateCaseMessageModal-primary { background: #347573; color: #fff; }
+.CreateCaseMessageModal-secondary { background: #fff; color: #347573; }
+.CreateCaseMessageModal-primary:hover { background: #285e5c; }
+.CreateCaseMessageModal-secondary:hover { background: #edf5f3; }
+.CreateCaseMessageModal-actions button:focus-visible { outline: 2px solid #347573; outline-offset: 3px; }
+@keyframes createCaseMessageEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .CreateCaseMessageModal-dialog[open] { animation: none; } }
+
+
+
+/* =========================================================
+   MATCHED HELP PAGE — reference layout, role-specific theme
+   Only the main Help landing page is affected.
+   ========================================================= */
+main:has(> .admin-header-help-container) {
+  --help-accent: #347573; --help-soft: #edf5f3;
+  --help-text: #27313b; --help-muted: #52606d; --help-line: #dce1e5;
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; max-width: none; box-sizing: border-box;
+  margin: 0 auto; padding: 32px 24px 56px; gap: 24px;
+  background: #f3f4f6; color: var(--help-text);
+}
+main:has(> .admin-header-help-container) > .admin-header-help-container, main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container) { width: 100%; max-width: 1000px; margin: 0; box-sizing: border-box; }
+main:has(> .admin-header-help-container) > .admin-header-help-container { margin-bottom: -12px; }
+main:has(> .admin-header-help-container) > .admin-header-help-container h1 { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--help-accent); margin: 0 0 4px; text-align: left; }
+main:has(> .admin-header-help-container) > .admin-header-help-container p { font-size: 14px; color: var(--help-muted); margin: 0; text-align: left; }
+main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container) { padding: 22px 28px; background: #fff; border: 1px solid #e1e5e8; border-radius: 10px; box-shadow: 0 2px 5px #00000008; animation: none; }
+main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container):hover { border-color: #e1e5e8; box-shadow: 0 2px 5px #00000008; }
+main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) { display: grid !important; grid-template-columns: 22px minmax(0,1fr); align-items: center; column-gap: 10px; row-gap: 0; }
+main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > svg { grid-area: 1 / 1; width: 19px; height: 19px; color: var(--help-accent); margin: 0; }
+main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > h2 { grid-area: 1 / 2; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--help-accent); margin: 0; padding: 0; text-align: left; }
+main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > p { grid-column: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 3px 0 14px; padding: 0; text-align: left; }
+main:has(> .admin-header-help-container) .admin-first-help-container { counter-reset: help-step; }
+main:has(> .admin-header-help-container) .admin-first-help-container > div { grid-column: 1 / -1; counter-increment: help-step; display: flex; align-items: center; gap: 16px; padding: 14px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .admin-header-help-container) .admin-first-help-container > div:last-child { border-bottom: 0; }
+main:has(> .admin-header-help-container) .admin-first-help-container > div > svg { display: none; }
+main:has(> .admin-header-help-container) .admin-first-help-container > div::before { content: counter(help-step); display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--help-accent); color: white; font-size: 13px; font-weight: 700; box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-first-help-container > div > p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-second-help-container > table { grid-column: 1 / -1; display: block; width: 100%; border-collapse: collapse; }
+main:has(> .admin-header-help-container) .admin-second-help-container :is(thead,tbody) { display: block; width: 100%; }
+main:has(> .admin-header-help-container) .admin-second-help-container tr { display: grid; grid-template-columns: minmax(145px, 30%) minmax(0,1fr); align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:last-child { border: 0; }
+main:has(> .admin-header-help-container) .admin-second-help-container :is(th,td) { width: auto; padding: 0; border: 0; text-align: left; font-size: 13px; line-height: 1.5; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-second-help-container th { color: var(--help-accent); font-weight: 700; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody td:first-child:not(:has(.status-pill)) { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(1) td:first-child:not(:has(.status-pill)) { color: #a95c09; background: #fff4e0; border-color: #f2c987; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(2) td:first-child:not(:has(.status-pill)) { color: #285cba; background: #e9f0fe; border-color: #b4c9f3; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(3) td:first-child:not(:has(.status-pill)) { color: #24763a; background: #e5f6ec; border-color: #a8dcbc; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(4) td:first-child:not(:has(.status-pill)) { color: #b52b34; background: #fdeaea; border-color: #f2b0b0; }
+
+main:has(> .admin-header-help-container) .admin-third-help-container > :is(div,a) { grid-column: 1 / -1; width: 100%; box-sizing: border-box; margin: 0; border: 0; border-bottom: 1px solid var(--help-line); border-radius: 0; background: transparent; box-shadow: none; color: var(--help-text); text-decoration: none; }
+main:has(> .admin-header-help-container) .admin-third-help-container > :is(div,a):last-child { border-bottom: 0; }
+main:has(> .admin-header-help-container) .admin-third-help-container > :is(div,a):hover { background: var(--help-soft); box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-third-help-container > div, main:has(> .admin-header-help-container) .admin-third-help-container > a:not(:has(>div)), main:has(> .admin-header-help-container) .admin-third-help-container > a > div { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 6px; margin: 0; box-sizing: border-box; }
+main:has(> .admin-header-help-container) .admin-third-help-container > a:has(>div) { display: block !important; padding: 0; }
+main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > p, main:has(> .admin-header-help-container) .admin-third-help-container a > span { flex: 1; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--help-text); margin: 0; text-align: left; }
+main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > svg { flex-shrink: 0; width: 12px; height: 12px; color: var(--help-accent); margin: 0; }
+main:has(> .admin-header-help-container) .admin-third-help-container a:focus-visible { outline: 2px solid var(--help-accent); outline-offset: -2px; }
+main:has(> .admin-header-help-container) > .admin-fourth-help-container { display: flex; flex-direction: column; gap: 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) { display: grid; grid-template-columns: 22px minmax(0,1fr); column-gap: 12px; row-gap: 3px; align-items: start; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > svg { grid-row: 1 / span 2; width: 17px; height: 17px; color: var(--help-accent); margin: 2px 0 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > h2 { grid-column: 2; grid-row: 1; font-size: 14px; font-weight: 700; color: var(--help-accent); margin: 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > p { grid-column: 2; grid-row: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 0; overflow-wrap: anywhere; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:first-child > h2 { font-size: 17px; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(6) { display: flex; align-items: center; gap: 8px; padding: 12px 4px; margin: 4px 0 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(6) > :is(svg,h2) { color: #c52e36; font-size: 14px; margin: 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0f1f2; border: 0; border-radius: 5px; padding: 10px 12px; margin: 0 0 6px; box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p { font-size: 12px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p:last-child { color: #c52e36; font-weight: 700; text-align: right; }
+@media (max-width: 600px) {
+  main:has(> .admin-header-help-container) { padding-inline: 12px; gap: 16px; }
+  main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container) { padding: 16px; }
+  main:has(> .admin-header-help-container) > .admin-header-help-container { margin-bottom: 0; }
+  main:has(> .admin-header-help-container) .admin-second-help-container thead { display: none; }
+  main:has(> .admin-header-help-container) .admin-second-help-container tbody tr { grid-template-columns: 1fr; gap: 6px; }
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) { flex-wrap: wrap; }
+}
+
+/* Barangay ID review — scoped to Admin Resident Profile Modal */
+.resident-profile-modal .resident-id-review { display:grid; gap:10px; margin-top:24px; padding-top:18px; border-top:1px solid #d9e3e1; min-width:0; text-align:left; }
+.resident-profile-modal .resident-id-review h4 { display:flex; align-items:center; gap:8px; color:#347573; font-size:15px; margin:0; }
+.resident-profile-modal .resident-id-review p { margin:0; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.resident-profile-modal .resident-id-status { display:block; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600; background:#f1f3f5; color:#525b63; }
+.resident-profile-modal .resident-id-status-pending { background:#fff3d9; color:#865a0b; }
+.resident-profile-modal .resident-id-status-verified { background:#e5f4e9; color:#24653c; }
+.resident-profile-modal .resident-id-status-rejected { background:#fdeaea; color:#a62c32; }
+.resident-profile-modal .resident-id-review button { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:36px; padding:8px; border:1px solid #347573; border-radius:6px; color:#347573; background:white; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.resident-profile-modal .resident-id-review button:disabled { opacity:.5; cursor:not-allowed; }
+.resident-profile-modal .resident-id-review button:focus-visible { outline:2px solid #347573; outline-offset:2px; }
+.resident-profile-modal .resident-id-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.resident-profile-modal .resident-id-review .resident-id-confirm { background:#347b4d; border-color:#347b4d; color:white; }
+.resident-profile-modal .resident-id-review .resident-id-reject { background:#b93840; border-color:#b93840; color:white; }
+.resident-profile-modal .resident-id-image-panel { display:grid; gap:8px; padding:8px; background:#f4f6f6; border-radius:6px; }
+.resident-profile-modal .resident-id-image-panel img { display:block; width:100%; height:auto; max-height:260px; object-fit:contain; border-radius:4px; }
+.resident-profile-modal .resident-id-decision { display:grid; gap:10px; padding:10px; background:#f4f6f6; border-radius:6px; }
+.resident-profile-modal .resident-id-decision textarea { width:100%; min-height:90px; resize:vertical; box-sizing:border-box; padding:8px; border:1px solid #b8c8c5; border-radius:5px; font:inherit; font-size:12px; }
+.resident-profile-modal .resident-id-review .resident-id-error { color:#a62c32; }
+.resident-profile-modal .resident-id-review .resident-id-success { color:#24653c; }
+
+
+/* Full-size Barangay ID viewer — native modal top layer */
+.resident-profile-modal .resident-id-review .resident-id-expand-button {
+    display: grid; gap: 8px; padding: 4px; border: 0;
+    background: transparent; cursor: zoom-in; min-width: 0;
+}
+.resident-profile-modal .resident-id-expand-button img { width: 100%; object-fit: contain; }
+.resident-profile-modal .resident-id-expand-button span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.resident-id-full-viewer {
+    position: fixed; inset: 0; margin: auto; padding: 0;
+    width: min(96vw, 1600px); height: 94dvh; max-width: 96vw; max-height: 94dvh;
+    box-sizing: border-box; border: 0; border-radius: 12px;
+    background: #151b1b; color: #fff; overflow: hidden;
+    box-shadow: 0 18px 70px #0008;
+}
+.resident-id-full-viewer::backdrop { background: rgba(0, 0, 0, .84); }
+.resident-id-full-viewer .resident-id-viewer-content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.resident-id-full-viewer .resident-id-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; background: #347573; color: #fff; }
+.resident-id-full-viewer .resident-id-viewer-toolbar h2 { margin: 0; color: #fff; font-size: 16px; overflow-wrap: anywhere; }
+.resident-id-full-viewer .resident-id-viewer-controls { display: flex; gap: 8px; }
+.resident-id-full-viewer .resident-id-viewer-controls button { width: auto; min-height: 36px; padding: 8px 14px; border: 1px solid #fff9; border-radius: 6px; background: #fff; color: #245957; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.resident-id-full-viewer .resident-id-viewer-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.resident-id-full-viewer .resident-id-viewer-image { flex: 1; min-height: 0; min-width: 0; display: flex; padding: 14px; overflow: auto; box-sizing: border-box; }
+.resident-id-full-viewer .resident-id-viewer-image img { display: block; margin: auto; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; }
+.resident-id-full-viewer .resident-id-viewer-image.is-zoomed img { flex: 0 0 auto; width: 200%; height: auto; max-width: none; max-height: none; align-self: flex-start; margin: 0; }
+@media (max-width: 600px) { .resident-id-full-viewer { width: 98vw; max-width: 98vw; height: 94dvh; } .resident-id-full-viewer .resident-id-viewer-toolbar { padding: 10px; } .resident-id-full-viewer .resident-id-viewer-image { padding: 6px; } }
+
+/* Resident verification filters */
+.verification-account-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.verification-account-tabs button { border:1px solid #c8d9d6; border-radius:8px; padding:9px 14px; background:#fff; color:#347573; cursor:pointer; font:inherit; font-size:13px; }
+.verification-account-tabs button.active { background:#347573; color:#fff; border-color:#347573; }
+.verification-account-badge { display:inline-block; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:600; white-space:nowrap; background:#eef0f3; color:#475569; }
+.verification-account-badge.pending { background:#fff3d9; color:#865a0b; }
+.verification-account-badge.verified { background:#e4f3e9; color:#306b44; }
+.verification-account-badge.rejected { background:#fce8e9; color:#a52c35; }
+
+/* User Accounts — fit all seven columns without horizontal scrolling */
+.user-accounts-page .user-accounts-table-container {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    overflow: visible;
+}
+.user-accounts-page .user-accounts-table {
+    width: 100%; max-width: 100%; min-width: 0; table-layout: fixed;
+    border-collapse: separate; border-spacing: 0;
+}
+.user-accounts-page .user-accounts-table :is(th, td) {
+    box-sizing: border-box; min-width: 0; padding: 13px clamp(3px, .65vw, 12px);
+    white-space: normal; overflow-wrap: anywhere;
+}
+.user-accounts-page .user-accounts-table th:first-child { border-top-left-radius: 8px; }
+.user-accounts-page .user-accounts-table th:last-child { border-top-right-radius: 8px; }
+.user-accounts-page .user-accounts-table tbody tr:last-child td:first-child { border-bottom-left-radius: 8px; }
+.user-accounts-page .user-accounts-table tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+.user-accounts-page .user-account-name { padding-left: 0; gap: clamp(4px, .7vw, 12px); }
+.user-accounts-page .user-account-email { white-space: normal; overflow-wrap: anywhere; }
+.user-accounts-page .verification-account-badge { max-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
+.user-accounts-page .view-profile-bttn {
+    max-width: 100%; min-width: 0; box-sizing: border-box;
+    padding: 7px clamp(4px, .6vw, 10px); white-space: normal;
+    overflow-wrap: anywhere; flex-wrap: wrap; text-align: center;
+}
+.user-accounts-page .view-profile-bttn svg { flex-shrink: 0; }
+@media (max-width: 768px) {
+    .user-accounts-page .user-accounts-table :is(th, td) { padding: 9px 3px; font-size: 11px; }
+    .user-accounts-page .user-account-name { flex-wrap: wrap; gap: 4px; }
+    .user-accounts-page .user-account-avatar { flex: 0 0 24px; width: 24px; height: 24px; }
+    .user-accounts-page .user-account-name-information > span { font-size: 11px; }
+    .user-accounts-page .verification-account-badge { padding: 4px 3px; font-size: 10px; }
+    .user-accounts-page .view-profile-bttn { padding: 5px 3px; font-size: 10px; gap: 3px; }
 }

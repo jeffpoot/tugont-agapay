@@ -48,6 +48,7 @@ export default function ReportHistory() {
                     .from("reports")
                     .select("*")
                     .eq("resident_id", user.id)
+                    .is("archived_at", null)
                     .order("created_at", { ascending: false });
 
                 if (fetchError) {

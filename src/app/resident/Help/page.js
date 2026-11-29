@@ -1,241 +1,261 @@
 import Link from "next/link";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     faBookOpenReader,
-        faRightLong,
-    faFileLines,      
+    faRightLong,
+    faFileLines,
     faCircleQuestion,
-        faAngleRight,
+    faAngleRight,
     faHeadphones,
     faEnvelope,
     faPhone,
     faClock,
     faLocationDot,
     faTriangleExclamation
-
-
-
 } from "@fortawesome/free-solid-svg-icons";
 
-export default function Help(){
-return(
-    <main>
-        {/*Resident Help Container Header*/}
-        <div className="resident-header-help-container">
-            <h1>Help</h1>
-            <p>Find answers and support</p>
-        </div>
-        
-        {/* 1st Help Container */}
-        <div className="resident-first-help-container">
-            <FontAwesomeIcon icon={faBookOpenReader} />
-            <h2>How to Report an Issue</h2>
-            <p> A simple step-by-step guide to reporting issues.</p>
-        
-            {/*1st instruction*/}
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Choose a report type</p>
+export default function Help() {
+
+    const faqs = [
+        "How to file a report?",
+        "How to check report status?",
+        "How to edit my report?",
+        "How to delete my report?",
+        "How to change my password?",
+        "How to update my profile information?",
+        "What are the report status meanings?",
+        "Who can access this system?"
+    ];
+
+    return (
+
+        <main>
+
+            {/* Resident Help Container Header */}
+
+            <div className="resident-header-help-container">
+
+                <h1>Help</h1>
+
+                <p>Find answers and support</p>
+
             </div>
 
-            {/*2nd Instruction*/}  
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Enter the required information</p>
-            </div> 
+            {/* =================================================
+                1ST HELP CONTAINER
+                ================================================= */}
 
-            {/*3rd Instruction*/}
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Add a photo and location details</p>
-            </div> 
+            <div className="resident-first-help-container">
 
-            {/*4th Instruction*/}
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Review your report</p>
-            </div> 
+                <FontAwesomeIcon icon={faBookOpenReader} />
 
-            {/*5th Instruction*/}
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Submit your report</p>
-            </div> 
+                <h2>How to Report an Issue</h2>
 
-            {/*6th Instruction*/}
-            <div>
-                <FontAwesomeIcon icon={faRightLong} />
-                <p>Track your report</p>
-            </div>
-        </div>
-        
-        {/* 2nd Help Container */}
-        <div className="resident-second-help-container">
-            <FontAwesomeIcon icon={faFileLines} />
-            <h2>Report Status Guide</h2>
-            <p>What each status label means</p>
+                <p>
+                    A simple step-by-step guide to reporting issues.
+                </p>
 
-            {/*Content Header*/}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Meaning</th>
-                    </tr>
-                </thead>
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Choose a report type</p>
+                </div>
 
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Enter the required information</p>
+                </div>
 
-                <tbody>
-                    <tr>
-                        {/* Pending */}
-                        <td>Pending</td> 
-                        <td>The report is awaiting review.</td>
-                    </tr>
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Add a photo and location details</p>
+                </div>
 
-                    <tr>
-                        {/* In Progress */} 
-                        <td>In Progress</td>
-                        <td>Action is currently being taken.</td>
-                    </tr>
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Review your report</p>
+                </div>
 
-                    <tr>
-                        {/* Resolved */}
-                        <td>Resolved</td>
-                        <td>The reported issue has been resolved.</td>
-                    </tr>
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Submit your report</p>
+                </div>
 
-                    <tr>
-                        {/* Rejected */}    
-                        <td>Rejected</td>
-                        <td>The report was not accepted.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                <div>
+                    <FontAwesomeIcon icon={faRightLong} />
+                    <p>Track your report</p>
+                </div>
 
-        
-{/* 3rd Help Container */}
-<div className="resident-third-help-container">
-    <FontAwesomeIcon icon={faCircleQuestion} />
-    <h2>Frequently Asked Questions</h2>
-    <p>Find answers to common questions about our services.</p>
-
-    {/* 1st FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to file a report?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 2nd FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to check report status?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 3rd FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to edit my report?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 4th FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to delete my report?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 5th FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to change my password?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 6th FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>How to update my profile information?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 7th FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>What are the report status meanings?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-    {/* 8th FAQ */}
-    <Link href="/resident/Help/Help_Guide" className="resident-faq-link">
-        <p>Who can access this system?</p>
-        <FontAwesomeIcon icon={faAngleRight} />
-    </Link>
-
-</div>
-
-
-        {/*4th Help Container*/}
-        <div className="resident-fourth-help-container">
-
-            <div>
-                <FontAwesomeIcon icon={faHeadphones} />
-                 <h2>Contact Support</h2>
-                 <p> For problems with the system</p>             
             </div>
 
-            <div>
-                <FontAwesomeIcon icon={faEnvelope} />
-                <h2>Email Support</h2>
-                <p>contact@support.com</p>
+            {/* =================================================
+                2ND HELP CONTAINER
+                ================================================= */}
+
+            <div className="resident-second-help-container">
+
+                <FontAwesomeIcon icon={faFileLines} />
+
+                <h2>Report Status Guide</h2>
+
+                <p>What each status label means</p>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Pending</td>
+                            <td>
+                                The report is awaiting review.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>In Progress</td>
+                            <td>
+                                Action is currently being taken.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Resolved</td>
+                            <td>
+                                The reported issue has been resolved
+                                and approved by the Super Admin.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Rejected</td>
+                            <td>
+                                The report rejection has been
+                                approved by the Super Admin.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
             </div>
 
-            <div>
-                <FontAwesomeIcon icon={faPhone} />
-                <h2>Phone Support</h2>
-                <p>0000-000-0000</p>
+            {/* =================================================
+                3RD HELP CONTAINER - FAQ
+                ================================================= */}
+
+            <div className="resident-third-help-container">
+
+                <FontAwesomeIcon icon={faCircleQuestion} />
+
+                <h2>Frequently Asked Questions</h2>
+
+                <p>
+                    Find answers to common questions about our services.
+                </p>
+
+                {faqs.map((question, index) => (
+
+                    <Link
+                        key={index}
+                        href={`/resident/Help/Help_Guide#faq-${index + 1}`}
+                        className="resident-faq-link"
+                        scroll={false}
+                    >
+
+                        <p>{question}</p>
+
+                        <FontAwesomeIcon icon={faAngleRight} />
+
+                    </Link>
+
+                ))}
+
             </div>
 
-            <div>
-                <FontAwesomeIcon icon={faClock} />
-                <h2>Support Hours</h2>
-                <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
+            {/* =================================================
+                4TH HELP CONTAINER - CONTACT SUPPORT
+                ================================================= */}
+
+            <div className="resident-fourth-help-container">
+
+                <div>
+                    <FontAwesomeIcon icon={faHeadphones} />
+                    <h2>Contact Support</h2>
+                    <p>For problems with the system</p>
+                </div>
+
+                <div>
+                    <FontAwesomeIcon icon={faEnvelope} />
+                    <h2>Email Support</h2>
+                    <p>contact@support.com</p>
+                </div>
+
+                <div>
+                    <FontAwesomeIcon icon={faPhone} />
+                    <h2>Phone Support</h2>
+                    <p>0000-000-0000</p>
+                </div>
+
+                <div>
+                    <FontAwesomeIcon icon={faClock} />
+                    <h2>Support Hours</h2>
+                    <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
+                </div>
+
+                <div>
+                    <FontAwesomeIcon icon={faLocationDot} />
+                    <h2>Visit Our Office</h2>
+                    <p>123 Main Street, City, State 12345</p>
+                </div>
+
+                {/* Emergency Hotlines */}
+
+                <div>
+                    <FontAwesomeIcon icon={faTriangleExclamation} />
+                    <h2>Philippine Emergency Hotlines</h2>
+                </div>
+
+                <div>
+                    <p>National Emergency Hotline</p>
+                    <p>911</p>
+                </div>
+
+                <div>
+                    <p>Philippine Red Cross</p>
+                    <p>143</p>
+                </div>
+
+                <div>
+                    <p>
+                        National Disaster Risk Reduction
+                        and Management Council
+                    </p>
+                    <p>(02)8911-1406</p>
+                </div>
+
+                <div>
+                    <p>Bureau of Fire Protection</p>
+                    <p>(02)8426-0219</p>
+                </div>
+
+                <div>
+                    <p>Philippine National Police</p>
+                    <p>911</p>
+                </div>
+
             </div>
 
-            <div>
-                <FontAwesomeIcon icon={faLocationDot} />
-                <h2>Visit Our Office</h2>
-                <p>123 Main Street, City, State 12345</p>
-            </div>
+        </main>
 
-            {/*Breaker Text*/}
-            <div>
-                <FontAwesomeIcon icon={faTriangleExclamation} />
-                <h2>Philippine Emergency Hotlines</h2>
-            </div>
+    );
 
-            <div>
-                <p>National Emergency Hotline</p>
-                <p>911</p>
-            </div>
-
-            <div>
-                <p>Philippine Red Cross</p>
-                <p>143</p>
-            </div>
-
-            <div>
-                <p>National Disaster Risk Reduction and Management Council</p>
-                <p>(02)8911-1406</p>
-            </div>
-
-            <div>
-                <p>Bureau of Fire Protection</p>
-                <p>(02)8426-0219</p>
-            </div>
-
-            <div>
-                <p>Philippine National Police</p>
-                <p>117</p>
-            </div>
-        </div>
-    </main>
-);
 }

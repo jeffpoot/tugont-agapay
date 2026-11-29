@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { createClient, setRememberIntent, finalizeRememberSession } from "@/lib/supabase/client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
@@ -37,6 +37,7 @@ export default function LoginPage() {
        ================================================= */
 
     const [email, setEmail] = useState("");
+    const [rememberMe, setRememberMe] = useState(false);
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
 
@@ -107,6 +108,7 @@ export default function LoginPage() {
 
         try {
 
+            setRememberIntent(rememberMe);
             const supabase = createClient();
 
             const {
@@ -214,6 +216,7 @@ export default function LoginPage() {
 
         try {
 
+            setRememberIntent(rememberMe);
             supabase = createClient();
 
 
@@ -236,6 +239,18 @@ export default function LoginPage() {
             }
 
             authenticated = true;
+            setPassword("");
+
+            const { data: aal, error: aalError } =
+                await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+            if (aalError || !aal?.currentLevel || !aal?.nextLevel) {
+                throw new Error("Unable to verify authentication security.");
+            }
+            if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+                redirecting = true;
+                window.location.replace("/auth/verify-mfa");
+                return;
+            }
 
 
             /* -----------------------------------------
@@ -381,11 +396,9 @@ export default function LoginPage() {
                Redirect to Correct Dashboard
                ----------------------------------------- */
 
-            router.replace(destination);
-
             redirecting = true;
-
-            router.refresh();
+            await finalizeRememberSession(supabase, actualRole === "resident" && rememberMe);
+            window.location.replace(destination);
 
 
         } catch (err) {
@@ -913,12 +926,14 @@ export default function LoginPage() {
                         type="checkbox"
                         id="remember-me"
                         name="rememberMe"
+                        checked={rememberMe}
+                        onChange={event => setRememberMe(event.target.checked)}
                         disabled={isLoading}
                     />
 
                     <label htmlFor="remember-me">
 
-                        Remember Me
+                        Remember Me (Residents only)
 
                     </label>
 

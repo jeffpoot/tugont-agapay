@@ -1,4 +1,3 @@
-
 "use client";
 
 export default function ReportResolved({
@@ -10,6 +9,10 @@ export default function ReportResolved({
     error = ""
 }) {
 
+    /* ============================================================
+       RECOMMENDED REPORT STATUS
+       ============================================================ */
+
     const isResolution =
         recommendedStatus === "resolved";
 
@@ -20,6 +23,21 @@ export default function ReportResolved({
         isResolution || isRejection;
 
 
+    /* ============================================================
+       DYNAMIC MODAL TITLE
+       ============================================================ */
+
+    const modalTitle = isResolution
+        ? "Approve Resolution?"
+        : isRejection
+            ? "Approve Rejection?"
+            : "Approve Submission?";
+
+
+    /* ============================================================
+       SUBMISSION TYPE
+       ============================================================ */
+
     const submissionType = isResolution
         ? "Resolution Submission"
         : isRejection
@@ -27,12 +45,49 @@ export default function ReportResolved({
             : "Unknown Submission";
 
 
+    /* ============================================================
+       FINAL REPORT STATUS
+       ============================================================ */
+
     const finalStatusLabel = isResolution
         ? "Resolved"
         : isRejection
             ? "Rejected"
             : "Unknown";
 
+
+    /* ============================================================
+       DYNAMIC CONFIRMATION MESSAGE
+       ============================================================ */
+
+    const confirmationMessage = isResolution
+        ? "Are you sure you want to approve the Barangay Official's resolution submission?"
+        : isRejection
+            ? "Are you sure you want to approve the Barangay Official's rejection request?"
+            : "No valid official recommendation was found.";
+
+
+    /* ============================================================
+       DYNAMIC APPROVAL BUTTON
+       ============================================================ */
+
+    const confirmButtonLabel = isResolution
+        ? "Approve Resolution"
+        : isRejection
+            ? "Approve Rejection"
+            : "Approve Submission";
+
+
+    const loadingButtonLabel = isResolution
+        ? "Approving Resolution..."
+        : isRejection
+            ? "Approving Rejection..."
+            : "Approving...";
+
+
+    /* ============================================================
+       MODAL INTERFACE
+       ============================================================ */
 
     return (
 
@@ -45,64 +100,85 @@ export default function ReportResolved({
                 aria-labelledby="report-resolved-title"
             >
 
-                {/* Modal Header */}
+                {/* =============================================
+                    MODAL HEADER
+                    ============================================= */}
 
                 <div className="report-resolved-header">
 
                     <h2 id="report-resolved-title">
 
-                        Confirm Report?
+                        {modalTitle}
 
                     </h2>
 
                 </div>
 
 
-                {/* Modal Message */}
+                {/* =============================================
+                    MODAL MESSAGE
+                    ============================================= */}
 
                 <div className="report-resolved-message">
 
                     <p>
 
-                        Are you sure you want to approve
-                        the Barangay Official's submitted
-                        decision?
+                        {confirmationMessage}
 
                     </p>
+
+
+                    {/* Report Title */}
 
                     {report?.title && (
 
                         <p>
 
-                            <strong>{report.title}</strong>
+                            <strong>
+                                {report.title}
+                            </strong>
 
                         </p>
 
                     )}
 
+
+                    {/* Submission Type */}
+
                     <p>
 
-                        <strong>Submission Type: </strong>
+                        <strong>
+                            Submission Type:{" "}
+                        </strong>
 
                         {submissionType}
 
                     </p>
 
+
+                    {/* Final Report Status */}
+
                     <p>
 
-                        <strong>Final Report Status: </strong>
+                        <strong>
+                            Final Report Status:{" "}
+                        </strong>
 
                         {finalStatusLabel}
 
                     </p>
 
 
+                    {/* =========================================
+                        RESOLUTION APPROVAL MESSAGE
+                        ========================================= */}
+
                     {isResolution && (
 
                         <p>
 
-                            Approving this submission will
-                            officially mark the report as
+                            Approving this resolution submission
+                            will officially mark the report as
                             Resolved and notify the resident.
 
                         </p>
@@ -110,12 +186,16 @@ export default function ReportResolved({
                     )}
 
 
+                    {/* =========================================
+                        REJECTION APPROVAL MESSAGE
+                        ========================================= */}
+
                     {isRejection && (
 
                         <p>
 
-                            Approving this submission will
-                            officially mark the report as
+                            Approving this rejection request
+                            will officially mark the report as
                             Rejected based on the reason
                             provided by the Barangay Official.
 
@@ -124,12 +204,16 @@ export default function ReportResolved({
                     )}
 
 
+                    {/* =========================================
+                        INVALID RECOMMENDATION
+                        ========================================= */}
+
                     {!isValidRecommendation && (
 
                         <p className="report-resolved-error">
 
-                            No valid official recommendation
-                            was found.
+                            No eligible resolution or rejection
+                            submission is available for approval.
 
                         </p>
 
@@ -138,7 +222,9 @@ export default function ReportResolved({
                 </div>
 
 
-                {/* Error Message */}
+                {/* =============================================
+                    ERROR MESSAGE
+                    ============================================= */}
 
                 {error && (
 
@@ -154,9 +240,13 @@ export default function ReportResolved({
                 )}
 
 
-                {/* Modal Actions */}
+                {/* =============================================
+                    MODAL ACTIONS
+                    ============================================= */}
 
                 <div className="report-resolved-actions">
+
+                    {/* Cancel Button */}
 
                     <button
                         type="button"
@@ -168,6 +258,9 @@ export default function ReportResolved({
 
                     </button>
 
+
+                    {/* Dynamic Approval Button */}
+
                     <button
                         type="button"
                         onClick={onConfirm}
@@ -178,8 +271,8 @@ export default function ReportResolved({
                     >
 
                         {loading
-                            ? "Confirming..."
-                            : "Confirm"}
+                            ? loadingButtonLabel
+                            : confirmButtonLabel}
 
                     </button>
 

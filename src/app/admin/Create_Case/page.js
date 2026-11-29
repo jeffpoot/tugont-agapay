@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+import CreateCaseMessageModal from "@/components/modals/CreateCase_MessageModal/page";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
@@ -26,7 +27,6 @@ import {
     faBriefcase,
     faMapMarkedAlt,
     faCircleExclamation,
-    faCircleCheck,
     faXmark
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -128,6 +128,105 @@ function InputField({
    CREATE CASE PAGE
    ============================================================ */
 
+/* Resident address autocomplete: independent of incident coordinates. */
+function ResidentAddressField({ value, onChange, disabled }) {
+    const [query, setQuery] = useState("");
+    const [results, setResults] = useState([]);
+    const [searching, setSearching] = useState(false);
+    const [message, setMessage] = useState("");
+    const [open, setOpen] = useState(false);
+    const wrapperRef = useRef(null);
+    const requestRef = useRef(0);
+
+    useEffect(() => {
+        const id = ++requestRef.current;
+        const controller = new AbortController();
+        if (!open || disabled || query.trim().length < 4) {
+            setSearching(false);
+            setResults([]);
+            return;
+        }
+        setSearching(true);
+        const timer = setTimeout(async () => {
+            try {
+                const response = await fetch(`/api/geocode?q=${encodeURIComponent(query.trim())}`, {
+                    signal: controller.signal
+                });
+                const data = await response.json();
+                if (controller.signal.aborted || id !== requestRef.current) return;
+                if (!response.ok) throw new Error(data.error || "Address search unavailable.");
+                const matches = Array.isArray(data.results) ? data.results.filter(item => typeof item.location === "string" && item.location.trim()).slice(0, 5) : [];
+                setResults(matches);
+                setMessage(matches.length ? "" : "No matching address. You can enter it manually.");
+            } catch (error) {
+                if (controller.signal.aborted || id !== requestRef.current) return;
+                setResults([]);
+                setMessage("Address search unavailable. You can enter it manually.");
+            } finally {
+                if (!controller.signal.aborted && id === requestRef.current) setSearching(false);
+            }
+        }, 800);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [query, open, disabled]);
+
+    useEffect(() => {
+        function outside(event) {
+            if (!wrapperRef.current?.contains(event.target)) setOpen(false);
+        }
+        document.addEventListener("pointerdown", outside);
+        return () => document.removeEventListener("pointerdown", outside);
+    }, []);
+
+    function selectAddress(address) {
+        requestRef.current++;
+        onChange(address);
+        setQuery("");
+        setResults([]);
+        setMessage("");
+        setOpen(false);
+    }
+
+    return (
+        <div className="create-case-field create-case-resident-address" ref={wrapperRef}
+            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+            onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setOpen(false); } }}>
+            <label htmlFor="residentAddress">Address</label>
+            <div className="create-case-input-icon">
+                <FontAwesomeIcon icon={faLocationDot} />
+                <input id="residentAddress" name="residentAddress" type="text"
+                    value={value} required disabled={disabled} autoComplete="off"
+                    placeholder="Enter resident's address..."
+                    onFocus={() => { setQuery(value); setOpen(true); }}
+                    onChange={event => {
+                        requestRef.current++;
+                        onChange(event.target.value);
+                        setResults([]);
+                        setMessage("");
+                        setQuery(event.target.value);
+                        setOpen(true);
+                    }} />
+                {open && !disabled && (searching || results.length > 0 || (message && query.trim().length >= 4)) && (
+                    <div className="create-case-resident-address-suggestions">
+                        {searching ? <p role="status">Searching for addresses...</p> : (
+                            <>
+                                {results.map((item, index) => (
+                                    <button key={`${item.id || item.location}-${index}`} type="button"
+                                        onClick={() => selectAddress(item.location)}>
+                                        <FontAwesomeIcon icon={faLocationDot} />
+                                        <span>{item.location}</span>
+                                    </button>
+                                ))}
+                                {message && <p role="status">{message}</p>}
+                                {results.length > 0 && <small>Search powered by Geoapify</small>}
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
 export default function CreateCase() {
 
     const supabase = useMemo(() => createClient(), []);
@@ -142,6 +241,7 @@ export default function CreateCase() {
        ======================================================== */
 
     const [form, setForm] = useState({ ...initialForm });
+    const [addressResetKey, setAddressResetKey] = useState(0);
 
     const [official, setOfficial] = useState(null);
     const [loadingOfficial, setLoadingOfficial] = useState(true);
@@ -178,6 +278,7 @@ export default function CreateCase() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [caseWarning, setCaseWarning] = useState("");
 
     const [submissionUncertain, setSubmissionUncertain] =
         useState(false);
@@ -198,7 +299,6 @@ export default function CreateCase() {
         loading ||
         loadingOfficial ||
         locationLoading ||
-        searchingLocation ||
         locatingCurrentLocation ||
         showMapModal;
 
@@ -341,7 +441,7 @@ export default function CreateCase() {
 
                 if (!results.length) {
                     setLocationSearchError(
-                        "No matching location found. Try a more complete address or select a map pin."
+                        "No matching location found. You can submit the typed address without a map pin."
                     );
 
                     return;
@@ -357,7 +457,7 @@ export default function CreateCase() {
                     longitude: bestMatch.longitude
                 };
 
-                setSelectedCoordinates(coordinates);
+                // Search results are previews only, not confirmed coordinates.
                 setMapCoordinates(coordinates);
 
             } catch (error) {
@@ -432,6 +532,7 @@ export default function CreateCase() {
 
         setError("");
         setSuccess("");
+        setCaseWarning("");
 
         if (imagesRef.current.length + files.length > MAX_IMAGES) {
             setError(
@@ -588,10 +689,8 @@ export default function CreateCase() {
     function handleOpenMap() {
         if (formBusy) return;
 
-        setMapCoordinates({
-            ...selectedCoordinates
-        });
-
+        // Keep the current search preview when opening the map.
+        if (hasCoordinates) setMapCoordinates({ ...selectedCoordinates });
         setShowMapModal(true);
     }
 
@@ -615,10 +714,13 @@ export default function CreateCase() {
             return;
         }
 
-        setSelectedCoordinates({
-            latitude,
-            longitude
-        });
+        locationRequestRef.current += 1;
+        setLocationSearchQuery("");
+        setLocationSuggestions([]);
+        setLocationSearchError("");
+        setSearchingLocation(false);
+        setSelectedCoordinates({ latitude, longitude });
+        setMapCoordinates({ latitude, longitude });
 
         setShowMapModal(false);
         setLocationLoading(true);
@@ -716,6 +818,12 @@ export default function CreateCase() {
        ======================================================== */
 
     function resetForm() {
+        locationRequestRef.current += 1;
+        setLocationSearchQuery("");
+        setLocationSuggestions([]);
+        setLocationSearchError("");
+        setSearchingLocation(false);
+        setAddressResetKey(previous => previous + 1);
         setForm({ ...initialForm });
 
         setSelectedCoordinates({
@@ -749,6 +857,7 @@ export default function CreateCase() {
 
         setError("");
         setSuccess("");
+        setCaseWarning("");
 
         router.push("/admin/Overview");
     }
@@ -768,6 +877,7 @@ export default function CreateCase() {
 
         setError("");
         setSuccess("");
+        setCaseWarning("");
 
         /* Validate required information */
 
@@ -818,14 +928,7 @@ export default function CreateCase() {
             return;
         }
 
-        /* Validate incident coordinates */
-
-        if (!hasCoordinates || locationSuggestions.length > 0) {
-            setError(
-                "Please select a location suggestion or confirm the incident location on the map."
-            );
-            return;
-        }
+        /* Coordinates are optional. A typed incident address is sufficient. */
 
         /* Validate consent */
 
@@ -856,6 +959,10 @@ export default function CreateCase() {
         }
 
         submittingRef.current = true;
+        locationRequestRef.current += 1;
+        setLocationSearchQuery("");
+        setLocationSuggestions([]);
+        setSearchingLocation(false);
         setLoading(true);
 
         let reportId = null;
@@ -941,9 +1048,9 @@ export default function CreateCase() {
 
                     location: form.location.trim(),
 
-                    latitude: selectedCoordinates.latitude,
+                    latitude: hasCoordinates ? selectedCoordinates.latitude : null,
 
-                    longitude: selectedCoordinates.longitude,
+                    longitude: hasCoordinates ? selectedCoordinates.longitude : null,
 
                     incident_datetime:
                         incidentDate.toISOString(),
@@ -1126,7 +1233,7 @@ export default function CreateCase() {
                     `Report #${createdReport.report_number} was created.`
                 );
 
-                setError(
+                setCaseWarning(
                     `Some supporting photos could not be saved or confirmed. Check the report in Overview instead of submitting it again. ${err.message}`
                 );
 
@@ -1449,7 +1556,7 @@ export default function CreateCase() {
                                     ) : (
 
                                         <small className="create-case-field-note">
-                                            Type an address or select a location on the map.
+                                            Type an address. Selecting a suggestion or map pin is optional.
                                         </small>
 
                                     )}
@@ -1477,8 +1584,8 @@ export default function CreateCase() {
                                 <div className="create-case-map-preview">
 
                                     <MapPreviewWrapper
-                                        latitude={selectedCoordinates.latitude}
-                                        longitude={selectedCoordinates.longitude}
+                                        latitude={mapCoordinates.latitude}
+                                        longitude={mapCoordinates.longitude}
                                     />
 
                                     <button
@@ -1511,7 +1618,7 @@ export default function CreateCase() {
                                                 ? "Previewing matching location"
                                                 : hasCoordinates
                                                     ? "Location pinned"
-                                                    : "Select the incident location."}
+                                                    : "Map pin optional."}
                                     </p>
 
                                     <button
@@ -1699,15 +1806,11 @@ export default function CreateCase() {
                             disabled={loading}
                         />
 
-                        <InputField
-                            label="Address"
-                            name="residentAddress"
+                        <ResidentAddressField
+                            key={addressResetKey}
                             value={form.residentAddress}
-                            onChange={handleChange}
-                            icon={faLocationDot}
-                            placeholder="Enter resident's address..."
+                            onChange={residentAddress => setForm(previous => ({ ...previous, residentAddress }))}
                             disabled={loading}
-                            required
                         />
 
                     </div>
@@ -1807,36 +1910,6 @@ export default function CreateCase() {
 
                     )}
 
-                    {/* Success Message */}
-
-                    {success && (
-
-                        <div
-                            className="create-case-success"
-                            role="status"
-                        >
-
-                            <FontAwesomeIcon icon={faCircleCheck} />
-
-                            <div>
-
-                                <p>{success}</p>
-
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        router.push("/admin/Overview")
-                                    }
-                                >
-                                    Return to Overview
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    )}
-
                     {/* Form Actions */}
 
                     <div className="create-case-actions">
@@ -1873,6 +1946,17 @@ export default function CreateCase() {
                 </section>
 
             </form>
+
+            <CreateCaseMessageModal
+                isOpen={Boolean(success)}
+                message={success}
+                warning={caseWarning}
+                onClose={() => {
+                    setSuccess("");
+                    setCaseWarning("");
+                }}
+                onOverview={() => router.push("/admin/Overview")}
+            />
 
             {/* Universal Map Modal */}
 

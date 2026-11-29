@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-
+import AdminNotification from "@/components/admin/adminNotification/page";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -122,13 +122,7 @@ export default function AdminHeader() {
                 <div className="admin-header-actions">
 
                     {/* Notifications */}
-                    <button
-                        type="button"
-                        className="admin-notification-button"
-                        aria-label="Notifications"
-                    >
-                        <FontAwesomeIcon icon={faBell} />
-                    </button>
+                    <AdminNotification />
 
                     <div
                         className="admin-user-services-wrapper"

@@ -806,11 +806,11 @@ main.superadmin-reports {
 
 .superadmin-reports .manage-reports-table td.manage-report-title,
 .superadmin-reports .manage-reports-table td.manage-report-resident {
-    text-align: left;
+    text-align: center;
 }
 
 .superadmin-reports .manage-report-title {
-    padding-right: 14px;
+    padding-inline: 8px;
     overflow-wrap: anywhere;
     word-break: normal;
 }
@@ -1865,16 +1865,12 @@ main.superadmin-reports {
    X. CONFIRMATION MODALS
    ===================================================================== */
 
-.superadmin-reports .report-reject-overlay,
 .superadmin-reports .reject-confirmation-overlay,
-.superadmin-reports .report-resolved-overlay,
 .superadmin-reports .resolved-confirmation-overlay {
     z-index: 1200;
 }
 
-.superadmin-reports .report-reject-modal,
 .superadmin-reports .reject-confirmation-modal,
-.superadmin-reports .report-resolved-modal,
 .superadmin-reports .resolved-confirmation-modal {
     width: 100%;
     max-width: 460px;
@@ -1884,9 +1880,7 @@ main.superadmin-reports {
     border-radius: 10px;
 }
 
-.superadmin-reports .report-reject-header h2,
 .superadmin-reports .reject-confirmation-header h2,
-.superadmin-reports .report-resolved-header h2,
 .superadmin-reports .resolved-confirmation-header h2 {
     margin: 0;
     font-size: 21px;
@@ -1894,30 +1888,350 @@ main.superadmin-reports {
     line-height: 1.3;
 }
 
-.superadmin-reports .report-reject-message p,
 .superadmin-reports .reject-confirmation-message p,
-.superadmin-reports .report-resolved-message p,
 .superadmin-reports .resolved-confirmation-message p {
     margin: 0 0 8px;
     font-size: 14px;
     line-height: 1.6;
 }
 
-.superadmin-reports .report-reject-error,
-.superadmin-reports .report-resolved-error {
-    margin: 10px 0 0;
-    padding: 10px 12px;
-    background: #fff0f0;
-    border: 1px solid #ecc0c0;
-    border-radius: 6px;
-    color: #a31f24;
-    font-size: 12px;
+/* Return and approve submission overlays */
+.report-reject-overlay,
+.report-resolved-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    animation: reportDecisionFadeIn 0.18s ease;
 }
 
-.superadmin-reports .report-reject-actions button:disabled,
-.superadmin-reports .report-resolved-actions button:disabled {
-    opacity: 0.55;
+.report-reject-overlay .report-reject-modal,
+.report-resolved-overlay .report-resolved-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
+    max-height: calc(100dvh - 48px);
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e0e5e3;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.24);
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #1f2a29;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c5c0 transparent;
+    animation: reportDecisionSlideIn 0.2s ease;
+}
+
+.report-reject-overlay .report-reject-modal { max-width: 560px; }
+.report-resolved-overlay .report-resolved-modal { max-width: 500px; }
+
+/* Modal headers */
+.report-reject-modal .report-reject-header,
+.report-resolved-modal .report-resolved-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 12px;
+    padding: 24px 20px;
+    color: #ffffff;
+    text-align: center;
+}
+
+.report-reject-modal .report-reject-header { background: #9b1c1c; }
+.report-resolved-modal .report-resolved-header { background: #347573; min-height: 76px; }
+
+.report-reject-modal .report-reject-header > svg {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    color: #ffffff;
+}
+
+.report-reject-modal .report-reject-header h2,
+.report-resolved-modal .report-resolved-header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.report-reject-modal > form {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Modal messages and report information */
+.report-reject-modal .report-reject-message,
+.report-resolved-modal .report-resolved-message {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 12px;
+    padding: 24px 28px;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.report-reject-modal .report-reject-message { padding-bottom: 18px; }
+
+.report-reject-modal .report-reject-message > p,
+.report-resolved-modal .report-resolved-message > p {
+    margin: 0;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.report-reject-modal .report-reject-message strong,
+.report-resolved-modal .report-resolved-message strong {
+    color: #1f2a29;
+    font-weight: 700;
+}
+
+.report-reject-modal .report-reject-message > p:has(strong),
+.report-resolved-modal .report-resolved-message > p:has(strong) {
+    padding: 10px 12px;
+    background: #f4f5f5;
+    border: 1px solid #e3e7e5;
+    border-radius: 6px;
+    color: #374151;
+}
+
+.report-resolved-modal .report-resolved-message > p:last-child:not(.report-resolved-error):not(:has(strong)) {
+    padding: 14px 16px;
+    background: #eaf4f2;
+    border: 1px solid #c4ddd7;
+    border-left: 4px solid #347573;
+    border-radius: 6px;
+    color: #285e5c;
+}
+
+/* Reason for returning */
+.report-reject-modal .report-reject-explanation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 28px 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.report-reject-modal .report-reject-explanation > label {
+    margin: 0;
+    color: #1f2a29;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.report-reject-modal .report-reject-textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 130px;
+    margin: 0;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #cfd4d3;
+    border-radius: 8px;
+    color: #1f2a29;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-reject-modal .report-reject-textarea::placeholder { color: #727c79; }
+.report-reject-modal .report-reject-textarea:hover:not(:disabled) { border-color: #a8b5b1; }
+.report-reject-modal .report-reject-textarea:focus {
+    outline: none;
+    border-color: #347573;
+    box-shadow: 0 0 0 3px rgba(52, 117, 115, 0.12);
+}
+.report-reject-modal .report-reject-textarea:disabled {
+    background: #f1f3f3;
+    color: #727c79;
     cursor: not-allowed;
+    resize: none;
+}
+
+/* Validation and submission errors */
+.report-reject-modal .report-reject-error,
+.report-resolved-modal .report-resolved-error {
+    display: block;
+    margin: 0 28px 20px;
+    padding: 12px 14px;
+    background: #fdeaea;
+    border: 1px solid #edb8b8;
+    border-left: 4px solid #d9444a;
+    border-radius: 6px;
+    color: #9b1c1c;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+.report-resolved-modal .report-resolved-message > .report-resolved-error {
+    margin: 0;
+    color: #9b1c1c;
+}
+
+/* Modal action buttons */
+.report-reject-modal .report-reject-actions,
+.report-resolved-modal .report-resolved-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-shrink: 0;
+    gap: 14px;
+    width: 100%;
+    margin: 0;
+    padding: 18px 28px 24px;
+    background: #ffffff;
+    border-top: 1px solid #e6e9e8;
+    box-sizing: border-box;
+}
+
+.report-reject-modal .report-reject-actions > button,
+.report-resolved-modal .report-resolved-actions > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.report-reject-modal .report-reject-actions > button:first-child,
+.report-resolved-modal .report-resolved-actions > button:first-child {
+    background: #f1f3f3;
+    border-color: #cfd4d3;
+    color: #374151;
+}
+.report-reject-modal .report-reject-actions > button:first-child:hover:not(:disabled),
+.report-resolved-modal .report-resolved-actions > button:first-child:hover:not(:disabled) {
+    background: #e3e8e6;
+    border-color: #aebbb7;
+}
+.report-reject-modal .report-reject-actions > button:last-child {
+    background: #9b1c1c;
+    border-color: #9b1c1c;
+    color: #ffffff;
+}
+.report-reject-modal .report-reject-actions > button:last-child:hover:not(:disabled) {
+    background: #7a1414;
+    border-color: #7a1414;
+}
+.report-resolved-modal .report-resolved-actions > button:last-child {
+    background: #6fa984;
+    border-color: #5f9574;
+    color: #173b25;
+}
+.report-resolved-modal .report-resolved-actions > button:last-child:hover:not(:disabled) {
+    background: #81b794;
+}
+.report-reject-modal .report-reject-actions > button:focus-visible,
+.report-resolved-modal .report-resolved-actions > button:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: 3px;
+}
+.report-reject-modal .report-reject-actions > button:disabled,
+.report-resolved-modal .report-resolved-actions > button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: none;
+}
+
+@keyframes reportDecisionFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes reportDecisionSlideIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 768px) {
+    .report-reject-overlay, .report-resolved-overlay { padding: 20px; }
+    .report-reject-overlay .report-reject-modal,
+    .report-resolved-overlay .report-resolved-modal { max-height: calc(100dvh - 40px); }
+    .report-reject-modal .report-reject-message,
+    .report-resolved-modal .report-resolved-message { padding: 20px; }
+    .report-reject-modal .report-reject-explanation { padding: 0 20px 20px; }
+    .report-reject-modal .report-reject-actions,
+    .report-resolved-modal .report-resolved-actions { padding: 16px 20px 20px; }
+    .report-reject-modal .report-reject-error,
+    .report-resolved-modal .report-resolved-error { margin: 0 20px 20px; }
+}
+
+@media (max-width: 480px) {
+    .report-reject-overlay, .report-resolved-overlay { padding: 12px; }
+    .report-reject-overlay .report-reject-modal,
+    .report-resolved-overlay .report-resolved-modal { max-height: calc(100dvh - 24px); border-radius: 10px; }
+    .report-reject-modal .report-reject-header,
+    .report-resolved-modal .report-resolved-header { padding: 18px 14px; }
+    .report-reject-modal .report-reject-header h2,
+    .report-resolved-modal .report-resolved-header h2 { font-size: 18px; }
+    .report-reject-modal .report-reject-header > svg { width: 34px; height: 34px; }
+    .report-reject-modal .report-reject-message,
+    .report-resolved-modal .report-resolved-message { padding: 16px; gap: 10px; }
+    .report-reject-modal .report-reject-explanation { padding: 0 16px 16px; }
+    .report-reject-modal .report-reject-textarea { min-height: 110px; font-size: 16px; }
+    .report-reject-modal .report-reject-actions,
+    .report-resolved-modal .report-resolved-actions { padding: 14px 16px 16px; gap: 10px; }
+    .report-reject-modal .report-reject-error,
+    .report-resolved-modal .report-resolved-error { margin: 0 16px 16px; }
+}
+.report-resolved-modal .report-resolved-message > .report-resolved-error { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .report-reject-overlay, .report-resolved-overlay,
+    .report-reject-overlay .report-reject-modal,
+    .report-resolved-overlay .report-resolved-modal { animation: none; }
+    .report-reject-modal .report-reject-actions > button,
+    .report-resolved-modal .report-resolved-actions > button,
+    .report-reject-modal .report-reject-textarea { transition: none; }
 }
 
 
@@ -2169,4 +2483,453 @@ main.superadmin-reports {
     main.superadmin-reports {
         padding: 16px 12px 24px;
     }
+}
+/* =====================================================================
+   REPORT APPROVAL AND RETURN SUCCESS MODALS
+   ===================================================================== */
+
+.report-resolved-confirmation-overlay,
+.report-reject-confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    animation: reportDecisionFadeIn 0.18s ease;
+}
+
+
+/* =====================================================================
+   SHARED CONFIRMATION MODAL CONTAINERS
+   ===================================================================== */
+
+.report-resolved-confirmation-overlay
+.report-resolved-confirmation-modal,
+
+.report-reject-confirmation-overlay
+.report-reject-confirmation-modal {
+
+    --confirmation-accent: #4d8a63;
+    --confirmation-soft: #eaf4ed;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 20px;
+
+    width: 100%;
+    max-width: 460px;
+    min-width: 0;
+    max-height: calc(100dvh - 48px);
+
+    margin: 0;
+    padding: 32px 28px 26px;
+
+    background: #ffffff;
+
+    border: 1px solid #e0e5e3;
+    border-radius: 12px;
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.24);
+
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    text-align: center;
+    font-family: inherit;
+    color: #222222;
+
+    animation: reportDecisionSlideIn 0.2s ease;
+}
+
+
+/* =====================================================================
+   RETURNED SUBMISSION CONFIRMATION COLORS
+
+   Returning a submission does not officially reject the report.
+   ===================================================================== */
+
+.report-reject-confirmation-overlay
+.report-reject-confirmation-modal {
+
+    --confirmation-accent: #a65c08;
+    --confirmation-soft: #fff4e3;
+
+}
+
+
+/* =====================================================================
+   SUCCESS CONFIRMATION ICON
+   ===================================================================== */
+
+.report-resolved-confirmation-modal
+.report-resolved-confirmation-icon,
+
+.report-reject-confirmation-modal
+.report-reject-confirmation-icon {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 88px;
+    height: 88px;
+
+    border-radius: 50%;
+
+    background: var(--confirmation-soft);
+    color: var(--confirmation-accent);
+
+}
+
+
+/* ---------- FontAwesome Success Icon ---------- */
+
+.report-resolved-confirmation-icon > svg,
+.report-reject-confirmation-icon > svg {
+
+    width: 54px;
+    height: 54px;
+
+    color: inherit;
+
+}
+
+
+/* =====================================================================
+   CONFIRMATION MESSAGE CONTAINER
+   ===================================================================== */
+
+.report-resolved-confirmation-modal
+.report-resolved-confirmation-message,
+
+.report-reject-confirmation-modal
+.report-reject-confirmation-message {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+
+    text-align: center;
+
+}
+
+
+/* ---------- Success Message Title ---------- */
+
+.report-resolved-confirmation-message > h2,
+.report-reject-confirmation-message > h2 {
+
+    margin: 0;
+
+    color: var(--confirmation-accent);
+
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ---------- Success Message Description ---------- */
+
+.report-resolved-confirmation-modal
+.report-resolved-confirmation-message > p,
+
+.report-reject-confirmation-modal
+.report-reject-confirmation-message > p {
+
+    margin: 0;
+
+    color: #4b5563;
+
+    font-size: 13px;
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ---------- Notification and Report Status Message ---------- */
+
+.report-resolved-confirmation-message > p:last-child,
+.report-reject-confirmation-message > p:last-child {
+
+    padding: 12px 14px;
+
+    background: var(--confirmation-soft);
+
+    border-radius: 7px;
+
+}
+
+
+/* =====================================================================
+   CONFIRMATION MODAL ACTIONS
+   ===================================================================== */
+
+.report-resolved-confirmation-modal
+.report-resolved-confirmation-actions,
+
+.report-reject-confirmation-modal
+.report-reject-confirmation-actions {
+
+    display: flex;
+    justify-content: center;
+
+    width: 100%;
+
+    margin: 0;
+
+}
+
+
+/* =====================================================================
+   OKAY BUTTON
+   ===================================================================== */
+
+.report-resolved-confirmation-actions > button,
+.report-reject-confirmation-actions > button {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 240px;
+    min-height: 44px;
+
+    padding: 12px 20px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    background: var(--confirmation-accent);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition: filter 0.15s ease;
+
+}
+
+
+/* ---------- Button Hover ---------- */
+
+.report-resolved-confirmation-actions
+> button:hover:not(:disabled),
+
+.report-reject-confirmation-actions
+> button:hover:not(:disabled) {
+
+    filter: brightness(0.9);
+
+}
+
+
+/* ---------- Button Keyboard Focus ---------- */
+
+.report-resolved-confirmation-actions > button:focus-visible,
+.report-reject-confirmation-actions > button:focus-visible {
+
+    outline: 2px solid var(--confirmation-accent);
+    outline-offset: 3px;
+
+}
+
+
+/* ---------- Disabled Button ---------- */
+
+.report-resolved-confirmation-actions > button:disabled,
+.report-reject-confirmation-actions > button:disabled {
+
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =====================================================================
+   RESPONSIVE DESIGN - MOBILE DEVICES
+   ===================================================================== */
+
+@media (max-width: 480px) {
+
+    /* ---------- Overlay ---------- */
+
+    .report-resolved-confirmation-overlay,
+    .report-reject-confirmation-overlay {
+
+        padding: 12px;
+
+    }
+
+
+    /* ---------- Modal Container ---------- */
+
+    .report-resolved-confirmation-overlay
+    .report-resolved-confirmation-modal,
+
+    .report-reject-confirmation-overlay
+    .report-reject-confirmation-modal {
+
+        max-height: calc(100dvh - 24px);
+
+        padding: 24px 18px 20px;
+
+        gap: 16px;
+
+    }
+
+
+    /* ---------- Success Icon Container ---------- */
+
+    .report-resolved-confirmation-modal
+    .report-resolved-confirmation-icon,
+
+    .report-reject-confirmation-modal
+    .report-reject-confirmation-icon {
+
+        width: 72px;
+        height: 72px;
+
+    }
+
+
+    /* ---------- Success Icon ---------- */
+
+    .report-resolved-confirmation-icon > svg,
+    .report-reject-confirmation-icon > svg {
+
+        width: 44px;
+        height: 44px;
+
+    }
+
+
+    /* ---------- Success Message Title ---------- */
+
+    .report-resolved-confirmation-message > h2,
+    .report-reject-confirmation-message > h2 {
+
+        font-size: 19px;
+
+    }
+
+}
+
+
+/* =====================================================================
+   REDUCED MOTION ACCESSIBILITY
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .report-resolved-confirmation-overlay,
+    .report-reject-confirmation-overlay,
+
+    .report-resolved-confirmation-overlay
+    .report-resolved-confirmation-modal,
+
+    .report-reject-confirmation-overlay
+    .report-reject-confirmation-modal {
+
+        animation: none;
+
+    }
+
+
+    .report-resolved-confirmation-actions > button,
+    .report-reject-confirmation-actions > button {
+
+        transition: none;
+
+    }
+
+}
+
+/* =====================================================================
+   NEW SUPER ADMIN REPORT FILTER - ORANGE PILL OPTIONS
+   ===================================================================== */
+
+/* Barangay Captain report filter */
+.manage-reports-filter-wrapper { position: relative; }
+.manage-reports-filter-wrapper > .superadmin-filter-popup {
+    --filter-orange: #f5820b;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1000;
+    width: min(380px, calc(100vw - 32px));
+    max-height: 75dvh;
+    overflow-y: auto;
+    padding: 16px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #0003;
+    text-align: left;
+    color: var(--filter-orange);
+}
+.superadmin-filter-popup > h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: var(--filter-orange); }
+.superadmin-filter-group { margin: 0 0 14px; }
+.superadmin-filter-group > h3 { margin: 0 0 6px; font-size: 12px; font-weight: 400; color: var(--filter-orange); }
+.superadmin-filter-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.superadmin-filter-popup button.superadmin-filter-option {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 6px 10px; margin: 0; width: auto;
+    border: 1.5px solid #dadada; border-radius: 999px;
+    background: #fff; color: var(--filter-orange); font: inherit;
+    font-size: 12px; font-weight: 400; cursor: pointer; box-shadow: none;
+}
+.superadmin-filter-popup button.superadmin-filter-option.is-selected {
+    background: var(--filter-orange); border-color: var(--filter-orange); color: #fff; font-weight: 700;
+}
+.superadmin-filter-popup button.superadmin-filter-option:hover:not(.is-selected) { background: #fff3e6; }
+.superadmin-filter-actions { display: grid; grid-template-columns: 1fr 1.75fr; gap: 10px; }
+.superadmin-filter-popup .superadmin-filter-actions > button {
+    width: 100%; min-height: 38px; margin: 0; padding: 7px;
+    border: 1px solid var(--filter-orange); border-radius: 7px;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.superadmin-filter-popup button.superadmin-filter-reset { background: #fff; color: var(--filter-orange); }
+.superadmin-filter-popup button.superadmin-filter-apply { background: var(--filter-orange); color: #fff; }
+.superadmin-filter-popup button:focus-visible { outline: 2px solid #b95100; outline-offset: 3px; }
+@media (max-width: 540px) {
+    .manage-reports-filter-wrapper > .superadmin-filter-popup { padding: 12px; width: min(350px, calc(100vw - 40px)); }
+    .superadmin-filter-popup button.superadmin-filter-option { min-height: 32px; padding: 6px 9px; font-size: 12px; }
+    .superadmin-filter-group { margin-bottom: 12px; }
 }

@@ -2972,12 +2972,12 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 /* 2-column grid:  left = details + photos,  right = map + buttons */
 .report-details-modal {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 268px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   column-gap: 18px;
   row-gap: 14px;
   align-items: start;
   width: 100%;
-  max-width: 920px;
+  max-width: 1120px;
   max-height: calc(100vh - 48px);
   padding: 22px 18px 24px;
   border-radius: 6px;
@@ -4000,6 +4000,90 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettin
   width: 16px;
   height: 16px;
   color: var(--blue, #1f3c88);
+}
+
+
+/* Security & Privacy buttons — same layout as Admin User Settings */
+.Resident-SecurityAndPrivacy-Container > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    height: auto;
+    margin: 0 0 16px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #f4f5f7;
+    box-shadow: 0 2px 3px #0002;
+    color: #333;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background .2s;
+}
+
+.Resident-SecurityAndPrivacy-Container > button > span,
+.Resident-SecurityAndPrivacy-Container > button > p {
+    margin: 0;
+    min-width: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-align: left;
+}
+
+.Resident-SecurityAndPrivacy-Container > button > svg.svg-inline--fa {
+    position: static;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--blue, #1f3c88);
+}
+
+.Resident-SecurityAndPrivacy-Container > button:hover:not(:disabled) {
+    background: #e7edf8;
+}
+
+.Resident-SecurityAndPrivacy-Container > button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.Resident-SecurityAndPrivacy-Container > button:focus-visible {
+    outline: 2px solid var(--blue, #1f3c88);
+    outline-offset: 3px;
+}
+/* =====================================================
+   RESIDENT TWO-FACTOR AUTHENTICATION STATUS
+   ===================================================== */
+
+.Resident-SecurityAndPrivacy-Container button small {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Enabled */
+
+.Resident-SecurityAndPrivacy-Container
+button small.resident-mfa-enabled {
+    color: #55976b;
+    font-weight: 600;
+}
+
+/* Not configured / Status unavailable */
+
+.Resident-SecurityAndPrivacy-Container
+button small.resident-mfa-status {
+    color: #888888;
+    font-weight: 400;
 }
 
 /*---------- LOG OUT ----------*/
@@ -7311,3 +7395,860 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-g
 @media (prefers-reduced-motion: reduce) {
     .LeftSidePanel-container .resident-location-spinner { animation: none; }
 }
+
+
+/* =====================================================================
+   RESIDENT USER SETTINGS - LAYOUT CORRECTIONS
+   ===================================================================== */
+
+/* Account information grid */
+.Resident-UserSettings-container > form {
+    grid-template-columns: 300px 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto);
+    row-gap: 16px;
+    align-items: start;
+    min-width: 0;
+}
+
+/* Profile photo card */
+.Resident-UserSettings-container .Resident-Profile-Header {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    align-self: stretch;
+    column-gap: 16px;
+    row-gap: 14px;
+    min-width: 0;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.Resident-UserSettings-container .Resident-Profile-Photo-Container {
+    grid-column: 1;
+    grid-row: 1;
+    width: 116px;
+    height: 116px;
+    max-width: 100%;
+    margin: 0;
+    justify-self: center;
+}
+
+.Resident-UserSettings-container .Resident-Profile-Description {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    align-self: center;
+    overflow-wrap: anywhere;
+}
+
+.Resident-UserSettings-container .Resident-Profile-Description > h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.Resident-UserSettings-container .Resident-Profile-Description > p {
+    margin: 0 0 5px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* Keep edit photo button fully inside the card */
+.Resident-UserSettings-container .Resident-Edit-Profile-Photo-Bttn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: static;
+    justify-self: stretch;
+    align-self: end;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* Account fields: input and pencil share the same grid row */
+.Resident-UserSettings-container .Resident-Top-Account-Information-Container > div {
+    display: grid;
+    grid-template-columns: 15px minmax(0, 1fr);
+    grid-template-rows: auto 40px;
+    align-items: center;
+    align-content: start;
+    align-self: start;
+    gap: 8px 9px;
+    min-width: 0;
+    margin: 0;
+}
+
+.Resident-UserSettings-container .Resident-Top-Account-Information-Container > div > h2 {
+    margin: 0;
+    line-height: 1.3;
+}
+
+.Resident-UserSettings-container .Resident-Top-Account-Information-Container > div > input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: stretch;
+    width: 100%;
+    height: 40px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 44px 0 12px;
+    box-sizing: border-box;
+}
+
+/* Pencil stays centered inside the input, even if heading wraps */
+.Resident-UserSettings-container .Resident-Top-Account-Information-Container > div > svg.svg-inline--fa:last-child {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+    width: 17px;
+    height: 17px;
+    margin: 0 13px 0 0;
+    transform: none;
+    z-index: 1;
+    pointer-events: none;
+    color: var(--blue, #1f3c88);
+}
+
+.Resident-UserSettings-container > form > button[type="submit"] {
+    margin-top: 0;
+}
+
+/* Tablet and mobile */
+@media (max-width: 900px) {
+    .Resident-UserSettings-container > form {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 16px;
+        margin-left: 0;
+    }
+
+    .Resident-UserSettings-container .Resident-Account-Profile > div:first-child,
+    .Resident-UserSettings-container .Resident-Profile-Header,
+    .Resident-UserSettings-container .Resident-Top-Account-Information-Container > div:nth-child(n),
+    .Resident-UserSettings-container > form > button[type="submit"] {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        margin: 0;
+    }
+
+    .Resident-UserSettings-container .Resident-Top-Account-Information-Container > div:nth-child(2) {
+        grid-column: 1;
+    }
+
+    .Resident-UserSettings-container .Resident-Top-Account-Information-Container > div:nth-child(3) {
+        grid-column: 2;
+    }
+
+    .Resident-UserSettings-container .Resident-Profile-Header {
+        grid-template-columns: 116px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .Resident-UserSettings-container > form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .Resident-UserSettings-container .Resident-Top-Account-Information-Container > div:nth-child(n) {
+        grid-column: 1 / -1;
+    }
+
+    .Resident-UserSettings-container > form > button[type="submit"] {
+        justify-self: stretch;
+    }
+}
+/* =========================================================
+   RESIDENT HELP GUIDE PAGE
+   ========================================================= */
+
+.resident-help-guide-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 110px 4% 60px;
+    background-color: #f3f4f6;
+    box-sizing: border-box;
+}
+
+.resident-header-help-guide-container {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 960px;
+
+    margin: 0 auto;
+
+    gap: 8px;
+}
+
+.resident-header-help-guide-container > h1 {
+    margin: 0;
+
+    color: #1f3c88;
+
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.resident-header-help-guide-container > h3 {
+    margin: 0 0 16px;
+
+    color: #555555;
+
+    font-size: 16px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   BACK BUTTON
+   ========================================================= */
+
+.resident-help-back-button {
+    display: inline-flex;
+    align-items: center;
+
+    align-self: flex-start;
+
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    color: #1f3c88;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: opacity 0.2s ease;
+}
+
+.resident-help-back-button:hover {
+    opacity: 0.7;
+}
+
+.resident-help-back-button svg.svg-inline--fa {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* =========================================================
+   MAIN HELP GUIDE CONTAINER
+   ========================================================= */
+
+.resident-help-guide-container {
+    width: 100%;
+
+    padding: 26px 28px 30px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+
+    box-sizing: border-box;
+}
+
+.resident-help-guide-container > h3 {
+    margin: 0 0 6px;
+
+    color: #1f3c88;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.resident-help-guide-description {
+    margin: 0 0 22px;
+
+    color: #777777;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FAQ LIST
+   ========================================================= */
+
+.resident-help-faq-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    gap: 12px;
+}
+
+
+/* =========================================================
+   INDIVIDUAL FAQ ITEM
+   ========================================================= */
+
+.resident-help-faq-item {
+    width: 100%;
+
+    background-color: #ffffff;
+
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    scroll-margin-top: 150px;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.resident-help-faq-item:hover {
+    border-color: #34509a;
+}
+
+.resident-help-faq-item.expanded {
+    border-color: #34509a;
+
+    box-shadow:
+        0 3px 10px rgba(31, 60, 136, 0.08);
+}
+
+
+/* =========================================================
+   FAQ QUESTION
+   ========================================================= */
+
+.resident-help-faq-heading {
+    margin: 0;
+    padding: 0;
+}
+
+.resident-help-faq-question {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 60px;
+
+    margin: 0;
+    padding: 18px 20px;
+
+    background-color: #ffffff;
+    color: #333333;
+
+    border: none;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    text-align: left;
+    line-height: 1.5;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.resident-help-faq-question:hover {
+    background-color: #f0f4ff;
+    color: #1f3c88;
+}
+
+.resident-help-faq-item.expanded
+.resident-help-faq-question {
+    background-color: #eaf0ff;
+    color: #1f3c88;
+}
+
+.resident-help-faq-question:focus-visible {
+    outline: 2px solid #34509a;
+    outline-offset: -3px;
+}
+
+
+/* =========================================================
+   FAQ QUESTION NUMBER AND TEXT
+   ========================================================= */
+
+.resident-help-faq-number {
+    color: #1f3c88;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+.resident-help-faq-question-text {
+    flex: 1;
+
+    min-width: 0;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FAQ ARROW ICON
+   ========================================================= */
+
+.resident-help-faq-question
+.resident-help-faq-arrow {
+    width: 14px;
+    height: 14px;
+
+    margin-left: auto;
+
+    color: #34509a;
+
+    flex-shrink: 0;
+
+    transition: transform 0.25s ease;
+}
+
+.resident-help-faq-question
+.resident-help-faq-arrow.rotated {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   EXPANDABLE FAQ ANSWER
+   ========================================================= */
+
+.resident-help-faq-answer-wrapper {
+    display: grid;
+
+    grid-template-rows: 0fr;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        grid-template-rows 0.25s ease,
+        opacity 0.2s ease,
+        visibility 0.25s ease;
+}
+
+.resident-help-faq-answer-wrapper.expanded {
+    grid-template-rows: 1fr;
+
+    opacity: 1;
+    visibility: visible;
+}
+
+.resident-help-faq-answer-inner {
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   FAQ ANSWER CONTENT
+   ========================================================= */
+
+.resident-help-faq-answer {
+    padding: 20px 24px 24px;
+
+    background-color: #ffffff;
+
+    border-top: 1px solid #e1e6ed;
+}
+
+.resident-help-faq-answer > p {
+    margin: 0;
+
+    color: #555555;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+
+    line-height: 1.8;
+
+    overflow-wrap: break-word;
+}
+
+
+/* =========================================================
+   FAQ 7 - REPORT STATUS GUIDE
+   ========================================================= */
+
+.resident-help-faq-status-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+
+    margin-top: 18px;
+}
+
+.resident-help-faq-status-row {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 16px;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.resident-help-faq-status-row:last-child {
+    padding-bottom: 0;
+
+    border-bottom: none;
+}
+
+.resident-help-faq-status-row > p {
+    flex: 1;
+
+    margin: 0;
+
+    color: #555555;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.resident-help-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 105px;
+
+    padding: 7px 12px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* Pending */
+
+.resident-help-status.pending {
+    background-color: #fff2d6;
+    color: #9b6b12;
+}
+
+
+/* In Progress */
+
+.resident-help-status.in-progress {
+    background-color: #e4ecfc;
+    color: #34509a;
+}
+
+
+/* Resolved */
+
+.resident-help-status.resolved {
+    background-color: #e2f0e7;
+    color: #3d7955;
+}
+
+
+/* Rejected */
+
+.resident-help-status.rejected {
+    background-color: #fce5e5;
+    color: #a52b32;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+
+    .resident-help-guide-page {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .resident-help-guide-container {
+        padding: 20px;
+    }
+
+    .resident-header-help-guide-container > h1 {
+        font-size: 25px;
+    }
+
+    .resident-help-faq-item {
+        scroll-margin-top: 130px;
+    }
+
+    .resident-help-faq-question {
+        min-height: 56px;
+
+        padding: 15px 16px;
+
+        font-size: 13px;
+    }
+
+    .resident-help-faq-number {
+        font-size: 13px;
+    }
+
+    .resident-help-faq-answer {
+        padding: 18px;
+    }
+
+    .resident-help-faq-answer > p {
+        font-size: 13px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+   ========================================================= */
+
+@media screen and (max-width: 480px) {
+
+    .resident-help-guide-page {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .resident-help-guide-container {
+        padding: 15px;
+    }
+
+    .resident-help-guide-container > h3 {
+        font-size: 17px;
+    }
+
+    .resident-help-faq-list {
+        gap: 9px;
+    }
+
+    .resident-help-faq-question {
+        gap: 8px;
+
+        padding: 14px 12px;
+    }
+
+    .resident-help-faq-answer {
+        padding: 15px;
+    }
+
+    .resident-help-faq-status-row {
+        flex-direction: column;
+
+        gap: 8px;
+    }
+
+    .resident-help-status {
+        min-width: 90px;
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .resident-help-faq-item,
+    .resident-help-faq-question,
+    .resident-help-faq-arrow,
+    .resident-help-faq-answer-wrapper {
+        transition: none;
+    }
+
+}
+
+
+/* =========================================================
+   MATCHED HELP PAGE — reference layout, role-specific theme
+   Only the main Help landing page is affected.
+   ========================================================= */
+main:has(> .resident-header-help-container) {
+  --help-accent: #1f3c88; --help-soft: #edf2fc;
+  --help-text: #27313b; --help-muted: #52606d; --help-line: #dce1e5;
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; max-width: none; box-sizing: border-box;
+  margin: 0 auto; padding: var(--page-top, 165px) 24px 56px; gap: 24px;
+  background: #f3f4f6; color: var(--help-text);
+}
+main:has(> .resident-header-help-container) > .resident-header-help-container, main:has(> .resident-header-help-container) > :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container, .resident-fourth-help-container) { width: 100%; max-width: 1000px; margin: 0; box-sizing: border-box; }
+main:has(> .resident-header-help-container) > .resident-header-help-container { margin-bottom: -12px; }
+main:has(> .resident-header-help-container) > .resident-header-help-container h1 { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--help-accent); margin: 0 0 4px; text-align: left; }
+main:has(> .resident-header-help-container) > .resident-header-help-container p { font-size: 14px; color: var(--help-muted); margin: 0; text-align: left; }
+main:has(> .resident-header-help-container) > :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container, .resident-fourth-help-container) { padding: 22px 28px; background: #fff; border: 1px solid #e1e5e8; border-radius: 10px; box-shadow: 0 2px 5px #00000008; animation: none; }
+main:has(> .resident-header-help-container) > :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container, .resident-fourth-help-container):hover { border-color: #e1e5e8; box-shadow: 0 2px 5px #00000008; }
+main:has(> .resident-header-help-container) > :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container) { display: grid !important; grid-template-columns: 22px minmax(0,1fr); align-items: center; column-gap: 10px; row-gap: 0; }
+main:has(> .resident-header-help-container) :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container) > svg { grid-area: 1 / 1; width: 19px; height: 19px; color: var(--help-accent); margin: 0; }
+main:has(> .resident-header-help-container) :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container) > h2 { grid-area: 1 / 2; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--help-accent); margin: 0; padding: 0; text-align: left; }
+main:has(> .resident-header-help-container) :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container) > p { grid-column: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 3px 0 14px; padding: 0; text-align: left; }
+main:has(> .resident-header-help-container) .resident-first-help-container { counter-reset: help-step; }
+main:has(> .resident-header-help-container) .resident-first-help-container > div { grid-column: 1 / -1; counter-increment: help-step; display: flex; align-items: center; gap: 16px; padding: 14px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .resident-header-help-container) .resident-first-help-container > div:last-child { border-bottom: 0; }
+main:has(> .resident-header-help-container) .resident-first-help-container > div > svg { display: none; }
+main:has(> .resident-header-help-container) .resident-first-help-container > div::before { content: counter(help-step); display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--help-accent); color: white; font-size: 13px; font-weight: 700; box-shadow: none; }
+main:has(> .resident-header-help-container) .resident-first-help-container > div > p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .resident-header-help-container) .resident-second-help-container > table { grid-column: 1 / -1; display: block; width: 100%; border-collapse: collapse; }
+main:has(> .resident-header-help-container) .resident-second-help-container :is(thead,tbody) { display: block; width: 100%; }
+main:has(> .resident-header-help-container) .resident-second-help-container tr { display: grid; grid-template-columns: minmax(145px, 30%) minmax(0,1fr); align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody tr:last-child { border: 0; }
+main:has(> .resident-header-help-container) .resident-second-help-container :is(th,td) { width: auto; padding: 0; border: 0; text-align: left; font-size: 13px; line-height: 1.5; color: var(--help-text); }
+main:has(> .resident-header-help-container) .resident-second-help-container th { color: var(--help-accent); font-weight: 700; }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody td:first-child:not(:has(.status-pill)) { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; box-shadow: none; }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody tr:nth-child(1) td:first-child:not(:has(.status-pill)) { color: #a95c09; background: #fff4e0; border-color: #f2c987; }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody tr:nth-child(2) td:first-child:not(:has(.status-pill)) { color: #285cba; background: #e9f0fe; border-color: #b4c9f3; }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody tr:nth-child(3) td:first-child:not(:has(.status-pill)) { color: #24763a; background: #e5f6ec; border-color: #a8dcbc; }
+main:has(> .resident-header-help-container) .resident-second-help-container tbody tr:nth-child(4) td:first-child:not(:has(.status-pill)) { color: #b52b34; background: #fdeaea; border-color: #f2b0b0; }
+
+main:has(> .resident-header-help-container) .resident-third-help-container > :is(div,a) { grid-column: 1 / -1; width: 100%; box-sizing: border-box; margin: 0; border: 0; border-bottom: 1px solid var(--help-line); border-radius: 0; background: transparent; box-shadow: none; color: var(--help-text); text-decoration: none; }
+main:has(> .resident-header-help-container) .resident-third-help-container > :is(div,a):last-child { border-bottom: 0; }
+main:has(> .resident-header-help-container) .resident-third-help-container > :is(div,a):hover { background: var(--help-soft); box-shadow: none; }
+main:has(> .resident-header-help-container) .resident-third-help-container > div, main:has(> .resident-header-help-container) .resident-third-help-container > a:not(:has(>div)), main:has(> .resident-header-help-container) .resident-third-help-container > a > div { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 6px; margin: 0; box-sizing: border-box; }
+main:has(> .resident-header-help-container) .resident-third-help-container > a:has(>div) { display: block !important; padding: 0; }
+main:has(> .resident-header-help-container) .resident-third-help-container :is(a,div) > p, main:has(> .resident-header-help-container) .resident-third-help-container a > span { flex: 1; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--help-text); margin: 0; text-align: left; }
+main:has(> .resident-header-help-container) .resident-third-help-container :is(a,div) > svg { flex-shrink: 0; width: 12px; height: 12px; color: var(--help-accent); margin: 0; }
+main:has(> .resident-header-help-container) .resident-third-help-container a:focus-visible { outline: 2px solid var(--help-accent); outline-offset: -2px; }
+main:has(> .resident-header-help-container) > .resident-fourth-help-container { display: flex; flex-direction: column; gap: 0; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(-n + 5) { display: grid; grid-template-columns: 22px minmax(0,1fr); column-gap: 12px; row-gap: 3px; align-items: start; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(-n + 5) > svg { grid-row: 1 / span 2; width: 17px; height: 17px; color: var(--help-accent); margin: 2px 0 0; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(-n + 5) > h2 { grid-column: 2; grid-row: 1; font-size: 14px; font-weight: 700; color: var(--help-accent); margin: 0; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(-n + 5) > p { grid-column: 2; grid-row: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 0; overflow-wrap: anywhere; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:first-child > h2 { font-size: 17px; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(6) { display: flex; align-items: center; gap: 8px; padding: 12px 4px; margin: 4px 0 0; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(6) > :is(svg,h2) { color: #c52e36; font-size: 14px; margin: 0; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(n + 7) { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0f1f2; border: 0; border-radius: 5px; padding: 10px 12px; margin: 0 0 6px; box-shadow: none; }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(n + 7) > p { font-size: 12px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(n + 7) > p:last-child { color: #c52e36; font-weight: 700; text-align: right; }
+@media (max-width: 600px) {
+  main:has(> .resident-header-help-container) { padding-inline: 12px; gap: 16px; }
+  main:has(> .resident-header-help-container) > :is(.resident-first-help-container, .resident-second-help-container, .resident-third-help-container, .resident-fourth-help-container) { padding: 16px; }
+  main:has(> .resident-header-help-container) > .resident-header-help-container { margin-bottom: 0; }
+  main:has(> .resident-header-help-container) .resident-second-help-container thead { display: none; }
+  main:has(> .resident-header-help-container) .resident-second-help-container tbody tr { grid-template-columns: 1fr; gap: 6px; }
+  main:has(> .resident-header-help-container) .resident-fourth-help-container > div:nth-child(n + 7) { flex-wrap: wrap; }
+}
+
+
+/* Report card previews: single-line ellipsis, matching Admin Overview.
+   Scoped to list cards; full report details remain untouched. */
+.recent-reports-list > :is(div, article, li) :is([class*="description"], [class*="desc"]),
+.report-history-list > :is(div, article, li) :is([class*="description"], [class*="desc"]) {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+
+/* Wider Resident report details: preserve the existing mobile layout. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .report-details-modal { grid-template-columns: minmax(0, 1fr) 268px; }
+  .report-details-modal .report-form-grid { padding-inline: 16px; column-gap: 16px; }
+}
+
+
+/* Expanded resident report modal: desktop-first, full description remains readable. */
+.report-details-modal {
+  max-width: 1440px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 26%);
+  padding: 24px;
+}
+.report-details-modal .report-form-grid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
+  column-gap: 24px;
+  padding: 20px 24px 24px;
+  align-items: stretch;
+}
+.report-details-modal :is(.report-form-left, .report-form-right) { min-width: 0; }
+.report-details-modal .report-form-right textarea {
+  width: 100%;
+  min-height: 300px;
+  height: auto;
+  flex: 1;
+  padding: 12px 30px 12px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  overflow-y: auto;
+  resize: vertical;
+}
+.report-details-modal .report-form-right textarea:disabled,
+.report-details-modal .report-form-right textarea:read-only { padding-right: 12px; }
+@media (max-width: 1100px) {
+  .report-details-modal { grid-template-columns: minmax(0, 1fr) 260px; padding: 18px; }
+  .report-details-modal .report-form-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding: 16px; }
+  .report-details-modal .report-form-right textarea { min-height: 240px; }
+}
+@media (max-width: 760px) {
+  .report-details-modal { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .report-details-modal .report-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* Barangay ID verification: scoped resident homepage and form gate */
+.resident-verification-notice {
+  display: flex; align-items: center; gap: 16px; width: 100%; max-width: 1400px;
+  box-sizing: border-box; margin: 20px auto; padding: 16px 20px;
+  border: 1px solid #e6c98f; border-radius: 10px; background: #fff7e8; color: #805719;
+}
+.resident-verification-notice > svg { flex-shrink: 0; width: 22px; height: 22px; }
+.resident-verification-notice > div { flex: 1; min-width: 0; }
+.resident-verification-notice h2 { font-size: 16px; font-weight: 700; color: inherit; margin: 0 0 5px; }
+.resident-verification-notice p { font-size: 13px; line-height: 1.55; color: inherit; margin: 0; }
+.resident-verification-notice:is([data-status="rejected"], [data-status="error"]) { background: #fff0f0; color: #a12828; border-color: #efc2c2; }
+.resident-verification-notice[data-status="loading"] { background: #edf2fb; color: #1f3c88; border-color: #c9d8f4; }
+.resident-verification-notice > button, .resident-verification-home { flex-shrink: 0; padding: 10px 16px; border: 1px solid #1f3c88; border-radius: 7px; color: #1f3c88; background: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.resident-verification-notice > button:hover, .resident-verification-home:hover { background: #eaf0ff; }
+.resident-verification-gate { min-height: 60vh; padding: 32px 5%; }
+.resident-verification-gate .resident-verification-notice { max-width: 900px; }
+.resident-verification-gate .resident-verification-home { display: block; margin: 24px auto; }
+.Create_bttn_container .resident-create-card-label { position: relative; z-index: 2; width: 100%; text-align: center; color: var(--home-blue, #1f3c88); line-height: 1.3; }
+.Create_bttn_container > .resident-create-disabled { display: block; text-decoration: none; cursor: not-allowed; }
+.Create_bttn_container .resident-create-disabled > div { filter: grayscale(1); opacity: .65; cursor: not-allowed; transform: none; }
+.Create_bttn_container .resident-create-disabled > div:hover { transform: none; }
+.Create_bttn_container .resident-create-disabled > div::after { content: "\1F512"; }
+@media(max-width: 900px) { .Create_bttn_container > .resident-create-disabled { width: 100%; max-width: 440px; } }
+@media(max-width: 600px) { .resident-verification-notice { flex-wrap: wrap; align-items: flex-start; padding: 14px; } .resident-verification-notice > button { margin-left: 38px; } }

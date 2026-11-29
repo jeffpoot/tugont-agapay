@@ -8,8 +8,10 @@ import {
     useRef
 } from "react";
 
+import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
-import AdminFilter from "@/components/modals/AdminFilter/page";
+import AdminFilter from "@/components/modals/UserAccounts_AdminFilter/page";
 import ResidentProfileModal from "@/components/modals/Admin/ResidentProfileModal/page";
 import DetailedReportModal from "@/components/modals/Admin/DetailedReportModal/page";
 
@@ -100,6 +102,17 @@ function AccountAvatar({ user }) {
    ============================================================ */
 
 export default function UserAccounts() {
+    return <Suspense fallback={<main>Loading user accounts...</main>}><UserAccountsContent /></Suspense>;
+}
+
+function UserAccountsContent() {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const requestedResident = searchParams.get("residentId");
+    const requestKey = searchParams.get("notificationId");
+    const openedRequest = useRef(null);
+    const [verificationFilter, setVerificationFilter] = useState("all");
+    const [navigationError, setNavigationError] = useState("");
 
     const supabase = useMemo(() => createClient(), []);
 
@@ -294,6 +307,11 @@ export default function UserAccounts() {
                STEP 5 - FORMAT RESIDENT ACCOUNT DATA
                ================================================ */
 
+            const verificationRows = await fetchAllRows(() => supabase
+                .from("resident_verifications")
+                .select("resident_id,status,submitted_at")
+                .order("resident_id", { ascending: true }));
+            const verificationMap = new Map(verificationRows.map(row => [row.resident_id, row]));
             const formattedUsers = profiles.map(profile => {
 
                 const fullName = [
@@ -314,6 +332,7 @@ export default function UserAccounts() {
                 return {
 
                     ...profile,
+                    verification_status: verificationMap.get(profile.id)?.status || "not_submitted",
 
                     full_name:
                         fullName || "Unnamed Resident",
@@ -362,10 +381,8 @@ export default function UserAccounts() {
        ======================================================== */
 
     useEffect(() => {
-
-        fetchUsers();
-
-    }, [fetchUsers]);
+        if (!requestedResident) fetchUsers();
+    }, [fetchUsers, requestedResident]);
 
     /* ========================================================
        SEARCH AND FILTER RESIDENT ACCOUNTS
@@ -375,6 +392,43 @@ export default function UserAccounts() {
    SEARCH AND SORT RESIDENT ACCOUNTS
    ======================================================== */
 
+    const [loadedNavigationKey, setLoadedNavigationKey] = useState(null);
+    useEffect(() => {
+        if (!requestedResident) { setLoadedNavigationKey(null); return; }
+        let active = true;
+        fetchUsers().finally(() => { if (active) setLoadedNavigationKey(`${requestedResident}:${requestKey || ""}`); });
+        return () => { active = false; };
+    }, [requestedResident, requestKey, fetchUsers]);
+
+    useEffect(() => {
+        if (!requestedResident || loading || error || loadedNavigationKey !== `${requestedResident}:${requestKey || ""}`) return;
+        const key = `${requestedResident}:${requestKey || ""}`;
+        if (openedRequest.current === key) return;
+        const target = users.find(user => user.id === requestedResident);
+        openedRequest.current = key;
+        if (target) {
+            setNavigationError("");
+            setSelectedReport(null);
+            setReportError("");
+            setSelectedUser(target);
+        } else {
+            setNavigationError("This resident is no longer available. Refresh the account list to check again.");
+        }
+        router.replace("/admin/UserAccounts", { scroll: false });
+    }, [requestedResident, requestKey, loading, error, users, router, loadedNavigationKey]);
+
+    useEffect(() => {
+        if (!requestedResident) openedRequest.current = null;
+    }, [requestedResident]);
+
+    useEffect(() => {
+        const refresh = () => { if (document.visibilityState === "visible") fetchUsers(); };
+        window.addEventListener("focus", refresh);
+        const timer = window.setInterval(refresh, 30000);
+        return () => { window.removeEventListener("focus", refresh); window.clearInterval(timer); };
+    }, [fetchUsers]);
+
+    const verificationTabs = [["all", "All Residents"], ["pending", "Pending Verification"], ["verified", "Verified"], ["rejected", "Rejected"], ["not_submitted", "No ID Submitted"]];
     const filteredUsers = useMemo(() => {
 
         const query = searchTerm
@@ -397,7 +451,7 @@ export default function UserAccounts() {
                 .join(" ")
                 .toLowerCase();
 
-            return searchableText.includes(query);
+            return searchableText.includes(query) && (verificationFilter === "all" || user.verification_status === verificationFilter);
 
         });
 
@@ -446,7 +500,8 @@ export default function UserAccounts() {
     }, [
         users,
         searchTerm,
-        appliedFilters.sort
+        appliedFilters.sort,
+        verificationFilter
     ]);
     /* ========================================================
        OPEN RESIDENT PROFILE
@@ -470,6 +525,7 @@ export default function UserAccounts() {
         if (loadingReport) return;
 
         setSelectedUser(null);
+        fetchUsers();
         setSelectedReport(null);
         setReportError("");
 
@@ -616,6 +672,16 @@ export default function UserAccounts() {
                 SEARCH AND FILTER
                 ================================================ */}
 
+            {navigationError && <p role="alert">{navigationError}</p>}
+            <div className="verification-account-tabs" aria-label="Verification status filters">
+                {verificationTabs.map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={verificationFilter === value}
+                        className={verificationFilter === value ? "active" : ""}
+                        onClick={() => setVerificationFilter(value)}>
+                        {label} ({loading || error ? "—" : value === "all" ? users.length : users.filter(u => u.verification_status === value).length})
+                    </button>
+                ))}
+            </div>
             <div className="user-accounts-controls">
 
                 {/* Search Residents */}
@@ -742,6 +808,7 @@ export default function UserAccounts() {
                             <th>Email</th>
 
                             <th>Total Reports</th>
+                            <th>Verification</th>
 
                             <th>Action</th>
 
@@ -761,7 +828,7 @@ export default function UserAccounts() {
 
                             <tr>
 
-                                <td colSpan={6}>
+                                <td colSpan={7}>
 
                                     <div className="user-accounts-loading">
 
@@ -788,7 +855,7 @@ export default function UserAccounts() {
 
                             <tr>
 
-                                <td colSpan={6}>
+                                <td colSpan={7}>
 
                                     <div
                                         className="user-accounts-error"
@@ -824,7 +891,7 @@ export default function UserAccounts() {
 
                             <tr>
 
-                                <td colSpan={6}>
+                                <td colSpan={7}>
 
                                     <div className="user-accounts-empty">
 
@@ -944,6 +1011,9 @@ export default function UserAccounts() {
 
                                     </td>
 
+                                    <td><span className={`verification-account-badge ${user.verification_status}`}>
+                                        {verificationTabs.find(([value]) => value === user.verification_status)?.[1] || "Unknown"}
+                                    </span></td>
                                     {/* View Profile */}
 
                                     <td>
@@ -960,7 +1030,7 @@ export default function UserAccounts() {
                                                 icon={faEye}
                                             />
 
-                                            View Profile
+                                            {user.verification_status === "pending" ? "Review ID" : "View Profile"}
 
                                         </button>
 
