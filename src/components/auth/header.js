@@ -13,7 +13,7 @@ export default function AuthHeader() {
                 className="logo"
             />
 
-            <h1 className="title">Tugon's Agapay</h1>
+            <h1 className="title">Tugon't Agapay</h1>
 
             <h3 className="subtitle">
                 Community Complaint and Disaster Report System

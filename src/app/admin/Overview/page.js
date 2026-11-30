@@ -3055,7 +3055,7 @@ export default function Overview() {
 
                 <h1>
 
-                    Kamusta, Brgy. Off.{" "}
+                    Kumusta, Brgy. Off.{" "}
 
                     {officialName || "Official"}
 
