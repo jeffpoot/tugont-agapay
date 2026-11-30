@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
@@ -1144,7 +1145,9 @@ export default function CreateComplaint() {
 
                 {/* Header */}
 
-                <div className="Complaint-header">
+                <form onSubmit={handleSubmit} className="resident-creation-form">
+                    <div className="resident-creation-left">
+                    <div className="Complaint-header">
 
                     <button
                         type="button"
@@ -1164,7 +1167,6 @@ export default function CreateComplaint() {
 
                 </div>
 
-                <form onSubmit={handleSubmit}>
 
                     {/* Title */}
 
@@ -1437,8 +1439,12 @@ export default function CreateComplaint() {
 
                     {/* Image Upload */}
 
+                    </div>
+                    <div className="resident-creation-right">
                     <div className="Complaint-image-container">
 
+                        <div className="resident-upload-box">
+                        <div className="resident-upload-target">
                         <label htmlFor="Complaint-images">
                             Attach Images (Optional)
                         </label>
@@ -1454,11 +1460,10 @@ export default function CreateComplaint() {
                                 loading
                             }
                         />
+                        </div>
 
-                        <p>
-                            JPG, PNG, or WebP. Maximum of
-                            5 images, 5 MB each.
-                        </p>
+
+                        
 
                         {images.length > 0 && (
 
@@ -1483,10 +1488,8 @@ export default function CreateComplaint() {
                                             key={image.id}
                                         >
 
-                                            <img
-                                                src={image.previewUrl}
-                                                alt={image.file.name}
-                                            />
+                                            <ReportPhoto src={image.previewUrl} alt={image.file.name}
+                                                gallery={images.map(item => ({ src: item.previewUrl, alt: item.file.name }))} />
 
                                             <button
                                                 type="button"
@@ -1514,6 +1517,11 @@ export default function CreateComplaint() {
 
                         )}
 
+                    </div>
+                        <p>
+                            JPG, PNG, or WebP. Maximum of
+                            5 images, 5 MB each.
+                        </p>
                     </div>
 
                     {/* Map Container */}
@@ -1656,6 +1664,7 @@ export default function CreateComplaint() {
                         </button>
                     )}
 
+                </div>
                 </form>
 
             </div>

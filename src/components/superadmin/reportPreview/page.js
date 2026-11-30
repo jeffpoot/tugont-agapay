@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -466,19 +467,12 @@ function EvidenceList({
 
             ) : (
 
-                <a
-                    href={attachment.signedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-
-                    <img
-                        src={attachment.signedUrl}
-                        alt={attachment.fileName}
-                        loading="lazy"
-                    />
-
-                </a>
+                <ReportPhoto
+                    src={attachment.signedUrl}
+                    alt={attachment.fileName}
+                    loading="lazy"
+                    gallery={attachments.filter(item => item.signedUrl && !item.isPdf).map(item => ({ src: item.signedUrl, alt: item.fileName }))}
+                />
 
             )}
 

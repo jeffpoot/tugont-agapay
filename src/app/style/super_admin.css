@@ -13,7 +13,7 @@ main.superadmin-reports {
     max-width: none;
     min-width: 0;
     margin: 0 auto;
-    padding: 28px 36px 40px;
+    padding: 20px 36px 40px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -2265,7 +2265,7 @@ main.superadmin-reports {
 @media (max-width: 1400px) {
 
     main.superadmin-reports {
-        padding: 24px 28px 36px;
+        padding: 20px 28px 36px;
     }
 
     .manage-reports-layout.preview-open {
@@ -2461,7 +2461,7 @@ main.superadmin-reports {
 main.superadmin-reports {
     width: 100%;
     max-width: none;
-    padding: 24px 32px 36px;
+    padding: 20px 32px 36px;
     background: #f3f4f5;
     box-sizing: border-box;
 }
@@ -2932,4 +2932,44 @@ main.superadmin-reports {
     .manage-reports-filter-wrapper > .superadmin-filter-popup { padding: 12px; width: min(350px, calc(100vw - 40px)); }
     .superadmin-filter-popup button.superadmin-filter-option { min-height: 32px; padding: 6px 9px; font-size: 12px; }
     .superadmin-filter-group { margin-bottom: 12px; }
+}
+
+/* Full report image viewer, shared by all roles */
+img.report-photo-expandable { cursor: zoom-in; }
+img.report-photo-expandable:focus-visible { outline: 2px solid #5277c5; outline-offset: 3px; }
+dialog.report-full-photo-viewer { position: fixed; inset: 0; width: 96vw; max-width: 96vw; height: 94dvh; max-height: 94dvh; margin: auto; padding: 0; border: 0; border-radius: 10px; background: #171d29; color: #fff; overflow: hidden; box-sizing: border-box; }
+dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
+.report-full-photo-viewer .report-full-photo-shell { display: flex; flex-direction: column; height: 100%; width: 100%; min-height: 0; }
+.report-full-photo-viewer .report-full-photo-toolbar { position: static; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 16px; background: #222c3c; color: #fff; flex-shrink: 0; }
+.report-full-photo-viewer .report-full-photo-toolbar h2 { margin: 0; color: #fff; overflow-wrap: anywhere; }
+.report-full-photo-viewer .report-full-photo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.report-full-photo-viewer .report-full-photo-controls button { position: static; width: auto; height: auto; margin: 0; padding: 8px 12px; border: 1px solid #65748b; border-radius: 5px; background: #344258; color: #fff; cursor: pointer; transform: none; }
+.report-full-photo-viewer .report-full-photo-controls button:hover { background: #475875; }
+.report-full-photo-viewer .report-full-photo-image { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: center; flex: 1; min-height: 0; min-width: 0; overflow: auto; padding: 12px; box-sizing: border-box; }
+.report-full-photo-viewer .report-full-photo-image img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 0; cursor: default; }
+.report-full-photo-viewer .report-full-photo-image.is-zoomed { display: block; }
+.report-full-photo-viewer .report-full-photo-image.is-zoomed img { width: 200%; height: auto; max-width: none; max-height: none; }
+
+
+/* Super Admin Reports: continuous background below floating navigation */
+.system-layout:has(main.superadmin-reports),
+.superadmin-shell:has(main.superadmin-reports),
+.system-layout-content:has(main.superadmin-reports) {
+    background: #f3f4f5;
+}
+
+.system-layout:has(main.superadmin-reports) .superadmin-header,
+.superadmin-shell:has(main.superadmin-reports) .superadmin-header {
+    background: #f3f4f5;
+}
+
+main.superadmin-reports {
+    margin-top: 0;
+    padding-top: 20px;
+}
+
+@media (max-width: 640px) {
+    main.superadmin-reports {
+        padding-top: 16px;
+    }
 }

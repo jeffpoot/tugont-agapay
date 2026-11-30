@@ -10,6 +10,7 @@ import CreateCaseMessageModal from "@/components/modals/CreateCase_MessageModal/
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import ReportPriority from "@/components/reports/ReportPriority/page";
 
 import {
@@ -1683,7 +1684,7 @@ export default function CreateCase() {
                             <FontAwesomeIcon icon={faCloudArrowUp} />
 
                             <p>
-                                Drag and drop files here or click to upload
+                                Drag & Drop or Upload Photos
                             </p>
 
                             <small>
@@ -1733,7 +1734,8 @@ export default function CreateCase() {
                                             className="create-case-image-item"
                                         >
 
-                                            <img
+                                            <ReportPhoto
+                                                gallery={images.map(item => ({ src: item.previewUrl, alt: item.file.name }))}
                                                 src={image.previewUrl}
                                                 alt={image.file.name}
                                             />

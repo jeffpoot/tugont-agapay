@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
@@ -51,9 +52,7 @@ function formatDateTime(value) {
 export default function RecentReportDetailsModal({
     report,
     onClose,
-    onSaved,
-    onDiscard,
-    discardLoading
+    onSaved
 }) {
 
     const supabase = useMemo(() => createClient(), []);
@@ -80,6 +79,8 @@ export default function RecentReportDetailsModal({
 
     const [photos, setPhotos] = useState([]);
     const [newPhotos, setNewPhotos] = useState([]);
+    const [removedPhotos, setRemovedPhotos] = useState([]);
+    const previewUrls = useRef(new Set());
     const [loadingPhotos, setLoadingPhotos] = useState(true);
 
     const [loading, setLoading] = useState(false);
@@ -223,12 +224,9 @@ export default function RecentReportDetailsModal({
     }, [supabase, report.id]);
 
     useEffect(() => {
-        return () => {
-            newPhotos.forEach(photo => {
-                URL.revokeObjectURL(photo.preview);
-            });
-        };
-    }, [newPhotos]);
+        const urls = previewUrls.current;
+        return () => { urls.forEach(url => URL.revokeObjectURL(url)); urls.clear(); };
+    }, []);
 
     function handleChange(event) {
         const { name, value } = event.target;
@@ -321,6 +319,8 @@ export default function RecentReportDetailsModal({
             preview: URL.createObjectURL(file)
         }));
 
+        addedPhotos.forEach(photo => previewUrls.current.add(photo.preview));
+
         setNewPhotos(previous => [
             ...previous,
             ...addedPhotos
@@ -330,50 +330,17 @@ export default function RecentReportDetailsModal({
     }
 
     function handleRemoveNewPhoto(index) {
+        const preview = newPhotos[index]?.preview;
+        if (preview) { URL.revokeObjectURL(preview); previewUrls.current.delete(preview); }
         setNewPhotos(previous =>
             previous.filter((_, i) => i !== index)
         );
     }
 
-    async function handleRemoveExistingPhoto(photo) {
+    function handleRemoveExistingPhoto(photo) {
         if (!isEditable || loading) return;
-
-        const confirmed = window.confirm(
-            "Are you sure you want to remove this photo?"
-        );
-
-        if (!confirmed) return;
-
-        setLoading(true);
-        setError("");
-
-        try {
-            const { error: storageError } = await supabase.storage
-                .from("report-attachments")
-                .remove([photo.file_url]);
-
-            if (storageError) throw storageError;
-
-            const { error: deleteError } = await supabase
-                .from("report_attachments")
-                .delete()
-                .eq("id", photo.id)
-                .eq("report_id", report.id);
-
-            if (deleteError) throw deleteError;
-
-            setPhotos(previous =>
-                previous.filter(item => item.id !== photo.id)
-            );
-        } catch (err) {
-            console.error("Photo removal error:", err);
-
-            setError(
-                err.message || "Unable to remove this photo."
-            );
-        } finally {
-            setLoading(false);
-        }
+        setRemovedPhotos(previous => [...previous, photo]);
+        setPhotos(previous => previous.filter(item => item.id !== photo.id));
     }
 
     async function handleSave() {
@@ -421,6 +388,7 @@ export default function RecentReportDetailsModal({
         }
 
         const uploadedPaths = [];
+        let attachmentsCommitted = false;
 
         setLoading(true);
         setError("");
@@ -473,6 +441,7 @@ export default function RecentReportDetailsModal({
                 .eq("id", report.id)
                 .eq("resident_id", user.id)
                 .eq("status", "pending")
+                .is("archived_at", null)
                 .select();
 
             if (updateError) throw updateError;
@@ -533,12 +502,30 @@ export default function RecentReportDetailsModal({
                 }
             }
 
+            attachmentsCommitted = true;
+            if (removedPhotos.length) {
+                const { data: removed, error: removalError } = await supabase
+                    .from("report_attachments")
+                    .delete()
+                    .eq("report_id", report.id)
+                    .in("id", removedPhotos.map(photo => photo.id))
+                    .select("id");
+                if (removalError || removed?.length !== removedPhotos.length) {
+                    onSaved?.(data[0]);
+                    alert("Report changes were saved, but some attachment removals may not have completed. Reopen the report to review its attachments.");
+                    onClose?.();
+                    return;
+                }
+                const { error: cleanupError } = await supabase.storage
+                    .from("report-attachments").remove(removedPhotos.map(photo => photo.file_url));
+                if (cleanupError) console.warn("Private attachment storage cleanup failed.", cleanupError);
+            }
             onSaved?.(data[0]);
             onClose?.();
         } catch (err) {
             console.error("Report update error:", err);
 
-            if (uploadedPaths.length > 0) {
+            if (!attachmentsCommitted && uploadedPaths.length > 0) {
                 const { error: cleanupError } = await supabase.storage
                     .from("report-attachments")
                     .remove(uploadedPaths);
@@ -561,7 +548,9 @@ export default function RecentReportDetailsModal({
     }
 
     function handleDiscard() {
+        if (loading) return;
         setShowDiscardConfirmation(false);
+        setShowDiscardChangesConfirmation(false);
         onClose?.();
     }
 
@@ -573,9 +562,8 @@ export default function RecentReportDetailsModal({
                     <button
                         type="button"
                         className="report-back-bttn"
-                        onClick={() =>
-                            setShowDiscardConfirmation(true)
-                        }
+                        onClick={() => isEditable ? setShowDiscardConfirmation(true) : onClose?.()}
+                        disabled={loading}
                     >
                         ←
                     </button>
@@ -768,7 +756,8 @@ export default function RecentReportDetailsModal({
                                 key={photo.id}
                             >
                                 {photo.signedUrl ? (
-                                    <img
+                                    <ReportPhoto
+                                        gallery={[...photos.filter(item => item.signedUrl).map(item => ({ src: item.signedUrl, alt: item.file_name || "Report attachment" })), ...newPhotos.map((item, i) => ({ src: item.preview, alt: `New attachment ${i + 1}` }))]}
                                         src={photo.signedUrl}
                                         alt={
                                             photo.file_name ||
@@ -798,7 +787,8 @@ export default function RecentReportDetailsModal({
                                 className="report-photo-item"
                                 key={photo.preview}
                             >
-                                <img
+                                <ReportPhoto
+                                    gallery={[...photos.filter(item => item.signedUrl).map(item => ({ src: item.signedUrl, alt: item.file_name || "Report attachment" })), ...newPhotos.map((item, i) => ({ src: item.preview, alt: `New attachment ${i + 1}` }))]}
                                     src={photo.preview}
                                     alt={`New attachment ${index + 1}`}
                                 />
@@ -893,7 +883,7 @@ export default function RecentReportDetailsModal({
                                     onClick={() =>
                                         setShowDiscardChangesConfirmation(true)
                                     }
-                                     disabled={loading || discardLoading}
+                                     disabled={loading}
                                 >
                                     Discard Changes
                                 </button>
@@ -956,11 +946,11 @@ export default function RecentReportDetailsModal({
                 
                 <DiscardChangesModal
                     isOpen={showDiscardChangesConfirmation}
-                    loading={discardLoading}
+                    loading={loading}
                     onCancel={() =>
                         setShowDiscardChangesConfirmation(false)
                     }
-                    onConfirm={() => onDiscard?.(report)}
+                    onConfirm={handleDiscard}
                 />
                 <MapModal
                     isOpen={showMapModal}

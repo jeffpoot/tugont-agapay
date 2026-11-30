@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
@@ -217,6 +219,82 @@ export default function ReportDetailsModal({
         "resolved",
         "rejected"
     ].includes(status);
+    const [printDecision, setPrintDecision] = useState(null);
+    const [printError, setPrintError] = useState("");
+    const [printing, setPrinting] = useState(false);
+    const canPrint = isClosed && !report?.archived_at &&
+        printDecision?.reportId === report?.id && printDecision?.status === status &&
+        !loadingPhotos && !loadingSubmitter && !printing;
+
+    useEffect(() => {
+        let cancelled = false;
+        setPrintDecision(null);
+        setPrintError("");
+        if (!isClosed || !report?.id || report.archived_at) return;
+        async function loadApprovedDecision() {
+            try {
+                const resolved = status === "resolved";
+                const { data: decision, error } = await supabase
+                    .from(resolved ? "report_resolutions" : "report_rejections")
+                    .select(resolved
+                        ? "id,resolution_details,evidence_urls,submitted_by,submitted_at,reviewed_by,reviewed_at,review_explanation"
+                        : "id,rejection_reason,additional_details,attachment_urls,rejected_by,rejected_at,reviewed_by,reviewed_at,review_explanation")
+                    .eq("report_id", report.id)
+                    .eq("approval_status", "approved")
+                    .order("reviewed_at", { ascending: false, nullsFirst: false })
+                    .limit(1).maybeSingle();
+                if (error) throw error;
+                if (!decision || !decision.reviewed_at || !decision.reviewed_by) {
+                    throw new Error("The approved decision could not be verified. Printing is unavailable.");
+                }
+                const officialId = resolved ? decision.submitted_by : decision.rejected_by;
+                const ids = [...new Set([officialId, decision.reviewed_by].filter(Boolean))];
+                const { data: people, error: profileError } = await supabase.from("profiles")
+                    .select("id,first_name,last_name").in("id", ids);
+                if (profileError) throw profileError;
+                const name = id => {
+                    const person = (people || []).find(item => item.id === id);
+                    return person ? [person.first_name, person.last_name].filter(Boolean).join(" ") : "Name unavailable";
+                };
+                let raw = resolved ? decision.evidence_urls : decision.attachment_urls;
+                if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch { /* single path */ } }
+                const files = raw ? (Array.isArray(raw) ? raw : [raw]) : [];
+                const evidence = await Promise.all(files.map(async (item, index) => {
+                    const url = typeof item === "string" ? item : item?.file_url || item?.url || item?.file_path || item?.path;
+                    const path = getStoragePath(url);
+                    const fileName = item?.file_name || item?.name || path?.split("/").pop() || `Attachment ${index + 1}`;
+                    const pdf = item?.file_type === "application/pdf" || /\.pdf$/i.test(fileName);
+                    if (!path) return { fileName, pdf, src: null };
+                    const { data } = await supabase.storage.from("report-attachments").createSignedUrl(path, 3600);
+                    return { fileName, pdf, fileType: item?.file_type, src: data?.signedUrl || null };
+                }));
+                if (!cancelled) setPrintDecision({ reportId: report.id, status, decision, evidence,
+                    officialName: name(officialId), reviewerName: name(decision.reviewed_by) });
+            } catch (error) {
+                if (!cancelled) setPrintError(error.message || "Unable to verify final approval.");
+            }
+        }
+        loadApprovedDecision();
+        return () => { cancelled = true; };
+    }, [supabase, report?.id, report?.archived_at, status, isClosed]);
+
+    async function handlePrintReport() {
+        if (!canPrint) return;
+        setPrinting(true);
+        try {
+            const { data, error } = await supabase.from("reports").select("status,archived_at").eq("id", report.id).single();
+            if (error || data?.status !== status || data?.archived_at) {
+                setPrintError("The report status could not be verified. Refresh the report before printing.");
+                setPrintDecision(null);
+                return;
+            }
+            const images = Array.from(document.querySelectorAll(".official-print-document img"));
+            await Promise.allSettled(images.map(image => { image.loading = "eager"; return image.decode(); }));
+            window.print();
+        } catch (error) {
+            setPrintError("Unable to prepare the report for printing.");
+        } finally { setPrinting(false); }
+    }
     const isBarangayOfficial =
         currentOfficialRole === "barangay_official";
     const isAssignedToCurrentOfficial =
@@ -927,6 +1005,22 @@ export default function ReportDetailsModal({
         setShowResolveModal(false);
         setShowRejectionModal(false);
     }, [report?.id]);
+    // Print only supported image attachments; leave stored files unchanged.
+    function isPrintableImage(fileName, url, fileType) {
+        const mime = String(fileType || "").trim().toLowerCase();
+        const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+        const extension = /\.(?:jpe?g|png|webp)$/i;
+        const name = String(fileName || "");
+        const path = String(url || "").split(/[?#]/)[0];
+        if (mime === "application/pdf" || /\.pdf$/i.test(name) || /\.pdf$/i.test(path)) return false;
+        return imageTypes.includes(mime) || extension.test(name) || extension.test(path);
+    }
+    const printableOriginalPhotos = photos.filter(photo =>
+        photo.signedUrl && isPrintableImage(photo.file_name, photo.file_url || photo.signedUrl, photo.file_type)
+    );
+    const printableOfficialPhotos = (printDecision?.evidence || []).filter(file =>
+        file.src && !file.pdf && isPrintableImage(file.fileName, file.src, file.fileType)
+    );
     if (!report) return null;
     /* =================================================================
        MAIN JSX
@@ -935,6 +1029,7 @@ export default function ReportDetailsModal({
         <>
             <div
                 className="report-details-overlay"
+                data-print-allowed={isClosed && !report.archived_at && printDecision?.reportId === report.id && printDecision?.status === status ? "true" : "false"}
                 onClick={event => {
                     if (
                         event.target ===
@@ -970,6 +1065,10 @@ export default function ReportDetailsModal({
                                 View detailed information
                                 about this report.
                             </p>
+                            <button type="button" className="admin-print-button" onClick={handlePrintReport} disabled={!canPrint}>
+                                {printing ? "Preparing report..." : "Print / Save as PDF"}
+                            </button>
+                            {!isClosed ? <p className="admin-print-notice">Printing is available only after the report has been finalized.</p> : printError ? <p className="admin-print-notice" role="alert">{printError}</p> : !canPrint && !printing ? <p className="admin-print-notice">Verifying final approval and loading report details...</p> : null}
                         </div>
                     </div>
                     {/* =========================================
@@ -1408,7 +1507,8 @@ export default function ReportDetailsModal({
                                                                     "View attached document"}
                                                             </a>
                                                         ) : (
-                                                            <img
+                                                            <ReportPhoto
+                                                                gallery={photos.filter(item => item.signedUrl && item.file_type !== "application/pdf" && !/\.pdf$/i.test(item.file_name || "")).map(item => ({ src: item.signedUrl, alt: item.file_name || "Attached evidence" }))}
                                                                 src={
                                                                     photo.signedUrl
                                                                 }
@@ -1731,8 +1831,114 @@ export default function ReportDetailsModal({
                             )}
                         </section>
                     </div>
+
                 </div>
             </div>
+            {/* Standalone print document: never print the interactive modal. */}
+            {isClosed && !report.archived_at && printDecision?.reportId === report.id && printDecision.status === status && !loadingPhotos && !loadingSubmitter && createPortal(
+                <article className="official-print-document">
+                    <header className="official-print-letterhead">
+                        <img src="/Tugon'tAgapayLogo_admin.svg" alt="Tugon't Agapay logo" />
+                        <div>
+                            <p>Republic of the Philippines</p>
+                            <p>Municipality of Silang, Cavite</p>
+                            <h2>Barangay Sabutan</h2>
+                            <p>Tugon&apos;t Agapay</p>
+                        </div>
+                    </header>
+                    <h1>{isDisasterReport ? "Disaster Report" : "Community Complaint Report"}</h1>
+                    <div className="official-print-meta">
+                        <span>Report No. #{report.report_number ?? "Not assigned"}</span>
+                        <strong className={`official-print-status ${status}`}>{statusLabels[status]}</strong>
+                    </div>
+                    <p className="official-print-classification">{status === "resolved" ? "Final Resolution Report" : "Final Rejection Report"}</p>
+                    <section>
+                        <h2>I. Resident Information</h2>
+                        <div className="official-print-fields">
+                            <div><label>Resident Name</label><p>{(isWalkInReport ? report.walk_in_resident_name : submitter?.full_name) || "Not provided"}</p></div>
+                            <div><label>Submission Source</label><p>{isWalkInReport ? "Walk-in Submission" : "Online Submission"}</p></div>
+                            <div><label>Contact Number</label><p>{(isWalkInReport ? report.walk_in_resident_phone : submitter?.phone_number) || "Not provided"}</p></div>
+                            <div><label>Address</label><p>{(isWalkInReport ? report.walk_in_resident_address : submitter?.address) || "Not provided"}</p></div>
+                            {isWalkInReport && <div><label>Encoded By</label><p>{submitter?.full_name || "Name unavailable"}</p></div>}
+                        </div>
+                        {submitterError && <p>{submitterError}</p>}
+                    </section>
+                    <section>
+                        <h2>II. Report Information</h2>
+                        <div className="official-print-fields">
+                            <div><label>Report Title</label><p>{report.title || "Not provided"}</p></div>
+                            <div><label>Priority</label><p>{({urgent: "Urgent", attention_needed: "Attention Needed", non_urgent: "Non-Urgent"})[report.priority] || "Not provided"}</p></div>
+                            <div><label>Category</label><p>{report.category || "Not provided"}</p></div>
+                            <div><label>Incident Date &amp; Time</label><p>{formatDateTime(report.incident_datetime)}</p></div>
+                            <div><label>Location</label><p>{report.location || "Not provided"}</p></div>
+                            <div><label>Date Submitted</label><p>{formatDateTime(report.created_at)}</p></div>
+                        </div>
+                        <div className="official-print-block"><label>Description</label><p>{report.description || "Not provided"}</p></div>
+                        {printableOriginalPhotos.length > 0 && (
+                            <>
+                                <h3>Original Attached Evidence</h3>
+                                <div className="official-print-evidence">
+                                    {printableOriginalPhotos.map((photo, index) => (
+                                        <figure key={photo.id || index}>
+                                            <img src={photo.signedUrl} alt={photo.file_name || `Attachment ${index + 1}`} />
+                                            <figcaption>{photo.file_name || `Attachment ${index + 1}`}</figcaption>
+                                        </figure>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </section>
+                    <section>
+                        <h2>III. Case Assignment</h2>
+                        <div className="official-print-fields">
+                            <div><label>Assigned Barangay Official</label><p>{typeof report.assigned_official === "string" && report.assigned_official ? report.assigned_official : "Not available in report record"}</p></div>
+                            <div><label>Decision Submitted By</label><p>{printDecision.officialName}</p></div>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>IV. Approved {status === "resolved" ? "Resolution" : "Rejection"}</h2>
+                        <div className="official-print-fields">
+                            <div><label>Final Decision</label><p>{statusLabels[status]}</p></div>
+                            <div><label>Submitted On</label><p>{formatDateTime(printDecision.decision.submitted_at || printDecision.decision.rejected_at)}</p></div>
+                        </div>
+                        {status === "resolved" ? <div className="official-print-block"><label>Action Taken</label><p>{printDecision.decision.resolution_details || "Not provided"}</p></div> : <>
+                            <div className="official-print-block"><label>Rejection Reason</label><p>{String(printDecision.decision.rejection_reason || "Not provided").replace(/_/g, " ")}</p></div>
+                            <div className="official-print-block"><label>Additional Details</label><p>{printDecision.decision.additional_details || "Not provided"}</p></div>
+                        </>}
+                        {printableOfficialPhotos.length > 0 && (
+                            <>
+                                <h3>Official Supporting Evidence</h3>
+                                <div className="official-print-evidence">
+                                    {printableOfficialPhotos.map((file, index) => (
+                                        <figure key={index}>
+                                            <img src={file.src} alt={file.fileName} />
+                                            <figcaption>{file.fileName}</figcaption>
+                                        </figure>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </section>
+                    <section>
+                        <h2>V. Final Approval</h2>
+                        <div className="official-print-fields">
+                            <div><label>Review Status</label><p>Approved</p></div>
+                            <div><label>Approval Date</label><p>{formatDateTime(printDecision.decision.reviewed_at)}</p></div>
+                            <div><label>Approved By</label><p>{printDecision.reviewerName}</p></div>
+                        </div>
+                        {printDecision.decision.review_explanation && <div className="official-print-block"><label>Review Notes</label><p>{printDecision.decision.review_explanation}</p></div>}
+                    </section>
+                    <footer className="official-print-footer">
+                        <p>This document records the finalized decision following formal review and approval.</p>
+                        <div className="official-print-signatures">
+                            <div><strong>{printDecision.officialName}</strong><span>Prepared by / Signature</span></div>
+                            <div><strong>{printDecision.reviewerName}</strong><span>Approved by / Signature</span></div>
+                        </div>
+                        <p>Generated: {formatDateTime(new Date())}</p>
+                        <p>System-generated document | Tugon&apos;t Agapay</p>
+                    </footer>
+                </article>, document.body
+            )}
             {/* =============================================
                 READ-ONLY MAP MODAL
                 ============================================= */}
