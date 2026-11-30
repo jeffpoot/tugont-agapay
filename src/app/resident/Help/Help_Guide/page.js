@@ -52,7 +52,7 @@ const faqs = [
         question: "How to delete my report?",
 
         answer:
-            "Go to Report History and open the pending report you want to cancel. Select the cancellation option if available and confirm your decision. Reports that are already being processed or have been finalized cannot be freely deleted because they form part of the barangay's report records."
+            "Go to Report History and open the pending report you wish to cancel. Select the cancellation option, if available, and confirm your decision. Reports that are already being processed or have been finalized cannot be canceled or deleted to maintain the integrity and accuracy of the barangay's official records."
     },
 
     {
@@ -120,7 +120,7 @@ const faqs = [
         question: "Who can access this system?",
 
         answer:
-            "Tugon't Agapay is intended for registered residents and authorized barangay personnel. Residents can submit and track reports, barangay officials can manage assigned cases, and the Super Admin oversees report approvals and administrative operations. Each account has access only to the features permitted by its assigned role."
+            "Tugon't Agapay is designed for registered residents and authorized barangay personnel. Residents can submit community complaints and disaster reports, monitor their progress, and receive updates. Access to system features and functionalities is determined by each user's assigned role to ensure secure and organized operations."
     }
 
 ];

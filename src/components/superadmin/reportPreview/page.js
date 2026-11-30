@@ -1446,7 +1446,7 @@ export default function ReportPreview({
                     <div className="report-review-section-header">
 
                         <h3>
-                            {isWalkIn ? "Original Report (Walk-in)" : "Original Report (from Resident)"}
+                            {isWalkIn ? "Resident Report (Walk-in)" : "Resident Report (Online Submission)"}
                         </h3>
 
                     </div>

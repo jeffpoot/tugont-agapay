@@ -174,7 +174,7 @@ export default async function Landing() {
 
                     <span className="typing-line typing-line-1">
 
-                        Report community complaints and disasters in one place.
+                        Report community complaints and disaster reports in one place.
 
                     </span>
 
@@ -353,9 +353,7 @@ export default async function Landing() {
                         <h3>Add a photo/location if needed</h3>
 
                         <p>
-
-                            Attach photos and pin the location on the map to help the barangay find the problem.
-
+                            Attach photos and pin the location on the map to help barangay officials locate the reported issue.
                         </p>
 
                     </div>

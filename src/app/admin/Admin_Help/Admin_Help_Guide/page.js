@@ -55,10 +55,10 @@ const faqs = [
         question: "When should I mark a report as Resolved?",
 
         answer:
-            "Submit a resolution when the reported concern has been addressed or the necessary action has been completed. Provide a clear explanation of the actions taken and attach supporting evidence as required. The report will remain In Progress until the Super Admin approves your resolution submission.",
+            "Submit a resolution when the reported concern has been addressed or the necessary action has been completed. Provide a clear explanation of the actions taken and attach supporting evidence as required. The report will remain In Progress until the submitted resolution has undergone review and received final approval.",
 
         note:
-            "Submitting a resolution does not immediately change the report status to Resolved. Super Admin approval is required."
+            "Submitting a resolution does not immediately update the report status to Resolved. The submission must undergo formal review and receive final approval before the status is updated.."
     },
 
     {
@@ -67,10 +67,10 @@ const faqs = [
         question: "When should I mark a report as Rejected?",
 
         answer:
-            "Submit a rejection request when a report is invalid, duplicated, outside the barangay's jurisdiction, or cannot be processed for a valid reason. Provide a clear rejection explanation and relevant supporting evidence. The report will only become Rejected once the Super Admin approves your request.",
+            "Submit a rejection request when a report is invalid, duplicates an existing report, falls outside the barangay's jurisdiction, or cannot be processed for a legitimate reason. Provide a clear justification for the rejection and attach relevant supporting evidence as required. The report status will only be updated to Rejected once the request has undergone formal review and received final approval.",
 
         note:
-            "Review the report carefully before submitting a rejection request. The Super Admin may return your submission if the explanation or evidence is insufficient."
+            "Review the report carefully before submitting a rejection request. Submissions with insufficient justification or supporting evidence may be returned for revision during the review process."
     },
 
     {
@@ -79,7 +79,7 @@ const faqs = [
         question: "How do I edit or update a report status?",
 
         answer:
-            "Open your assigned report through the Overview page and select the appropriate available action. You can submit a resolution or rejection request based on your assessment of the case. Final report statuses are controlled by the Super Admin approval process.",
+            "Open your assigned report through the Overview page and select the appropriate action based on your assessment of the case. You may submit a resolution or rejection request for further review. The report's final status is determined upon completion of the formal review and approval process.",
 
         note:
             "If your submission is returned, review the feedback, make the necessary corrections, and resubmit your recommendation."
@@ -91,7 +91,7 @@ const faqs = [
         question: "How do I add, edit, or remove admin accounts?",
 
         answer:
-            "Only the Super Admin is authorized to manage barangay official accounts. The Super Admin can create new official accounts, update account information, and deactivate existing accounts through the Manage Officials section. Regular barangay officials cannot independently manage other administrator accounts."
+            "The management of barangay official accounts is restricted to personnel with designated administrative privileges. Authorized personnel can create new accounts, update account information, and deactivate existing accounts through the Manage Officials section. Account management functions are inaccessible to users without the necessary permissions to ensure security and proper access control."
     },
 
     {
@@ -112,7 +112,7 @@ const faqs = [
         question: "What happens if my submission is returned?",
 
         answer:
-            "If the Super Admin returns your resolution or rejection submission, you will receive a notification containing the reason for returning it. Your report will remain In Progress, and your assignment will remain active. Review the feedback, correct the explanation or supporting evidence, and resubmit the appropriate request.",
+            "If your resolution or rejection submission is returned for revision, you will receive a notification detailing the reasons and required improvements. The report will remain In Progress, and your assignment will remain active. Review the feedback carefully, revise the explanation or supporting evidence as necessary, and resubmit the request for further review and approval.",
 
         note:
             "A returned submission does not mean that the resident's report has been officially rejected."
@@ -124,7 +124,7 @@ const faqs = [
         question: "How do I receive report and assignment updates?",
 
         answer:
-            "Click the notification bell in the header to view updates regarding your assigned cases. You may receive notifications when another authorized official assigns a case to you, when your resolution or rejection request is approved, or when your submission is returned by the Super Admin.",
+            "Click the notification bell in the header to view important updates regarding your assigned cases. Notifications may include new case assignments, approval of resolution or rejection requests, and submissions returned for revision following the review process.",
 
         note:
             "You can mark notifications as read individually or all at once. Read notifications are automatically removed after the configured 30-day retention period, while unread notifications are retained."

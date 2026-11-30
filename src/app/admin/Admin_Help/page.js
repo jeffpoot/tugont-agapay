@@ -293,18 +293,18 @@ export default function Help() {
                         and Management Council
                     </p>
 
-                    <p>(02)8911-1406</p>
+                    <p>(02) 8911-1406 / (02) 8912-2665</p>
 
                 </div>
 
                 <div>
                     <p>Bureau of Fire Protection</p>
-                    <p>(02)8426-0219</p>
+                    <p>(02) 8426-0219 / (02) 8426-0246</p>
                 </div>
 
                 <div>
                     <p>Philippine National Police</p>
-                    <p>117</p>
+                    <p>911 (Emergency Response) / (02) 8722-0650</p>
                 </div>
 
             </div>

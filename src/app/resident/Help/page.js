@@ -129,16 +129,14 @@ export default function Help() {
                         <tr>
                             <td>Resolved</td>
                             <td>
-                                The reported issue has been resolved
-                                and approved by the Super Admin.
+                                The reported issue has been addressed, and its resolution has received final approval.
                             </td>
                         </tr>
 
                         <tr>
                             <td>Rejected</td>
                             <td>
-                                The report rejection has been
-                                approved by the Super Admin.
+                                The report has been deemed invalid or unsuitable for action, and its rejection has received final approval.
                             </td>
                         </tr>
 
@@ -239,17 +237,17 @@ export default function Help() {
                         National Disaster Risk Reduction
                         and Management Council
                     </p>
-                    <p>(02)8911-1406</p>
+                    <p>(02) 8911-1406 / (02) 8912-2665</p>
                 </div>
 
                 <div>
                     <p>Bureau of Fire Protection</p>
-                    <p>(02)8426-0219</p>
+                    <p>(02) 8426-0219 / (02) 8426-0246</p>
                 </div>
 
                 <div>
                     <p>Philippine National Police</p>
-                    <p>911</p>
+                    <p>911 (Emergency Response) / (02) 8722-0650</p>
                 </div>
 
             </div>
