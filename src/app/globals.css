@@ -2188,3 +2188,142 @@ select {
     }
 
 }
+/* =========================================================
+   UNIVERSAL SYSTEM LAYOUT
+   ========================================================= */
+
+.system-layout {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    box-sizing: border-box;
+}
+
+/* Main page content */
+
+.system-layout-content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1 0 auto;
+
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+}
+
+/* Prevent existing main styles from pushing the footer
+   below the viewport unnecessarily */
+
+.system-layout-content > main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   UNIVERSAL FOOTER
+   ========================================================= */
+
+.system-footer {
+    position: static;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    width: 100%;
+    min-height: 34px;
+
+    margin-top: auto;
+    padding: 9px 3.2%;
+
+    background-color: #eaeaea;
+    border-top: 1px solid #dedede;
+
+    color: #858585;
+    font-family: inherit;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+
+    box-sizing: border-box;
+}
+
+
+/* Version number */
+
+.system-footer-version {
+    grid-column: 1;
+
+    justify-self: start;
+
+    margin: 0;
+    padding: 0;
+
+    white-space: nowrap;
+}
+
+
+/* Copyright and developer name */
+
+.system-footer-copyright {
+    grid-column: 2;
+
+    justify-self: center;
+
+    margin: 0;
+    padding: 0;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   FOOTER RESPONSIVENESS — TABLET
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .system-footer {
+        padding: 9px 20px;
+    }
+
+}
+
+
+/* =========================================================
+   FOOTER RESPONSIVENESS — MOBILE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .system-footer {
+        display: flex;
+        flex-direction: column;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 5px;
+
+        min-height: 48px;
+        padding: 10px 15px;
+    }
+
+    .system-footer-version,
+    .system-footer-copyright {
+        text-align: center;
+        white-space: normal;
+    }
+
+}

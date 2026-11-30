@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
@@ -1312,7 +1313,9 @@ export default function CreateDisaster() {
                     HEADER
                     ============================================ */}
 
-                <div className="Disaster-header">
+                <form onSubmit={handleSubmit} className="resident-creation-form">
+                    <div className="resident-creation-left">
+                    <div className="Disaster-header">
 
                     <button
                         type="button"
@@ -1336,7 +1339,6 @@ export default function CreateDisaster() {
 
                 </div>
 
-                <form onSubmit={handleSubmit}>
 
                     {/* ========================================
                         TITLE
@@ -1676,8 +1678,12 @@ export default function CreateDisaster() {
                         IMAGE UPLOAD
                         ======================================== */}
 
+                    </div>
+                    <div className="resident-creation-right">
                     <div className="Disaster-image-container">
 
+                        <div className="resident-upload-box">
+                        <div className="resident-upload-target">
                         <label htmlFor="Disaster-images">
 
                             Attach Images (Optional)
@@ -1695,13 +1701,10 @@ export default function CreateDisaster() {
                                 loading
                             }
                         />
+                        </div>
 
-                        <p>
 
-                            JPG, PNG, or WebP. Maximum of
-                            5 images, 5 MB each.
-
-                        </p>
+                        
 
                         {/* Selected Images */}
 
@@ -1730,10 +1733,8 @@ export default function CreateDisaster() {
                                             key={image.id}
                                         >
 
-                                            <img
-                                                src={image.previewUrl}
-                                                alt={image.file.name}
-                                            />
+                                            <ReportPhoto src={image.previewUrl} alt={image.file.name}
+                                                gallery={images.map(item => ({ src: item.previewUrl, alt: item.file.name }))} />
 
                                             <button
                                                 type="button"
@@ -1765,6 +1766,13 @@ export default function CreateDisaster() {
 
                         )}
 
+                    </div>
+                        <p>
+
+                            JPG, PNG, or WebP. Maximum of
+                            5 images, 5 MB each.
+
+                        </p>
                     </div>
 
                     {/* ========================================
@@ -1964,6 +1972,7 @@ export default function CreateDisaster() {
 
                     )}
 
+                </div>
                 </form>
 
             </div>

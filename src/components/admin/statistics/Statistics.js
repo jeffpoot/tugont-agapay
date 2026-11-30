@@ -510,6 +510,7 @@ export default function Statistics() {
     );
 
     const [reports, setReports] = useState([]);
+    const [reportingPeriod, setReportingPeriod] = useState(null);
 
     const [loading, setLoading] = useState(true);
 
@@ -585,6 +586,7 @@ export default function Statistics() {
             }
 
             setReports(allReports);
+            setReportingPeriod({ start, end });
 
         } catch (fetchError) {
 
@@ -821,6 +823,116 @@ export default function Statistics() {
     }, [reports]);
 
 
+    // Generate a separate, text-only document from the loaded statistics.
+    function printWrittenReport() {
+        if (loading || error || !reportingPeriod) return;
+
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+            window.alert("Please allow pop-ups to open the written statistics report.");
+            return;
+        }
+        printWindow.opener = null;
+        const doc = printWindow.document;
+        doc.title = "Statistical Report | Tugon't Agapay";
+        doc.documentElement.lang = "en";
+        const style = doc.createElement("style");
+        style.textContent = `
+            @page { size: A4; margin: 18mm; }
+            * { box-sizing: border-box; }
+            body { font: 11pt/1.55 Arial, sans-serif; color: #222; margin: 0 auto; max-width: 174mm; padding: 18px; }
+            header { text-align: center; border-bottom: 2px solid #347573; padding-bottom: 12px; }
+            header p { margin: 2px 0; }
+            header strong { font-size: 14pt; }
+            h1 { font-size: 17pt; text-align: center; margin: 18px 0 10px; }
+            h2 { font-size: 12pt; color: #285e5c; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 18px 0 7px; break-after: avoid; }
+            p { margin: 6px 0; overflow-wrap: anywhere; orphans: 3; widows: 3; }
+            .meta { font-size: 10pt; }
+            .signature { margin-top: 32px; break-inside: avoid; }
+            footer { border-top: 1px solid #ccc; margin-top: 20px; font-size: 9pt; color: #555; text-align: center; }
+            button { background: #347573; color: white; border: 0; border-radius: 5px; padding: 9px 16px; font: inherit; cursor: pointer; }
+            @media print { body { padding: 0; max-width: none; } button { display: none !important; } }
+        `;
+        doc.head.appendChild(style);
+        doc.body.replaceChildren();
+        function add(parent, tag, value, className) {
+            const node = doc.createElement(tag);
+            node.textContent = value;
+            if (className) node.className = className;
+            parent.appendChild(node);
+            return node;
+        }
+        const fmt = new Intl.DateTimeFormat("en-PH", {
+            dateStyle: "long", timeZone: "Asia/Manila"
+        });
+        const periodStart = fmt.format(new Date(reportingPeriod.start));
+        const periodEnd = fmt.format(new Date(new Date(reportingPeriod.end).getTime() - 1));
+        const header = doc.createElement("header");
+        doc.body.appendChild(header);
+        add(header, "p", "Republic of the Philippines");
+        add(header, "p", "Province of Cavite • Municipality of Silang");
+        add(header, "strong", "Barangay Sabutan");
+        add(header, "p", "Tugon't Agapay — Community Complaint and Disaster Report System");
+        add(doc.body, "h1", "Statistical Report");
+        add(doc.body, "p", `Reporting period: ${periodStart} to ${periodEnd}`, "meta");
+        add(doc.body, "p", `Generated on: ${fmt.format(new Date())}`, "meta");
+        add(doc.body, "p", "Scope: Non-archived reports submitted during the reporting period, based on their status at the time the dashboard data was loaded.", "meta");
+
+        add(doc.body, "h2", "I. Executive Summary");
+        add(doc.body, "p", `A total of ${totalReports} report(s) were recorded during the reporting period. Of these, ${communityComplaintsCount} (${communityPercentage}%) were community complaints and ${disasterReportsCount} (${disasterPercentage}%) were disaster reports. ${resolvedCount} report(s) were classified as resolved, representing a resolution rate of ${resolvedRate}% of all recorded reports.`);
+        const otherTypes = totalReports - communityComplaintsCount - disasterReportsCount;
+        if (otherTypes > 0) add(doc.body, "p", `${otherTypes} report(s) had other or unspecified report types.`);
+
+        add(doc.body, "h2", "II. Report Status and Case Progress");
+        add(doc.body, "p", reportStatuses.map(item => `${item.label}: ${item.count} (${calculatePercentage(item.count, totalReports)}%)`).join("; ") + ".");
+        const activeCount = reportStatuses.filter(item => ["pending", "in_progress"].includes(item.status)).reduce((sum, item) => sum + item.count, 0);
+        add(doc.body, "p", `${activeCount} report(s) remain pending or in progress. Reports awaiting approval or returned for revision are included in the In Progress count, in accordance with the system's status classification.`);
+        const otherStatuses = totalReports - reportStatuses.reduce((sum, item) => sum + item.count, 0);
+        if (otherStatuses > 0) add(doc.body, "p", `${otherStatuses} report(s) had other or unspecified statuses.`);
+
+        add(doc.body, "h2", "III. Report Priority Distribution");
+        add(doc.body, "p", `Across all report statuses, ${priorityCounts.non_urgent} report(s) were classified as non-urgent, ${priorityCounts.attention_needed} required attention, and ${priorityCounts.urgent} were classified as urgent.`);
+        const otherPriorities = totalReports - priorityCounts.non_urgent - priorityCounts.attention_needed - priorityCounts.urgent;
+        if (otherPriorities > 0) add(doc.body, "p", `${otherPriorities} report(s) had other or unspecified priorities.`);
+
+        add(doc.body, "h2", "IV. Monthly Report Activity");
+        // Derive months from the actual loaded period, including zero-count months.
+        const startParts = getPhilippineDateParts(reportingPeriod.start);
+        const writtenMonths = Array.from({ length: MONTHS_TO_DISPLAY }, (_, index) => {
+            const date = new Date(Date.UTC(startParts.year, startParts.month - 1 + index, 1));
+            const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+            return { label: date.toLocaleDateString("en-PH", { month: "long", year: "numeric", timeZone: "UTC" }), count: reports.filter(report => getMonthKey(report.created_at) === key).length };
+        });
+        add(doc.body, "p", writtenMonths.map(item => `${item.label}: ${item.count} report(s)`).join("; ") + ".");
+        if (totalReports > 0) {
+            const peak = Math.max(...writtenMonths.map(item => item.count));
+            if (peak > 0) add(doc.body, "p", `The highest monthly submission count was ${peak}, recorded in ${writtenMonths.filter(item => item.count === peak).map(item => item.label).join(", ")}.`);
+        }
+
+        add(doc.body, "h2", "V. Report Category Analysis");
+        if (reportCategories.length) {
+            reportCategories.forEach(item => add(doc.body, "p", `${item.category}: ${item.count} report(s), or ${calculatePercentage(item.count, totalReports)}% of the total.`));
+            const peak = reportCategories[0].count;
+            add(doc.body, "p", `The most frequently reported ${reportCategories.filter(item => item.count === peak).length > 1 ? "categories were" : "category was"} ${reportCategories.filter(item => item.count === peak).map(item => item.category).join(", ")}, with ${peak} report(s) each.`);
+        } else {
+            add(doc.body, "p", "No report categories were recorded during the reporting period.");
+        }
+
+        add(doc.body, "h2", "VI. Conclusion and Recommendations");
+        if (!totalReports) {
+            add(doc.body, "p", "No reports were recorded for this period. A resolution rate cannot be meaningfully assessed without submitted reports.");
+        } else {
+            add(doc.body, "p", `The recorded resolution rate was ${resolvedRate}%. ${activeCount > 0 ? "Continued monitoring of pending and in-progress cases is recommended, with priority given to active urgent concerns." : "No reports in the loaded period are currently pending or in progress."} Periodic review of report categories and submission trends is recommended to support resource allocation and barangay planning.`);
+        }
+        add(doc.body, "p", "Prepared by: ______________________________", "signature");
+        add(doc.body, "p", "Reviewed by: ______________________________");
+        add(doc.body, "footer", "System-generated statistical summary | Tugon't Agapay");
+        const printButton = add(doc.body, "button", "Print / Save as PDF");
+        printButton.type = "button";
+        printButton.addEventListener("click", () => printWindow.print());
+        printWindow.focus();
+    }
+
     // Loading State
     if (loading) {
 
@@ -878,6 +990,7 @@ export default function Statistics() {
         <main className="statistics-page">
 
             {/* Summary Cards */}
+            <div className="statistics-print-toolbar"><h1>Statistics</h1><button type="button" className="admin-print-button" onClick={printWrittenReport}>Print / Save as PDF</button></div>
             <section className="statistics-summary">
 
                 {summaryCards.map(card => (

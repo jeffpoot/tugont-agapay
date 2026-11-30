@@ -1,4 +1,6 @@
 import AdminHeader from "@/components/admin/header/AdminHeader";
+import Footer from "@/components/Footer/page";
+
 import { requireAdmin } from "@/lib/supabase/authorize";
 import { connection } from "next/server";
 
@@ -11,23 +13,22 @@ export const instant = false;
 export default async function AdminLayout({ children }) {
 
     await connection();
-
     await requireAdmin();
 
     return (
-
-        <div>
+        <div className="system-layout">
 
             <AdminHeader />
 
-            {children}
+            <div className="system-layout-content">
+                {children}
+            </div>
+
+            <Footer />
 
             {/* Automatic Session Timeout */}
-
             <SessionTimeout role="barangay_official" />
 
         </div>
-
     );
-
 }

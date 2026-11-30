@@ -2118,3 +2118,779 @@ html:has(.fp-page), body:has(.fp-page) { min-height:100%; height:auto; overflow-
  .fp-page .fp-card .fp-password-grid { grid-template-columns:1fr; gap:12px; }
  .fp-page .fp-card .fp-otp { gap:5px; }
 }
+/* =====================================================
+   TERMS AND CONDITIONS PAGE
+   Tugon't Agapay
+   ===================================================== */
+
+
+/* ---------- PAGE VIEWPORT ---------- */
+
+html:has(.terms-page),
+body:has(.terms-page) {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.auth-layout:has(.terms-page) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+}
+
+
+/* ---------- MAIN PAGE ---------- */
+
+.auth-layout main.terms-page,
+main.terms-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-height: 100dvh;
+    height: auto;
+
+    margin: 0;
+    padding: 0;
+
+    background: var(--page-bg, #f5f6f8);
+
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.terms-page *,
+.terms-page *::before,
+.terms-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   SYSTEM HEADER
+   ===================================================== */
+
+.terms-header {
+    width: 100%;
+
+    background: var(--navy, #1e3a8a);
+    color: #ffffff;
+
+    padding: 24px 32px;
+
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.15);
+}
+
+.terms-header-content {
+    width: 100%;
+    max-width: 1080px;
+
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.terms-header-content h1 {
+    margin: 0;
+
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.terms-header-content p {
+    margin: 0;
+
+    color: #dce6ff;
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+   ===================================================== */
+
+.terms-container {
+    width: min(100%, 960px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    margin: 0 auto;
+    padding: 28px 24px 20px;
+}
+
+
+/* ---------- BACK LINK ---------- */
+
+.terms-back-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+
+    color: var(--navy, #1e3a8a);
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.terms-back-link p {
+    margin: 0;
+
+    color: inherit;
+    font-weight: 600;
+}
+
+.terms-back-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+.terms-back-link:hover {
+    color: var(--button-blue, #34509a);
+}
+
+.terms-back-link:hover p {
+    text-decoration: underline;
+}
+
+
+/* =====================================================
+   TERMS DOCUMENT CARD
+   ===================================================== */
+
+.terms-card {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 36px 40px;
+
+    background: #ffffff;
+
+    border: 1px solid #e0e4ec;
+    border-radius: 8px;
+
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.09);
+}
+
+
+/* ---------- DOCUMENT HEADER ---------- */
+
+.terms-document-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding-bottom: 24px;
+
+    border-bottom: 2px solid var(--tab-bg, #c9d9ff);
+}
+
+.terms-document-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 64px;
+    height: 64px;
+
+    background: var(--tab-bg, #c9d9ff);
+    color: var(--navy, #1e3a8a);
+
+    border-radius: 8px;
+}
+
+.terms-document-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.terms-document-title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.terms-document-title h1 {
+    margin: 0;
+
+    color: var(--navy, #1e3a8a);
+    font-weight: 600;
+}
+
+.terms-document-title p {
+    margin: 0;
+
+    color: var(--text-gray, #6b7280);
+}
+
+
+/* ---------- INTRODUCTION ---------- */
+
+.terms-introduction {
+    padding: 22px 0 28px;
+}
+
+.terms-introduction p {
+    margin: 0;
+
+    color: var(--text-gray, #6b7280);
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   DOCUMENT CONTENT
+   ===================================================== */
+
+.terms-content {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ---------- INDIVIDUAL SECTION ---------- */
+
+.terms-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+}
+
+.terms-section h2 {
+    margin: 0;
+
+    color: var(--navy, #1e3a8a);
+    font-weight: 600;
+
+    line-height: 1.5;
+}
+
+.terms-section p {
+    margin: 0;
+
+    color: #4b5563;
+
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------- SUBSECTIONS ---------- */
+
+.terms-subsection {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding-left: 18px;
+    margin-top: 6px;
+
+    border-left: 2px solid var(--tab-bg, #c9d9ff);
+}
+
+.terms-subsection h3 {
+    margin: 0;
+
+    color: var(--button-blue, #34509a);
+    font-weight: 600;
+}
+
+.terms-subsection p {
+    margin: 0;
+
+    color: #4b5563;
+    line-height: 1.85;
+}
+
+
+/* =====================================================
+   PRIVACY POLICY CONTAINER
+   ===================================================== */
+
+.terms-privacy-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+
+    margin-top: 36px;
+    padding: 20px;
+
+    background: #f0f4ff;
+
+    border: 1px solid var(--tab-bg, #c9d9ff);
+    border-radius: 8px;
+}
+
+.terms-privacy-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background: var(--tab-bg, #c9d9ff);
+    color: var(--navy, #1e3a8a);
+
+    border-radius: 8px;
+}
+
+.terms-privacy-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.terms-privacy-content {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    min-width: 0;
+}
+
+.terms-privacy-content h3 {
+    margin: 0;
+
+    color: var(--navy, #1e3a8a);
+    font-weight: 600;
+}
+
+.terms-privacy-content p {
+    margin: 0;
+
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.terms-privacy-content .terms-privacy-placeholder {
+    color: var(--button-blue, #34509a);
+    font-weight: 500;
+}
+
+
+/* =====================================================
+   CARD FOOTER
+   ===================================================== */
+
+.terms-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 28px;
+    padding-top: 26px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+
+/* ---------- RETURN BUTTON ---------- */
+
+.terms-return-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 46px;
+
+    padding: 12px 30px;
+
+    background: var(--button-blue, #34509a);
+    color: #ffffff;
+
+    border: none;
+    border-radius: 999px;
+
+    text-decoration: none;
+
+    box-shadow: 0 3px 6px rgba(52, 80, 154, 0.25);
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.terms-return-button p {
+    margin: 0;
+
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.terms-return-button svg {
+    width: 15px;
+    height: 15px;
+}
+
+.terms-return-button:hover {
+    background: var(--navy, #1e3a8a);
+
+    box-shadow: 0 4px 8px rgba(52, 80, 154, 0.35);
+}
+
+.terms-return-button:focus-visible,
+.terms-back-link:focus-visible {
+    outline: 2px solid var(--button-blue, #34509a);
+    outline-offset: 4px;
+}
+
+
+/* =====================================================
+   PAGE FOOTER
+   ===================================================== */
+
+.terms-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    padding: 4px 0 12px;
+
+    text-align: center;
+}
+
+.terms-footer p {
+    margin: 0;
+
+    color: var(--text-gray, #6b7280);
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   TABLET RESPONSIVENESS
+   ===================================================== */
+
+@media (max-width: 800px) {
+
+    .terms-header {
+        padding: 22px 24px;
+    }
+
+    .terms-container {
+        padding: 24px 20px;
+    }
+
+    .terms-card {
+        padding: 28px;
+    }
+
+    .terms-content {
+        gap: 24px;
+    }
+
+}
+
+
+/* =====================================================
+   MOBILE RESPONSIVENESS
+   ===================================================== */
+
+@media (max-width: 500px) {
+
+    .terms-header {
+        padding: 20px 18px;
+    }
+
+    .terms-container {
+        padding: 20px 12px;
+        gap: 16px;
+    }
+
+    .terms-card {
+        padding: 22px 18px;
+    }
+
+    .terms-document-header {
+        gap: 12px;
+        align-items: flex-start;
+
+        padding-bottom: 20px;
+    }
+
+    .terms-document-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .terms-document-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .terms-introduction {
+        padding: 20px 0 24px;
+    }
+
+    .terms-content {
+        gap: 22px;
+    }
+
+    .terms-subsection {
+        padding-left: 12px;
+    }
+
+    .terms-privacy-container {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .terms-privacy-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .terms-return-button {
+        width: 100%;
+    }
+
+}
+/* =====================================================
+   TERMS AND CONDITIONS - DOCUMENT LISTS
+   ===================================================== */
+
+.terms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin: 4px 0 8px;
+    padding-left: 24px;
+
+    list-style-type: disc;
+    list-style-position: outside;
+
+    color: #4b5563;
+}
+
+.terms-list li {
+    display: list-item;
+
+    padding-left: 4px;
+
+    color: #4b5563;
+    line-height: 1.85;
+}
+
+.terms-list li::marker {
+    color: var(--navy, #1e3a8a);
+}
+
+.terms-list li p {
+    margin: 0;
+
+    color: #4b5563;
+    line-height: 1.85;
+}
+
+.terms-subsection .terms-list {
+    margin: 4px 0;
+    padding-left: 22px;
+}
+
+.terms-section strong {
+    color: var(--navy, #1e3a8a);
+    font-weight: 600;
+}
+
+
+/* ---------- MOBILE LIST SPACING ---------- */
+
+@media (max-width: 500px) {
+
+    .terms-list {
+        padding-left: 18px;
+        gap: 7px;
+    }
+
+    .terms-list li {
+        padding-left: 2px;
+    }
+
+    .terms-subsection .terms-list {
+        padding-left: 18px;
+    }
+
+}
+/* Barangay ID drag-and-drop: append to auth.css */
+.register-form .photo-panel.register-id-dropzone {
+    border: 2px dashed #aeb8c8;
+    padding-bottom: 116px !important;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.register-form .register-id-dropzone.is-dragging {
+    background: #e8efff;
+    border-color: #315bb3;
+    box-shadow: inset 0 0 0 2px #315bb3;
+}
+.register-form .register-id-drop-copy {
+    text-align: center;
+    color: #53627a;
+    padding: 12px;
+}
+.register-form .register-id-drop-copy p {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.register-form .register-id-drop-copy small {
+    font-size: 12px;
+}
+.register-form .register-id-dropzone .register-id-hint {
+    position: absolute;
+    bottom: 61px;
+    left: 12px;
+    right: 12px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #555e70;
+}
+.register-form .register-id-actions {
+    position: absolute;
+    bottom: 16px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+.register-form .photo-panel .register-id-actions button {
+    position: static !important;
+    transform: none !important;
+    width: auto;
+    min-width: 0;
+    padding: 0 12px !important;
+    font-size: 12px;
+}
+.register-form .photo-panel .register-id-actions .register-id-remove {
+    color: #b42318 !important;
+    border-color: #b42318 !important;
+}
+.register-form .photo-panel .register-id-actions .register-id-remove:hover:not(:disabled) {
+    background: #b42318 !important;
+    color: #fff !important;
+}
+.register-form .register-id-dropzone.is-locked {
+    border-style: solid;
+}
+/* =========================================================
+   RESPONSIVE PASSWORD FIELDS AND COMPACT REQUIREMENTS
+   ========================================================= */
+.register-form { grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr); }
+.register-form .register-input { min-width: 0; box-sizing: border-box; }
+.register-form .password-container {
+    grid-column: 1; grid-row: 10; display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start; gap: 8px 16px; width: 100%; min-width: 0;
+}
+.register-form .register-password-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.register-form .register-password-field label { display: block; position: static; margin: 12px 0 0; }
+.register-form .password-container label[for="password"]::after,
+.register-form .password-container label[for="confirmPassword"]::after { content: none !important; display: none !important; }
+.register-form .register-password-input-wrapper {
+    position: relative; display: flex; align-items: center;
+    width: 100%; min-width: 0; height: 42px; border-radius: 8px; background: var(--input-bg);
+}
+.register-form .register-password-input-wrapper .register-input {
+    display: block; width: 100%; min-width: 0; height: 42px;
+    margin: 0; padding: 0 38px 0 36px; border: none; border-radius: 8px;
+    background: var(--input-bg); color: #111827; box-sizing: border-box; outline: none; text-overflow: ellipsis;
+}
+.register-form .register-password-input-wrapper:focus-within { box-shadow: 0 0 0 2px var(--tab-bg); }
+.register-form .register-password-input-wrapper .register-input:focus { box-shadow: none; }
+.register-form .register-password-input-wrapper .register-password-lock {
+    position: absolute; top: 50%; left: 12px; transform: translateY(-50%);
+    width: 15px; height: 16px; color: var(--navy); pointer-events: none; z-index: 2;
+}
+.register-form .register-password-input-wrapper .password-toggle {
+    position: absolute; top: 50%; right: 3px; transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; margin: 0; padding: 0; border: none;
+    border-radius: 6px; background: transparent; color: var(--navy); cursor: pointer; z-index: 3;
+}
+.register-form .register-password-input-wrapper .password-toggle svg { width: 15px; height: 15px; }
+.register-form .register-password-input-wrapper .password-toggle:hover:not(:disabled) { background: #1e3a8a12; }
+.register-form .register-password-input-wrapper .password-toggle:disabled { opacity: .5; cursor: not-allowed; }
+.register-form .register-password-input-wrapper .password-toggle:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.register-form .register-password-input-wrapper .register-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #dc7777; }
+.register-form .register-password-requirements {
+    grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px;
+    width: 100%; min-width: 0; margin: 0; padding: 8px 10px;
+    border: 1px solid #e1e6ef; border-radius: 6px; background: #f5f7fb; box-sizing: border-box;
+}
+.register-form .register-password-requirements-title { margin: 0; color: var(--navy); font-size: 11px; font-weight: 600; line-height: 1.4; }
+.register-form .register-password-requirements ul {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px;
+    margin: 0; padding: 0; list-style: none;
+}
+.register-form .register-password-requirements li { display: flex; align-items: center; gap: 5px; min-width: 0; margin: 0; padding: 0; color: #747d8c; font-size: 11px; line-height: 1.4; }
+.register-form .register-password-requirements li span { font-size: 11px; line-height: 1.4; font-weight: 400; color: inherit; }
+.register-form .register-password-requirements li svg { flex-shrink: 0; width: 8px; height: 8px; color: #aab2bf; }
+.register-form .register-password-requirements li.requirement-met,
+.register-form .register-password-requirements li.requirement-met svg { color: #38845a; }
+.register-form .requirement-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.register-form .register-password-match { display: flex; align-items: center; gap: 5px; margin: 0; padding: 5px 0 0; border-top: 1px solid #dfe5ee; font-size: 11px; line-height: 1.4; }
+.register-form .register-password-match:empty { display: none; }
+.register-form .register-password-match svg { width: 10px; height: 10px; flex-shrink: 0; }
+.register-form .register-password-match.password-matched { color: #38845a; }
+.register-form .register-password-match.password-unmatched { color: #c05252; }
+.register-form .photo-panel.register-id-dropzone { min-width: 0; align-self: stretch; }
+.register-form .register-id-actions { flex-wrap: wrap; }
+
+/* Forgot password: responsive inputs and consistent success card */
+.fp-page .fp-card .fp-input-wrap > svg { flex: 0 0 16px; width: 16px; height: 16px; color: var(--navy); }
+.fp-page .fp-card .fp-eye { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; margin: 0; padding: 0; }
+.fp-page .fp-card .fp-eye svg { width: 15px; height: 15px; }
+.fp-page .fp-card.fp-success { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 250px; padding: 28px 24px; background: #fff; color: #374151; border-radius: 8px; box-shadow: 0 2px 10px #0004; text-align: center; }
+.fp-page .fp-card.fp-success .fp-success-icon-container { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 4px; border: 1px solid #d6e2fa; border-radius: 50%; background: #edf3ff; }
+.fp-page .fp-card.fp-success .fp-success-icon { width: 32px; height: 32px; margin: 0; color: var(--navy); }
+.fp-page .fp-card.fp-success h2 { margin: 0; color: var(--navy); font-weight: 700; line-height: 1.3; }
+.fp-page .fp-card.fp-success .fp-description { max-width: 380px; margin: 0 auto; color: #6b7280; line-height: 1.7; }
+.fp-page .fp-card.fp-success .fp-primary { gap: 8px; width: min(100%, 282px); min-height: 40px; margin: 10px auto 0; background: #203b83; color: #fff; }
+.fp-page .fp-card.fp-success .fp-primary:hover { background: #172d66; color: #fff; }
+@media (min-width: 801px) and (max-width: 1000px) {
+    .register-form .password-container, .register-form .register-password-requirements ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+    .register-form { grid-template-columns: minmax(0, 1fr); }
+    .register-form .password-container, .register-form .photo-panel.register-id-dropzone { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 600px) {
+    .fp-page .fp-card .fp-password-grid { grid-template-columns: minmax(0, 1fr); }
+    .fp-page .fp-card.fp-success { padding: 24px 16px; }
+}
+@media (max-width: 500px) {
+    .register-form .password-container, .register-form .register-password-requirements ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+.register-form input#phoneNumber[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #c05252; }

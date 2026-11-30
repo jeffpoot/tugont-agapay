@@ -15,7 +15,7 @@ import {
     faPhone,
     faClock,
     faLocationDot,
-    faTriangleExclamation
+    faTriangleExclamation, faSpinner, faCircleCheck, faFileCircleXmark
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function Help() {
@@ -95,7 +95,7 @@ export default function Help() {
 
                 <div>
                     <FontAwesomeIcon icon={faRightLong} />
-                    <p>Wait for Super Admin approval</p>
+                    <p>Wait for formal review and final approval</p>
                 </div>
 
             </div>
@@ -127,7 +127,7 @@ export default function Help() {
                     <tbody>
 
                         <tr>
-                            <td>Pending</td>
+                            <td><span className="status-pill status-pending"><FontAwesomeIcon icon={faClock} />Pending</span></td>
                             <td>
                                 The report is awaiting review and
                                 official acceptance.
@@ -135,28 +135,26 @@ export default function Help() {
                         </tr>
 
                         <tr>
-                            <td>In Progress</td>
+                            <td><span className="status-pill status-progress"><FontAwesomeIcon icon={faSpinner} />In Progress</span></td>
                             <td>
                                 An official is handling the report.
                                 This also includes submissions
-                                awaiting Super Admin approval.
+                                awaiting final approval.
                             </td>
                         </tr>
 
                         <tr>
-                            <td>Resolved</td>
+                            <td><span className="status-pill status-resolved"><FontAwesomeIcon icon={faCircleCheck} />Resolved</span></td>
                             <td>
                                 The reported issue has been addressed
-                                and the resolution has been approved
-                                by the Super Admin.
+                                and its resolution has received final approval.
                             </td>
                         </tr>
 
                         <tr>
-                            <td>Rejected</td>
+                            <td><span className="status-pill status-rejected"><FontAwesomeIcon icon={faFileCircleXmark} />Rejected</span></td>
                             <td>
-                                The rejection request has been
-                                approved by the Super Admin.
+                                The report has been deemed unsuitable for action, and its rejection has received final approval.
                             </td>
                         </tr>
 

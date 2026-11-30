@@ -4,7 +4,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { cleanPhilippineMobile, normalizePhilippineMobile } from "@/lib/phone-number";
 import { createClient } from "@/lib/supabase/client";
+import BarangayID from "@/components/resident/BarangayID/page";
 import ChangePassword from "@/components/modals/ChangePassword/page";
 import TwoFactorAuth from "@/components/modals/TwoFactorAuth/page";
 import "@/app/style/resident.css";
@@ -119,6 +121,12 @@ export default function UserSettings() {
         setError("");
         setMessage("");
 
+        if (phoneNumber.trim() && !normalizePhilippineMobile(phoneNumber)) {
+            setError("Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).");
+            setSaving(false);
+            return;
+        }
+
         const nameParts = fullname.trim().split(/\s+/);
         const firstName = nameParts.shift() || "";
         const lastName = nameParts.join(" ");
@@ -134,7 +142,7 @@ export default function UserSettings() {
             .update({
                 first_name: firstName,
                 last_name: lastName,
-                phone_number: phoneNumber.trim(),
+                phone_number: normalizePhilippineMobile(phoneNumber) || null,
                 address: address.trim(),
             })
             .eq("id", userId);
@@ -444,11 +452,16 @@ export default function UserSettings() {
                             <input
                                 id="phoneNumber"
                                 type="tel"
-                                placeholder="Enter your phone number"
+                                inputMode="tel"
+                                autoComplete="tel"
+                                maxLength={13}
+                                aria-invalid={Boolean(phoneNumber && !normalizePhilippineMobile(phoneNumber))}
+                                placeholder="09XXXXXXXXX or +639XXXXXXXXX"
+                                title="Enter an 11-digit Philippine mobile number starting with 09, or use +63 followed by 10 digits."
                                 className="register-input"
                                 value={phoneNumber}
                                 onChange={(e) =>
-                                    setPhoneNumber(e.target.value)
+                                    setPhoneNumber(cleanPhilippineMobile(e.target.value))
                                 }
                             />
                             <FontAwesomeIcon icon={faPencil} />
@@ -483,6 +496,8 @@ export default function UserSettings() {
                     </button>
 
                 </form>
+
+                <BarangayID key={userId} userId={userId} />
 
                 {/* Security and Privacy */}
                 <div className="Resident-SecurityAndPrivacy-Container">

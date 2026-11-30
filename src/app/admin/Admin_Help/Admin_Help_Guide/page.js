@@ -46,7 +46,7 @@ const faqs = [
         question: "When should I mark a report as In Progress?",
 
         answer:
-            "A report becomes In Progress when a barangay official accepts the case or is assigned to handle it. This indicates that the report is already being processed. Reports awaiting Super Admin approval also remain In Progress until a final decision has been approved."
+            "A report becomes In Progress when a barangay official accepts the case or is assigned to handle it. This indicates that the report is already being processed. Reports awaiting formal review and final approval remain In Progress."
     },
 
     {
@@ -58,7 +58,7 @@ const faqs = [
             "Submit a resolution when the reported concern has been addressed or the necessary action has been completed. Provide a clear explanation of the actions taken and attach supporting evidence as required. The report will remain In Progress until the submitted resolution has undergone review and received final approval.",
 
         note:
-            "Submitting a resolution does not immediately update the report status to Resolved. The submission must undergo formal review and receive final approval before the status is updated.."
+            "Submitting a resolution does not immediately update the report status to Resolved. The submission must undergo formal review and receive final approval before the status is updated."
     },
 
     {

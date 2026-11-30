@@ -22,23 +22,69 @@ async function readVerificationStatus(supabase, userId) {
     return data?.status || "missing";
 }
 
-function VerificationNotice({ status, onRetry }) {
+function VerificationNotice({ status }) {
     const messages = {
-        loading: ["Checking Barangay ID", "Please wait while your verification status is checked."],
-        missing: ["Barangay ID Required", "You can browse your account, but you must submit a Barangay ID and have it verified before filing reports."],
-        pending: ["Barangay ID Verification Pending", "Your ID is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
-        rejected: ["Barangay ID Not Verified", "Your ID was not accepted. Contact your barangay office for assistance with verification."],
-        error: ["Unable to Check Verification", "Report creation is locked until your verification status can be confirmed."]
+        loading: [
+            "Checking Barangay ID",
+            "Your verification status is being retrieved."
+        ],
+
+        missing: [
+            "Barangay ID Required",
+            "Submit your Barangay ID through User Settings to complete your account verification."
+        ],
+
+        pending: [
+            "Barangay ID Verification Pending",
+            "Your Barangay ID is currently awaiting review. Report submission will become available once your account has been verified."
+        ],
+
+        rejected: [
+            "Barangay ID Rejected",
+            "Your submitted Barangay ID could not be verified. Visit User Settings to review the rejection reason and submit a replacement."
+        ],
+
+        error: [
+            "Unable to Check Verification",
+            "Visit User Settings to check your verification status."
+        ]
     };
-    const [heading, message] = messages[status] || messages.error;
+
+    const [heading, message] =
+        messages[status] || messages.error;
+
     return (
-        <section className="resident-verification-notice" role="status" data-status={status}>
-            <FontAwesomeIcon icon={faLock} aria-hidden="true" />
-            <div><h2>{heading}</h2><p>{message}</p></div>
-            {status !== "loading" && <button type="button" onClick={onRetry}>Check Status</button>}
+        <section
+            className="resident-verification-notice"
+            role="status"
+            data-status={status}
+        >
+            <FontAwesomeIcon
+                icon={faLock}
+                aria-hidden="true"
+            />
+
+            <div>
+                <h2>{heading}</h2>
+                <p>{message}</p>
+            </div>
+
+            {status !== "loading" && (
+                <Link
+                    href="/resident/User_Settings#barangay-id-verification"
+                    className="resident-verification-settings-link"
+                >
+                    {status === "rejected"
+                        ? "Review and Resubmit"
+                        : status === "missing"
+                            ? "Upload Barangay ID"
+                            : "Check Status"}
+                </Link>
+            )}
         </section>
     );
 }
+
 
 export default function ResidentPage() {
     const supabase = useMemo(() => createClient(), []);
@@ -50,7 +96,6 @@ export default function ResidentPage() {
     const [selectedReport, setSelectedReport] = useState(null);
     const [cancelReport, setCancelReport] = useState(null);
     const [cancelLoading, setCancelLoading] = useState(false);
-    const [discardLoading, setDiscardLoading] = useState(false);
 
     
     const [verificationStatus, setVerificationStatus] = useState("loading");
@@ -180,53 +225,7 @@ export default function ResidentPage() {
         }
     }
 
-        // Handle report discard
-    async function handleDiscardReport(report) {
-        if (!report || report.status !== "pending") return;
 
-        try {
-            setDiscardLoading(true);
-
-            const {
-                data: { user },
-                error: authError
-            } = await supabase.auth.getUser();
-
-            if (authError) throw authError;
-            if (!user) throw new Error("Please log in again.");
-
-            const { data, error } = await supabase
-                .from("reports")
-                .update({
-                    archived_at: new Date().toISOString()
-                })
-                .eq("id", report.id)
-                .eq("resident_id", user.id)
-                .eq("status", "pending")
-                .is("archived_at", null)
-                .select("id");
-
-            if (error) throw error;
-
-            if (!data || data.length === 0) {
-                throw new Error(
-                    "This report can no longer be discarded. Please refresh your reports."
-                );
-            }
-
-            setReports(previous =>
-                previous.filter(item => item.id !== report.id)
-            );
-
-            setSelectedReport(null);
-
-        } catch (err) {
-            console.error("Report discard error:", err);
-            alert(err.message || "Unable to discard report.");
-        } finally {
-            setDiscardLoading(false);
-        }
-    }
 
     
     const filteredReports = reports
@@ -276,7 +275,9 @@ export default function ResidentPage() {
     return (
     <main>
 
-        {!canCreateReports && <VerificationNotice status={verificationStatus} onRetry={() => setVerificationRetry(value => value + 1)} />}
+        {!canCreateReports && (
+            <VerificationNotice status={verificationStatus} />
+        )}
         <div className="Create_bttn_container">
             {[
                 { href: "/resident/Complaint", className: "community_complaint_create_bttn", image: "/images/CC%20image.jpg", label: "File Community Complaint" },
@@ -352,8 +353,8 @@ export default function ResidentPage() {
                 <RecentReportDetailsModal
                     report={selectedReport}
                     onClose={() => setSelectedReport(null)}
-                    onDiscard={handleDiscardReport}
-                    discardLoading={discardLoading}
+
+
                     onSaved={(updatedReport) => {
                         setReports((previous) =>
                             previous.map((report) =>
