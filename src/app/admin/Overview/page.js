@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import "@/app/style/admin.css";
+import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/client";
 
@@ -410,7 +411,8 @@ function SubmissionIndicator({
 
 function ReportCard({
     report,
-    onViewDetails
+    onViewDetails,
+    isCurrentCase = false
 }) {
 
     const isAssigned = Boolean(
@@ -420,6 +422,38 @@ function ReportCard({
         report.is_assigned
 
     );
+
+    // Compact horizontal layout exclusively for unassigned pending cases.
+    if (!isAssigned && report.status === "pending") {
+        return (
+            <article className="overview-unassigned-card">
+                <div className="overview-unassigned-meta">
+                    <span className="overview-unassigned-label">Unassigned</span>
+                    <span className="overview-unassigned-date">
+                        <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+                        {formatDate(report.created_at)}
+                    </span>
+                </div>
+                <div className="overview-unassigned-body">
+                    <div className="overview-unassigned-info">
+                        <h2>{report.title}</h2>
+                        <div className="overview-unassigned-labels">
+                            <ReportStatus status={report.status} />
+                            <ReportPriority priority={report.priority} />
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        className="view-details-bttn overview-unassigned-view"
+                        onClick={() => onViewDetails(report)}
+                    >
+                        <FontAwesomeIcon icon={faEye} aria-hidden="true" />
+                        View Details
+                    </button>
+                </div>
+            </article>
+        );
+    }
 
     return (
 
@@ -435,14 +469,16 @@ function ReportCard({
                 }`}
             >
 
-                {isAssigned
+                {isCurrentCase
+                    ? "View details to manage this case."
+                    : isAssigned
 
                     ? `ASSIGNED TO | BRGY. ${
                         report.assigned_official ||
                         "Official"
                     }`
 
-                    : "UNASSIGNED"}
+                    : "unassigned"}
 
             </div>
 
@@ -3068,12 +3104,40 @@ export default function Overview() {
 
                 </p>
 
+                <style>{`
+                        .admin-overview-page .overview-statistics > [data-status-link-card] {
+                            transition: transform 160ms ease;
+                        }
+                        @media (hover: hover) and (pointer: fine) {
+                            .admin-overview-page .overview-statistics > [data-status-link-card]:hover {
+                                transform: translateY(-3px);
+                            }
+                        }
+                        .admin-overview-page .overview-statistics > [data-status-link-card]:focus-within {
+                            outline: 2px solid #347573;
+                            outline-offset: 3px;
+                        }
+                        @media (prefers-reduced-motion: reduce) {
+                            .admin-overview-page .overview-statistics > [data-status-link-card] {
+                                transition: none;
+                            }
+                            .admin-overview-page .overview-statistics > [data-status-link-card]:hover {
+                                transform: none;
+                            }
+                        }
+                    `}</style>
                 <div className="overview-statistics">
 
 
                     {/* Pending Statistics */}
 
-                    <div className="overview-statistics-pending">
+                    <div className="overview-statistics-pending" data-status-link-card style={{ position: "relative" }}>
+                        <Link
+                            href="/admin/Records?status=pending"
+                            aria-label="View pending report records"
+                            title="View pending report records"
+                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                        />
 
                         <FontAwesomeIcon
                             icon={faClock}
@@ -3094,7 +3158,13 @@ export default function Overview() {
 
                     {/* In Progress Statistics */}
 
-                    <div className="overview-statistics-in-progress">
+                    <div className="overview-statistics-in-progress" data-status-link-card style={{ position: "relative" }}>
+                        <Link
+                            href="/admin/Records?status=in_progress"
+                            aria-label="View in progress report records"
+                            title="View in progress report records"
+                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                        />
 
                         <FontAwesomeIcon
                             icon={faSpinner}
@@ -3115,7 +3185,13 @@ export default function Overview() {
 
                     {/* Resolved Statistics */}
 
-                    <div className="overview-statistics-resolved">
+                    <div className="overview-statistics-resolved" data-status-link-card style={{ position: "relative" }}>
+                        <Link
+                            href="/admin/Records?status=resolved"
+                            aria-label="View resolved report records"
+                            title="View resolved report records"
+                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                        />
 
                         <FontAwesomeIcon
                             icon={faCircleCheck}
@@ -3136,7 +3212,13 @@ export default function Overview() {
 
                     {/* Rejected Statistics */}
 
-                    <div className="overview-statistics-rejected">
+                    <div className="overview-statistics-rejected" data-status-link-card style={{ position: "relative" }}>
+                        <Link
+                            href="/admin/Records?status=rejected"
+                            aria-label="View rejected report records"
+                            title="View rejected report records"
+                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                        />
 
                         <FontAwesomeIcon
                             icon={faFileCircleXmark}
@@ -3165,6 +3247,144 @@ export default function Overview() {
 
             <section className="overview-cases-layout">
 
+
+                {/* =========================================
+                    CURRENT CASES CONTAINER
+
+                    LOGGED-IN OFFICIAL'S ASSIGNMENTS ONLY
+                    ========================================= */}
+
+                <div className="overview-current-cases-container">
+
+                    <div className="overview-section-header">
+
+                        <h2>
+                            Current Cases
+                        </h2>
+
+
+                        {/* Current Cases Search */}
+
+                        <div className="overview-search">
+
+                            <input
+                                type="search"
+                                placeholder="Search..."
+                                aria-label="Search your current cases"
+                                value={currentCasesSearch}
+                                disabled={
+                                    officialLoading ||
+                                    !officialId
+                                }
+                                onChange={event =>
+                                    setCurrentCasesSearch(
+                                        event.target.value
+                                    )
+                                }
+                            />
+
+                            <FontAwesomeIcon
+                                icon={faMagnifyingGlass}
+                            />
+
+                        </div>
+
+                    </div>
+
+
+                    {/* Personal Current Cases Count */}
+
+                    <div className="overview-current-cases-count">
+
+                        <h2>
+
+                            Total Cases:{" "}
+
+                            {loading || officialLoading
+
+                                ? "..."
+
+                                : currentCases.length}
+
+                        </h2>
+
+                    </div>
+
+
+                    {/* Personal Current Cases List */}
+
+                    <div className="overview-current-cases-list">
+
+                        {loading || officialLoading ? (
+
+                            <p>
+
+                                Loading your current cases...
+
+                            </p>
+
+                        ) : officialError ? (
+
+                            <p
+                                className="overview-error-message"
+                                role="alert"
+                            >
+
+                                {officialError}
+
+                            </p>
+
+                        ) : !officialId ? (
+
+                            <p>
+
+                                Please log in to view
+                                your assigned cases.
+
+                            </p>
+
+                        ) : error ? (
+
+                            <p>
+
+                                Unable to load your current cases.
+
+                            </p>
+
+                        ) : filteredCurrentCases.length > 0 ? (
+
+                            filteredCurrentCases.map(
+                                report => (
+
+                                    <ReportCard
+                                        key={report.id}
+                                        report={report}
+                                        isCurrentCase={true}
+                                        onViewDetails={
+                                            handleViewDetails
+                                        }
+                                    />
+
+                                )
+                            )
+
+                        ) : (
+
+                            <p>
+
+                                {currentCasesSearch.trim()
+
+                                    ? "No matching assigned cases found."
+
+                                    : "You currently have no assigned cases."}
+
+                            </p>
+
+                        )}
+
+                    </div>
+
+                </div>
 
                 {/* =========================================
                     CASES CONTAINER
@@ -3316,143 +3536,6 @@ export default function Overview() {
 
                 </div>
 
-
-                {/* =========================================
-                    CURRENT CASES CONTAINER
-
-                    LOGGED-IN OFFICIAL'S ASSIGNMENTS ONLY
-                    ========================================= */}
-
-                <div className="overview-current-cases-container">
-
-                    <div className="overview-section-header">
-
-                        <h2>
-                            Current Cases
-                        </h2>
-
-
-                        {/* Current Cases Search */}
-
-                        <div className="overview-search">
-
-                            <input
-                                type="search"
-                                placeholder="Search..."
-                                aria-label="Search your current cases"
-                                value={currentCasesSearch}
-                                disabled={
-                                    officialLoading ||
-                                    !officialId
-                                }
-                                onChange={event =>
-                                    setCurrentCasesSearch(
-                                        event.target.value
-                                    )
-                                }
-                            />
-
-                            <FontAwesomeIcon
-                                icon={faMagnifyingGlass}
-                            />
-
-                        </div>
-
-                    </div>
-
-
-                    {/* Personal Current Cases Count */}
-
-                    <div className="overview-current-cases-count">
-
-                        <h2>
-
-                            Total Cases:{" "}
-
-                            {loading || officialLoading
-
-                                ? "..."
-
-                                : currentCases.length}
-
-                        </h2>
-
-                    </div>
-
-
-                    {/* Personal Current Cases List */}
-
-                    <div className="overview-current-cases-list">
-
-                        {loading || officialLoading ? (
-
-                            <p>
-
-                                Loading your current cases...
-
-                            </p>
-
-                        ) : officialError ? (
-
-                            <p
-                                className="overview-error-message"
-                                role="alert"
-                            >
-
-                                {officialError}
-
-                            </p>
-
-                        ) : !officialId ? (
-
-                            <p>
-
-                                Please log in to view
-                                your assigned cases.
-
-                            </p>
-
-                        ) : error ? (
-
-                            <p>
-
-                                Unable to load your current cases.
-
-                            </p>
-
-                        ) : filteredCurrentCases.length > 0 ? (
-
-                            filteredCurrentCases.map(
-                                report => (
-
-                                    <ReportCard
-                                        key={report.id}
-                                        report={report}
-                                        onViewDetails={
-                                            handleViewDetails
-                                        }
-                                    />
-
-                                )
-                            )
-
-                        ) : (
-
-                            <p>
-
-                                {currentCasesSearch.trim()
-
-                                    ? "No matching assigned cases found."
-
-                                    : "You currently have no assigned cases."}
-
-                            </p>
-
-                        )}
-
-                    </div>
-
-                </div>
 
             </section>
 

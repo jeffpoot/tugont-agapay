@@ -1,15 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-
-import {
-    MapContainer,
-    TileLayer,
-    Circle,
-    CircleMarker,
-    Popup,
-    useMap
-} from "react-leaflet";
+import { useEffect, useMemo, useRef } from "react";
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -308,596 +299,137 @@ function groupReportsByArea(reports) {
 }
 
 
-// Automatically fit all geographic areas
-function MapBoundsUpdater({ areas, expanded }) {
-
-    const map = useMap();
-
-    useEffect(() => {
-
-        let animationFrame;
-
-
-        function updateMapBounds() {
-
-            animationFrame = requestAnimationFrame(() => {
-
-                map.invalidateSize();
-
-
-                // Default map position when no active reports exist
-                if (areas.length === 0) {
-
-                    map.setView(
-                        DEFAULT_POSITION,
-                        15,
-                        {
-                            animate: false
-                        }
-                    );
-
-                    return;
-                }
-
-
-                const bounds = L.latLngBounds([]);
-
-
-                // Calculate geographic area boundaries directly
-                areas.forEach(area => {
-
-                    const center = L.latLng(
-                        area.latitude,
-                        area.longitude
-                    );
-
-
-                    const areaBounds = center.toBounds(
-                        area.radius * 2
-                    );
-
-
-                    bounds.extend(areaBounds);
-
-                });
-
-
-                // Adjust map to display all report areas
-                if (bounds.isValid()) {
-
-                    map.fitBounds(bounds, {
-
-                        padding: expanded
-                            ? [45, 45]
-                            : [25, 25],
-
-                        maxZoom: 17,
-
-                        animate: false
-
-                    });
-
-                }
-
-            });
-
-        }
-
-
-        map.whenReady(updateMapBounds);
-
-
-        // Cleanup
-        return () => {
-
-            map.off("load", updateMapBounds);
-
-            if (animationFrame != null) {
-
-                cancelAnimationFrame(animationFrame);
-
-            }
-
-        };
-
-    }, [areas, expanded, map]);
-
-
-    return null;
+// Build popup content using text nodes, never untrusted HTML.
+function buildAreaPopup(area, color) {
+    const root = document.createElement("div");
+    root.className = "statistics-map-popup";
+    function add(parent, tag, value, className) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (value != null) el.textContent = String(value);
+        parent.appendChild(el);
+        return el;
+    }
+    function field(parent, label, value) {
+        const row = add(parent, "p");
+        add(row, "strong", label + ": ");
+        row.appendChild(document.createTextNode(String(value ?? "Not available")));
+    }
+    const priority = PRIORITY_LABELS[area.priority] || "Unspecified";
+    add(root, "h3", `${priority} Report Area`).style.color = color;
+    field(root, "Active Reports", area.count);
+    field(root, "Area Priority", priority);
+    field(root, "Coverage Radius", `${Math.round(area.radius)} meters`);
+    add(root, "hr");
+    add(root, "strong", "Active reports in this area");
+    const list = add(root, "div", null, "statistics-area-report-list");
+    for (const report of area.reports) {
+        const item = add(list, "div", null, "statistics-area-report-item");
+        add(item, "h4", `${report.report_number != null ? `#${report.report_number} — ` : ""}${report.title || "Untitled report"}`);
+        add(item, "p", REPORT_TYPE_LABELS[report.report_type] || report.report_type || "Unknown");
+        field(item, "Category", report.category || "Uncategorized");
+        field(item, "Status", STATUS_LABELS[report.status] || "Unknown");
+        field(item, "Priority", PRIORITY_LABELS[report.priority] || "Unspecified");
+        field(item, "Location", report.location || "Not available");
+        field(item, "Submitted", formatDate(report.created_at));
+    }
+    return root;
 }
 
+const EMPTY_REPORTS = [];
 
-// Main Statistics Map component
-export default function StatisticsMap({
+export default function StatisticsMap({ reports = EMPTY_REPORTS, expanded = false }) {
+    const hostRef = useRef(null);
+    const mapRef = useRef(null);
+    const layersRef = useRef(null);
+    const validReports = useMemo(() => reports.filter(report => {
+        const status = normalizeStatus(report.status);
+        return (status === "pending" || status === "in_progress") &&
+            report.latitude != null && report.longitude != null &&
+            String(report.latitude).trim() !== "" && String(report.longitude).trim() !== "";
+    }).map(report => ({ ...report, latitude: Number(report.latitude), longitude: Number(report.longitude),
+        priority: normalizePriority(report.priority), status: normalizeStatus(report.status)
+    })).filter(report => Number.isFinite(report.latitude) && Number.isFinite(report.longitude) &&
+        Math.abs(report.latitude) <= 90 && Math.abs(report.longitude) <= 180), [reports]);
+    const reportAreas = useMemo(() => groupReportsByArea(validReports), [validReports]);
 
-    reports = [],
+    // Each effect setup owns a fresh DOM node and exactly one map instance.
+    useEffect(() => {
+        const host = hostRef.current;
+        if (!host) return;
+        const container = document.createElement("div");
+        container.style.cssText = "width:100%;height:100%;";
+        host.appendChild(container);
+        const map = L.map(container, {
+            center: DEFAULT_POSITION, zoom: 15, maxZoom: 20,
+            scrollWheelZoom: expanded, dragging: expanded, doubleClickZoom: expanded,
+            touchZoom: expanded, zoomControl: expanded, keyboard: expanded, boxZoom: expanded
+        });
+        mapRef.current = map;
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxNativeZoom: 19, maxZoom: 20
+        }).addTo(map);
+        layersRef.current = L.layerGroup().addTo(map);
+        let disposed = false;
+        let frame = 0;
+        const resize = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                if (!disposed && mapRef.current === map && container.isConnected && container.clientWidth && container.clientHeight) {
+                    map.invalidateSize({ pan: false, animate: false });
+                }
+            });
+        };
+        const observer = new ResizeObserver(resize);
+        observer.observe(host);
+        resize();
+        return () => {
+            disposed = true;
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+            if (mapRef.current === map) {
+                mapRef.current = null;
+                layersRef.current = null;
+            }
+            map.remove();
+            container.remove();
+        };
+    }, [expanded]);
 
-    expanded = false
-
-}) {
-
-
-    // Filter active reports and validate coordinates
-    const validReports = useMemo(() => {
-
-        return reports
-
-            // Only pending and in-progress reports
-            .filter(report => {
-
-                const status = normalizeStatus(
-                    report.status
-                );
-
-                return (
-                    status === "pending" ||
-                    status === "in_progress"
-                );
-
-            })
-
-
-            // Exclude missing coordinates
-            .filter(report =>
-
-                report.latitude != null &&
-
-                report.longitude != null &&
-
-                String(report.latitude).trim() !== "" &&
-
-                String(report.longitude).trim() !== ""
-
-            )
-
-
-            // Normalize database values
-            .map(report => ({
-
-                ...report,
-
-                latitude: Number(report.latitude),
-
-                longitude: Number(report.longitude),
-
-                priority: normalizePriority(
-                    report.priority
-                ),
-
-                status: normalizeStatus(
-                    report.status
-                )
-
-            }))
-
-
-            // Validate coordinate ranges
-            .filter(report =>
-
-                Number.isFinite(report.latitude) &&
-
-                Number.isFinite(report.longitude) &&
-
-                report.latitude >= -90 &&
-
-                report.latitude <= 90 &&
-
-                report.longitude >= -180 &&
-
-                report.longitude <= 180
-
-            );
-
-    }, [reports]);
-
-
-    // Generate areas based on location and priority
-    const reportAreas = useMemo(() => {
-
-        return groupReportsByArea(validReports);
-
-    }, [validReports]);
-
+    // Refresh report overlays without recreating the tile layer or map.
+    useEffect(() => {
+        const map = mapRef.current;
+        const layers = layersRef.current;
+        if (!map || !layers) return;
+        layers.clearLayers();
+        const bounds = L.latLngBounds([]);
+        for (const area of reportAreas) {
+            const center = L.latLng(area.latitude, area.longitude);
+            const color = PRIORITY_COLORS[area.priority] || PRIORITY_COLORS.unknown;
+            const circle = L.circle(center, { radius: area.radius, interactive: expanded,
+                color, fillColor: color, fillOpacity: 0.25, opacity: 0.85, weight: 2 }).addTo(layers);
+            if (expanded) circle.bindPopup(() => buildAreaPopup(area, color), { maxWidth: 300 });
+            bounds.extend(center.toBounds(area.radius * 2));
+        }
+        for (const area of reportAreas) {
+            const color = PRIORITY_COLORS[area.priority] || PRIORITY_COLORS.unknown;
+            L.circleMarker([area.latitude, area.longitude], { radius: 4, interactive: false,
+                color, fillColor: color, fillOpacity: 1, weight: 1 }).addTo(layers);
+        }
+        const frame = requestAnimationFrame(() => {
+            if (mapRef.current !== map || !map.getContainer().isConnected) return;
+            map.invalidateSize({ pan: false, animate: false });
+            if (bounds.isValid()) map.fitBounds(bounds, { padding: expanded ? [45,45] : [25,25], maxZoom: 17, animate: false });
+            else map.setView(DEFAULT_POSITION, 15, { animate: false });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [reportAreas, expanded]);
 
     return (
-
         <div className="statistics-report-map">
-
-            <MapContainer
-
-                center={DEFAULT_POSITION}
-
-                zoom={15}
-
-                maxZoom={20}
-
-                scrollWheelZoom={expanded}
-
-                dragging={expanded}
-
-                doubleClickZoom={expanded}
-
-                touchZoom={expanded}
-
-                zoomControl={expanded}
-
-                keyboard={expanded}
-
-                boxZoom={expanded}
-
-                style={{
-
-                    height: "100%",
-
-                    width: "100%"
-
-                }}
-
-            >
-
-
-                {/* OpenStreetMap */}
-                <TileLayer
-
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-
-                    url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-
-                    maxNativeZoom={19}
-
-                />
-
-
-                {/* Automatically adjust map coverage */}
-                <MapBoundsUpdater
-
-                    areas={reportAreas}
-
-                    expanded={expanded}
-
-                />
-
-
-                {/* Render geographic priority areas */}
-                {reportAreas.map(area => {
-
-                    const color =
-                        PRIORITY_COLORS[area.priority] ||
-                        PRIORITY_COLORS.unknown;
-
-
-                    const priorityLabel =
-                        PRIORITY_LABELS[area.priority] ||
-                        "Unspecified";
-
-
-                    return (
-
-                        <Circle
-
-                            key={area.id}
-
-                            center={[
-
-                                area.latitude,
-
-                                area.longitude
-
-                            ]}
-
-                            radius={area.radius}
-
-                            interactive={expanded}
-
-                            pathOptions={{
-
-                                color: color,
-
-                                fillColor: color,
-
-                                fillOpacity: 0.25,
-
-                                opacity: 0.85,
-
-                                weight: 2
-
-                            }}
-
-                        >
-
-
-                            {/* Only show popups in expanded map */}
-                            {expanded && (
-
-                                <Popup maxWidth={300}>
-
-                                    <div className="statistics-map-popup">
-
-
-                                        {/* Area Heading */}
-                                        <h3 style={{ color }}>
-
-                                            {priorityLabel} Report Area
-
-                                        </h3>
-
-
-                                        {/* Number of Active Reports */}
-                                        <p>
-
-                                            <strong>
-                                                Active Reports:
-                                            </strong>{" "}
-
-                                            {area.count}
-
-                                        </p>
-
-
-                                        {/* Area Priority */}
-                                        <p>
-
-                                            <strong>
-                                                Area Priority:
-                                            </strong>{" "}
-
-                                            <span style={{ color }}>
-
-                                                {priorityLabel}
-
-                                            </span>
-
-                                        </p>
-
-
-                                        {/* Geographic Coverage */}
-                                        <p>
-
-                                            <strong>
-                                                Coverage Radius:
-                                            </strong>{" "}
-
-                                            {Math.round(area.radius)} meters
-
-                                        </p>
-
-
-                                        <hr />
-
-
-                                        {/* Reports within this area */}
-                                        <strong>
-
-                                            Active reports in this area
-
-                                        </strong>
-
-
-                                        <div className="statistics-area-report-list">
-
-
-                                            {area.reports.map(report => (
-
-                                                <div
-
-                                                    className="statistics-area-report-item"
-
-                                                    key={report.id}
-
-                                                >
-
-
-                                                    {/* Report Title */}
-                                                    <h4>
-
-                                                        {report.report_number != null
-
-                                                            ? `#${report.report_number} — `
-
-                                                            : ""
-
-                                                        }
-
-                                                        {report.title}
-
-                                                    </h4>
-
-
-                                                    {/* Report Type */}
-                                                    <p>
-
-                                                        {
-
-                                                            REPORT_TYPE_LABELS[
-                                                                report.report_type
-                                                            ] ||
-
-                                                            report.report_type
-
-                                                        }
-
-                                                    </p>
-
-
-                                                    {/* Report Category */}
-                                                    <p>
-
-                                                        <strong>
-                                                            Category:
-                                                        </strong>{" "}
-
-                                                        {
-
-                                                            report.category ||
-
-                                                            "Uncategorized"
-
-                                                        }
-
-                                                    </p>
-
-
-                                                    {/* Report Status */}
-                                                    <p>
-
-                                                        <strong>
-                                                            Status:
-                                                        </strong>{" "}
-
-                                                        {
-
-                                                            STATUS_LABELS[
-                                                                report.status
-                                                            ] ||
-
-                                                            "Unknown"
-
-                                                        }
-
-                                                    </p>
-
-
-                                                    {/* Report Priority */}
-                                                    <p>
-
-                                                        <strong>
-                                                            Priority:
-                                                        </strong>{" "}
-
-                                                        <span style={{ color }}>
-
-                                                            {
-
-                                                                PRIORITY_LABELS[
-                                                                    report.priority
-                                                                ] ||
-
-                                                                "Unspecified"
-
-                                                            }
-
-                                                        </span>
-
-                                                    </p>
-
-
-                                                    {/* Report Location */}
-                                                    <p>
-
-                                                        <strong>
-                                                            Location:
-                                                        </strong>{" "}
-
-                                                        {
-
-                                                            report.location ||
-
-                                                            "Not available"
-
-                                                        }
-
-                                                    </p>
-
-
-                                                    {/* Submission Date */}
-                                                    <p>
-
-                                                        <strong>
-                                                            Submitted:
-                                                        </strong>{" "}
-
-                                                        {
-
-                                                            formatDate(
-                                                                report.created_at
-                                                            )
-
-                                                        }
-
-                                                    </p>
-
-
-                                                </div>
-
-                                            ))}
-
-
-                                        </div>
-
-                                    </div>
-
-                                </Popup>
-
-                            )}
-
-                        </Circle>
-
-                    );
-
-                })}
-
-
-                {/* Center marker for every geographic area */}
-                {reportAreas.map(area => {
-
-                    const color =
-                        PRIORITY_COLORS[area.priority] ||
-                        PRIORITY_COLORS.unknown;
-
-
-                    return (
-
-                        <CircleMarker
-
-                            key={`center-${area.id}`}
-
-                            center={[
-
-                                area.latitude,
-
-                                area.longitude
-
-                            ]}
-
-                            radius={4}
-
-                            interactive={false}
-
-                            pathOptions={{
-
-                                color: color,
-
-                                fillColor: color,
-
-                                fillOpacity: 1,
-
-                                weight: 1
-
-                            }}
-
-                        />
-
-                    );
-
-                })}
-
-
-            </MapContainer>
-
-
-            {/* Empty Map State */}
-            {reportAreas.length === 0 && (
-
-                <p className="statistics-map-empty">
-
-                    No active report locations available.
-
-                </p>
-
-            )}
-
-
+            <div ref={hostRef} style={{ width: "100%", height: "100%" }} />
+            {reportAreas.length === 0 && <p className="statistics-map-empty">No active report locations available.</p>}
         </div>
-
     );
 }

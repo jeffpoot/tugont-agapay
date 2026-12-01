@@ -683,17 +683,21 @@ export default function NotificationBell({
             return;
         }
 
-        if (
-            notification.report_id &&
-            typeof onViewReport === "function"
-        ) {
-
+        if (notification.report_id) {
             setIsOpen(false);
-
-            onViewReport(
-                notification.report_id
-            );
-
+            if (typeof onViewReport === "function") {
+                onViewReport(notification.report_id);
+                return;
+            }
+            const params = new URLSearchParams({
+                reportId: String(notification.report_id),
+                notificationId: String(notification.id)
+            });
+            if (role === "resident") {
+                router.push(`/resident/Report_History?${params}`);
+            } else if (role === "admin") {
+                router.push(`/admin/Records?${params}`);
+            }
         }
 
     }

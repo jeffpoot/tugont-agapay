@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
@@ -10,6 +11,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
 
 export default function ReportHistory() {
+    return <Suspense fallback={<main><p>Loading report history...</p></main>}><ReportHistoryContent /></Suspense>;
+}
+
+function ReportHistoryContent() {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const supabase = useMemo(() => createClient(), []);
     const cancelLock = useRef(false);
     const [reports, setReports] = useState([]);
@@ -49,6 +57,45 @@ export default function ReportHistory() {
         fetchReports();
         return () => { cancelled = true; };
     }, [supabase]);
+
+    // Open the report linked by a notification, independently of list filters.
+    const requestedReportId = searchParams.get("reportId");
+    const notificationId = searchParams.get("notificationId");
+    const [notificationError, setNotificationError] = useState("");
+    useEffect(() => {
+        if (!requestedReportId) return;
+        let active = true;
+        async function openNotificationReport() {
+            setNotificationError("");
+            setSelectedReport(null);
+            try {
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                if (authError || !user) throw new Error("Please log in again.");
+                let query = supabase.from("reports").select("*")
+                    .eq("id", requestedReportId).is("archived_at", null);
+                query = query.eq("resident_id", user.id);
+                const { data, error: reportError } = await query.maybeSingle();
+                if (reportError || !data) throw new Error("This report is unavailable or you do not have access to it.");
+                if (active) setSelectedReport(data);
+            } catch (err) {
+                if (active) setNotificationError(err.message || "Unable to open the linked report.");
+            }
+        }
+        openNotificationReport();
+        return () => { active = false; };
+    }, [requestedReportId, notificationId, supabase]);
+
+    function closeNotificationReport() {
+        setSelectedReport(null);
+        setNotificationError("");
+        if (requestedReportId) {
+            const params = new URLSearchParams(searchParams.toString());
+            params.delete("reportId");
+            params.delete("notificationId");
+            const query = params.toString();
+            router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+        }
+    }
 
     const filteredReports = reports.filter(report => {
         const searchValue = search.toLowerCase().trim();
@@ -112,6 +159,7 @@ export default function ReportHistory() {
                 <FontAwesomeIcon icon={faSearch} />
                 <ResidentFilter onApplyFilters={setAppliedFilters} />
             </div>
+            {notificationError && <p role="alert" className="error-message">{notificationError} <button type="button" onClick={closeNotificationReport}>Dismiss</button></p>}
             <div className="report-history-container">
                 <div className="report-history-list">
                     {loading ? <p>Loading reports...</p> : error ? (
@@ -130,7 +178,7 @@ export default function ReportHistory() {
             </div>
             {selectedReport && (
                 <RecentReportDetailsModal key={selectedReport.id} report={selectedReport}
-                    onClose={() => setSelectedReport(null)}
+                    onClose={closeNotificationReport}
                     onSaved={updatedReport => setReports(previous => previous.map(report =>
                         report.id === updatedReport.id ? updatedReport : report))} />
             )}

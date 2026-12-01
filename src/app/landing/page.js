@@ -14,7 +14,7 @@ import {
    DYNAMIC PAGE RENDERING
    ===================================================== */
 
-export const dynamic = "force-dynamic";
+// export const dynamic = "force-dynamic";
 
 /* =====================================================
    LANDING PAGE
