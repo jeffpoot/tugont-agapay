@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 import Link from "next/link";
@@ -13,16 +13,40 @@ import {
     faBell,
     faBars,
     faClipboardList,
-    faChartColumn
+    faChartColumn,
+    faUserPlus
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function SuperAdminHeader() {
 
     const router = useRouter();
+    const pathname = usePathname();
 
     const supabase = useMemo(() => createClient(), []);
 
     const [loggingOut, setLoggingOut] = useState(false);
+
+    /* =====================================================
+       NAVIGATION LINKS
+       ===================================================== */
+
+    const navigationLinks = [
+        {
+            href: "/superadmin/reports",
+            label: "Reports",
+            icon: faClipboardList
+        },
+        {
+            href: "/superadmin/statistics",
+            label: "Statistics",
+            icon: faChartColumn
+        },
+        {
+            href: "/superadmin/add-official",
+            label: "Add Official",
+            icon: faUserPlus
+        }
+    ];
 
     /* =====================================================
        LOGOUT FUNCTION
@@ -75,7 +99,7 @@ export default function SuperAdminHeader() {
 
             <div className="superadmin-header-top">
 
-                {/* Logo and Title */}
+                {/* Logo */}
 
                 <div className="superadmin-header-brand">
 
@@ -88,6 +112,8 @@ export default function SuperAdminHeader() {
                     />
 
                 </div>
+
+                {/* System Title */}
 
                 <div className="superadmin-header-text">
 
@@ -127,23 +153,39 @@ export default function SuperAdminHeader() {
 
             {/* Super Admin Navigation */}
 
-            <nav className="superadmin-navigation">
+            <nav
+                className="superadmin-navigation"
+                aria-label="Super Admin Navigation"
+            >
 
-                <Link
-                    href="/superadmin/reports"
-                    className="superadmin-nav-link"
-                >
-                    <FontAwesomeIcon icon={faClipboardList} />
-                    <span>Reports</span>
-                </Link>
+                {navigationLinks.map(link => {
 
-                <Link
-                    href="/superadmin/statistics"
-                    className="superadmin-nav-link"
-                >
-                    <FontAwesomeIcon icon={faChartColumn} />
-                    <span>Statistics</span>
-                </Link>
+                    const isActive =
+                        pathname === link.href ||
+                        pathname.startsWith(`${link.href}/`);
+
+                    return (
+
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className={`superadmin-nav-link ${
+                                isActive ? "active" : ""
+                            }`}
+                            aria-current={
+                                isActive ? "page" : undefined
+                            }
+                        >
+
+                            <FontAwesomeIcon icon={link.icon} />
+
+                            <span>{link.label}</span>
+
+                        </Link>
+
+                    );
+
+                })}
 
             </nav>
 
@@ -157,7 +199,9 @@ export default function SuperAdminHeader() {
                 onClick={handleLogout}
                 disabled={loggingOut}
             >
+
                 {loggingOut ? "Logging out..." : "Logout"}
+
             </button>
 
         </header>

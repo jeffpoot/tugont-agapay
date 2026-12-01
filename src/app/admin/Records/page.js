@@ -3,12 +3,15 @@
 import "@/app/style/admin.css";
 
 import {
+    Suspense,
     useState,
     useEffect,
     useMemo,
     useRef,
     useCallback
 } from "react";
+
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/client";
 
@@ -207,7 +210,22 @@ function getActionTaken(report) {
    REPORT RECORDS PAGE
    ========================================================= */
 
-export default function ReportRecords({ onViewDetails }) {
+export default function ReportRecords(props) {
+    return (
+        <Suspense fallback={<main className="report-records-page"><p>Loading report records...</p></main>}>
+            <ReportRecordsContent {...props} />
+        </Suspense>
+    );
+}
+
+function ReportRecordsContent({ onViewDetails }) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const rawStatus = normalizeValue(searchParams.get("status"));
+    const urlStatus = Object.prototype.hasOwnProperty.call(statusLabels, rawStatus) ? rawStatus : "";
+    const rawSort = searchParams.get("sort");
+    const urlSort = ["Newest", "Oldest", "A-Z"].includes(rawSort) ? rawSort : "Newest";
 
     const supabase = useMemo(
         () => createClient(),
@@ -235,10 +253,29 @@ export default function ReportRecords({ onViewDetails }) {
     const [showRecordsFilter, setShowRecordsFilter] =
         useState(false);
 
-    const [appliedFilters, setAppliedFilters] =
-        useState({
-            ...DEFAULT_RECORD_FILTERS
-        });
+    const appliedFilters = useMemo(() => ({
+        ...DEFAULT_RECORD_FILTERS,
+        sort: urlSort,
+        status: urlStatus
+    }), [urlSort, urlStatus]);
+
+    // The URL is the single source of truth for the active filters.
+    function updateFilterURL(filters) {
+        const params = new URLSearchParams(searchParams.toString());
+        const status = normalizeValue(filters.status);
+        if (Object.prototype.hasOwnProperty.call(statusLabels, status)) {
+            params.set("status", status);
+        } else {
+            params.delete("status");
+        }
+        if (["Oldest", "A-Z"].includes(filters.sort)) {
+            params.set("sort", filters.sort);
+        } else {
+            params.delete("sort");
+        }
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }
 
     const recordsFilterButtonRef = useRef(null);
 
@@ -357,6 +394,44 @@ export default function ReportRecords({ onViewDetails }) {
     /* =====================================================
        SEARCH, STATUS FILTER AND SORTING
        ===================================================== */
+
+    // Open the report linked by a notification, independently of list filters.
+    const requestedReportId = searchParams.get("reportId");
+    const notificationId = searchParams.get("notificationId");
+    const [notificationError, setNotificationError] = useState("");
+    useEffect(() => {
+        if (!requestedReportId) return;
+        let active = true;
+        async function openNotificationReport() {
+            setNotificationError("");
+            setSelectedReport(null);
+            try {
+                const { data: { user }, error: authError } = await supabase.auth.getUser();
+                if (authError || !user) throw new Error("Please log in again.");
+                let query = supabase.from("reports").select("*")
+                    .eq("id", requestedReportId).is("archived_at", null);
+                const { data, error: reportError } = await query.maybeSingle();
+                if (reportError || !data) throw new Error("This report is unavailable or you do not have access to it.");
+                if (active) setSelectedReport(data);
+            } catch (err) {
+                if (active) setNotificationError(err.message || "Unable to open the linked report.");
+            }
+        }
+        openNotificationReport();
+        return () => { active = false; };
+    }, [requestedReportId, notificationId, supabase]);
+
+    function closeNotificationReport() {
+        setSelectedReport(null);
+        setNotificationError("");
+        if (requestedReportId) {
+            const params = new URLSearchParams(searchParams.toString());
+            params.delete("reportId");
+            params.delete("notificationId");
+            const query = params.toString();
+            router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+        }
+    }
 
     const filteredReports = useMemo(() => {
 
@@ -629,7 +704,7 @@ export default function ReportRecords({ onViewDetails }) {
 
     function handleCloseDetails() {
 
-        setSelectedReport(null);
+        closeNotificationReport();
 
     }
 
@@ -651,7 +726,7 @@ export default function ReportRecords({ onViewDetails }) {
 
     function handleApplyFilters(newFilters) {
 
-        setAppliedFilters({
+        updateFilterURL({
 
             sort: newFilters.sort || "Newest",
 
@@ -672,7 +747,7 @@ export default function ReportRecords({ onViewDetails }) {
 
     function handleClearFilters() {
 
-        setAppliedFilters({
+        updateFilterURL({
             ...DEFAULT_RECORD_FILTERS
         });
 
@@ -759,12 +834,8 @@ export default function ReportRecords({ onViewDetails }) {
                     >
 
                         {activeFilterCount > 0
-
                             ? `Filter (${activeFilterCount})`
-
-                            : "All Status"
-
-                        }
+                            : "All Status"}
 
                         <FontAwesomeIcon icon={faFilter} />
 
@@ -826,6 +897,7 @@ export default function ReportRecords({ onViewDetails }) {
                 REPORTS TABLE
                 ============================================= */}
 
+            {notificationError && <div role="alert" className="overview-error-message">{notificationError} <button type="button" onClick={closeNotificationReport}>Dismiss</button></div>}
             <div className="report-records-table-container">
 
                 <table className="report-records-table">

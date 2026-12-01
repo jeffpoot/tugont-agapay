@@ -44,14 +44,14 @@
 
 .admin-title {
     color: white;
-    font-size: 1.5rem;
+    
     font-weight: 600;
     margin: 0;
 }
 
 .admin-subtitle {
     color: #d5e5e4;
-    font-size: 0.85rem;
+    
     margin: 0;
 }
 
@@ -72,7 +72,7 @@
     align-items: center;
     justify-content: center;
     padding: 8px;
-    font-size: 1.25rem;
+    
 }
 
 .admin-notification-button:hover,
@@ -123,7 +123,7 @@
     padding: 8px 14px;
     box-sizing: border-box;
 
-    font-size: 0.9rem;
+    
     font-weight: 500;
 
     white-space: nowrap;
@@ -137,7 +137,7 @@
 }
 
 .admin-nav-link svg {
-    font-size: 1rem;
+    
 }
 
 /* current page = darker button (add className="admin-nav-link active" in the JS to use it) */
@@ -161,11 +161,11 @@
     }
 
     .admin-title {
-        font-size: 1.2rem;
+        
     }
 
     .admin-subtitle {
-        font-size: 0.7rem;
+        
     }
 
     .admin-header-actions {
@@ -180,14 +180,14 @@
     }
 
     .admin-nav-link {
-        font-size: 0.75rem;
+        
         gap: 5px;
         padding: 8px 6px;
         min-height: 36px;
     }
 
     .admin-nav-link svg {
-        font-size: 0.85rem;
+        
     }
 }
 
@@ -204,11 +204,11 @@
     }
 
     .admin-title {
-        font-size: 1rem;
+        
     }
 
     .admin-subtitle {
-        font-size: 0.6rem;
+        
         max-width: 180px;
     }
 
@@ -218,7 +218,7 @@
 
     .admin-notification-button,
     .admin-menu-button {
-        font-size: 1rem;
+        
         padding: 5px;
     }
 
@@ -231,7 +231,7 @@
     .admin-nav-link {
         flex-direction: column;
         gap: 3px;
-        font-size: 0.65rem;
+        
         padding: 6px 4px;
         min-height: 45px;
     }
@@ -268,14 +268,14 @@ main:has(.admin-header-help-container) {
 
 /* ---------- Page header ---------- */
 .admin-header-help-container h1 {
-  font-size: 28px;
+  
   font-weight: 600;
   color: var(--teal-dark);
   margin: 0 0 4px;
 }
 
 .admin-header-help-container p {
-  font-size: 16px;
+  
   color: var(--text);
   margin: 0;
 }
@@ -314,7 +314,7 @@ main:has(.admin-header-help-container) {
 .admin-second-help-container > h2,
 .admin-third-help-container > h2 {
   grid-column: 2;
-  font-size: 15px;
+  
   font-weight: 600;
   color: var(--teal-dark);
   margin: 0;
@@ -324,7 +324,7 @@ main:has(.admin-header-help-container) {
 .admin-second-help-container > p,
 .admin-third-help-container > p {
   grid-column: 1 / -1;
-  font-size: 12px;
+  
   color: var(--muted);
   margin: 4px 0 14px;
 }
@@ -361,7 +361,7 @@ main:has(.admin-header-help-container) {
   border-radius: 50%;
   background: var(--teal);
   color: #fff;
-  font-size: 12px;
+  
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -370,7 +370,7 @@ main:has(.admin-header-help-container) {
 
 .admin-first-help-container > div > p {
   margin: 0;
-  font-size: 14px;
+  
   color: var(--text);
 }
 
@@ -383,7 +383,7 @@ main:has(.admin-header-help-container) {
 
 .admin-second-help-container th {
   text-align: left;
-  font-size: 12px;
+  
   font-weight: 600;
   color: var(--text);
   padding: 8px 0 12px;
@@ -391,7 +391,7 @@ main:has(.admin-header-help-container) {
 }
 
 .admin-second-help-container td {
-  font-size: 13px;
+  
   color: var(--text);
   padding: 16px 0;
   border-top: 1px solid var(--line);
@@ -405,7 +405,7 @@ main:has(.admin-header-help-container) {
   gap: 6px;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 11px;
+  
   font-weight: 600;
   text-transform: uppercase;
   border: 1px solid transparent;
@@ -457,7 +457,7 @@ main:has(.admin-header-help-container) {
 
 .admin-third-help-container > div > p {
   margin: 0;
-  font-size: 13px;
+  
   color: var(--text);
 }
 
@@ -491,21 +491,21 @@ main:has(.admin-header-help-container) {
 }
 
 .admin-fourth-help-container > div:nth-child(-n + 5) > h2 {
-  font-size: 13px;
+  
   font-weight: 600;
   color: var(--text);
   margin: 0;
 }
 
 .admin-fourth-help-container > div:nth-child(-n + 5) > p {
-  font-size: 12px;
+  
   color: var(--muted);
   margin: 2px 0 0;
 }
 
 /* "Contact Support" title is teal + slightly larger, like the Figma */
 .admin-fourth-help-container > div:first-child > h2 {
-  font-size: 14px;
+  
   color: var(--teal-dark);
 }
 
@@ -524,7 +524,7 @@ main:has(.admin-header-help-container) {
 }
 
 .admin-fourth-help-container > div:nth-child(6) > h2 {
-  font-size: 13px;
+  
   font-weight: 600;
   color: var(--red);
   margin: 0;
@@ -543,7 +543,7 @@ main:has(.admin-header-help-container) {
 
 .admin-fourth-help-container > div:nth-child(n + 7) > p {
   margin: 0;
-  font-size: 12px;
+  
   color: var(--text);
 }
 
@@ -602,7 +602,7 @@ main.admin-user-settings-page {
 .Admin-UserSettings-container > h1 {
   margin: 0 0 15px;
   color: #222222;
-  font-size: 20px;
+  
   font-weight: 700;
   line-height: 1.3;
 }
@@ -614,7 +614,7 @@ main.admin-user-settings-page {
   padding: 10px 14px;
   border: 1px solid;
   border-radius: 6px;
-  font-size: 12px;
+  
   line-height: 1.5;
 }
 
@@ -666,7 +666,7 @@ main.admin-user-settings-page {
 .Admin-Account-Profile > div:first-child > h2 {
   margin: 0;
   color: #222222;
-  font-size: 15px;
+  
   font-weight: 700;
 }
 
@@ -757,7 +757,7 @@ main.admin-user-settings-page {
 .Admin-Profile-Description > h3 {
   margin: 0 0 6px;
   color: #222222;
-  font-size: 10px;
+  
   font-weight: 700;
   line-height: 1.3;
 }
@@ -765,7 +765,7 @@ main.admin-user-settings-page {
 .Admin-Profile-Description > p {
   margin: 0 0 5px;
   color: #444444;
-  font-size: 9px;
+  
   line-height: 1.45;
 }
 
@@ -786,7 +786,7 @@ main.admin-user-settings-page {
   background: #347573;
   color: #ffffff;
   font-family: inherit;
-  font-size: 9px;
+  
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -858,7 +858,7 @@ main.admin-user-settings-page {
   grid-row: 1;
   margin: 0;
   color: #222222;
-  font-size: 14px;
+  
   font-weight: 700;
   line-height: 1.2;
 }
@@ -889,7 +889,7 @@ main.admin-user-settings-page {
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
   color: #444444;
   font-family: inherit;
-  font-size: 11px;
+  
   box-sizing: border-box;
   outline: none;
   transition: box-shadow 0.2s, background 0.2s;
@@ -930,7 +930,7 @@ main.admin-user-settings-page {
   background: #347573;
   color: #ffffff;
   font-family: inherit;
-  font-size: 12px;
+  
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -965,7 +965,7 @@ main.admin-user-settings-page {
 .Admin-SecurityAndPrivacy-Container > h2 {
   margin: 0 0 14px 6px;
   color: #222222;
-  font-size: 15px;
+  
   font-weight: 700;
   line-height: 26px;
 }
@@ -996,7 +996,7 @@ main.admin-user-settings-page {
 .Admin-SecurityAndPrivacy-Container > div > p {
   margin: 0;
   color: #333333;
-  font-size: 10px;
+  
   font-weight: 700;
 }
 
@@ -1020,7 +1020,7 @@ main.admin-user-settings-page {
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
   color: #d63a45;
   font-family: inherit;
-  font-size: 10px;
+  
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -1081,15 +1081,15 @@ main.admin-user-settings-page {
 .admin-user-settings-page .Admin-Top-Account-Information-Container > div > input { min-width: 0; max-width: none; justify-self: stretch; }
 .admin-user-settings-page .Admin-Profile-Header { background: linear-gradient(180deg,#fff,#f5f9f8); }
 .admin-user-settings-page .Admin-Profile-Photo-Container { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #dcece9; }
-.admin-user-settings-page .admin-settings-security-row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; margin:0 0 16px; padding:8px 12px; border:0; border-radius:4px; background:#f4f5f7; box-shadow:0 2px 3px #0002; color:#333; font:inherit; font-size:12px; font-weight:600; text-align:left; cursor:pointer; }
+.admin-user-settings-page .admin-settings-security-row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:40px; margin:0 0 16px; padding:8px 12px; border:0; border-radius:4px; background:#f4f5f7; box-shadow:0 2px 3px #0002; color:#333; font:inherit;  font-weight:600; text-align:left; cursor:pointer; }
 .admin-user-settings-page .admin-settings-security-row svg { color:#347573; width:16px; height:16px; }
 .admin-user-settings-page .admin-settings-security-row:hover:not(:disabled) { background:#e7f1ef; }
 .admin-user-settings-page .admin-settings-security-row:disabled { opacity:.65; cursor:not-allowed; }
 .admin-user-settings-page .admin-settings-security-row small { font-weight:400; margin-left:8px; }
 .admin-user-settings-page .admin-settings-password-form { display:grid; gap:8px; padding:16px; margin:0 0 16px; border:1px solid #dce4e3; border-radius:6px; }
-.admin-user-settings-page .admin-settings-password-form label { font-size:12px; font-weight:600; }
+.admin-user-settings-page .admin-settings-password-form label {  font-weight:600; }
 .admin-user-settings-page .admin-settings-password-form input { width:100%; min-width:0; padding:10px; border:1px solid #cfd4d3; border-radius:4px; }
-.admin-user-settings-page .admin-settings-password-form button { justify-self:end; padding:10px 18px; border:0; border-radius:6px; background:#347573; color:white; font-size:12px; cursor:pointer; }
+.admin-user-settings-page .admin-settings-password-form button { justify-self:end; padding:10px 18px; border:0; border-radius:6px; background:#347573; color:white;  cursor:pointer; }
 .admin-user-settings-page button:focus-visible { outline:2px solid #347573; outline-offset:3px; }
 @media(max-width:480px) { .admin-user-settings-page .Admin-Profile-Header { grid-template-columns:1fr; grid-template-rows:auto; gap:12px; padding:16px; text-align:center; } .admin-user-settings-page .Admin-Profile-Photo-Container, .admin-user-settings-page .Admin-Profile-Description, .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn { grid-column:1; grid-row:auto; justify-self:center; } }
 
@@ -1133,14 +1133,14 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 
 .create-case-layout > h1 {
   grid-column: 1 / -1;
-  font-size: 25px;
+  
   font-weight: 700;
   color: var(--teal);
 }
 
 .create-case-layout > p {
   grid-column: 1 / -1;
-  font-size: 10px;
+  
   color: var(--muted);
   margin-bottom: 14px;
 }
@@ -1195,7 +1195,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
   border-radius: 50%;
   background: var(--teal);
   color: #fff;
-  font-size: 12px;
+  
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -1203,13 +1203,13 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 }
 
 .create-case-section-title h2 {
-  font-size: 16px;
+  
   font-weight: 600;
   line-height: 1.2;
 }
 
 .create-case-section-title p {
-  font-size: 9px;
+  
   color: var(--muted);
 }
 
@@ -1257,13 +1257,13 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 .disaster-icon  { background: #f7cfd2; }
 
 .create-case-type-card h2 {
-  font-size: 14px;
+  
   font-weight: 600;
   line-height: 1.2;
 }
 
 .create-case-type-card p {
-  font-size: 9px;
+  
   color: var(--muted);
   line-height: 1.3;
 }
@@ -1310,7 +1310,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 }
 
 .create-case-field > label {
-  font-size: 11px;
+  
   font-weight: 600;
 }
 
@@ -1322,7 +1322,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
   background: #fff;
   border: 1px solid var(--field-border);
   border-radius: 6px;
-  font-size: 11px;
+  
   color: var(--text);
 }
 
@@ -1412,13 +1412,13 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 }
 
 .create-case-map-placeholder p {
-  font-size: 10px;
+  
   color: var(--muted);
 }
 
 .create-case-map-container > p {
   padding: 8px 10px;
-  font-size: 9px;
+  
   color: var(--text);
 }
 
@@ -1429,7 +1429,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
   border: 1px solid #6a98e8;
   border-radius: 999px;
   color: #3b6fd4;
-  font-size: 9px;
+  
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -1468,7 +1468,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
 }
 
 .create-case-upload-area p {
-  font-size: 10px;
+  
   color: var(--text);
 }
 
@@ -1487,7 +1487,7 @@ main:is(.create-case-page, .admin-overview-page, .report-records-page) {
   border-radius: 4px;
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
   color: #fff;
-  font-size: 11px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: filter 0.15s ease;
@@ -1572,14 +1572,14 @@ body:has(.admin-overview-page) {
 }
 
 .overview-welcome-container > h1 {
-  font-size: 22px;
+  
   font-weight: 700;
   color: var(--teal-dark);
   margin-bottom: 4px;
 }
 
 .overview-welcome-container > p {
-  font-size: 12px;
+  
   color: var(--text);
 }
 
@@ -1620,14 +1620,14 @@ body:has(.admin-overview-page) {
 }
 
 .overview-statistics > div > div > p {
-  font-size: 11px;
+  
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0.02em;
 }
 
 .overview-statistics > div > div > h2 {
-  font-size: 28px;
+  
   font-weight: 700;
   line-height: 1.1;
 }
@@ -1655,7 +1655,7 @@ body:has(.admin-overview-page) {
 
 .overview-section-header > h2 {
   flex-shrink: 0;
-  font-size: 16px;
+  
   font-weight: 700;
   color: var(--teal-dark);
   white-space: nowrap;
@@ -1674,7 +1674,7 @@ body:has(.admin-overview-page) {
   background: #fff;
   border: 1px solid var(--field-border);
   border-radius: 6px;
-  font-size: 11px;
+  
 }
 
 .overview-search input:focus {
@@ -1704,7 +1704,7 @@ body:has(.admin-overview-page) {
   padding: 7px 12px;
   background: var(--teal);
   color: #fff;
-  font-size: 12px;
+  
   font-weight: 500;
   text-align: center;
 }
@@ -1733,7 +1733,7 @@ body:has(.admin-overview-page) {
 .overview-case-list > p,
 .overview-current-cases-list > p,
 .overview-recent-reports-list > p {
-  font-size: 10px;
+  
   color: var(--muted);
 }
 
@@ -1747,7 +1747,7 @@ body:has(.admin-overview-page) {
 }
 
 .overview-current-cases-count > h2 {
-  font-size: 12px;
+  
   font-weight: 500;
   color: #fff;
 }
@@ -1770,7 +1770,7 @@ body:has(.admin-overview-page) {
 .assigned-report-header {
   padding: 4px 8px;
   color: #fff;
-  font-size: 8px;
+  
   font-weight: 700;
   letter-spacing: 0.04em;
   text-align: center;
@@ -1781,15 +1781,15 @@ body:has(.admin-overview-page) {
 .assigned-report-header.unassigned { background: #a9adac; }
 
 /* Current Cases list: the Figma shows a dark "WITHDRAW CASE" bar instead.
-   The real text is hidden and replaced, so no JS change is needed. */
+   The real text is visually replaced, so no JS change is needed. */
 .admin-overview-page .overview-current-cases-list .assigned-report-header {
   background: #3a3a3a;
-  font-size: 0;
+  
 }
 
 .admin-overview-page .overview-current-cases-list .assigned-report-header::after {
-  content: "WITHDRAW CASE";
-  font-size: 8px;
+  content: none;
+  
 }
 
 .assigned-report-content {
@@ -1808,7 +1808,7 @@ body:has(.admin-overview-page) {
 }
 
 .assigned-report-content > h2 {
-  font-size: 13px;
+  
   font-weight: 400;
   line-height: 1.25;
   color: var(--text);
@@ -1818,7 +1818,7 @@ body:has(.admin-overview-page) {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
+  
   color: var(--muted);
 }
 
@@ -1844,7 +1844,7 @@ body:has(.admin-overview-page) {
 
 .overview-recent-reports-container > .overview-section-header > h2 {
   color: #fff;
-  font-size: 14px;
+  
 }
 
 .overview-recent-reports-list {
@@ -1879,7 +1879,7 @@ body:has(.admin-overview-page) {
 }
 
 .compact-report-main > h2 {
-  font-size: 14px;
+  
   font-weight: 400;
   color: var(--text);
 }
@@ -1888,7 +1888,7 @@ body:has(.admin-overview-page) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
+  
   color: var(--muted);
 }
 
@@ -1902,7 +1902,7 @@ body:has(.admin-overview-page) {
 .compact-report-description {
   grid-column: 1;
   overflow: hidden;
-  font-size: 9px;
+  
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1930,7 +1930,7 @@ body:has(.admin-overview-page) {
   padding: 2px 9px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 8px;
+  
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -1998,7 +1998,7 @@ body:has(.admin-overview-page) {
   border: 1px solid var(--teal);
   border-radius: 8px;
   color: var(--teal);
-  font-size: 9px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -2020,7 +2020,7 @@ body:has(.admin-overview-page) {
   background: #fdeaea;
   border: 1px solid #f2b0b0;
   border-radius: 6px;
-  font-size: 11px;
+  
   color: #9b1c1c;
 }
 
@@ -2070,14 +2070,14 @@ body:has(.admin-overview-page) {
 }
 
 .report-records-header h1 {
-  font-size: 25px;
+  
   font-weight: 700;
   color: var(--teal-dark);
   margin-bottom: 4px;
 }
 
 .report-records-header p {
-  font-size: 12px;
+  
   color: var(--muted);
 }
 
@@ -2102,7 +2102,7 @@ body:has(.admin-overview-page) {
   border: 1px solid var(--field-border);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 12px;
+  
 }
 
 .report-records-search input:focus {
@@ -2131,7 +2131,7 @@ body:has(.admin-overview-page) {
   border: 1px solid var(--field-border);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 11px;
+  
   cursor: pointer;
 }
 
@@ -2166,14 +2166,14 @@ body:has(.admin-overview-page) {
 
 .report-records-table th {
   padding: 14px 12px;
-  font-size: 12px;
+  
   font-weight: 600;
   text-align: left;
 }
 
 .report-records-table td {
   padding: 18px 12px;
-  font-size: 11px;
+  
   text-align: left;
   vertical-align: middle;
 }
@@ -2208,7 +2208,7 @@ body:has(.admin-overview-page) {
   padding: 3px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 9px;
+  
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.4;
@@ -2248,7 +2248,7 @@ body:has(.admin-overview-page) {
   border: 1px solid var(--teal);
   border-radius: 8px;
   color: var(--teal);
-  font-size: 10px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -2285,7 +2285,7 @@ body:has(.admin-overview-page) {
   padding: 2px 9px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 8px;
+  
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -2360,7 +2360,7 @@ body:has(.admin-overview-page) {
 }
 
 .filter-panel-title {
-  font-size: 12px;
+  
   font-weight: 600;
   color: var(--teal-dark);
   margin-bottom: 10px;
@@ -2373,7 +2373,7 @@ body:has(.admin-overview-page) {
 .filter-group-label {
   display: block;
   margin-bottom: 6px;
-  font-size: 8px;
+  
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--teal);
@@ -2391,7 +2391,7 @@ body:has(.admin-overview-page) {
   border: 1px solid #cfd4d3;
   border-radius: 999px;
   color: var(--teal);
-  font-size: 9px;
+  
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -2418,7 +2418,7 @@ body:has(.admin-overview-page) {
 .filter-apply-bttn {
   padding: 7px 10px;
   border-radius: 4px;
-  font-size: 10px;
+  
   font-weight: 600;
   cursor: pointer;
 }
@@ -2465,14 +2465,14 @@ main.resident-profile-page {
 }
 
 .user-accounts-header h1 {
-  font-size: 25px;
+  
   font-weight: 700;
   color: var(--teal-dark);
   margin-bottom: 4px;
 }
 
 .user-accounts-header p {
-  font-size: 11px;
+  
   color: var(--muted);
 }
 
@@ -2498,7 +2498,7 @@ main.resident-profile-page {
   border: 1px solid var(--field-border);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 12px;
+  
 }
 
 .user-accounts-search input:focus {
@@ -2527,7 +2527,7 @@ main.resident-profile-page {
   border: 1px solid var(--field-border);
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 11px;
+  
   cursor: pointer;
 }
 
@@ -2562,14 +2562,14 @@ main.resident-profile-page {
 
 .user-accounts-table th {
   padding: 14px 12px;
-  font-size: 13px;
+  
   font-weight: 600;
   text-align: center;
 }
 
 .user-accounts-table td {
   padding: 14px 12px;
-  font-size: 11px;
+  
   text-align: center;
   vertical-align: middle;
   border-bottom: 1px solid #eef0ef;
@@ -2634,7 +2634,7 @@ main.resident-profile-page {
   border: 1px solid var(--teal);
   border-radius: 8px;
   color: var(--teal);
-  font-size: 10px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -2682,7 +2682,7 @@ main.resident-profile-page {
 }
 
 .user-profile-modal-header h2 {
-  font-size: 18px;
+  
   font-weight: 700;
   color: var(--teal-dark);
 }
@@ -2731,12 +2731,12 @@ main.resident-profile-page {
 }
 
 .user-profile-information > h3 {
-  font-size: 16px;
+  
   font-weight: 700;
 }
 
 .user-profile-information > p {
-  font-size: 11px;
+  
   color: var(--muted);
 }
 
@@ -2762,7 +2762,7 @@ main.resident-profile-page {
 }
 
 .user-profile-details span {
-  font-size: 12px;
+  
 }
 
 .user-profile-reports {
@@ -2781,7 +2781,7 @@ main.resident-profile-page {
 }
 
 .user-profile-reports-header > h3 {
-  font-size: 14px;
+  
   font-weight: 600;
 }
 
@@ -2791,7 +2791,7 @@ main.resident-profile-page {
   border-radius: 999px;
   background: var(--teal);
   color: #fff;
-  font-size: 10px;
+  
   font-weight: 700;
   text-align: center;
 }
@@ -2809,12 +2809,12 @@ main.resident-profile-page {
 }
 
 .user-profile-report-item h4 {
-  font-size: 12px;
+  
   font-weight: 600;
 }
 
 .user-profile-report-item p {
-  font-size: 9px;
+  
   color: var(--muted);
 }
 
@@ -2822,7 +2822,7 @@ main.resident-profile-page {
   padding: 14px;
   background: #f3f4f5;
   border-radius: 6px;
-  font-size: 11px;
+  
   color: var(--muted);
   text-align: center;
 }
@@ -2838,7 +2838,7 @@ main.resident-profile-page {
   border: none;
   border-radius: 6px;
   color: #fff;
-  font-size: 11px;
+  
   font-weight: 600;
   cursor: pointer;
 }
@@ -2904,7 +2904,7 @@ main.resident-profile-page {
   background: none;
   border: none;
   color: var(--teal-dark);
-  font-size: 25px;
+  
   font-weight: 700;
   cursor: pointer;
 }
@@ -2921,7 +2921,7 @@ main.resident-profile-page {
 
 .resident-profile-header > p {
   margin-left: 30px;
-  font-size: 10px;
+  
   color: var(--muted);
 }
 
@@ -2933,7 +2933,7 @@ main.resident-profile-page {
   background: #fff;
   border: 1px solid var(--field-border);
   border-radius: 6px;
-  font-size: 12px;
+  
 }
 
 .admin-resident-profile-search input:focus {
@@ -2994,7 +2994,7 @@ main.resident-profile-page {
 
 .resident-profile-sidebar > h2 {
   margin-bottom: 40px;
-  font-size: 14px;
+  
   font-weight: 700;
   text-align: center;
 }
@@ -3019,7 +3019,7 @@ main.resident-profile-page {
 }
 
 .resident-profile-details span {
-  font-size: 9px;
+  
   line-height: 1.4;
 }
 
@@ -3059,7 +3059,7 @@ main.resident-profile-page {
 }
 
 .resident-report-section-title > h2 {
-  font-size: 14px;
+  
   font-weight: 700;
 }
 
@@ -3068,7 +3068,7 @@ main.resident-profile-page {
   border-radius: 999px;
   background: #3b7a63;
   color: #fff;
-  font-size: 11px;
+  
   font-weight: 700;
 }
 
@@ -3091,7 +3091,7 @@ main.resident-profile-page {
 }
 
 .resident-report-information > h3 {
-  font-size: 13px;
+  
   font-weight: 400;
   line-height: 1.3;
 }
@@ -3100,7 +3100,7 @@ main.resident-profile-page {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 8px;
+  
   color: var(--muted);
 }
 
@@ -3128,7 +3128,7 @@ main.resident-profile-page {
   border: 1px solid var(--teal);
   border-radius: 4px;
   color: var(--teal);
-  font-size: 9px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -3248,7 +3248,7 @@ main.resident-profile-page {
   background: none;
   border: none;
   color: var(--teal);
-  font-size: 24px;
+  
   cursor: pointer;
 }
 
@@ -3258,7 +3258,7 @@ main.resident-profile-page {
 
 .report-details-header h2 {
   margin: 0;
-  font-size: 26px;
+  
   font-weight: 700;
   color: #333;
   line-height: 1.2;
@@ -3266,7 +3266,7 @@ main.resident-profile-page {
 
 .report-details-header p {
   margin: 2px 0 0;
-  font-size: 14px;
+  
   color: var(--muted);
 }
 
@@ -3326,7 +3326,7 @@ main.resident-profile-page {
 }
 
 .report-assignment-banner > div > span {
-  font-size: 19px;
+  
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -3342,7 +3342,7 @@ main.resident-profile-page {
   min-width: 135px;
   padding: 8px 26px;
   border-radius: 6px;
-  font-size: 13px;
+  
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
@@ -3394,7 +3394,7 @@ main.resident-profile-page {
 
 .report-details-section-title > h3 {
   margin: 0;
-  font-size: 19px;
+  
   font-weight: 700;
   color: #333;
 }
@@ -3474,14 +3474,14 @@ main.resident-profile-page {
 }
 
 .report-information-item > label {
-  font-size: 13px;
+  
   font-weight: 700;
   color: #333;
 }
 
 .report-information-item > p {
   margin: 0;
-  font-size: 12px;
+  
   line-height: 1.5;
   color: #444;
   overflow-wrap: anywhere;
@@ -3501,7 +3501,7 @@ main.resident-profile-page {
   padding: 3px 14px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 11px;
+  
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -3570,7 +3570,7 @@ main.resident-profile-page {
   padding: 12px 24px;
   border-radius: 10px;
   color: #fff;
-  font-size: 13px;
+  
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -3618,7 +3618,7 @@ main.resident-profile-page {
 .report-photo-item > p {
   margin: 0;
   padding: 12px;
-  font-size: 13px;
+  
   color: var(--muted);
   text-align: center;
 }
@@ -3626,7 +3626,7 @@ main.resident-profile-page {
 .report-attached-photos > .no-attached-photos {
   margin: 0;
   padding: 8px 0;
-  font-size: 13px;
+  
   color: var(--muted);
   text-align: center;
 }
@@ -3676,7 +3676,7 @@ main.resident-profile-page {
 
 .report-map-placeholder p {
   margin: 0;
-  font-size: 13px;
+  
   color: var(--muted);
 }
 
@@ -3688,7 +3688,7 @@ main.resident-profile-page {
   gap: 10px;
   margin: 0;
   padding: 12px 14px 16px;
-  font-size: 12px;
+  
   color: var(--text);
 }
 
@@ -3717,14 +3717,14 @@ main.resident-profile-page {
 
 .report-submitter-information h4 {
   margin: 0 0 8px;
-  font-size: 20px;
+  
   font-weight: 400;
   line-height: 1.2;
 }
 
 .report-submitter-information p {
   margin: 3px 0 0;
-  font-size: 12px;
+  
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -3740,7 +3740,7 @@ main.resident-profile-page {
   border: 1px solid var(--teal);
   border-radius: 8px;
   color: var(--teal);
-  font-size: 12px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -3829,15 +3829,15 @@ main.resident-profile-page {
   }
 
   .report-details-back-bttn {
-    font-size: 20px;
+    
   }
 
   .report-details-header h2 {
-    font-size: 20px;
+    
   }
 
   .report-details-header p {
-    font-size: 12px;
+    
   }
 
   .report-details-overlay .report-details-content,
@@ -3858,7 +3858,7 @@ main.resident-profile-page {
   }
 
   .report-assignment-banner > div > span {
-    font-size: 15px;
+    
   }
 
   .withdraw-case-bttn,
@@ -3867,7 +3867,7 @@ main.resident-profile-page {
     transform: none;
     min-width: 110px;
     padding: 6px 20px;
-    font-size: 12px;
+    
   }
 
   .report-details-section-title {
@@ -3875,7 +3875,7 @@ main.resident-profile-page {
   }
 
   .report-details-section-title > h3 {
-    font-size: 16px;
+    
   }
 
   .report-assignment-banner + .report-details-section > .report-details-section-title {
@@ -3883,11 +3883,11 @@ main.resident-profile-page {
   }
 
   .report-information-item > label {
-    font-size: 12px;
+    
   }
 
   .report-information-item > p {
-    font-size: 11px;
+    
   }
 
   .report-details-actions {
@@ -3898,7 +3898,7 @@ main.resident-profile-page {
   .reject-case-bttn {
     min-width: 110px;
     padding: 10px 18px;
-    font-size: 12px;
+    
   }
 
   .report-photo-item {
@@ -3925,7 +3925,7 @@ main.resident-profile-page {
   }
 
   .report-submitter-information h4 {
-    font-size: 17px;
+    
   }
 }
 
@@ -3995,7 +3995,7 @@ main.resident-profile-page {
   background: none;
   border: none;
   color: var(--teal);
-  font-size: 24px;
+  
   cursor: pointer;
 }
 
@@ -4005,7 +4005,7 @@ main.resident-profile-page {
 
 .resident-profile-modal-header h2 {
   margin: 0;
-  font-size: 32px;
+  
   font-weight: 700;
   line-height: 1.2;
   color: var(--teal-dark);
@@ -4013,7 +4013,7 @@ main.resident-profile-page {
 
 .resident-profile-modal-header p {
   margin: 0;
-  font-size: 13px;
+  
   color: var(--muted);
 }
 
@@ -4064,7 +4064,7 @@ main.resident-profile-page {
 
 .resident-profile-information > h3 {
   margin: 0 0 52px;
-  font-size: 19px;
+  
   font-weight: 700;
   text-align: center;
   color: var(--text);
@@ -4092,7 +4092,7 @@ main.resident-profile-page {
 
 .resident-profile-contact-item span {
   min-width: 0;
-  font-size: 13px;
+  
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -4138,7 +4138,7 @@ main.resident-profile-page {
   border: 1px solid var(--field-border);
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 14px;
+  
   box-sizing: border-box;
 }
 
@@ -4174,7 +4174,7 @@ main.resident-profile-page {
   border: 1px solid var(--field-border);
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  font-size: 13px;
+  
   color: var(--text);
   cursor: pointer;
   box-sizing: border-box;
@@ -4197,7 +4197,7 @@ main.resident-profile-page {
   padding: 22px;
   background: #fff;
   border-radius: 4px;
-  font-size: 14px;
+  
   color: var(--muted);
   text-align: center;
 }
@@ -4247,7 +4247,7 @@ main.resident-profile-page {
 
 .resident-profile-report-section-title > h3 {
   margin: 0;
-  font-size: 19px;
+  
   font-weight: 700;
 }
 
@@ -4256,7 +4256,7 @@ main.resident-profile-page {
   border-radius: 999px;
   background: #3b7a63;
   color: #fff;
-  font-size: 14px;
+  
   font-weight: 700;
 }
 
@@ -4274,7 +4274,7 @@ main.resident-profile-page {
 .resident-profile-empty-reports {
   margin: 0;
   padding: 12px;
-  font-size: 13px;
+  
   color: var(--muted);
   text-align: center;
 }
@@ -4305,7 +4305,7 @@ main.resident-profile-page {
   grid-row: 1;
   margin: 0;
   overflow: hidden;
-  font-size: 17px;
+  
   font-weight: 400;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -4328,7 +4328,7 @@ main.resident-profile-page {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 11px;
+  
   color: var(--muted);
 }
 
@@ -4348,7 +4348,7 @@ main.resident-profile-page {
   border: 1px solid var(--teal);
   border-radius: 8px;
   color: var(--teal);
-  font-size: 12px;
+  
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -4373,7 +4373,7 @@ main.resident-profile-page {
   padding: 3px 12px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 10px;
+  
   font-weight: 700;
   line-height: 1.5;
   text-transform: uppercase;
@@ -4440,15 +4440,15 @@ main.resident-profile-page {
 
   .resident-profile-back-button {
     margin-top: 6px;
-    font-size: 20px;
+    
   }
 
   .resident-profile-modal-header h2 {
-    font-size: 24px;
+    
   }
 
   .resident-profile-modal-header p {
-    font-size: 11px;
+    
   }
 
   .resident-profile-modal-content {
@@ -4471,7 +4471,7 @@ main.resident-profile-page {
   .resident-profile-search input,
   .resident-profile-filter select {
     height: 38px;
-    font-size: 13px;
+    
   }
 
   .resident-profile-filter {
@@ -4484,7 +4484,7 @@ main.resident-profile-page {
 
   .resident-profile-information > h3 {
     margin-bottom: 32px;
-    font-size: 17px;
+    
   }
 
   .resident-profile-contact-list {
@@ -4496,12 +4496,12 @@ main.resident-profile-page {
   }
 
   .resident-profile-report-section-title > h3 {
-    font-size: 16px;
+    
   }
 
   .resident-profile-report-total {
     padding: 5px 18px;
-    font-size: 12px;
+    
   }
 
   .resident-profile-modal .resident-profile-report-list {
@@ -4515,7 +4515,7 @@ main.resident-profile-page {
   }
 
   .resident-profile-report-information > h4 {
-    font-size: 15px;
+    
   }
 
   .resident-profile-report-meta {
@@ -4560,15 +4560,15 @@ main.resident-profile-page {
 
   .resident-profile-back-button {
     margin-top: 9px;
-    font-size: 24px;
+    
   }
 
   .resident-profile-modal-header h2 {
-    font-size: 32px;
+    
   }
 
   .resident-profile-modal-header p {
-    font-size: 13px;
+    
   }
 
   /* ---------- Layout ---------- */
@@ -4591,7 +4591,7 @@ main.resident-profile-page {
   .resident-profile-search input {
     height: 44px;
     padding: 0 46px 0 16px;
-    font-size: 14px;
+    
     border-radius: 8px;
   }
 
@@ -4608,7 +4608,7 @@ main.resident-profile-page {
   .resident-profile-filter select {
     height: 44px;
     padding: 0 42px 0 16px;
-    font-size: 13px;
+    
     border-radius: 8px;
   }
 
@@ -4642,7 +4642,7 @@ main.resident-profile-page {
 
   .resident-profile-information > h3 {
     margin-bottom: 52px;
-    font-size: 19px;
+    
   }
 
   .resident-profile-contact-list {
@@ -4660,7 +4660,7 @@ main.resident-profile-page {
   }
 
   .resident-profile-contact-item span {
-    font-size: 13px;
+    
   }
 
   /* ---------- Report sections ---------- */
@@ -4687,12 +4687,12 @@ main.resident-profile-page {
   }
 
   .resident-profile-report-section-title > h3 {
-    font-size: 19px;
+    
   }
 
   .resident-profile-report-total {
     padding: 7px 26px;
-    font-size: 14px;
+    
   }
 
   .resident-profile-report-list {
@@ -4700,7 +4700,7 @@ main.resident-profile-page {
   }
 
   .resident-profile-empty-reports {
-    font-size: 13px;
+    
   }
 
   /* ---------- Report cards ---------- */
@@ -4712,7 +4712,7 @@ main.resident-profile-page {
   }
 
   .resident-profile-report-information > h4 {
-    font-size: 17px;
+    
   }
 
   .resident-profile-report-meta {
@@ -4721,7 +4721,7 @@ main.resident-profile-page {
 
   .resident-profile-report-date {
     gap: 6px;
-    font-size: 11px;
+    
   }
 
   .resident-profile-report-date svg.svg-inline--fa {
@@ -4732,7 +4732,7 @@ main.resident-profile-page {
   .resident-profile-view-details-button {
     gap: 8px;
     padding: 8px 22px;
-    font-size: 12px;
+    
     border-radius: 8px;
   }
 
@@ -4745,14 +4745,14 @@ main.resident-profile-page {
   .resident-profile-modal .report-status,
   .resident-profile-modal .report-priority {
     padding: 3px 12px;
-    font-size: 10px;
+    
   }
 
   /* loading / error */
   .resident-profile-loading,
   .resident-profile-error {
     padding: 22px;
-    font-size: 14px;
+    
   }
 
   /* only the reports list scrolls, sidebar + header stay in place */
@@ -4855,7 +4855,7 @@ main.resident-profile-page {
 
 .resolve-modal-header h2 {
   margin: 0 0 calc(6px * var(--s));
-  font-size: calc(25px * var(--s));
+  
   font-weight: 700;
   line-height: 1.2;
   color: var(--teal);
@@ -4863,7 +4863,7 @@ main.resident-profile-page {
 
 .resolve-modal-header p {
   margin: 0;
-  font-size: calc(13px * var(--s));
+  
   line-height: 1.45;
   color: var(--text);
 }
@@ -4892,7 +4892,7 @@ main.resident-profile-page {
   background: #ececec;
   border-radius: calc(10px * var(--s));
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.25);
-  font-size: calc(13px * var(--s));
+  
   font-weight: 700;
   color: var(--text);
   box-sizing: border-box;
@@ -4907,7 +4907,7 @@ main.resident-profile-page {
   border: none;
   border-radius: calc(8px * var(--s));
   font-family: inherit;
-  font-size: calc(12px * var(--s));
+  
   line-height: 1.5;
   color: var(--text);
   resize: none;
@@ -4943,7 +4943,7 @@ main.resident-profile-page {
   align-items: center;
   gap: calc(6px * var(--s));
   margin-bottom: calc(4px * var(--s));
-  font-size: calc(11px * var(--s));
+  
   color: var(--text);
 }
 
@@ -4963,7 +4963,7 @@ main.resident-profile-page {
 
 .resolve-modal-tips-grid p {
   margin: 0 0 calc(5px * var(--s));
-  font-size: calc(10px * var(--s));
+  
   font-weight: 700;
   line-height: 1.35;
   color: var(--teal-dark);
@@ -5018,7 +5018,7 @@ main.resident-profile-page {
 
 .resolve-modal-file-upload span {
   max-width: 100%;
-  font-size: calc(11px * var(--s));
+  
   color: var(--text);
   overflow-wrap: anywhere; /* long file names wrap instead of overflowing */
 }
@@ -5033,7 +5033,7 @@ main.resident-profile-page {
   border: 1px solid var(--red);
   border-radius: calc(4px * var(--s));
   color: var(--red);
-  font-size: calc(10px * var(--s));
+  
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -5056,7 +5056,7 @@ main.resident-profile-page {
   background: #fdeaea;
   border: 1px solid #f2b0b0;
   border-radius: 6px;
-  font-size: calc(12px * var(--s));
+  
   color: #9b1c1c;
 }
 
@@ -5075,7 +5075,7 @@ main.resident-profile-page {
   border-radius: calc(8px * var(--s));
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35);
   color: #fff;
-  font-size: calc(12px * var(--s));
+  
   font-weight: 700;
   cursor: pointer;
   transition: filter 0.15s ease;
@@ -5145,11 +5145,11 @@ main.resident-profile-page {
   }
 
   .resolve-modal-header h2 {
-    font-size: 20px;
+    
   }
 
   .resolve-modal-header p {
-    font-size: 11px;
+    
   }
 
   .resolve-modal-content {
@@ -5787,7 +5787,7 @@ main.resident-profile-page {
     margin: 0 0 12px;
     padding: 0;
 
-    font-size: 21px;
+    
     font-weight: 700;
     line-height: 1.4;
     color: #383838;
@@ -5881,7 +5881,7 @@ main.resident-profile-page {
     margin: 0;
     padding: 0;
 
-    font-size: 20px;
+    
     font-weight: 700;
     line-height: 1.3;
 
@@ -5893,7 +5893,7 @@ main.resident-profile-page {
     margin: 0;
     padding: 0;
 
-    font-size: 15px;
+    
     font-weight: 400;
     line-height: 1.4;
 
@@ -5937,7 +5937,7 @@ main.resident-profile-page {
     }
 
     .admin-user-services-title {
-        font-size: 19px;
+        
     }
 
     .admin-user-services-option {
@@ -5962,11 +5962,11 @@ main.resident-profile-page {
     }
 
     .admin-user-services-text > h3 {
-        font-size: 17px;
+        
     }
 
     .admin-user-services-text > p {
-        font-size: 13px;
+        
     }
 }
 
@@ -5982,7 +5982,7 @@ main.resident-profile-page {
     }
 
     .admin-user-services-title {
-        font-size: 18px;
+        
     }
 
     .admin-user-services-option {
@@ -6007,11 +6007,11 @@ main.resident-profile-page {
     }
 
     .admin-user-services-text > h3 {
-        font-size: 16px;
+        
     }
 
     .admin-user-services-text > p {
-        font-size: 12px;
+        
     }
 
     .admin-user-services-divider {
@@ -6040,7 +6040,7 @@ main.resident-profile-page {
 }
 .admin-overview-page .assigned-report-header {
     padding: 6px 12px;
-    font-size: 11px;
+    
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -6061,7 +6061,7 @@ main.resident-profile-page {
 .admin-overview-page .assigned-report-labels .report-priority {
     gap: 6px;
     padding: 4px 12px;
-    font-size: 11px;
+    
     line-height: 1.4;
     font-weight: 600;
 }
@@ -6073,7 +6073,7 @@ main.resident-profile-page {
 }
 .admin-overview-page .assigned-report-content > h2 {
     margin: 0;
-    font-size: 17px;
+    
     font-weight: 500;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -6081,7 +6081,7 @@ main.resident-profile-page {
 .admin-overview-page .assigned-report-date {
     gap: 7px;
     margin: 0;
-    font-size: 12px;
+    
     line-height: 1.4;
 }
 .admin-overview-page .assigned-report-date svg.svg-inline--fa {
@@ -6103,7 +6103,7 @@ main.resident-profile-page {
     padding: 8px 16px;
     gap: 8px;
     font-family: inherit;
-    font-size: 12px;
+    
     line-height: 1.4;
     box-sizing: border-box;
 }
@@ -6116,17 +6116,17 @@ main.resident-profile-page {
     outline-offset: 2px;
 }
 .admin-overview-page .overview-current-cases-list .assigned-report-header::after {
-    font-size: 11px;
+    
 }
 @media (max-width: 640px) {
     .admin-overview-page .assigned-report-card { min-height: 160px; }
     .admin-overview-page .assigned-report-content { padding: 12px; gap: 8px; }
-    .admin-overview-page .assigned-report-content > h2 { font-size: 15px; }
-    .admin-overview-page .assigned-report-header { font-size: 10px; }
-    .admin-overview-page .assigned-report-date { font-size: 11px; }
+    .admin-overview-page .assigned-report-content > h2 {  }
+    .admin-overview-page .assigned-report-header {  }
+    .admin-overview-page .assigned-report-date {  }
     .admin-overview-page .assigned-report-labels .report-status,
     .admin-overview-page .assigned-report-labels .report-priority {
-        font-size: 10px;
+        
         padding: 4px 9px;
     }
 }
@@ -6140,7 +6140,7 @@ main.resident-profile-page {
 }
 
 .admin-overview-page .overview-recent-reports-container > .overview-section-header > h2 {
-    font-size: 16px;
+    
     white-space: normal;
 }
 
@@ -6172,7 +6172,7 @@ main.resident-profile-page {
 .admin-overview-page .compact-report-main > h2 {
     margin: 0;
     min-width: 0;
-    font-size: 17px;
+    
     font-weight: 500;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -6180,7 +6180,7 @@ main.resident-profile-page {
 
 .admin-overview-page .compact-report-date {
     gap: 7px;
-    font-size: 12px;
+    
     line-height: 1.4;
 }
 
@@ -6195,7 +6195,7 @@ main.resident-profile-page {
 .admin-overview-page .compact-report-description {
     min-width: 0;
     margin: 0;
-    font-size: 13px;
+    
     line-height: 1.5;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -6210,7 +6210,7 @@ main.resident-profile-page {
 .admin-overview-page .compact-report-card .report-priority {
     gap: 6px;
     padding: 4px 12px;
-    font-size: 11px;
+    
     line-height: 1.4;
 }
 
@@ -6244,7 +6244,7 @@ main.resident-profile-page {
     min-height: 36px;
     padding: 8px 14px;
     font-family: inherit;
-    font-size: 12px;
+    
     font-weight: 600;
     line-height: 1.4;
     box-sizing: border-box;
@@ -6283,7 +6283,7 @@ main.resident-profile-page {
     }
 
     .admin-overview-page .compact-report-main > h2 {
-        font-size: 16px;
+        
     }
 
     .admin-overview-page .compact-report-actions {
@@ -6321,14 +6321,14 @@ main.resident-profile-page {
 .create-case-page .create-case-layout > h1 {
   grid-column: 1 / -1;
   margin: 0 0 3px;
-  font-size: 26px;
+  
   line-height: 1.25;
   color: var(--teal);
 }
 .create-case-page .create-case-layout > p {
   grid-column: 1 / -1;
   margin: 0 0 18px;
-  font-size: 13px;
+  
   line-height: 1.45;
   color: var(--muted);
 }
@@ -6342,32 +6342,32 @@ main.resident-profile-page {
 .create-case-page .create-case-right > .create-case-section:first-child { border-radius: 8px 8px 0 0; }
 .create-case-page .create-case-right > .create-case-section:has(.create-case-consent) { border-radius: 0 0 8px 8px; }
 .create-case-page .create-case-section-title { gap: 10px; margin: 0 0 12px; }
-.create-case-page .create-case-section-title > span { width: 29px; height: 29px; font-size: 13px; }
-.create-case-page .create-case-section-title h2 { margin: 0; font-size: 17px; line-height: 1.25; color: #303535; }
-.create-case-page .create-case-section-title p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; }
+.create-case-page .create-case-section-title > span { width: 29px; height: 29px;  }
+.create-case-page .create-case-section-title h2 { margin: 0;  line-height: 1.25; color: #303535; }
+.create-case-page .create-case-section-title p { margin: 3px 0 0;  line-height: 1.4; }
 .create-case-page .create-case-type-options { gap: 14px; }
 .create-case-page .create-case-type-card {
   min-width: 0; min-height: 82px; padding: 12px 35px 12px 12px;
   box-sizing: border-box; border-color: #8aa4a1; border-radius: 6px;
 }
-.create-case-page .create-case-type-card h2 { margin: 0 0 4px; font-size: 16px; }
-.create-case-page .create-case-type-card p { margin: 0; font-size: 12px; line-height: 1.4; }
+.create-case-page .create-case-type-card h2 { margin: 0 0 4px;  }
+.create-case-page .create-case-type-card p { margin: 0;  line-height: 1.4; }
 .create-case-page .create-case-type-icon { width: 42px; height: 42px; }
 .create-case-page .create-case-type-card > input[type="radio"] { width: 20px; height: 20px; }
 .create-case-page .create-case-type-card:has(input[value="community_complaint"]:checked) { background: #eaf0fd; border-color: #7aa3ea; }
 .create-case-page .create-case-type-card:has(input[value="disaster_report"]:checked) { background: #f7dcde; border-color: #e48a90; }
 .create-case-page .create-case-field { gap: 6px; margin-bottom: 12px; min-width: 0; }
-.create-case-page .create-case-field > label { font-size: 13px; font-weight: 600; color: #383838; }
+.create-case-page .create-case-field > label {  font-weight: 600; color: #383838; }
 .create-case-page .create-case-field input,
 .create-case-page .create-case-field select,
 .create-case-page .create-case-field textarea {
   width: 100%; min-width: 0; min-height: 39px; box-sizing: border-box;
-  font: inherit; font-size: 13px; line-height: 1.4;
+  font: inherit;  line-height: 1.4;
   border: 1px solid #b9c3c1; border-radius: 6px;
 }
 .create-case-page .create-case-field textarea { min-height: 100px; resize: vertical; }
 .create-case-page .create-case-field input[readonly] { background: #f3f5f4; color: #52605c; }
-.create-case-page .create-case-field-note { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.create-case-page .create-case-field-note {  line-height: 1.45; color: var(--muted); }
 .create-case-page .create-case-input-icon { width: 100%; }
 .create-case-page .create-case-input-icon > svg.svg-inline--fa { width: 15px; height: 15px; }
 .create-case-page .create-case-field .create-case-input-icon > input { padding-left: 36px; }
@@ -6390,7 +6390,7 @@ main.resident-profile-page {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   width: max-content; max-width: calc(100% - 20px); min-height: 34px;
   padding: 7px 12px; border: 0; border-radius: 6px;
-  background: #347573; color: white; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  background: #347573; color: white; font: inherit;  font-weight: 600; cursor: pointer;
   box-shadow: 0 2px 5px #0003;
 }
 .create-case-page .create-case-map-select svg { flex-shrink: 0; width: 15px; height: 15px; }
@@ -6399,15 +6399,15 @@ main.resident-profile-page {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   padding: 8px 10px; border-top: 1px solid var(--line);
 }
-.create-case-page .create-case-map-footer p { margin: 0; font-size: 11px; color: var(--muted); }
+.create-case-page .create-case-map-footer p { margin: 0;  color: var(--muted); }
 .create-case-page .create-case-map-footer button {
   padding: 5px 10px; border: 1px solid #6a98e8; border-radius: 20px;
-  background: #eef3fd; color: #3b6fd4; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+  background: #eef3fd; color: #3b6fd4; font: inherit;  font-weight: 600; cursor: pointer;
 }
 .create-case-page .create-case-map-footer button:hover:not(:disabled) { background: #3b6fd4; color: white; }
 .create-case-page .create-case-map-container > .create-case-coordinates {
   display: flex; align-items: center; gap: 7px; margin: 0; padding: 8px 10px;
-  background: #edf5f2; border-top: 1px solid var(--line); color: var(--teal); font-size: 11px; overflow-wrap: anywhere;
+  background: #edf5f2; border-top: 1px solid var(--line); color: var(--teal);  overflow-wrap: anywhere;
 }
 /* Supporting photos */
 .create-case-page .create-case-upload-area {
@@ -6416,24 +6416,24 @@ main.resident-profile-page {
 }
 .create-case-page .create-case-upload-area:hover { background: #c8e4df; }
 .create-case-page .create-case-upload-area svg.svg-inline--fa { width: 34px; height: 34px; }
-.create-case-page .create-case-upload-area p { margin: 0; font-size: 13px; line-height: 1.4; }
-.create-case-page .create-case-upload-area small { font-size: 11px; color: var(--muted); }
+.create-case-page .create-case-upload-area p { margin: 0;  line-height: 1.4; }
+.create-case-page .create-case-upload-area small {  color: var(--muted); }
 .create-case-page .create-case-selected-images { margin-top: 14px; min-width: 0; }
 .create-case-page .create-case-images-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
-.create-case-page .create-case-images-header h3 { margin: 0; font-size: 13px; color: var(--teal); }
-.create-case-page .create-case-images-header span { font-size: 12px; color: var(--muted); }
+.create-case-page .create-case-images-header h3 { margin: 0;  color: var(--teal); }
+.create-case-page .create-case-images-header span {  color: var(--muted); }
 .create-case-page .create-case-images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 10px; }
 .create-case-page .create-case-image-item { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #f4f5f5; }
 .create-case-page .create-case-image-item img { display: block; width: 100%; height: 92px; object-fit: cover; }
-.create-case-page .create-case-image-item p { margin: 0; padding: 6px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.create-case-page .create-case-image-item p { margin: 0; padding: 6px;  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .create-case-page .create-case-remove-image { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #c83d43; cursor: pointer; }
 /* Consent and submission feedback */
 .create-case-page .create-case-consent { padding: 12px; background: #f1f6f4; border: 1px solid #d6e5df; border-radius: 6px; }
-.create-case-page .create-case-consent > p { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: #52605c; }
-.create-case-page .create-case-consent > label { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.5; cursor: pointer; }
+.create-case-page .create-case-consent > p { margin: 0 0 10px;  line-height: 1.6; color: #52605c; }
+.create-case-page .create-case-consent > label { display: flex; align-items: flex-start; gap: 9px;  line-height: 1.5; cursor: pointer; }
 .create-case-page .create-case-consent input[type="checkbox"] { flex-shrink: 0; width: 17px; height: 17px; margin: 2px 0 0; accent-color: #347573; }
 .create-case-page .create-case-error,
-.create-case-page .create-case-success { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; padding: 12px; border: 1px solid; border-radius: 6px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.create-case-page .create-case-success { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; padding: 12px; border: 1px solid; border-radius: 6px;  line-height: 1.5; overflow-wrap: anywhere; }
 .create-case-page .create-case-error { background: #fceaea; color: #a42d2d; border-color: #e9b1b1; }
 .create-case-page .create-case-success { background: #e7f4ec; color: #287344; border-color: #a3ceb0; }
 .create-case-page .create-case-error p,
@@ -6443,7 +6443,7 @@ main.resident-profile-page {
 .create-case-page .create-case-success button { margin-top: 9px; padding: 8px 12px; border: 0; border-radius: 5px; background: #347573; color: white; font: inherit; cursor: pointer; }
 .create-case-page .create-case-actions { gap: 18px; margin-top: 18px; }
 .create-case-page .upload-case-bttn,
-.create-case-page .discard-case-bttn { flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 6px; }
+.create-case-page .discard-case-bttn { flex: 1; min-width: 0; min-height: 44px; padding: 10px 12px; font: inherit;  font-weight: 600; border-radius: 6px; }
 .create-case-page .upload-case-bttn { background: #6fa984; }
 .create-case-page .discard-case-bttn { background: #d13d43; }
 .create-case-page .create-case-layout button:disabled { opacity: .6; cursor: not-allowed; }
@@ -6455,7 +6455,7 @@ main.resident-profile-page {
 @media (max-width: 640px) {
   .create-case-page .create-case-left { padding: 14px; }
   .create-case-page .create-case-right > .create-case-section { padding: 14px; }
-  .create-case-page .create-case-layout > h1 { font-size: 23px; }
+  .create-case-page .create-case-layout > h1 {  }
   .create-case-page .create-case-location-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .create-case-page .create-case-map-container { margin-top: 0; }
   .create-case-page .create-case-map-preview { height: 200px; }
@@ -6491,7 +6491,7 @@ main.resident-profile-page {
     box-sizing: border-box;
 }
 .create-case-page .create-case-automatic-priority > span:first-child {
-    font-size: 13px;
+    
     font-weight: 600;
     color: #383838;
 }
@@ -6503,7 +6503,7 @@ main.resident-profile-page {
     padding: 5px 10px;
     border: 1px solid;
     border-radius: 999px;
-    font-size: 11px;
+    
     font-weight: 600;
     line-height: 1.4;
     text-transform: uppercase;
@@ -6531,7 +6531,7 @@ main.resident-profile-page {
     border-color: #32845b;
 }
 .create-case-page .create-case-automatic-priority .report-priority-empty {
-    font-size: 12px;
+    
     font-weight: 400;
     color: #6b7673;
 }
@@ -6568,7 +6568,7 @@ main.resident-profile-page {
 .report-details-modal .report-submitter-information h4 {
     margin: 0;
 
-    font-size: 18px;
+    
     font-weight: 500;
     line-height: 1.4;
 
@@ -6579,7 +6579,7 @@ main.resident-profile-page {
 .report-details-modal .report-submitter-information p {
     margin: 0;
 
-    font-size: 12px;
+    
     line-height: 1.5;
 
     color: #52605c;
@@ -6595,7 +6595,7 @@ main.resident-profile-page {
 
     gap: 5px;
 
-    font-size: 12px;
+    
     font-weight: 600;
     line-height: 1.4;
 }
@@ -6636,7 +6636,7 @@ main.resident-profile-page {
     border: 1px solid;
     border-radius: 5px;
 
-    font-size: 11px;
+    
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.03em;
@@ -6733,7 +6733,7 @@ main.resident-profile-page {
 .report-details-modal .report-walk-in-name h4 {
     margin: 0;
 
-    font-size: 17px;
+    
     font-weight: 500;
     line-height: 1.4;
 
@@ -6742,7 +6742,7 @@ main.resident-profile-page {
 }
 
 .report-details-modal .report-walk-in-name span {
-    font-size: 12px;
+    
     font-weight: 500;
 
     color: #6b7673;
@@ -6781,7 +6781,7 @@ main.resident-profile-page {
 }
 
 .report-details-modal .report-walk-in-field label {
-    font-size: 12px;
+    
     font-weight: 600;
 
     color: #383838;
@@ -6790,7 +6790,7 @@ main.resident-profile-page {
 .report-details-modal .report-walk-in-field p {
     margin: 0;
 
-    font-size: 13px;
+    
     line-height: 1.5;
 
     color: #52605c;
@@ -6826,7 +6826,7 @@ main.resident-profile-page {
 .report-details-modal .report-walk-in-note p {
     margin: 0;
 
-    font-size: 11px;
+    
     line-height: 1.6;
 
     color: #526b67;
@@ -6848,15 +6848,15 @@ main.resident-profile-page {
 @media screen and (max-width: 640px) {
 
     .report-details-modal .report-submitter-information h4 {
-        font-size: 16px;
+        
     }
 
     .report-details-modal .report-submitter-role {
-        font-size: 11px;
+        
     }
 
     .report-details-modal .report-submission-source {
-        font-size: 10px;
+        
     }
 
     .report-details-modal .report-walk-in-resident {
@@ -6870,11 +6870,11 @@ main.resident-profile-page {
     }
 
     .report-details-modal .report-walk-in-name h4 {
-        font-size: 15px;
+        
     }
 
     .report-details-modal .report-walk-in-field p {
-        font-size: 12px;
+        
     }
 
 }
@@ -6901,7 +6901,7 @@ main.resident-profile-page {
     border-radius: 6px;
     color: #333;
     font: inherit;
-    font-size: 12px;
+    
     box-sizing: border-box;
     cursor: pointer;
 }
@@ -6945,13 +6945,13 @@ main.resident-profile-page {
     min-width: 0;
 }
 .user-accounts-page .user-account-name-information > span {
-    font-size: 12px;
+    
     font-weight: 600;
     color: #202827;
     overflow-wrap: anywhere;
 }
 .user-accounts-page .user-account-role {
-    font-size: 10px;
+    
     font-weight: 500;
     color: #6b7673;
     line-height: 1.4;
@@ -6971,7 +6971,7 @@ main.resident-profile-page {
     gap: 12px;
     margin: 0;
 }
-.user-accounts-page .user-accounts-summary p { margin: 0; font-size: 12px; color: #6b7673; }
+.user-accounts-page .user-accounts-summary p { margin: 0;  color: #6b7673; }
 .user-accounts-page .user-accounts-refresh-bttn,
 .user-accounts-page .user-accounts-error button {
     display: inline-flex;
@@ -6984,7 +6984,7 @@ main.resident-profile-page {
     border: 1px solid #347573;
     border-radius: 6px;
     font: inherit;
-    font-size: 12px;
+    
     font-weight: 600;
     cursor: pointer;
 }
@@ -7009,7 +7009,7 @@ main.resident-profile-page {
 }
 .user-accounts-page :is(.user-accounts-loading, .user-accounts-empty, .user-accounts-error) p {
     margin: 0;
-    font-size: 13px;
+    
     line-height: 1.5;
     color: #6b7673;
 }
@@ -7028,7 +7028,7 @@ main.resident-profile-page {
     border-radius: 50px;
     background: #f1f5f3;
     color: #62736e;
-    font-size: 11px;
+    
     font-weight: 600;
     line-height: 1.5;
 }
@@ -7110,7 +7110,7 @@ main.resident-profile-page {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10);
 
     font-family: inherit;
-    font-size: 12px;
+    
     font-weight: 600;
 
     white-space: nowrap;
@@ -7224,7 +7224,7 @@ main.resident-profile-page {
     color: #347573;
 
     font-family: inherit;
-    font-size: 21px;
+    
     font-weight: 700;
     line-height: 1.3;
 }
@@ -7246,7 +7246,7 @@ main.resident-profile-page {
     color: #347573;
 
     font-family: inherit;
-    font-size: 13px;
+    
     font-weight: 500;
 
     letter-spacing: 0.3px;
@@ -7284,7 +7284,7 @@ main.resident-profile-page {
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
 
     font-family: inherit;
-    font-size: 13px;
+    
     font-weight: 500;
 
     line-height: 1.4;
@@ -7362,7 +7362,7 @@ main.resident-profile-page {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.10);
 
     font-family: inherit;
-    font-size: 13px;
+    
     font-weight: 700;
 
     line-height: 1.4;
@@ -7447,7 +7447,7 @@ main.resident-profile-page {
     }
 
     .user-accounts-page .admin-user-filter-header h2 {
-        font-size: 19px;
+        
     }
 
     .user-accounts-page .admin-user-filter-options {
@@ -7460,7 +7460,7 @@ main.resident-profile-page {
 
         padding: 8px 12px;
 
-        font-size: 12px;
+        
     }
 
     .user-accounts-page .admin-user-filter-actions {
@@ -7473,7 +7473,7 @@ main.resident-profile-page {
     .user-accounts-page .admin-user-filter-apply {
         min-height: 42px;
 
-        font-size: 12px;
+        
     }
 
 }
@@ -7506,7 +7506,7 @@ main.resident-profile-page {
     padding: 14px 16px;
     background: #fff0d2;
     color: #87570e;
-    font-size: 14px;
+    
     font-weight: 700;
 }
 
@@ -7522,13 +7522,13 @@ main.resident-profile-page {
     gap: 12px;
     padding: 16px;
     color: #59472e;
-    font-size: 13px;
+    
     line-height: 1.6;
 }
 
 .report-details-modal .report-returned-review-content p {
     margin: 0;
-    font-size: 13px;
+    
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
@@ -7545,7 +7545,7 @@ main.resident-profile-page {
 .report-returned-review-date > strong,
 .report-returned-review-feedback > strong {
     color: #87570e;
-    font-size: 12px;
+    
     font-weight: 700;
 }
 
@@ -7594,7 +7594,7 @@ main.resident-profile-page {
     border-radius: 6px;
     background: #f4f5f5;
     color: #596764;
-    font-size: 12px;
+    
     line-height: 1.6;
     overflow-wrap: anywhere;
 }
@@ -7637,14 +7637,14 @@ main.resident-profile-page {
 .report-details-modal .report-awaiting-review strong {
     display: block;
     margin-bottom: 6px;
-    font-size: 14px;
+    
     font-weight: 700;
     color: #294e89;
 }
 
 .report-details-modal .report-awaiting-review p {
     margin: 0;
-    font-size: 12px;
+    
     line-height: 1.6;
     color: #405b80;
     overflow-wrap: anywhere;
@@ -7663,7 +7663,7 @@ main.resident-profile-page {
     border-radius: 8px;
     color: #ffffff;
     font-family: inherit;
-    font-size: 13px;
+    
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
@@ -7771,7 +7771,7 @@ main.admin-help-guide-page {
 
     color: #1f4f4b;
 
-    font-size: 28px;
+    
     font-weight: 700;
 }
 
@@ -7799,7 +7799,7 @@ main.admin-help-guide-page {
 
     border: none;
 
-    font-size: 14px;
+    
     font-weight: 600;
 
     text-decoration: none;
@@ -7861,7 +7861,7 @@ main.admin-help-guide-page {
 
     color: #555555;
 
-    font-size: 17px;
+    
     font-weight: 600;
 }
 
@@ -7929,7 +7929,7 @@ main.admin-help-guide-page {
 
     color: #1f4f4b;
 
-    font-size: 19px;
+    
     font-weight: 700;
 }
 
@@ -7938,7 +7938,7 @@ main.admin-help-guide-page {
 
     color: #777777;
 
-    font-size: 13px;
+    
     font-weight: 400;
 
     line-height: 1.5;
@@ -8029,7 +8029,7 @@ main.admin-help-guide-page {
     border: none;
 
     font-family: inherit;
-    font-size: 14px;
+    
     font-weight: 600;
 
     line-height: 1.5;
@@ -8069,7 +8069,7 @@ main.admin-help-guide-page {
 .admin-help-faq-number {
     color: #347573;
 
-    font-size: 14px;
+    
     font-weight: 700;
 
     flex-shrink: 0;
@@ -8158,7 +8158,7 @@ main.admin-help-guide-page {
     color: #555555;
 
     font-family: inherit;
-    font-size: 14px;
+    
     font-weight: 400;
 
     line-height: 1.8;
@@ -8193,7 +8193,7 @@ main.admin-help-guide-page {
 .admin-help-faq-note > strong {
     color: #1f4f4b;
 
-    font-size: 13px;
+    
     font-weight: 700;
 }
 
@@ -8202,7 +8202,7 @@ main.admin-help-guide-page {
 
     color: #4b6461;
 
-    font-size: 13px;
+    
     font-weight: 400;
 
     line-height: 1.7;
@@ -8221,7 +8221,7 @@ main.admin-help-guide-page {
 
     .admin-help-guide-page
     .admin-header-help-guide-container > h1 {
-        font-size: 25px;
+        
     }
 
     .admin-help-guide-page
@@ -8238,11 +8238,11 @@ main.admin-help-guide-page {
 
         padding: 15px 16px;
 
-        font-size: 13px;
+        
     }
 
     .admin-help-faq-number {
-        font-size: 13px;
+        
     }
 
     .admin-help-faq-answer {
@@ -8250,7 +8250,7 @@ main.admin-help-guide-page {
     }
 
     .admin-help-faq-answer > p {
-        font-size: 13px;
+        
     }
 
 }
@@ -8273,12 +8273,12 @@ main.admin-help-guide-page {
 
     .admin-help-guide-page
     .admin-faq-title > h3 {
-        font-size: 17px;
+        
     }
 
     .admin-help-guide-page
     .admin-faq-header > h2 {
-        font-size: 15px;
+        
     }
 
     .admin-help-faq-list {
@@ -8380,7 +8380,7 @@ main.admin-help-guide-page {
 
     color: #1f4f4b;
 
-    font-size: 20px;
+    
     font-weight: 700;
 
     text-align: left;
@@ -8400,7 +8400,7 @@ main.admin-help-guide-page {
 
     color: #333333;
 
-    font-size: 12px;
+    
     font-weight: 400;
 
     line-height: 1.5;
@@ -8502,7 +8502,7 @@ main.admin-help-guide-page {
     color: #1f2937;
 
     font-family: inherit;
-    font-size: 12px;
+    
     font-weight: 400;
 
     line-height: 1.5;
@@ -8585,7 +8585,7 @@ main.admin-help-guide-page {
     }
 
     .admin-third-help-container > h2 {
-        font-size: 18px;
+        
     }
 
     .admin-third-help-container
@@ -8614,18 +8614,18 @@ main.admin-help-guide-page {
     }
 
     .admin-third-help-container > h2 {
-        font-size: 16px;
+        
     }
 
     .admin-third-help-container > p {
-        font-size: 11px;
+        
     }
 
     .admin-third-help-container
     > .admin-faq-link
     > div
     > p {
-        font-size: 12px;
+        
     }
 
 }
@@ -8669,7 +8669,7 @@ main.admin-help-guide-page {
     padding: 0;
     color: #347573;
     font-family: inherit;
-    font-size: 22px;
+    
     font-weight: 700;
     line-height: 1.4;
     text-align: left;
@@ -8688,7 +8688,7 @@ main.admin-help-guide-page {
     padding: 0;
     color: #347573;
     font-family: inherit;
-    font-size: 14px;
+    
     font-weight: 400;
     line-height: 1.4;
     text-align: left;
@@ -8715,7 +8715,7 @@ main.admin-help-guide-page {
     border-radius: 50px;
     box-shadow: 0 4px 8px rgba(0,0,0,.08);
     font-family: inherit;
-    font-size: 13px;
+    
     font-weight: 400;
     line-height: 1.3;
     white-space: nowrap;
@@ -8773,7 +8773,7 @@ main.admin-help-guide-page {
     border: 1px solid #347573;
     border-radius: 9px;
     font-family: inherit;
-    font-size: 14px;
+    
     font-weight: 600;
     line-height: 1.4;
     cursor: pointer;
@@ -8814,16 +8814,16 @@ main.admin-help-guide-page {
         max-height: calc(80dvh - 12px);
         padding: 18px;
     }
-    .RecordsAdminFilter-modal .RecordsAdminFilter-title { font-size: 20px; }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-title {  }
     .RecordsAdminFilter-modal .RecordsAdminFilter-option {
         min-height: 38px;
         padding: 9px 12px;
-        font-size: 12px;
+        
     }
     .RecordsAdminFilter-modal .RecordsAdminFilter-section:nth-of-type(2) .RecordsAdminFilter-option { flex: 0 1 auto; }
     .RecordsAdminFilter-modal .RecordsAdminFilter-footer { margin-top: 10px; }
     .RecordsAdminFilter-modal .RecordsAdminFilter-reset,
-    .RecordsAdminFilter-modal .RecordsAdminFilter-apply { min-height: 44px; font-size: 13px; }
+    .RecordsAdminFilter-modal .RecordsAdminFilter-apply { min-height: 44px;  }
 }
 @media (prefers-reduced-motion: reduce) {
     .RecordsAdminFilter-modal { animation: none; }
@@ -8845,7 +8845,7 @@ main.admin-help-guide-page {
 .report-records-pagination-info {
     margin: 0;
     color: #777;
-    font-size: 12px;
+    
 }
 .report-records-pagination-buttons {
     display: flex;
@@ -8877,7 +8877,7 @@ main.admin-help-guide-page {
 }
 .report-records-page-button:focus-visible { outline: 2px solid #347573; outline-offset: 2px; }
 .report-records-page-button svg.svg-inline--fa { width: 11px; height: 11px; }
-.report-records-page-number { color: #555; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.report-records-page-number { color: #555;  font-weight: 500; white-space: nowrap; }
 @media (max-width: 600px) {
     .report-records-pagination { flex-direction: column; align-items: center; gap: 12px; }
 }
@@ -8888,7 +8888,7 @@ main.admin-help-guide-page {
 
     color: #55976b;
 
-    font-size: 11px;
+    
     font-weight: 600;
 
 }
@@ -8898,7 +8898,7 @@ main.admin-help-guide-page {
 
     color: #888888;
 
-    font-size: 11px;
+    
     font-weight: 500;
 
 }
@@ -8921,7 +8921,7 @@ main.admin-help-guide-page {
     background: #fff;
     color: #347573;
     font: inherit;
-    font-size: 13px;
+    
     cursor: pointer;
 }
 .resident-profile-modal .resident-profile-filter-button:hover,
@@ -9003,7 +9003,7 @@ main.admin-help-guide-page {
 
     color: #333333;
     font-family: inherit;
-    font-size: 12px;
+    
     text-align: left;
     line-height: 1.5;
 
@@ -9055,7 +9055,7 @@ main.admin-help-guide-page {
     padding: 12px;
 
     color: #6b7673;
-    font-size: 11px;
+    
     line-height: 1.5;
 }
 
@@ -9069,7 +9069,7 @@ main.admin-help-guide-page {
     background: #f6f8f8;
     color: #888888;
 
-    font-size: 10px;
+    
     text-align: right;
 }
 
@@ -9094,7 +9094,7 @@ main.admin-help-guide-page {
     display: flex; align-items: center; gap: 10px; width: 100%;
     min-height: 42px; flex-shrink: 0; padding: 10px 12px; box-sizing: border-box;
     background: #fff; border: 0; border-bottom: 1px solid #eee;
-    color: #333; font: inherit; font-size: 12px; line-height: 1.5;
+    color: #333; font: inherit;  line-height: 1.5;
     text-align: left; cursor: pointer; white-space: normal;
     transition: background-color .15s ease;
 }
@@ -9107,8 +9107,8 @@ main.admin-help-guide-page {
 .create-case-page .create-case-location-suggestion:focus-visible { background: #eaf4f2; color: #285e5c; }
 .create-case-page .create-case-location-suggestion:focus-visible { outline: 2px solid #347573; outline-offset: -2px; }
 .create-case-page .create-case-location-suggestion:disabled { opacity: .6; cursor: not-allowed; }
-.create-case-page .create-case-geocoder-credit { display: block; padding: 7px 12px; background: #f6f8f8; color: #6b7673; font-size: 10px; text-align: right; flex-shrink: 0; }
-.create-case-page .create-case-location-error { font-size: 11px; line-height: 1.45; color: #6b7673; }
+.create-case-page .create-case-geocoder-credit { display: block; padding: 7px 12px; background: #f6f8f8; color: #6b7673;  text-align: right; flex-shrink: 0; }
+.create-case-page .create-case-location-error {  line-height: 1.45; color: #6b7673; }
 .create-case-page .create-case-location-spinner { position: absolute; right: 12px; top: calc(50% - 7px); width: 14px; height: 14px; border: 2px solid #dcece9; border-top-color: #347573; border-radius: 50%; animation: createCaseLocationSpin .75s linear infinite; pointer-events: none; box-sizing: border-box; }
 @keyframes createCaseLocationSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .create-case-page .create-case-location-spinner { animation: none; } }
@@ -9147,11 +9147,11 @@ main.admin-help-guide-page {
 }
 .CreateCaseMessageModal-icon svg.svg-inline--fa { width: 36px; height: 36px; }
 .CreateCaseMessageModal-icon.warning { background: #fff2dc; color: #a76b15; }
-.CreateCaseMessageModal-dialog h2 { margin: 0 0 12px; color: #347573; font-size: 22px; line-height: 1.3; }
-.CreateCaseMessageModal-dialog p { margin: 0; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.CreateCaseMessageModal-dialog h2 { margin: 0 0 12px; color: #347573;  line-height: 1.3; }
+.CreateCaseMessageModal-dialog p { margin: 0;  line-height: 1.65; overflow-wrap: anywhere; }
 .CreateCaseMessageModal-dialog .CreateCaseMessageModal-warning { margin-top: 14px; padding: 12px; background: #fff6e8; border-radius: 6px; color: #875713; }
 .CreateCaseMessageModal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.CreateCaseMessageModal-actions button { flex: 1 1 150px; min-height: 42px; padding: 10px 12px; border: 1px solid #347573; border-radius: 7px; font: 600 13px Arial, sans-serif; cursor: pointer; }
+.CreateCaseMessageModal-actions button { flex: 1 1 150px; min-height: 42px; padding: 10px 12px; border: 1px solid #347573; border-radius: 7px; font: inherit; font-weight: 600; cursor: pointer; }
 .CreateCaseMessageModal-primary { background: #347573; color: #fff; }
 .CreateCaseMessageModal-secondary { background: #fff; color: #347573; }
 .CreateCaseMessageModal-primary:hover { background: #285e5c; }
@@ -9176,27 +9176,27 @@ main:has(> .admin-header-help-container) {
 }
 main:has(> .admin-header-help-container) > .admin-header-help-container, main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container) { width: 100%; max-width: 1000px; margin: 0; box-sizing: border-box; }
 main:has(> .admin-header-help-container) > .admin-header-help-container { margin-bottom: -12px; }
-main:has(> .admin-header-help-container) > .admin-header-help-container h1 { font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--help-accent); margin: 0 0 4px; text-align: left; }
-main:has(> .admin-header-help-container) > .admin-header-help-container p { font-size: 14px; color: var(--help-muted); margin: 0; text-align: left; }
+main:has(> .admin-header-help-container) > .admin-header-help-container h1 {  font-weight: 700; line-height: 1.2; color: var(--help-accent); margin: 0 0 4px; text-align: left; }
+main:has(> .admin-header-help-container) > .admin-header-help-container p {  color: var(--help-muted); margin: 0; text-align: left; }
 main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container) { padding: 22px 28px; background: #fff; border: 1px solid #e1e5e8; border-radius: 10px; box-shadow: 0 2px 5px #00000008; animation: none; }
 main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container, .admin-fourth-help-container):hover { border-color: #e1e5e8; box-shadow: 0 2px 5px #00000008; }
 main:has(> .admin-header-help-container) > :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) { display: grid !important; grid-template-columns: 22px minmax(0,1fr); align-items: center; column-gap: 10px; row-gap: 0; }
 main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > svg { grid-area: 1 / 1; width: 19px; height: 19px; color: var(--help-accent); margin: 0; }
-main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > h2 { grid-area: 1 / 2; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--help-accent); margin: 0; padding: 0; text-align: left; }
-main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > p { grid-column: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 3px 0 14px; padding: 0; text-align: left; }
+main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > h2 { grid-area: 1 / 2;  line-height: 1.35; font-weight: 700; color: var(--help-accent); margin: 0; padding: 0; text-align: left; }
+main:has(> .admin-header-help-container) :is(.admin-first-help-container, .admin-second-help-container, .admin-third-help-container) > p { grid-column: 2;  line-height: 1.5; color: var(--help-muted); margin: 3px 0 14px; padding: 0; text-align: left; }
 main:has(> .admin-header-help-container) .admin-first-help-container { counter-reset: help-step; }
 main:has(> .admin-header-help-container) .admin-first-help-container > div { grid-column: 1 / -1; counter-increment: help-step; display: flex; align-items: center; gap: 16px; padding: 14px 4px; border-bottom: 1px solid var(--help-line); }
 main:has(> .admin-header-help-container) .admin-first-help-container > div:last-child { border-bottom: 0; }
 main:has(> .admin-header-help-container) .admin-first-help-container > div > svg { display: none; }
-main:has(> .admin-header-help-container) .admin-first-help-container > div::before { content: counter(help-step); display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--help-accent); color: white; font-size: 13px; font-weight: 700; box-shadow: none; }
-main:has(> .admin-header-help-container) .admin-first-help-container > div > p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-first-help-container > div::before { content: counter(help-step); display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: var(--help-accent); color: white;  font-weight: 700; box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-first-help-container > div > p {  line-height: 1.5; margin: 0; color: var(--help-text); }
 main:has(> .admin-header-help-container) .admin-second-help-container > table { grid-column: 1 / -1; display: block; width: 100%; border-collapse: collapse; }
 main:has(> .admin-header-help-container) .admin-second-help-container :is(thead,tbody) { display: block; width: 100%; }
 main:has(> .admin-header-help-container) .admin-second-help-container tr { display: grid; grid-template-columns: minmax(145px, 30%) minmax(0,1fr); align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
 main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:last-child { border: 0; }
-main:has(> .admin-header-help-container) .admin-second-help-container :is(th,td) { width: auto; padding: 0; border: 0; text-align: left; font-size: 13px; line-height: 1.5; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-second-help-container :is(th,td) { width: auto; padding: 0; border: 0; text-align: left;  line-height: 1.5; color: var(--help-text); }
 main:has(> .admin-header-help-container) .admin-second-help-container th { color: var(--help-accent); font-weight: 700; }
-main:has(> .admin-header-help-container) .admin-second-help-container tbody td:first-child:not(:has(.status-pill)) { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; box-shadow: none; }
+main:has(> .admin-header-help-container) .admin-second-help-container tbody td:first-child:not(:has(.status-pill)) { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border: 1px solid; border-radius: 999px;  font-weight: 700; text-transform: uppercase; box-shadow: none; }
 main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(1) td:first-child:not(:has(.status-pill)) { color: #a95c09; background: #fff4e0; border-color: #f2c987; }
 main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(2) td:first-child:not(:has(.status-pill)) { color: #285cba; background: #e9f0fe; border-color: #b4c9f3; }
 main:has(> .admin-header-help-container) .admin-second-help-container tbody tr:nth-child(3) td:first-child:not(:has(.status-pill)) { color: #24763a; background: #e5f6ec; border-color: #a8dcbc; }
@@ -9207,19 +9207,19 @@ main:has(> .admin-header-help-container) .admin-third-help-container > :is(div,a
 main:has(> .admin-header-help-container) .admin-third-help-container > :is(div,a):hover { background: var(--help-soft); box-shadow: none; }
 main:has(> .admin-header-help-container) .admin-third-help-container > div, main:has(> .admin-header-help-container) .admin-third-help-container > a:not(:has(>div)), main:has(> .admin-header-help-container) .admin-third-help-container > a > div { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 6px; margin: 0; box-sizing: border-box; }
 main:has(> .admin-header-help-container) .admin-third-help-container > a:has(>div) { display: block !important; padding: 0; }
-main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > p, main:has(> .admin-header-help-container) .admin-third-help-container a > span { flex: 1; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--help-text); margin: 0; text-align: left; }
+main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > p, main:has(> .admin-header-help-container) .admin-third-help-container a > span { flex: 1;  font-weight: 400; line-height: 1.5; color: var(--help-text); margin: 0; text-align: left; }
 main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > svg { flex-shrink: 0; width: 12px; height: 12px; color: var(--help-accent); margin: 0; }
 main:has(> .admin-header-help-container) .admin-third-help-container a:focus-visible { outline: 2px solid var(--help-accent); outline-offset: -2px; }
 main:has(> .admin-header-help-container) > .admin-fourth-help-container { display: flex; flex-direction: column; gap: 0; }
 main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) { display: grid; grid-template-columns: 22px minmax(0,1fr); column-gap: 12px; row-gap: 3px; align-items: start; padding: 12px 4px; border-bottom: 1px solid var(--help-line); }
 main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > svg { grid-row: 1 / span 2; width: 17px; height: 17px; color: var(--help-accent); margin: 2px 0 0; }
-main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > h2 { grid-column: 2; grid-row: 1; font-size: 14px; font-weight: 700; color: var(--help-accent); margin: 0; }
-main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > p { grid-column: 2; grid-row: 2; font-size: 13px; line-height: 1.5; color: var(--help-muted); margin: 0; overflow-wrap: anywhere; }
-main:has(> .admin-header-help-container) .admin-fourth-help-container > div:first-child > h2 { font-size: 17px; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > h2 { grid-column: 2; grid-row: 1;  font-weight: 700; color: var(--help-accent); margin: 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(-n + 5) > p { grid-column: 2; grid-row: 2;  line-height: 1.5; color: var(--help-muted); margin: 0; overflow-wrap: anywhere; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:first-child > h2 {  }
 main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(6) { display: flex; align-items: center; gap: 8px; padding: 12px 4px; margin: 4px 0 0; }
-main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(6) > :is(svg,h2) { color: #c52e36; font-size: 14px; margin: 0; }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(6) > :is(svg,h2) { color: #c52e36;  margin: 0; }
 main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0f1f2; border: 0; border-radius: 5px; padding: 10px 12px; margin: 0 0 6px; box-shadow: none; }
-main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p { font-size: 12px; line-height: 1.5; margin: 0; color: var(--help-text); }
+main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p {  line-height: 1.5; margin: 0; color: var(--help-text); }
 main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p:last-child { color: #c52e36; font-weight: 700; text-align: right; }
 @media (max-width: 600px) {
   main:has(> .admin-header-help-container) { padding-inline: 12px; gap: 16px; }
@@ -9232,13 +9232,13 @@ main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-
 
 /* Barangay ID review — scoped to Admin Resident Profile Modal */
 .resident-profile-modal .resident-id-review { display:grid; gap:10px; margin-top:24px; padding-top:18px; border-top:1px solid #d9e3e1; min-width:0; text-align:left; }
-.resident-profile-modal .resident-id-review h4 { display:flex; align-items:center; gap:8px; color:#347573; font-size:15px; margin:0; }
-.resident-profile-modal .resident-id-review p { margin:0; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
-.resident-profile-modal .resident-id-status { display:block; padding:8px 10px; border-radius:6px; font-size:12px; font-weight:600; background:#f1f3f5; color:#525b63; }
+.resident-profile-modal .resident-id-review h4 { display:flex; align-items:center; gap:8px; color:#347573;  margin:0; }
+.resident-profile-modal .resident-id-review p { margin:0;  line-height:1.5; overflow-wrap:anywhere; }
+.resident-profile-modal .resident-id-status { display:block; padding:8px 10px; border-radius:6px;  font-weight:600; background:#f1f3f5; color:#525b63; }
 .resident-profile-modal .resident-id-status-pending { background:#fff3d9; color:#865a0b; }
 .resident-profile-modal .resident-id-status-verified { background:#e5f4e9; color:#24653c; }
 .resident-profile-modal .resident-id-status-rejected { background:#fdeaea; color:#a62c32; }
-.resident-profile-modal .resident-id-review button { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:36px; padding:8px; border:1px solid #347573; border-radius:6px; color:#347573; background:white; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.resident-profile-modal .resident-id-review button { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:36px; padding:8px; border:1px solid #347573; border-radius:6px; color:#347573; background:white; font:inherit;  font-weight:600; cursor:pointer; }
 .resident-profile-modal .resident-id-review button:disabled { opacity:.5; cursor:not-allowed; }
 .resident-profile-modal .resident-id-review button:focus-visible { outline:2px solid #347573; outline-offset:2px; }
 .resident-profile-modal .resident-id-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -9247,7 +9247,7 @@ main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-
 .resident-profile-modal .resident-id-image-panel { display:grid; gap:8px; padding:8px; background:#f4f6f6; border-radius:6px; }
 .resident-profile-modal .resident-id-image-panel img { display:block; width:100%; height:auto; max-height:260px; object-fit:contain; border-radius:4px; }
 .resident-profile-modal .resident-id-decision { display:grid; gap:10px; padding:10px; background:#f4f6f6; border-radius:6px; }
-.resident-profile-modal .resident-id-decision textarea { width:100%; min-height:90px; resize:vertical; box-sizing:border-box; padding:8px; border:1px solid #b8c8c5; border-radius:5px; font:inherit; font-size:12px; }
+.resident-profile-modal .resident-id-decision textarea { width:100%; min-height:90px; resize:vertical; box-sizing:border-box; padding:8px; border:1px solid #b8c8c5; border-radius:5px; font:inherit;  }
 .resident-profile-modal .resident-id-review .resident-id-error { color:#a62c32; }
 .resident-profile-modal .resident-id-review .resident-id-success { color:#24653c; }
 
@@ -9269,9 +9269,9 @@ main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-
 .resident-id-full-viewer::backdrop { background: rgba(0, 0, 0, .84); }
 .resident-id-full-viewer .resident-id-viewer-content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .resident-id-full-viewer .resident-id-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; background: #347573; color: #fff; }
-.resident-id-full-viewer .resident-id-viewer-toolbar h2 { margin: 0; color: #fff; font-size: 16px; overflow-wrap: anywhere; }
+.resident-id-full-viewer .resident-id-viewer-toolbar h2 { margin: 0; color: #fff;  overflow-wrap: anywhere; }
 .resident-id-full-viewer .resident-id-viewer-controls { display: flex; gap: 8px; }
-.resident-id-full-viewer .resident-id-viewer-controls button { width: auto; min-height: 36px; padding: 8px 14px; border: 1px solid #fff9; border-radius: 6px; background: #fff; color: #245957; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.resident-id-full-viewer .resident-id-viewer-controls button { width: auto; min-height: 36px; padding: 8px 14px; border: 1px solid #fff9; border-radius: 6px; background: #fff; color: #245957; font: inherit;  font-weight: 600; cursor: pointer; }
 .resident-id-full-viewer .resident-id-viewer-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .resident-id-full-viewer .resident-id-viewer-image { flex: 1; min-height: 0; min-width: 0; display: flex; padding: 14px; overflow: auto; box-sizing: border-box; }
 .resident-id-full-viewer .resident-id-viewer-image img { display: block; margin: auto; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; }
@@ -9280,9 +9280,9 @@ main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-
 
 /* Resident verification filters */
 .verification-account-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
-.verification-account-tabs button { border:1px solid #c8d9d6; border-radius:8px; padding:9px 14px; background:#fff; color:#347573; cursor:pointer; font:inherit; font-size:13px; }
+.verification-account-tabs button { border:1px solid #c8d9d6; border-radius:8px; padding:9px 14px; background:#fff; color:#347573; cursor:pointer; font:inherit;  }
 .verification-account-tabs button.active { background:#347573; color:#fff; border-color:#347573; }
-.verification-account-badge { display:inline-block; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:600; white-space:nowrap; background:#eef0f3; color:#475569; }
+.verification-account-badge { display:inline-block; border-radius:999px; padding:5px 10px;  font-weight:600; white-space:nowrap; background:#eef0f3; color:#475569; }
 .verification-account-badge.pending { background:#fff3d9; color:#865a0b; }
 .verification-account-badge.verified { background:#e4f3e9; color:#306b44; }
 .verification-account-badge.rejected { background:#fce8e9; color:#a52c35; }
@@ -9314,12 +9314,12 @@ main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-
 }
 .user-accounts-page .view-profile-bttn svg { flex-shrink: 0; }
 @media (max-width: 768px) {
-    .user-accounts-page .user-accounts-table :is(th, td) { padding: 9px 3px; font-size: 11px; }
+    .user-accounts-page .user-accounts-table :is(th, td) { padding: 9px 3px;  }
     .user-accounts-page .user-account-name { flex-wrap: wrap; gap: 4px; }
     .user-accounts-page .user-account-avatar { flex: 0 0 24px; width: 24px; height: 24px; }
-    .user-accounts-page .user-account-name-information > span { font-size: 11px; }
-    .user-accounts-page .verification-account-badge { padding: 4px 3px; font-size: 10px; }
-    .user-accounts-page .view-profile-bttn { padding: 5px 3px; font-size: 10px; gap: 3px; }
+    .user-accounts-page .user-account-name-information > span {  }
+    .user-accounts-page .verification-account-badge { padding: 4px 3px;  }
+    .user-accounts-page .view-profile-bttn { padding: 5px 3px;  gap: 3px; }
 }
 
 /* Full report image viewer, shared by all roles */
@@ -9341,10 +9341,10 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
 
 /* Admin checklist: scoped layout, typography, attachments and printing */
 .admin-header + .system-layout-content > main { min-height: 0; padding-top: 24px; }
-.admin-header + .system-layout-content > main :is(h1) { font-size: 25px; }
-.admin-header + .system-layout-content > main :is(h2) { font-size: 20px; }
-.admin-header + .system-layout-content > main :is(h3) { font-size: 14px; }
-.admin-header + .system-layout-content > main p { font-size: 12px; }
+.admin-header + .system-layout-content > main :is(h1) {  }
+.admin-header + .system-layout-content > main :is(h2) {  }
+.admin-header + .system-layout-content > main :is(h3) {  }
+.admin-header + .system-layout-content > main p {  }
 .admin-header .admin-header-brand, .admin-header .admin-header-text { min-width: 0; }
 .admin-header .admin-header-actions { flex-shrink: 0; }
 .admin-header .admin-nav-link { min-width: 0; }
@@ -9356,10 +9356,10 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
 .create-case-page .create-case-upload-area, .resolve-modal-container .resolve-modal-file-upload, .rejection-modal-container .rejection-modal-file-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; overflow-wrap: anywhere; }
 .resolve-modal-header-icon svg, .rejection-modal-header-icon svg { width: 24px; height: 24px; }
 .report-details-modal :is(.report-details-left,.report-details-right), .resident-profile-modal .resident-profile-reports-container { min-width: 0; }
-.admin-print-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; margin: 8px 0; border: 1px solid #347573; border-radius: 6px; background: #347573; color: white; font-size: 12px; cursor: pointer; }
+.admin-print-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; margin: 8px 0; border: 1px solid #347573; border-radius: 6px; background: #347573; color: white;  cursor: pointer; }
 @media (max-width: 760px) {
  .admin-header .admin-navigation { width: 94%; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; padding: 8px; }
- .admin-header .admin-nav-link { flex-direction: column; width: 100%; max-width: none; white-space: normal; text-align: center; font-size: 10px; padding: 6px 3px; min-height: 48px; }
+ .admin-header .admin-nav-link { flex-direction: column; width: 100%; max-width: none; white-space: normal; text-align: center;  padding: 6px 3px; min-height: 48px; }
  .admin-header .admin-subtitle { overflow-wrap: anywhere; }
  .admin-header + .system-layout-content > main { padding: 18px 4% 30px; }
  .report-details-overlay .report-details-content, .resident-profile-modal .resident-profile-modal-content { display: flex; flex-direction: column; }
@@ -9469,4 +9469,834 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
     .official-print-signatures > div { border-top: 1px solid #555; padding-top: 5px; }
     .official-print-signatures span { display: block; font-size: 9pt; }
     .official-print-footer > p:last-child { color: #666; text-align: center; border-top: 1px solid #ddd; margin-top: 8px; padding-top: 5px; font-size: 9pt; }
+}
+
+
+/* =====================================================================
+   OVERVIEW — COMPACT UNASSIGNED CASES (OPTION 1)
+   Scoped to the available Cases panel; other cards remain unchanged.
+   ===================================================================== */
+.admin-overview-page .overview-cases-container .overview-case-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.admin-overview-page .overview-cases-container .overview-case-category {
+    min-width: 0;
+    container-type: inline-size;
+}
+.admin-overview-page .overview-cases-container .overview-case-list {
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 12px;
+}
+.admin-overview-page .overview-cases-container .overview-unassigned-card {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    min-height: 104px;
+    padding: 11px 12px;
+    border: 1px solid #d5dbda;
+    border-left: 3px solid #F59E35;
+    border-radius: 7px;
+    background: #f4f5f5;
+    box-shadow: 0 1px 3px rgba(0,0,0,.09);
+    box-sizing: border-box;
+}
+.admin-overview-page .overview-unassigned-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-width: 0;
+}
+.admin-overview-page .overview-unassigned-label {
+    color: #646d6b;
+    
+    
+    
+}
+.admin-overview-page .overview-unassigned-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #626b69;
+    
+    white-space: nowrap;
+}
+.admin-overview-page .overview-unassigned-date svg.svg-inline--fa {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+.admin-overview-page .overview-unassigned-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.admin-overview-page .overview-unassigned-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+.admin-overview-page .overview-unassigned-info > h2 {
+    
+    
+    
+    color: #263332;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.admin-overview-page .overview-unassigned-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+.admin-overview-page .overview-unassigned-labels :is(.report-status, .report-priority) {
+    
+    padding: 3px 7px;
+    gap: 4px;
+    max-width: 100%;
+    white-space: normal;
+    
+}
+.admin-overview-page .overview-unassigned-labels svg.svg-inline--fa {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+}
+.admin-overview-page .overview-unassigned-body > .overview-unassigned-view {
+    width: auto;
+    min-width: 0;
+    min-height: 32px;
+    padding: 6px 9px;
+    
+    gap: 5px;
+    white-space: nowrap;
+    justify-self: end;
+}
+.admin-overview-page .overview-unassigned-view:focus-visible {
+    outline: 2px solid #347573;
+    outline-offset: 2px;
+}
+/* Adapt to actual category width, not just viewport width. */
+@container (max-width: 350px) {
+    .admin-overview-page .overview-unassigned-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    .admin-overview-page .overview-unassigned-body > .overview-unassigned-view {
+        justify-self: end;
+    }
+}
+@media (max-width: 640px) {
+    .admin-overview-page .overview-cases-container .overview-case-categories {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* =====================================================================
+   OVERVIEW — STACKED DASHBOARD + OPTION 1 CASE CARDS
+   Layout only. Existing colors, controls and report logic are preserved.
+   ===================================================================== */
+.admin-overview-page { gap: 24px; }
+.admin-overview-page .overview-cases-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+}
+.admin-overview-page .overview-cases-layout > :is(.overview-current-cases-container, .overview-cases-container) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.admin-overview-page .overview-cases-layout .overview-section-header {
+    justify-content: space-between;
+    padding: 16px 20px;
+    gap: 16px;
+}
+.admin-overview-page .overview-cases-layout .overview-search {
+    flex: 0 1 440px;
+    min-width: 0;
+}
+.admin-overview-page .overview-cases-layout .overview-search input { height: 34px; box-sizing: border-box; }
+.admin-overview-page .overview-current-cases-list {
+    min-height: 0;
+    max-height: 340px;
+    padding: 16px 20px;
+    gap: 12px;
+}
+.admin-overview-page .overview-current-cases-list > .assigned-report-card { min-height: 0; }
+.admin-overview-page .overview-current-cases-list .assigned-report-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 20px;
+    row-gap: 7px;
+    padding: 12px 16px;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content > :not(.assigned-report-actions) { grid-column: 1; min-width: 0; }
+.admin-overview-page .overview-current-cases-list .assigned-report-actions {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-actions .view-details-bttn {
+    width: auto;
+    min-width: 124px;
+    white-space: nowrap;
+}
+.admin-overview-page .overview-cases-container .overview-case-categories {
+    gap: 16px;
+    padding: 0 20px 16px;
+    align-items: stretch;
+}
+.admin-overview-page .overview-cases-container .overview-case-category {
+    border: 1px solid #d9dedd;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.admin-overview-page .overview-cases-container .overview-case-category > h3 { margin: 0; padding: 10px 12px; }
+.admin-overview-page .overview-cases-container .overview-case-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 420px;
+    padding: 12px;
+    gap: 12px;
+    border: 0;
+    box-sizing: border-box;
+}
+
+
+
+
+.admin-overview-page .overview-unassigned-body > .overview-unassigned-view { min-height: 34px; }
+@media (max-width: 760px) {
+    .admin-overview-page, .admin-overview-page .overview-cases-layout { gap: 16px; }
+    .admin-overview-page .overview-cases-layout .overview-section-header { flex-wrap: wrap; padding: 14px; gap: 10px; }
+    .admin-overview-page .overview-cases-layout .overview-search { flex: 1 1 200px; }
+    .admin-overview-page .overview-cases-container .overview-case-categories { grid-template-columns: minmax(0, 1fr); padding: 0 12px 12px; gap: 12px; }
+    .admin-overview-page .overview-current-cases-list { padding: 12px; }
+}
+@media (max-width: 480px) {
+    .admin-overview-page .overview-current-cases-list .assigned-report-content { grid-template-columns: minmax(0, 1fr); }
+    .admin-overview-page .overview-current-cases-list .assigned-report-actions { grid-column: 1; grid-row: auto; justify-self: end; }
+}
+
+
+/* =====================================================================
+   OVERVIEW — CONSISTENT REPORT CARD ALIGNMENT
+   Layout only; screen typography follows global styles.
+   ===================================================================== */
+.admin-overview-page {
+    --overview-action-width: 144px;
+    --overview-action-height: 36px;
+    --overview-card-gap: 12px;
+    --overview-card-padding: 14px;
+}
+.admin-overview-page :is(.overview-current-cases-list, .overview-case-list, .overview-recent-reports-list) {
+    gap: var(--overview-card-gap);
+    padding: var(--overview-card-padding);
+    box-sizing: border-box;
+}
+.admin-overview-page .overview-current-cases-list {
+    min-height: 0;
+    max-height: 402px;
+    overflow-y: auto;
+}
+.admin-overview-page .overview-cases-container .overview-case-list {
+    max-height: 402px;
+    overflow-y: auto;
+}
+
+/* Shared card dimensions, surface, and spacing. */
+.admin-overview-page .overview-current-cases-list > .assigned-report-card,
+.admin-overview-page .overview-cases-container .overview-unassigned-card,
+.admin-overview-page .overview-recent-reports-list > .compact-report-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 112px;
+    flex: 0 0 auto;
+    padding: var(--overview-card-padding);
+    background: #f4f5f5;
+    border: 1px solid #d5dbda;
+    border-radius: 7px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.09);
+}
+.admin-overview-page .overview-cases-container .overview-unassigned-card {
+    border-left: 3px solid #F59E35;
+}
+.admin-overview-page .overview-current-cases-list > .assigned-report-card {
+    border-left: 3px solid #7DAFFF;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--overview-action-width);
+    grid-template-areas: "assignment date" "title action" "labels action" "submission submission";
+    align-items: center;
+    gap: 8px 16px;
+    overflow: visible;
+}
+/* Retain the existing withdrawal label, but avoid a full-width banner. */
+.admin-overview-page .overview-current-cases-list .assigned-report-header {
+    grid-area: assignment;
+    justify-self: start;
+    max-width: 100%;
+    padding: 3px 8px;
+    border-radius: 4px;
+    
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content {
+    display: contents;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content > h2 {
+    grid-area: title;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content > .assigned-report-labels {
+    grid-area: labels;
+    min-width: 0;
+    margin: 0;
+    flex-wrap: wrap;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content > .assigned-report-date:first-of-type {
+    grid-area: date;
+    justify-self: end;
+    white-space: nowrap;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-content > .assigned-report-date:not(:first-of-type) {
+    grid-area: submission;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-actions {
+    grid-area: action;
+    align-self: center;
+    justify-self: end;
+    margin: 0;
+    padding: 0;
+    width: var(--overview-action-width);
+    max-width: 100%;
+}
+/* Pending cards use the same right-hand action column. */
+.admin-overview-page .overview-unassigned-body {
+    grid-template-columns: minmax(0, 1fr) var(--overview-action-width);
+    gap: 16px;
+    align-items: center;
+}
+.admin-overview-page .overview-unassigned-info,
+.admin-overview-page .overview-unassigned-labels {
+    min-width: 0;
+}
+.admin-overview-page .overview-unassigned-labels {
+    gap: 8px;
+}
+/* Recent reports keep their extra location, description, and priority fields. */
+.admin-overview-page .overview-recent-reports-list > .compact-report-card {
+    grid-template-columns: minmax(0, 1fr) var(--overview-action-width);
+    grid-template-rows: auto auto auto auto;
+    gap: 8px 16px;
+    align-content: center;
+}
+.admin-overview-page .compact-report-main {
+    min-width: 0;
+    gap: 8px 12px;
+}
+.admin-overview-page .compact-report-card > .compact-report-date {
+    grid-column: 1;
+    grid-row: 4;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.admin-overview-page .compact-report-actions {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+    justify-self: end;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+    width: var(--overview-action-width);
+    max-width: 100%;
+    min-width: 0;
+}
+/* Identical action button geometry across all three sections. */
+.admin-overview-page .overview-current-cases-list .assigned-report-actions .view-details-bttn,
+.admin-overview-page .overview-unassigned-body > .overview-unassigned-view,
+.admin-overview-page .compact-report-actions .view-details-bttn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+    flex-shrink: 0;
+    width: var(--overview-action-width);
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--overview-action-height);
+    padding: 7px 12px;
+    gap: 7px;
+    border-radius: 6px;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+/* Stack the action only when the individual case column is too narrow. */
+@container (max-width: 400px) {
+    .admin-overview-page .overview-unassigned-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+}
+@media (max-width: 640px) {
+    .admin-overview-page {
+        --overview-card-padding: 12px;
+    }
+    .admin-overview-page .overview-current-cases-list > .assigned-report-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "assignment date" "title title" "labels labels" "submission submission" "action action";
+        gap: 8px;
+    }
+    .admin-overview-page .overview-recent-reports-list > .compact-report-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto auto;
+    }
+    .admin-overview-page .compact-report-actions {
+        grid-column: 1;
+        grid-row: 5;
+        align-items: flex-end;
+    }
+}
+@media (max-width: 340px) {
+    .admin-overview-page .overview-current-cases-list > .assigned-report-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "assignment" "date" "title" "labels" "submission" "action";
+    }
+    .admin-overview-page .overview-current-cases-list .assigned-report-content > .assigned-report-date:first-of-type {
+        justify-self: start;
+    }
+}
+
+/* Overview only: consistent badge, icon and button geometry. */
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) {
+    
+    
+}
+.admin-overview-page :is(.overview-unassigned-info, .assigned-report-content, .compact-report-main) > h2 {
+    
+    
+    
+}
+.admin-overview-page :is(.overview-unassigned-label, .overview-unassigned-date, .assigned-report-date, .compact-report-date, .compact-report-location, .compact-report-description),
+.admin-overview-page .overview-current-cases-list .assigned-report-header,
+.admin-overview-page .overview-current-cases-list .assigned-report-header::after {
+    
+    
+    
+    
+}
+.admin-overview-page .overview-unassigned-label {  }
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(.report-status, .report-priority) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 12px;
+    min-height: 26px;
+    
+    
+    
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: normal;
+}
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(.report-status, .report-priority, .overview-unassigned-date, .assigned-report-date, .compact-report-date) svg.svg-inline--fa {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-actions .view-details-bttn,
+.admin-overview-page .overview-unassigned-body > .overview-unassigned-view,
+.admin-overview-page .compact-report-actions .view-details-bttn {
+    
+    
+    
+    
+    height: var(--overview-action-height);
+    min-height: var(--overview-action-height);
+    gap: 7px;
+}
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) .view-details-bttn svg.svg-inline--fa {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+
+/* =====================================================================
+   OVERVIEW — COMPACT SHARED CARD SCALE
+   Headings follow globals.css. Shared controls use the paragraph scale
+   (0.75rem = 12px with the standard 16px root), not the body text size.
+   ===================================================================== */
+.admin-overview-page {
+    --overview-support-scale: .75rem;
+    --overview-card-height: 96px;
+    --overview-card-padding: 8px;
+    --overview-card-gap: 8px;
+    --overview-action-width: 132px;
+    --overview-action-height: 30px;
+}
+.admin-overview-page .overview-section-header > h2,
+.admin-overview-page .overview-recent-reports-container > .overview-section-header > h2 {
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+}
+.admin-overview-page .overview-case-category > h3 { font-weight: 500; line-height: 1.3; }
+.admin-overview-page .overview-current-cases-list > .assigned-report-card,
+.admin-overview-page .overview-cases-container .overview-unassigned-card,
+.admin-overview-page .overview-recent-reports-list > .compact-report-card {
+    min-height: var(--overview-card-height);
+    height: auto;
+    padding: var(--overview-card-padding);
+    gap: 4px 10px;
+    align-content: center;
+    flex-shrink: 0;
+}
+.admin-overview-page :is(.overview-unassigned-info, .assigned-report-content, .compact-report-main) > h2 {
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: normal;
+    margin: 0;
+}
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(
+    .overview-unassigned-label, .overview-unassigned-date, .assigned-report-date,
+    .compact-report-date, .report-status, .report-priority, .view-details-bttn,
+    .assigned-report-header, .compact-report-location, .compact-report-description
+) {
+    font-family: inherit;
+    font-size: var(--overview-support-scale);
+    letter-spacing: normal;
+    line-height: 1.3;
+    font-weight: 400;
+}
+.admin-overview-page :is(.overview-unassigned-label, .assigned-report-header, .report-status, .report-priority, .view-details-bttn) {
+    font-weight: 500;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-header {
+    width: max-content;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-indent: -9999px;
+    line-height: 0;
+    padding: 3px 7px;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-header::after {
+    content: none;
+    display: block;
+    text-indent: 0;
+    font-size: inherit;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: normal;
+}
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(.report-status, .report-priority) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    max-width: 100%;
+    min-height: 22px;
+    height: auto;
+    padding: 2px 7px;
+    gap: 5px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    font-weight: 500;
+    line-height: 1.3;
+    box-sizing: border-box;
+}
+.admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(.report-status, .report-priority, .overview-unassigned-date, .assigned-report-date, .compact-report-date) svg.svg-inline--fa {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-actions .view-details-bttn,
+.admin-overview-page .overview-unassigned-body > .overview-unassigned-view,
+.admin-overview-page .compact-report-actions .view-details-bttn {
+    width: var(--overview-action-width);
+    height: var(--overview-action-height);
+    min-height: var(--overview-action-height);
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: var(--overview-support-scale);
+    font-weight: 500;
+    line-height: 1.3;
+}
+.admin-overview-page .overview-unassigned-info { gap: 4px; }
+.admin-overview-page .overview-unassigned-body { gap: 6px 12px; }
+.admin-overview-page .overview-unassigned-labels { gap: 6px; }
+.admin-overview-page .compact-report-main { gap: 5px 8px; }
+.admin-overview-page .compact-report-actions { gap: 5px; }
+.admin-overview-page .overview-current-cases-list,
+.admin-overview-page .overview-cases-container .overview-case-list {
+    max-height: calc(3 * var(--overview-card-height) + 2 * var(--overview-card-gap) + 2 * var(--overview-card-padding));
+    overflow-y: auto;
+}
+@media (min-width: 641px) {
+    .admin-overview-page .overview-current-cases-list > .assigned-report-card:not(:has(.assigned-report-content > .assigned-report-date:nth-of-type(2))) {
+        grid-template-areas: "assignment date" "title action" "labels action";
+    }
+    .admin-overview-page .overview-recent-reports-list > .compact-report-card:not(:has(> .compact-report-date)) {
+        grid-template-rows: auto auto auto;
+    }
+    .admin-overview-page .compact-report-card:not(:has(> .compact-report-date)) .compact-report-actions { grid-row: 1 / span 3; }
+}
+@media (max-width: 480px) {
+    .admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) :is(.report-status, .report-priority) {
+        white-space: normal;
+    }
+}
+
+/* Narrower cards in each existing report section, with equal side gutters. */
+@media (min-width: 761px) {
+    .admin-overview-page .overview-current-cases-list > .assigned-report-card,
+    .admin-overview-page .overview-cases-container .overview-unassigned-card,
+    .admin-overview-page .overview-recent-reports-list > .compact-report-card {
+        width: 96%;
+        max-width: 100%;
+        align-self: center;
+        margin-inline: auto;
+    }
+}
+
+
+/* Current Cases — muted, informational assignment label. */
+.admin-overview-page .overview-current-cases-list .assigned-report-header {
+    background: #e5e8e8;
+    color: #626d6b;
+    font-size: calc(var(--overview-support-scale) * .92);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    text-indent: 0;
+    text-align: left;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: default;
+}
+.admin-overview-page .overview-current-cases-list .assigned-report-header::after {
+    content: none;
+    display: none;
+}
+
+
+/* Prevent long priority labels from overflowing the action column.
+   Keep the existing button width and global typography. */
+.admin-overview-page .overview-recent-reports-list > .compact-report-card {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--overview-action-width), max-content);
+}
+.admin-overview-page .compact-report-actions {
+    width: max-content;
+    min-width: var(--overview-action-width);
+    max-width: 100%;
+}
+.admin-overview-page .compact-report-actions > .report-priority {
+    width: max-content;
+    max-width: 100%;
+    flex-shrink: 0;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+.admin-overview-page :is(.overview-unassigned-labels, .assigned-report-labels, .compact-report-main) {
+    flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+    .admin-overview-page .overview-recent-reports-list > .compact-report-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-overview-page .compact-report-actions {
+        width: 100%;
+        min-width: 0;
+    }
+    .admin-overview-page .compact-report-actions > .report-priority {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Navigation: allow each link to accommodate its complete icon and label. */
+.admin-header .admin-navigation {
+    width: fit-content;
+    max-width: 94%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 24px;
+}
+.admin-header .admin-navigation .admin-nav-link {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    max-width: 100%;
+    padding-inline: 16px;
+    gap: 8px;
+    white-space: nowrap;
+}
+.admin-header .admin-navigation .admin-nav-link svg {
+    flex-shrink: 0;
+}
+@media (max-width: 768px) {
+    .admin-header .admin-navigation {
+        width: 94%;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .admin-header .admin-navigation .admin-nav-link {
+        flex: 1 1 max-content;
+        min-width: 0;
+        padding: 8px 12px;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+
+/* Report Records — balanced spacing and compact typography, screen only. */
+@media screen {
+    main.report-records-page {
+        --records-text-size: .875rem;
+        --records-control-size: .8rem;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        gap: 16px;
+    }
+    .report-records-page .report-records-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+    .report-records-page .report-records-search {
+        flex: 1 1 280px;
+        max-width: 65%;
+        min-width: 0;
+    }
+    .report-records-page .report-records-search input {
+        box-sizing: border-box;
+        min-width: 0;
+        height: 36px;
+        font-size: var(--records-text-size);
+    }
+    .report-records-page .report-records-filter {
+        flex-shrink: 0;
+        white-space: nowrap;
+        font-size: var(--records-control-size);
+        height: 36px;
+    }
+    .report-records-page .report-records-table-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    .report-records-page .report-records-table {
+        width: 100%;
+        min-width: 980px;
+        max-width: none;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+    .report-records-page .report-records-table :is(th, td) {
+        box-sizing: border-box;
+        min-width: 0;
+        vertical-align: middle;
+        padding: 13px 16px;
+        font-size: var(--records-text-size);
+        line-height: 1.45;
+    }
+    .report-records-page .report-records-table th {
+        padding-block: 12px;
+        font-weight: 600;
+    }
+    .report-records-page .report-records-table :is(th, td):nth-child(1) { width: 5%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(2) { width: 11%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(3) { width: 21%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(4) { width: 15%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(5) { width: 14%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(6) { width: 21%; }
+    .report-records-page .report-records-table :is(th, td):nth-child(7) { width: 13%; }
+    .report-records-page .report-records-table :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(5), :nth-child(7)) {
+        white-space: nowrap;
+    }
+    .report-records-page .report-records-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6)) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .report-records-page .report-records-table td[colspan] { white-space: normal; }
+    .report-records-page .report-records-table tbody tr + tr { border-top: 1px solid #e3e8e7; }
+    .report-records-page .report-records-table td.report-record-title { font-weight: 500; }
+    .report-records-page .report-records-table .report-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: max-content;
+        max-width: none;
+        white-space: nowrap;
+        padding: 3px 8px;
+        font-size: var(--records-control-size);
+        font-weight: 500;
+        line-height: 1.4;
+    }
+    .report-records-page .report-record-view-bttn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        width: max-content;
+        max-width: none;
+        min-height: 30px;
+        padding: 4px 9px;
+        font-size: var(--records-control-size);
+        font-weight: 500;
+        gap: 6px;
+    }
+    .report-records-page .report-record-view-bttn svg { flex-shrink: 0; }
+    .report-records-page .report-records-pagination { flex-wrap: wrap; }
+}
+@media screen and (max-width: 1100px) {
+    .report-records-page .report-records-table :is(th, td) { padding-inline: 10px; }
+}
+@media screen and (max-width: 640px) {
+    .report-records-page .report-records-search { flex: 1 1 100%; max-width: 100%; }
 }

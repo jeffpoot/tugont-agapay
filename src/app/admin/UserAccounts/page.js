@@ -421,14 +421,9 @@ function UserAccountsContent() {
         if (!requestedResident) openedRequest.current = null;
     }, [requestedResident]);
 
-    useEffect(() => {
-        const refresh = () => { if (document.visibilityState === "visible") fetchUsers(); };
-        window.addEventListener("focus", refresh);
-        const timer = window.setInterval(refresh, 30000);
-        return () => { window.removeEventListener("focus", refresh); window.clearInterval(timer); };
-    }, [fetchUsers]);
 
-    const verificationTabs = [["all", "All Residents"], ["pending", "Pending Verification"], ["verified", "Verified"], ["rejected", "Rejected"], ["not_submitted", "No ID Submitted"]];
+
+    const verificationTabs = [["all", "All Residents"], ["pending", "Pending Verification"], ["verified", "Verified"], ["rejected", "Rejected"]];
     const filteredUsers = useMemo(() => {
 
         const query = searchTerm

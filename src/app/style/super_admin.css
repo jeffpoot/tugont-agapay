@@ -2973,3 +2973,73 @@ main.superadmin-reports {
         padding-top: 16px;
     }
 }
+
+/* Add Official — scoped to the new page */
+.superadmin-add-official { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px) 40px; box-sizing: border-box; color: #222a33; }
+.add-official-heading { margin-bottom: 20px; }
+.add-official-heading h1 { color: #e58000; margin: 0 0 6px; }
+.add-official-heading p { color: #687076; margin: 0; }
+.add-official-form { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; padding: clamp(18px, 3vw, 32px); background: white; border: 1px solid #d7dadd; border-radius: 8px; align-items: start; }
+.add-official-fields { display: grid; gap: 16px; min-width: 0; }
+.add-official-fields h2, .add-official-fields h3, .add-official-photo h2 { margin: 0; font-weight: 600; }
+.add-official-name-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.add-official-fields label { display: flex; flex-direction: column; gap: 8px; font-weight: 500; min-width: 0; }
+.add-official-fields input, .add-official-fields textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #d4d7db; background: #f4f5f6; border-radius: 5px; font: inherit; font-weight: 400; color: #222a33; }
+.add-official-fields textarea { resize: vertical; }
+.add-official-role p { color: #b85e00; margin: 6px 0 0; }
+.add-official-setup p { color: #687076; line-height: 1.5; margin: 6px 0 0; }
+.add-official-photo { background: #1c232d; color: white; border-radius: 8px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.add-official-photo > p { color: #d3d7dc; margin: 0; }
+.add-official-avatar { width: 112px; height: 112px; margin: 12px auto; display: grid; place-items: center; border-radius: 50%; background: #e98000; border: 3px solid white; overflow: hidden; }
+.add-official-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.add-official-avatar svg { width: 52px; height: 52px; }
+.add-official-upload { display: flex; flex-direction: column; align-items: center; gap: 9px; background: white; color: #222a33; border: 1px dashed #ed8000; border-radius: 6px; padding: 16px 12px; text-align: center; cursor: pointer; }
+.add-official-upload svg { color: #e98000; width: 25px; height: 25px; }
+.add-official-upload span { color: #687076; }
+/* Make the entire upload tile a file picker without the native button. */
+.add-official-upload {
+    position: relative;
+    min-width: 0;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+.add-official-upload input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.add-official-upload:hover {
+    background: #fff6e9;
+    border-color: #c76a00;
+}
+.add-official-upload:focus-within {
+    outline: 2px solid #ed8000;
+    outline-offset: 3px;
+}
+.add-official-upload:has(input:disabled) {
+    opacity: .65;
+    cursor: not-allowed;
+}
+.add-official-upload input:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+    .add-official-upload { transition: none; }
+}
+.add-official-footer { grid-column: 1 / -1; display: grid; gap: 12px; }
+.add-official-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.add-official-actions button, .add-official-cancel { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 20px; border: 1px solid #d87a08; border-radius: 6px; font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; }
+.add-official-actions button { background: #df7800; color: white; }
+.add-official-cancel { background: white; color: #79531f; }
+.add-official-actions button:disabled { opacity: .6; cursor: wait; }
+.add-official-form :is(input, textarea, button, a):focus-visible { outline: 2px solid #ed8000; outline-offset: 2px; }
+.add-official-error, .add-official-success { padding: 12px; border-radius: 6px; margin: 0; }
+.add-official-error { color: #9e2626; background: #fdeaea; }
+.add-official-success { color: #246742; background: #e5f4e9; }
+.superadmin-header .superadmin-navigation { flex-wrap: wrap; box-sizing: border-box; }
+.superadmin-header .superadmin-nav-link { box-sizing: border-box; }
+@media (max-width: 760px) { .add-official-form { grid-template-columns: minmax(0, 1fr); gap: 20px; } .superadmin-header .superadmin-navigation { gap: 8px; padding: 10px; } .superadmin-header .superadmin-nav-link { min-width: 0; width: auto; flex: 1 1 auto; padding: 0 12px; } }
+@media (max-width: 480px) { .add-official-name-row { grid-template-columns: minmax(0, 1fr); } .add-official-actions > * { flex: 1; } }
