@@ -8,6 +8,8 @@ import {
     useCallback
 } from "react";
 
+import AnimatedCount from "@/components/shared/AnimatedCount";
+
 import { createClient } from "@/lib/supabase/client";
 import StatisticsMapModal from "@/components/admin/statistics/StatisticsMapModal";
 import StatisticsMapWrapper from "./StatisticsMapWrapper";
@@ -991,39 +993,66 @@ export default function Statistics() {
 
             {/* Summary Cards */}
             <div className="statistics-print-toolbar"><h1>Statistics</h1><button type="button" className="admin-print-button" onClick={printWrittenReport}>Print / Save as PDF</button></div>
-            <section className="statistics-summary">
+            {/* =====================================================
+                ANIMATED SUMMARY CARDS
+                ===================================================== */}
 
-                {summaryCards.map(card => (
+                <section className="statistics-summary">
 
-                    <div
-                        className={`statistics-summary-card ${card.className}`}
-                        key={card.title}
-                    >
+                    {summaryCards.map(card => {
 
-                        <div className="statistics-summary-icon">
+                        const isPercentage =
+                            typeof card.value === "string" &&
+                            card.value.endsWith("%");
 
-                            <FontAwesomeIcon
-                                icon={card.icon}
-                            />
+                        const numericValue = isPercentage
+                            ? parseFloat(card.value)
+                            : Number(card.value);
 
-                        </div>
+                        return (
 
-                        <div className="statistics-summary-information">
+                            <div
+                                className={`statistics-summary-card ${card.className}`}
+                                key={card.title}
+                            >
 
-                            <p>{card.title}</p>
+                                <div className="statistics-summary-icon">
 
-                            <h2>{card.value}</h2>
+                                    <FontAwesomeIcon
+                                        icon={card.icon}
+                                        aria-hidden="true"
+                                    />
 
-                            <span>{card.description}</span>
+                                </div>
 
-                        </div>
+                                <div className="statistics-summary-information">
 
-                    </div>
+                                    <p>{card.title}</p>
 
-                ))}
+                                    <h2>
 
-            </section>
+                                        <AnimatedCount
+                                            value={numericValue}
+                                            duration={650}
+                                            suffix={isPercentage ? "%" : ""}
+                                            enabled={!loading}
+                                        />
 
+                                    </h2>
+
+                                    <span>
+                                        {card.description}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        );
+
+                    })}
+
+                </section>
 
             {/* Report Overview */}
             <section className="statistics-overview">
@@ -1033,6 +1062,10 @@ export default function Statistics() {
                 <div className="statistics-overview-content">
 
                     {/* Status Counts */}
+                    {/* =====================================================
+                        ANIMATED REPORT STATUS COUNTS
+                        ===================================================== */}
+
                     <div className="statistics-status-list">
 
                         {reportStatuses.map(status => (
@@ -1044,11 +1077,22 @@ export default function Statistics() {
 
                                 <FontAwesomeIcon
                                     icon={status.icon}
+                                    aria-hidden="true"
                                 />
 
-                                <span>{status.label}</span>
+                                <span>
+                                    {status.label}
+                                </span>
 
-                                <strong>{status.count}</strong>
+                                <strong>
+
+                                    <AnimatedCount
+                                        value={status.count}
+                                        duration={650}
+                                        enabled={!loading}
+                                    />
+
+                                </strong>
 
                             </div>
 

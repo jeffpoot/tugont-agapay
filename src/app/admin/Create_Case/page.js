@@ -1,12 +1,15 @@
 "use client";
 
-import "@/app/style/admin.css";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-import CreateCaseMessageModal from "@/components/modals/CreateCase_MessageModal/page";
+import CaseDiscard, {
+    ConfirmCaseUpload
+} from "@/components/modals/Admin/CreateCase/CaseDiscard/page";
+
+import CaseUpload from "@/components/modals/Admin/CreateCase/CaseUpload/page";
+
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
@@ -31,9 +34,9 @@ import {
     faXmark
 } from "@fortawesome/free-solid-svg-icons";
 
-/* ============================================================
+/* =========================================================
    CONFIGURATION
-   ============================================================ */
+   ========================================================= */
 
 const MAX_IMAGES = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -62,9 +65,49 @@ const emptyCoordinates = {
     longitude: null
 };
 
-/* ============================================================
+const reportTypes = [
+    {
+        value: "community_complaint",
+        title: "Community Complaint",
+        description: "Reports about non-disaster issues in the community.",
+        iconClass: "complaint-icon"
+    },
+    {
+        value: "disaster_report",
+        title: "Disaster Report",
+        description: "Reports about natural or man-made disasters.",
+        iconClass: "disaster-icon"
+    }
+];
+
+/* =========================================================
+   COORDINATE VALIDATION
+   ========================================================= */
+
+function validCoordinates(coordinates) {
+    if (
+        coordinates?.latitude == null ||
+        coordinates?.longitude == null ||
+        coordinates.latitude === "" ||
+        coordinates.longitude === ""
+    ) {
+        return false;
+    }
+
+    const latitude = Number(coordinates.latitude);
+    const longitude = Number(coordinates.longitude);
+
+    return (
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude) &&
+        Math.abs(latitude) <= 90 &&
+        Math.abs(longitude) <= 180
+    );
+}
+
+/* =========================================================
    REUSABLE SECTION TITLE
-   ============================================================ */
+   ========================================================= */
 
 function SectionTitle({ number, title, description }) {
     return (
@@ -79,9 +122,9 @@ function SectionTitle({ number, title, description }) {
     );
 }
 
-/* ============================================================
+/* =========================================================
    REUSABLE INPUT FIELD
-   ============================================================ */
+   ========================================================= */
 
 function InputField({
     label,
@@ -117,7 +160,10 @@ function InputField({
 
             {icon ? (
                 <div className="create-case-input-icon">
-                    <FontAwesomeIcon icon={icon} />
+                    <FontAwesomeIcon
+                        icon={icon}
+                        aria-hidden="true"
+                    />
                     {input}
                 </div>
             ) : input}
@@ -125,62 +171,137 @@ function InputField({
     );
 }
 
-/* ============================================================
-   CREATE CASE PAGE
-   ============================================================ */
+/* =========================================================
+   RESIDENT ADDRESS AUTOCOMPLETE
+   ========================================================= */
 
-/* Resident address autocomplete: independent of incident coordinates. */
-function ResidentAddressField({ value, onChange, disabled }) {
+function ResidentAddressField({
+    value,
+    onChange,
+    disabled
+}) {
     const [query, setQuery] = useState("");
     const [results, setResults] = useState([]);
     const [searching, setSearching] = useState(false);
     const [message, setMessage] = useState("");
     const [open, setOpen] = useState(false);
+
     const wrapperRef = useRef(null);
     const requestRef = useRef(0);
 
     useEffect(() => {
         const id = ++requestRef.current;
         const controller = new AbortController();
-        if (!open || disabled || query.trim().length < 4) {
+
+        if (
+            !open ||
+            disabled ||
+            query.trim().length < 4
+        ) {
             setSearching(false);
             setResults([]);
             return;
         }
+
         setSearching(true);
+
         const timer = setTimeout(async () => {
             try {
-                const response = await fetch(`/api/geocode?q=${encodeURIComponent(query.trim())}`, {
-                    signal: controller.signal
-                });
+                const response = await fetch(
+                    `/api/geocode?q=${encodeURIComponent(query.trim())}`,
+                    {
+                        signal: controller.signal
+                    }
+                );
+
                 const data = await response.json();
-                if (controller.signal.aborted || id !== requestRef.current) return;
-                if (!response.ok) throw new Error(data.error || "Address search unavailable.");
-                const matches = Array.isArray(data.results) ? data.results.filter(item => typeof item.location === "string" && item.location.trim()).slice(0, 5) : [];
+
+                if (
+                    controller.signal.aborted ||
+                    id !== requestRef.current
+                ) {
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error ||
+                        "Address search unavailable."
+                    );
+                }
+
+                const matches = Array.isArray(data.results)
+                    ? data.results.filter(
+                        item =>
+                            typeof item.location === "string" &&
+                            item.location.trim()
+                    ).slice(0, 5)
+                    : [];
+
                 setResults(matches);
-                setMessage(matches.length ? "" : "No matching address. You can enter it manually.");
-            } catch (error) {
-                if (controller.signal.aborted || id !== requestRef.current) return;
+
+                setMessage(
+                    matches.length
+                        ? ""
+                        : "No matching address. You can enter it manually."
+                );
+
+            } catch {
+                if (
+                    controller.signal.aborted ||
+                    id !== requestRef.current
+                ) {
+                    return;
+                }
+
                 setResults([]);
-                setMessage("Address search unavailable. You can enter it manually.");
+
+                setMessage(
+                    "Address search unavailable. You can enter it manually."
+                );
+
             } finally {
-                if (!controller.signal.aborted && id === requestRef.current) setSearching(false);
+                if (
+                    !controller.signal.aborted &&
+                    id === requestRef.current
+                ) {
+                    setSearching(false);
+                }
             }
+
         }, 800);
-        return () => { clearTimeout(timer); controller.abort(); };
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+
     }, [query, open, disabled]);
 
     useEffect(() => {
         function outside(event) {
-            if (!wrapperRef.current?.contains(event.target)) setOpen(false);
+            if (
+                !wrapperRef.current?.contains(event.target)
+            ) {
+                setOpen(false);
+            }
         }
+
         document.addEventListener("pointerdown", outside);
-        return () => document.removeEventListener("pointerdown", outside);
+
+        return () => {
+            document.removeEventListener(
+                "pointerdown",
+                outside
+            );
+        };
     }, []);
 
     function selectAddress(address) {
         requestRef.current++;
+
         onChange(address);
+
         setQuery("");
         setResults([]);
         setMessage("");
@@ -188,66 +309,156 @@ function ResidentAddressField({ value, onChange, disabled }) {
     }
 
     return (
-        <div className="create-case-field create-case-resident-address" ref={wrapperRef}
-            onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
-            onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setOpen(false); } }}>
-            <label htmlFor="residentAddress">Address</label>
+        <div
+            ref={wrapperRef}
+            className="create-case-field create-case-resident-address"
+            onBlur={event => {
+                if (
+                    !event.currentTarget.contains(
+                        event.relatedTarget
+                    )
+                ) {
+                    setOpen(false);
+                }
+            }}
+            onKeyDown={event => {
+                if (event.key === "Escape") {
+                    event.stopPropagation();
+                    setOpen(false);
+                }
+            }}
+        >
+            <label htmlFor="residentAddress">
+                Address
+            </label>
+
             <div className="create-case-input-icon">
-                <FontAwesomeIcon icon={faLocationDot} />
-                <input id="residentAddress" name="residentAddress" type="text"
-                    value={value} required disabled={disabled} autoComplete="off"
+
+                <FontAwesomeIcon
+                    icon={faLocationDot}
+                    aria-hidden="true"
+                />
+
+                <input
+                    id="residentAddress"
+                    name="residentAddress"
+                    type="text"
+                    value={value}
+                    required
+                    disabled={disabled}
+                    autoComplete="off"
                     placeholder="Enter resident's address..."
-                    onFocus={() => { setQuery(value); setOpen(true); }}
+                    onFocus={() => {
+                        setQuery(value);
+                        setOpen(true);
+                    }}
                     onChange={event => {
                         requestRef.current++;
+
                         onChange(event.target.value);
+
                         setResults([]);
                         setMessage("");
                         setQuery(event.target.value);
                         setOpen(true);
-                    }} />
-                {open && !disabled && (searching || results.length > 0 || (message && query.trim().length >= 4)) && (
-                    <div className="create-case-resident-address-suggestions">
-                        {searching ? <p role="status">Searching for addresses...</p> : (
-                            <>
-                                {results.map((item, index) => (
-                                    <button key={`${item.id || item.location}-${index}`} type="button"
-                                        onClick={() => selectAddress(item.location)}>
-                                        <FontAwesomeIcon icon={faLocationDot} />
-                                        <span>{item.location}</span>
-                                    </button>
-                                ))}
-                                {message && <p role="status">{message}</p>}
-                                {results.length > 0 && <small>Search powered by Geoapify</small>}
-                            </>
-                        )}
-                    </div>
-                )}
+                    }}
+                />
+
+                {open &&
+                    !disabled &&
+                    (
+                        searching ||
+                        results.length > 0 ||
+                        (
+                            message &&
+                            query.trim().length >= 4
+                        )
+                    ) && (
+
+                        <div className="create-case-resident-address-suggestions">
+
+                            {searching ? (
+                                <p role="status">
+                                    Searching for addresses...
+                                </p>
+                            ) : (
+                                <>
+                                    {results.map((item, index) => (
+                                        <button
+                                            key={`${item.id || item.location}-${index}`}
+                                            type="button"
+                                            onClick={() =>
+                                                selectAddress(item.location)
+                                            }
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faLocationDot}
+                                            />
+
+                                            <span>
+                                                {item.location}
+                                            </span>
+                                        </button>
+                                    ))}
+
+                                    {message && (
+                                        <p role="status">
+                                            {message}
+                                        </p>
+                                    )}
+                                </>
+                            )}
+
+                        </div>
+
+                    )}
+
             </div>
         </div>
     );
 }
 
+/* =========================================================
+   MAIN CREATE CASE COMPONENT
+   ========================================================= */
+
 export default function CreateCase() {
 
-    const supabase = useMemo(() => createClient(), []);
+    const supabase = useMemo(
+        () => createClient(),
+        []
+    );
+
     const router = useRouter();
 
     const fileInputRef = useRef(null);
     const imagesRef = useRef([]);
     const submittingRef = useRef(false);
+    const locationRequestRef = useRef(0);
 
-    /* ========================================================
-       STATES
-       ======================================================== */
+    /* =====================================================
+       FORM STATES
+       ===================================================== */
 
-    const [form, setForm] = useState({ ...initialForm });
-    const [addressResetKey, setAddressResetKey] = useState(0);
+    const [form, setForm] = useState({
+        ...initialForm
+    });
 
-    const [official, setOfficial] = useState(null);
-    const [loadingOfficial, setLoadingOfficial] = useState(true);
+    const [addressResetKey, setAddressResetKey] =
+        useState(0);
 
-    const [images, setImages] = useState([]);
+    const [official, setOfficial] =
+        useState(null);
+
+    const [loadingOfficial, setLoadingOfficial] =
+        useState(true);
+
+    const [images, setImages] =
+        useState([]);
+
+    /* =====================================================
+       LOCATION STATES
+       ===================================================== */
 
     const [selectedCoordinates, setSelectedCoordinates] =
         useState({ ...emptyCoordinates });
@@ -255,12 +466,14 @@ export default function CreateCase() {
     const [mapCoordinates, setMapCoordinates] =
         useState({ ...emptyCoordinates });
 
-    const [showMapModal, setShowMapModal] = useState(false);
+    const [showMapModal, setShowMapModal] =
+        useState(false);
 
-    const [locationLoading, setLocationLoading] = useState(false);
+    const [locationLoading, setLocationLoading] =
+        useState(false);
 
     const [locationSuggestions, setLocationSuggestions] =
-    useState([]);
+        useState([]);
 
     const [searchingLocation, setSearchingLocation] =
         useState(false);
@@ -271,30 +484,47 @@ export default function CreateCase() {
     const [locationSearchQuery, setLocationSearchQuery] =
         useState("");
 
-    const locationRequestRef = useRef(0);
+    const [
+        locatingCurrentLocation,
+        setLocatingCurrentLocation
+    ] = useState(false);
 
-    const [locatingCurrentLocation, setLocatingCurrentLocation] =
-        useState(false);
+    /* =====================================================
+       SUBMISSION STATES
+       ===================================================== */
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [caseWarning, setCaseWarning] = useState("");
 
-    const [submissionUncertain, setSubmissionUncertain] =
-        useState(false);
+    const [
+        submissionUncertain,
+        setSubmissionUncertain
+    ] = useState(false);
 
-    /* ========================================================
+    /* =====================================================
+       CONFIRMATION MODALS
+       ===================================================== */
+
+    const [activeDialog, setActiveDialog] =
+        useState(null);
+
+    /* =====================================================
        AUTOMATIC CATEGORY AND PRIORITY
-       ======================================================== */
+       ===================================================== */
 
-    const categories = getReportCategories(form.reportType);
+    const categories = getReportCategories(
+        form.reportType
+    );
 
-    const automaticPriority = getReportPriority(form.category);
+    const automaticPriority = getReportPriority(
+        form.category
+    );
 
-    const hasCoordinates =
-        selectedCoordinates.latitude !== null &&
-        selectedCoordinates.longitude !== null;
+    const hasCoordinates = validCoordinates(
+        selectedCoordinates
+    );
 
     const formBusy =
         loading ||
@@ -303,9 +533,14 @@ export default function CreateCase() {
         locatingCurrentLocation ||
         showMapModal;
 
-    /* ========================================================
+    const controlsDisabled =
+        formBusy ||
+        Boolean(activeDialog) ||
+        Boolean(success);
+
+    /* =====================================================
        FETCH AUTHENTICATED OFFICIAL
-       ======================================================== */
+       ===================================================== */
 
     useEffect(() => {
         let cancelled = false;
@@ -322,7 +557,9 @@ export default function CreateCase() {
                 if (authError) throw authError;
 
                 if (!user) {
-                    throw new Error("Please log in first.");
+                    throw new Error(
+                        "Please log in first."
+                    );
                 }
 
                 const {
@@ -330,7 +567,12 @@ export default function CreateCase() {
                     error: profileError
                 } = await supabase
                     .from("profiles")
-                    .select("id, first_name, last_name, role")
+                    .select(`
+                        id,
+                        first_name,
+                        last_name,
+                        role
+                    `)
                     .eq("id", user.id)
                     .single();
 
@@ -350,18 +592,27 @@ export default function CreateCase() {
                 if (!cancelled) {
                     setOfficial({
                         id: user.id,
-                        fullName: fullName || "Barangay Official",
+                        fullName:
+                            fullName ||
+                            "Barangay Official",
                         position: "Barangay Official",
                         role: profile.role
                     });
                 }
 
             } catch (err) {
-                console.error("Official profile error:", err);
+                console.error(
+                    "Official profile error:",
+                    err
+                );
 
                 if (!cancelled) {
                     setOfficial(null);
-                    setError(err.message);
+
+                    setError(
+                        err.message ||
+                        "Unable to identify the official."
+                    );
                 }
 
             } finally {
@@ -376,11 +627,12 @@ export default function CreateCase() {
         return () => {
             cancelled = true;
         };
+
     }, [supabase]);
 
-    /* ========================================================
-       IMAGE PREVIEW CLEANUP
-       ======================================================== */
+    /* =====================================================
+       CLEANUP IMAGE PREVIEWS
+       ===================================================== */
 
     useEffect(() => {
         return () => {
@@ -392,16 +644,18 @@ export default function CreateCase() {
         };
     }, []);
 
-    /* ========================================================
-    AUTOMATIC LOCATION SEARCH
-    ======================================================== */
+    /* =====================================================
+       AUTOMATIC INCIDENT LOCATION SEARCH
+       ===================================================== */
 
     useEffect(() => {
         const query = locationSearchQuery.trim();
 
-        const requestId = ++locationRequestRef.current;
+        const requestId =
+            ++locationRequestRef.current;
 
-        const controller = new AbortController();
+        const controller =
+            new AbortController();
 
         if (query.length < 4) {
             setLocationSuggestions([]);
@@ -432,11 +686,19 @@ export default function CreateCase() {
 
                 if (!response.ok) {
                     throw new Error(
-                        data.error || "Unable to search location."
+                        data.error ||
+                        "Unable to search location."
                     );
                 }
 
-                const results = data.results || [];
+                const results = Array.isArray(data.results)
+                    ? data.results.filter(
+                        item =>
+                            typeof item.location === "string" &&
+                            item.location.trim() &&
+                            validCoordinates(item)
+                    )
+                    : [];
 
                 setLocationSuggestions(results);
 
@@ -448,22 +710,21 @@ export default function CreateCase() {
                     return;
                 }
 
-                /* Automatically update the map preview
-                using the best matching result */
+                /*
+                 * The first result is only a map preview.
+                 * It is not saved as a confirmed location.
+                 */
 
                 const bestMatch = results[0];
 
-                const coordinates = {
-                    latitude: bestMatch.latitude,
-                    longitude: bestMatch.longitude
-                };
+                setMapCoordinates({
+                    latitude: Number(bestMatch.latitude),
+                    longitude: Number(bestMatch.longitude)
+                });
 
-                // Search results are previews only, not confirmed coordinates.
-                setMapCoordinates(coordinates);
-
-            } catch (error) {
+            } catch (err) {
                 if (
-                    error.name === "AbortError" ||
+                    controller.signal.aborted ||
                     requestId !== locationRequestRef.current
                 ) {
                     return;
@@ -472,7 +733,8 @@ export default function CreateCase() {
                 setLocationSuggestions([]);
 
                 setLocationSearchError(
-                    error.message || "Unable to search location."
+                    err.message ||
+                    "Unable to search location."
                 );
 
             } finally {
@@ -483,6 +745,7 @@ export default function CreateCase() {
                     setSearchingLocation(false);
                 }
             }
+
         }, 800);
 
         return () => {
@@ -492,9 +755,9 @@ export default function CreateCase() {
 
     }, [locationSearchQuery]);
 
-    /* ========================================================
-       FORM INPUT HANDLING
-       ======================================================== */
+    /* =====================================================
+       FORM INPUT HANDLERS
+       ===================================================== */
 
     function handleChange(event) {
         const {
@@ -506,39 +769,50 @@ export default function CreateCase() {
 
         setForm(previous => ({
             ...previous,
-            [name]: type === "checkbox" ? checked : value
+            [name]:
+                type === "checkbox"
+                    ? checked
+                    : value
         }));
     }
 
     function handleReportTypeChange(event) {
-        const reportType = event.target.value;
-
         setForm(previous => ({
             ...previous,
-            reportType,
+            reportType: event.target.value,
             category: ""
         }));
     }
 
-    /* ========================================================
-       SUPPORTING IMAGE UPLOAD
-       ======================================================== */
+    /* =====================================================
+       IMAGE ATTACHMENTS
+       ===================================================== */
 
     function addImages(selectedFiles) {
-        if (submittingRef.current) return;
+        if (
+            controlsDisabled ||
+            submittingRef.current
+        ) {
+            return;
+        }
 
-        const files = Array.from(selectedFiles || []);
+        const files = Array.from(
+            selectedFiles || []
+        );
 
         if (!files.length) return;
 
         setError("");
-        setSuccess("");
-        setCaseWarning("");
 
-        if (imagesRef.current.length + files.length > MAX_IMAGES) {
+        if (
+            imagesRef.current.length +
+            files.length >
+            MAX_IMAGES
+        ) {
             setError(
                 `You can only upload a maximum of ${MAX_IMAGES} images.`
             );
+
             return;
         }
 
@@ -547,17 +821,24 @@ export default function CreateCase() {
 
         for (const file of files) {
 
-            if (!allowedImageTypes.includes(file.type)) {
+            if (
+                !allowedImageTypes.includes(file.type)
+            ) {
                 validationErrors.push(
                     `${file.name}: Only JPG, PNG, and WebP are allowed.`
                 );
+
                 continue;
             }
 
-            if (file.size > MAX_FILE_SIZE) {
+            if (
+                file.size <= 0 ||
+                file.size > MAX_FILE_SIZE
+            ) {
                 validationErrors.push(
-                    `${file.name} exceeds the 5 MB limit.`
+                    `${file.name}: The image must not be empty or exceed 5 MB.`
                 );
+
                 continue;
             }
 
@@ -574,48 +855,67 @@ export default function CreateCase() {
         ];
 
         imagesRef.current = updatedImages;
+
         setImages(updatedImages);
 
-        if (validationErrors.length > 0) {
+        if (validationErrors.length) {
             setError(validationErrors.join(" "));
         }
     }
 
     function handleImageChange(event) {
         addImages(event.target.files);
+
         event.target.value = "";
     }
 
     function handleDrop(event) {
         event.preventDefault();
-        addImages(event.dataTransfer.files);
+        event.stopPropagation();
+
+        if (!controlsDisabled) {
+            addImages(event.dataTransfer.files);
+        }
     }
 
     function removeImage(imageId) {
-        if (submittingRef.current) return;
-
-        const imageToRemove = imagesRef.current.find(
-            image => image.id === imageId
-        );
-
-        if (imageToRemove) {
-            URL.revokeObjectURL(imageToRemove.previewUrl);
+        if (
+            controlsDisabled ||
+            submittingRef.current
+        ) {
+            return;
         }
 
-        const updatedImages = imagesRef.current.filter(
-            image => image.id !== imageId
-        );
+        const imageToRemove =
+            imagesRef.current.find(
+                image => image.id === imageId
+            );
+
+        if (imageToRemove) {
+            URL.revokeObjectURL(
+                imageToRemove.previewUrl
+            );
+        }
+
+        const updatedImages =
+            imagesRef.current.filter(
+                image => image.id !== imageId
+            );
 
         imagesRef.current = updatedImages;
+
         setImages(updatedImages);
     }
 
     function clearImages() {
         imagesRef.current.forEach(image => {
-            URL.revokeObjectURL(image.previewUrl);
+            URL.revokeObjectURL(
+                image.previewUrl
+            );
         });
 
         imagesRef.current = [];
+
         setImages([]);
 
         if (fileInputRef.current) {
@@ -623,15 +923,14 @@ export default function CreateCase() {
         }
     }
 
-    /* ========================================================
-    MANUAL LOCATION INPUT
-    ======================================================== */
+    /* =====================================================
+       MANUAL INCIDENT LOCATION
+       ===================================================== */
 
     function handleLocationChange(event) {
         const value = event.target.value;
 
-        // Invalidate previous search results
-        locationRequestRef.current += 1;
+        locationRequestRef.current++;
 
         setForm(previous => ({
             ...previous,
@@ -641,7 +940,6 @@ export default function CreateCase() {
         setLocationSuggestions([]);
         setLocationSearchError("");
 
-        // Remove outdated coordinates
         setSelectedCoordinates({
             ...emptyCoordinates
         });
@@ -650,23 +948,25 @@ export default function CreateCase() {
             ...emptyCoordinates
         });
 
-        setSearchingLocation(value.trim().length >= 4);
+        setSearchingLocation(
+            value.trim().length >= 4
+        );
 
-        // Trigger automatic address search
         setLocationSearchQuery(value);
     }
 
-
-    /* ========================================================
-    SELECT LOCATION SUGGESTION
-    ======================================================== */
+    /* =====================================================
+       SELECT LOCATION SUGGESTION
+       ===================================================== */
 
     function handleSelectLocationSuggestion(suggestion) {
-        locationRequestRef.current += 1;
+        if (!validCoordinates(suggestion)) return;
+
+        locationRequestRef.current++;
 
         const coordinates = {
-            latitude: suggestion.latitude,
-            longitude: suggestion.longitude
+            latitude: Number(suggestion.latitude),
+            longitude: Number(suggestion.longitude)
         };
 
         setForm(previous => ({
@@ -683,45 +983,57 @@ export default function CreateCase() {
         setSearchingLocation(false);
     }
 
-    /* ========================================================
+    /* =====================================================
        OPEN MAP MODAL
-       ======================================================== */
+       ===================================================== */
 
     function handleOpenMap() {
-        if (formBusy) return;
+        if (controlsDisabled) return;
 
-        // Keep the current search preview when opening the map.
-        if (hasCoordinates) setMapCoordinates({ ...selectedCoordinates });
+        if (hasCoordinates) {
+            setMapCoordinates({
+                ...selectedCoordinates
+            });
+        }
+
         setShowMapModal(true);
     }
 
-    /* ========================================================
+    /* =====================================================
        SAVE MAP LOCATION
-       ======================================================== */
+       ===================================================== */
 
     async function handleMapSave(coordinates) {
-        const latitude = Number(coordinates.latitude);
-        const longitude = Number(coordinates.longitude);
+        if (!validCoordinates(coordinates)) {
+            setError(
+                "Please select a valid map location."
+            );
 
-        if (
-            coordinates.latitude == null ||
-            coordinates.longitude == null ||
-            !Number.isFinite(latitude) ||
-            !Number.isFinite(longitude) ||
-            Math.abs(latitude) > 90 ||
-            Math.abs(longitude) > 180
-        ) {
-            setError("Please select a valid map location.");
             return;
         }
 
-        locationRequestRef.current += 1;
+        const latitude =
+            Number(coordinates.latitude);
+
+        const longitude =
+            Number(coordinates.longitude);
+
+        locationRequestRef.current++;
+
         setLocationSearchQuery("");
         setLocationSuggestions([]);
         setLocationSearchError("");
         setSearchingLocation(false);
-        setSelectedCoordinates({ latitude, longitude });
-        setMapCoordinates({ latitude, longitude });
+
+        setSelectedCoordinates({
+            latitude,
+            longitude
+        });
+
+        setMapCoordinates({
+            latitude,
+            longitude
+        });
 
         setShowMapModal(false);
         setLocationLoading(true);
@@ -739,9 +1051,13 @@ export default function CreateCase() {
 
             const data = await response.json();
 
-            if (!response.ok || !data.location) {
+            if (
+                !response.ok ||
+                !data.location
+            ) {
                 throw new Error(
-                    data.error || "Unable to identify location."
+                    data.error ||
+                    "Unable to identify location."
                 );
             }
 
@@ -751,10 +1067,13 @@ export default function CreateCase() {
             }));
 
         } catch (err) {
-            console.error("Reverse geocoding error:", err);
+            console.error(
+                "Reverse geocoding error:",
+                err
+            );
 
             setError(
-                "The map pin was saved, but its address could not be identified. Please enter the location manually."
+                "The map location could not be identified. Please enter the address manually or select another map location."
             );
 
         } finally {
@@ -762,17 +1081,18 @@ export default function CreateCase() {
         }
     }
 
-    /* ========================================================
+    /* =====================================================
        USE CURRENT LOCATION
-       ======================================================== */
+       ===================================================== */
 
     function handleUseCurrentLocation() {
-        if (formBusy) return;
+        if (controlsDisabled) return;
 
         if (!navigator.geolocation) {
             setError(
                 "Your browser does not support location services."
             );
+
             return;
         }
 
@@ -814,18 +1134,25 @@ export default function CreateCase() {
         );
     }
 
-    /* ========================================================
+    /* =====================================================
        RESET FORM
-       ======================================================== */
+       ===================================================== */
 
     function resetForm() {
-        locationRequestRef.current += 1;
+        locationRequestRef.current++;
+
         setLocationSearchQuery("");
         setLocationSuggestions([]);
         setLocationSearchError("");
         setSearchingLocation(false);
-        setAddressResetKey(previous => previous + 1);
-        setForm({ ...initialForm });
+
+        setAddressResetKey(
+            previous => previous + 1
+        );
+
+        setForm({
+            ...initialForm
+        });
 
         setSelectedCoordinates({
             ...emptyCoordinates
@@ -837,51 +1164,16 @@ export default function CreateCase() {
 
         setShowMapModal(false);
         setSubmissionUncertain(false);
+        setActiveDialog(null);
 
         clearImages();
     }
 
-    /* ========================================================
-       DISCARD CASE
-       ======================================================== */
+    /* =====================================================
+       FORM VALIDATION
+       ===================================================== */
 
-    function handleDiscard() {
-        if (formBusy || submittingRef.current) return;
-
-        const confirmed = window.confirm(
-            "Are you sure you want to discard this form? All unsaved information will be lost."
-        );
-
-        if (!confirmed) return;
-
-        resetForm();
-
-        setError("");
-        setSuccess("");
-        setCaseWarning("");
-
-        router.push("/admin/Overview");
-    }
-
-    /* ========================================================
-       SUBMIT WALK-IN REPORT
-       ======================================================== */
-
-    async function handleSubmit(event) {
-        event.preventDefault();
-
-        if (
-            formBusy ||
-            submittingRef.current ||
-            submissionUncertain
-        ) return;
-
-        setError("");
-        setSuccess("");
-        setCaseWarning("");
-
-        /* Validate required information */
-
+    function validateForm() {
         if (
             !form.title.trim() ||
             !form.category ||
@@ -889,81 +1181,185 @@ export default function CreateCase() {
             !form.location.trim() ||
             !form.incidentDateTime
         ) {
-            setError("Please complete all required report information.");
-            return;
+            return "Please complete all required report information.";
         }
-
-        /* Validate category and automatic priority */
 
         if (
             !categories.includes(form.category) ||
             !automaticPriority
         ) {
-            setError(
-                "Please select a valid category with a determined priority."
-            );
-            return;
+            return "Please select a valid category with a determined priority.";
         }
-
-        /* Validate resident information */
 
         if (
             !form.residentName.trim() ||
             !form.residentAddress.trim()
         ) {
-            setError("Please provide the resident's name and address.");
-            return;
+            return "Please provide the resident's name and address.";
         }
-
-        /* Validate title */
 
         if (form.title.trim().length > 200) {
-            setError("The report title cannot exceed 200 characters.");
-            return;
+            return "The report title cannot exceed 200 characters.";
         }
-
-        /* Validate description */
 
         if (form.description.trim().length < 10) {
-            setError("Description must contain at least 10 characters.");
-            return;
+            return "Description must contain at least 10 characters.";
         }
-
-        /* Coordinates are optional. A typed incident address is sufficient. */
-
-        /* Validate consent */
 
         if (!form.consentGiven) {
-            setError("Please confirm that the resident has given consent.");
-            return;
+            return "Please confirm that the resident has given consent.";
         }
-
-        /* Validate authenticated official */
 
         if (!official?.id) {
-            setError("Unable to identify the official creating this case.");
-            return;
+            return "Unable to identify the official creating this case.";
         }
 
-        /* Validate incident date */
+        const incidentDate = new Date(
+            form.incidentDateTime
+        );
 
-        const incidentDate = new Date(form.incidentDateTime);
-
-        if (Number.isNaN(incidentDate.getTime())) {
-            setError("Please enter a valid incident date and time.");
-            return;
+        if (
+            Number.isNaN(incidentDate.getTime())
+        ) {
+            return "Please enter a valid incident date and time.";
         }
 
         if (incidentDate.getTime() > Date.now()) {
-            setError("The incident date cannot be in the future.");
+            return "The incident date cannot be in the future.";
+        }
+
+        return "";
+    }
+
+    /* =====================================================
+       OPEN SUBMISSION CONFIRMATION
+       ===================================================== */
+
+    function handleSubmitRequest(event) {
+        event.preventDefault();
+
+        if (
+            controlsDisabled ||
+            submittingRef.current ||
+            submissionUncertain
+        ) {
             return;
         }
 
+        setError("");
+
+        const validationError = validateForm();
+
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
+        setActiveDialog("upload");
+    }
+
+    /* =====================================================
+       DISCARD CASE REQUEST
+
+       Opens the confirmation modal only.
+       Does not reset the form or navigate.
+       ===================================================== */
+
+    function handleDiscardRequest(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (
+            loading ||
+            submittingRef.current ||
+            activeDialog !== null
+        ) {
+            return;
+        }
+
+        setActiveDialog("discard");
+    }
+
+    /* =====================================================
+       CONFIRM DISCARD CASE
+
+       Runs only while the discard modal is active.
+       ===================================================== */
+
+    function handleConfirmDiscard() {
+        if (
+            loading ||
+            submittingRef.current ||
+            activeDialog !== "discard"
+        ) {
+            return;
+        }
+
+        resetForm();
+
+        setError("");
+        setSuccess("");
+        setCaseWarning("");
+        setActiveDialog(null);
+
+        router.push("/admin/Overview");
+    }
+
+    /* =====================================================
+       CANCEL CONFIRMATION
+
+       Closes the modal without removing form information.
+       ===================================================== */
+
+    function handleCloseDialog() {
+        if (
+            loading ||
+            submittingRef.current
+        ) {
+            return;
+        }
+
+        setActiveDialog(null);
+    }
+
+    /* =====================================================
+       SUBMIT WALK-IN REPORT
+       ===================================================== */
+
+    async function handleConfirmUpload() {
+        if (
+            formBusy ||
+            submittingRef.current ||
+            submissionUncertain ||
+            activeDialog !== "upload"
+        ) {
+            return;
+        }
+
+        setError("");
+        setSuccess("");
+        setCaseWarning("");
+
+        const validationError = validateForm();
+
+        if (validationError) {
+            setActiveDialog(null);
+            setError(validationError);
+            return;
+        }
+
+        const incidentDate = new Date(
+            form.incidentDateTime
+        );
+
         submittingRef.current = true;
-        locationRequestRef.current += 1;
+
+        locationRequestRef.current++;
+
         setLocationSearchQuery("");
         setLocationSuggestions([]);
         setSearchingLocation(false);
+
         setLoading(true);
 
         let reportId = null;
@@ -974,10 +1370,11 @@ export default function CreateCase() {
         const uploadedPaths = [];
 
         try {
-
             reportId = crypto.randomUUID();
 
-            /* STEP 1: Verify authenticated official */
+            /* =============================================
+               STEP 1 — VERIFY AUTHENTICATED OFFICIAL
+               ============================================= */
 
             const {
                 data: { user },
@@ -986,7 +1383,10 @@ export default function CreateCase() {
 
             if (authError) throw authError;
 
-            if (!user || user.id !== official.id) {
+            if (
+                !user ||
+                user.id !== official.id
+            ) {
                 throw new Error(
                     "Your session has expired. Please log in again."
                 );
@@ -1009,7 +1409,9 @@ export default function CreateCase() {
                 );
             }
 
-            /* STEP 2: Insert walk-in report */
+            /* =============================================
+               STEP 2 — INSERT WALK-IN REPORT
+               ============================================= */
 
             reportInsertAttempted = true;
 
@@ -1022,10 +1424,8 @@ export default function CreateCase() {
 
                     id: reportId,
 
-                    // Walk-in resident does not require an account
                     resident_id: null,
 
-                    // Official who encoded the report
                     submitted_by: user.id,
 
                     submission_source: "walk_in",
@@ -1034,55 +1434,76 @@ export default function CreateCase() {
                         form.residentName.trim(),
 
                     walk_in_resident_phone:
-                        form.contactNumber.trim() || null,
+                        form.contactNumber.trim() ||
+                        null,
 
                     walk_in_resident_address:
                         form.residentAddress.trim(),
 
-                    report_type: form.reportType,
+                    report_type:
+                        form.reportType,
 
-                    title: form.title.trim(),
+                    title:
+                        form.title.trim(),
 
-                    category: form.category,
+                    category:
+                        form.category,
 
-                    description: form.description.trim(),
+                    description:
+                        form.description.trim(),
 
-                    location: form.location.trim(),
+                    location:
+                        form.location.trim(),
 
-                    latitude: hasCoordinates ? selectedCoordinates.latitude : null,
+                    latitude:
+                        hasCoordinates
+                            ? Number(selectedCoordinates.latitude)
+                            : null,
 
-                    longitude: hasCoordinates ? selectedCoordinates.longitude : null,
+                    longitude:
+                        hasCoordinates
+                            ? Number(selectedCoordinates.longitude)
+                            : null,
 
                     incident_datetime:
                         incidentDate.toISOString(),
 
-                    // Automatically calculated priority
-                    priority: automaticPriority,
+                    priority:
+                        automaticPriority,
 
                     status: "pending",
 
                     consent_given: true
 
                 })
-                .select("id, report_number, priority")
+                .select(`
+                    id,
+                    report_number,
+                    priority
+                `)
                 .single();
 
             if (insertError) throw insertError;
 
             createdReport = report;
 
-            /* STEP 3: Upload supporting images */
+            /* =============================================
+               STEP 3 — UPLOAD SUPPORTING IMAGES
+               ============================================= */
 
             if (imagesRef.current.length > 0) {
+
                 const attachmentRecords = [];
 
                 for (const image of imagesRef.current) {
+
                     const file = image.file;
 
-                    const safeFileName = file.name.replace(
-                        /[^a-zA-Z0-9._-]/g,
-                        "_"
-                    );
+                    const safeFileName =
+                        file.name.replace(
+                            /[^a-zA-Z0-9._-]/g,
+                            "_"
+                        );
 
                     const filePath =
                         `${user.id}/${report.id}/${crypto.randomUUID()}-${safeFileName}`;
@@ -1092,10 +1513,14 @@ export default function CreateCase() {
                         error: uploadError
                     } = await supabase.storage
                         .from("report-attachments")
-                        .upload(filePath, file, {
-                            contentType: file.type,
-                            upsert: false
-                        });
+                        .upload(
+                            filePath,
+                            file,
+                            {
+                                contentType: file.type,
+                                upsert: false
+                            }
+                        );
 
                     if (uploadError) {
                         throw new Error(
@@ -1103,18 +1528,28 @@ export default function CreateCase() {
                         );
                     }
 
-                    uploadedPaths.push(uploadData.path);
+                    uploadedPaths.push(
+                        uploadData.path
+                    );
 
                     attachmentRecords.push({
+
                         report_id: report.id,
+
                         file_url: uploadData.path,
+
                         file_name: file.name,
+
                         file_type: file.type,
+
                         uploaded_by: user.id
+
                     });
                 }
 
-                /* STEP 4: Save attachment records */
+                /* =========================================
+                   STEP 4 — SAVE ATTACHMENT RECORDS
+                   ========================================= */
 
                 const {
                     error: attachmentError
@@ -1122,28 +1557,40 @@ export default function CreateCase() {
                     .from("report_attachments")
                     .insert(attachmentRecords);
 
-                if (attachmentError) throw attachmentError;
+                if (attachmentError) {
+                    throw attachmentError;
+                }
 
                 attachmentRecordsSaved = true;
             }
 
-            /* STEP 5: Successful submission */
+            /* =============================================
+               STEP 5 — SUCCESS
+               ============================================= */
 
             resetForm();
 
             setSuccess(
-                `Report #${report.report_number} was successfully created. The case is now pending review.`
+                `Report #${report.report_number} has been successfully uploaded. The information has been saved and the case is now pending review.`
             );
 
         } catch (err) {
 
-            console.error("Walk-in report creation error:", err);
+            console.error(
+                "Walk-in report creation error:",
+                err
+            );
 
-            /* Verify whether the report was already created */
+            /* =============================================
+               VERIFY WHETHER REPORT WAS CREATED
+               ============================================= */
 
             let insertionUncertain = false;
 
-            if (!createdReport && reportInsertAttempted) {
+            if (
+                !createdReport &&
+                reportInsertAttempted
+            ) {
                 try {
                     const {
                         data: existingReport,
@@ -1156,10 +1603,11 @@ export default function CreateCase() {
 
                     if (verificationError) {
                         insertionUncertain = true;
+
                     } else if (existingReport) {
                         createdReport = existingReport;
+
                     } else {
-                        // Do not assume that an unconfirmed insert failed
                         insertionUncertain = true;
                     }
 
@@ -1173,7 +1621,9 @@ export default function CreateCase() {
                 }
             }
 
-            /* Clean up uploaded files without attachment records */
+            /* =============================================
+               CLEAN UP UNLINKED UPLOADED FILES
+               ============================================= */
 
             if (
                 uploadedPaths.length > 0 &&
@@ -1190,17 +1640,21 @@ export default function CreateCase() {
                         .in("file_url", uploadedPaths);
 
                     if (!verificationError) {
+
                         const linkedPaths = new Set(
                             (savedAttachments || []).map(
-                                attachment => attachment.file_url
+                                attachment =>
+                                    attachment.file_url
                             )
                         );
 
-                        const unlinkedPaths = uploadedPaths.filter(
-                            path => !linkedPaths.has(path)
-                        );
+                        const unlinkedPaths =
+                            uploadedPaths.filter(
+                                path => !linkedPaths.has(path)
+                            );
 
                         if (unlinkedPaths.length > 0) {
+
                             const {
                                 error: cleanupError
                             } = await supabase.storage
@@ -1224,7 +1678,9 @@ export default function CreateCase() {
                 }
             }
 
-            /* Prevent accidental duplicate reports */
+            /* =============================================
+               PREVENT DUPLICATE REPORT SUBMISSION
+               ============================================= */
 
             if (createdReport) {
 
@@ -1235,7 +1691,7 @@ export default function CreateCase() {
                 );
 
                 setCaseWarning(
-                    `Some supporting photos could not be saved or confirmed. Check the report in Overview instead of submitting it again. ${err.message}`
+                    `Some supporting photos could not be saved or confirmed. Check the report in Overview instead of submitting it again. ${err.message || ""}`
                 );
 
             } else if (insertionUncertain) {
@@ -1243,7 +1699,7 @@ export default function CreateCase() {
                 setSubmissionUncertain(true);
 
                 setError(
-                    `Report submission could not be verified. Check Overview before creating another report. Report ID: ${reportId}. ${err.message}`
+                    `Report submission could not be verified. Check Overview before creating another report. Report ID: ${reportId}. ${err.message || ""}`
                 );
 
             } else {
@@ -1252,41 +1708,65 @@ export default function CreateCase() {
                     err.message ||
                     "Failed to create the report. Please try again."
                 );
-
             }
 
         } finally {
+
             submittingRef.current = false;
+
             setLoading(false);
+            setActiveDialog(null);
         }
     }
 
-    /* ========================================================
+    /* =====================================================
+       CLOSE SUCCESS MODAL
+       ===================================================== */
+
+    function handleCloseSuccess() {
+        setSuccess("");
+        setCaseWarning("");
+    }
+
+    /* =====================================================
+       RETURN TO OVERVIEW
+       ===================================================== */
+
+    function handleReturnToOverview() {
+        setSuccess("");
+        setCaseWarning("");
+
+        router.push("/admin/Overview");
+    }
+
+    /* =====================================================
        PAGE INTERFACE
-       ======================================================== */
+       ===================================================== */
 
     return (
         <main className="create-case-page">
 
             <form
                 className="create-case-layout"
-                onSubmit={handleSubmit}
+                onSubmit={handleSubmitRequest}
             >
 
                 <h1>Report Creation</h1>
 
                 <p>
-                    Create a new community complaint or disaster
-                    report manually.
+                    Create a new community complaint
+                    or disaster report manually.
                 </p>
 
-                {/* ============================================
-                    LEFT SIDE - REPORT INFORMATION
-                    ============================================ */}
+                {/* =========================================
+                   LEFT SIDE — REPORT INFORMATION
+                   ========================================= */}
 
                 <section className="create-case-left">
 
-                    {/* 1. Report Type */}
+                    {/* =====================================
+                       1. REPORT TYPE
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1298,63 +1778,38 @@ export default function CreateCase() {
 
                         <div className="create-case-type-options">
 
-                            {/* Community Complaint */}
+                            {reportTypes.map(item => (
+                                <label
+                                    key={item.value}
+                                    className="create-case-type-card"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="reportType"
+                                        value={item.value}
+                                        checked={
+                                            form.reportType ===
+                                            item.value
+                                        }
+                                        onChange={
+                                            handleReportTypeChange
+                                        }
+                                        disabled={controlsDisabled}
+                                    />
 
-                            <label className="create-case-type-card">
+                                    <span
+                                        className={`create-case-type-icon ${item.iconClass}`}
+                                        aria-hidden="true"
+                                    />
 
-                                <input
-                                    type="radio"
-                                    name="reportType"
-                                    value="community_complaint"
-                                    checked={
-                                        form.reportType ===
-                                        "community_complaint"
-                                    }
-                                    onChange={handleReportTypeChange}
-                                    disabled={loading}
-                                />
+                                    <div>
+                                        <h2>{item.title}</h2>
 
-                                <span className="create-case-type-icon complaint-icon" />
+                                        <p>{item.description}</p>
+                                    </div>
 
-                                <div>
-                                    <h2>Community Complaint</h2>
-
-                                    <p>
-                                        Reports about non-disaster
-                                        issues in the community.
-                                    </p>
-                                </div>
-
-                            </label>
-
-                            {/* Disaster Report */}
-
-                            <label className="create-case-type-card">
-
-                                <input
-                                    type="radio"
-                                    name="reportType"
-                                    value="disaster_report"
-                                    checked={
-                                        form.reportType ===
-                                        "disaster_report"
-                                    }
-                                    onChange={handleReportTypeChange}
-                                    disabled={loading}
-                                />
-
-                                <span className="create-case-type-icon disaster-icon" />
-
-                                <div>
-                                    <h2>Disaster Report</h2>
-
-                                    <p>
-                                        Reports about natural or
-                                        man-made disasters.
-                                    </p>
-                                </div>
-
-                            </label>
+                                </label>
+                            ))}
 
                         </div>
 
@@ -1373,11 +1828,13 @@ export default function CreateCase() {
                                     name="category"
                                     value={form.category}
                                     onChange={handleChange}
-                                    disabled={loading}
+                                    disabled={controlsDisabled}
                                     required
                                 >
-
-                                    <option value="" disabled>
+                                    <option
+                                        value=""
+                                        disabled
+                                    >
                                         Select a category type
                                     </option>
 
@@ -1389,7 +1846,6 @@ export default function CreateCase() {
                                             {category}
                                         </option>
                                     ))}
-
                                 </select>
 
                             </div>
@@ -1398,20 +1854,20 @@ export default function CreateCase() {
                                 className="create-case-automatic-priority"
                                 aria-live="polite"
                             >
-
                                 <span>Priority:</span>
 
                                 <ReportPriority
                                     category={form.category}
                                 />
-
                             </div>
 
                         </div>
 
                     </div>
 
-                    {/* 2. Report Details */}
+                    {/* =====================================
+                       2. REPORT DETAILS
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1421,8 +1877,6 @@ export default function CreateCase() {
                             description="Provide the details of the report."
                         />
 
-                        {/* Title */}
-
                         <InputField
                             label="Title"
                             name="title"
@@ -1430,7 +1884,7 @@ export default function CreateCase() {
                             onChange={handleChange}
                             placeholder="Enter report title..."
                             maxLength={200}
-                            disabled={loading}
+                            disabled={controlsDisabled}
                             required
                         />
 
@@ -1450,7 +1904,7 @@ export default function CreateCase() {
                                 placeholder="Provide a detailed description of the report..."
                                 rows={4}
                                 minLength={10}
-                                disabled={loading}
+                                disabled={controlsDisabled}
                                 required
                             />
 
@@ -1466,7 +1920,7 @@ export default function CreateCase() {
 
                             <div className="create-case-location-fields">
 
-                                {/* Automatic Location Search */}
+                                {/* Location Search */}
 
                                 <div className="create-case-field create-case-location-search">
 
@@ -1488,7 +1942,7 @@ export default function CreateCase() {
                                                     : "Enter barangay, city, or landmark..."
                                             }
                                             autoComplete="off"
-                                            disabled={loading || locationLoading}
+                                            disabled={controlsDisabled}
                                             required
                                         />
 
@@ -1498,33 +1952,37 @@ export default function CreateCase() {
 
                                     </div>
 
-                                    {/* Location Suggestions */}
+                                    {/* Search Suggestions */}
 
                                     {locationSuggestions.length > 0 && (
 
                                         <div className="create-case-location-suggestions">
 
-                                            {locationSuggestions.map((suggestion, index) => (
+                                            {locationSuggestions.map(
+                                                (suggestion, index) => (
 
-                                                <button
-                                                    key={suggestion.id || index}
-                                                    type="button"
-                                                    className="create-case-location-suggestion"
-                                                    onClick={() =>
-                                                        handleSelectLocationSuggestion(suggestion)
-                                                    }
-                                                    disabled={loading}
-                                                >
+                                                    <button
+                                                        key={`${suggestion.id || suggestion.location}-${index}`}
+                                                        type="button"
+                                                        className="create-case-location-suggestion"
+                                                        onClick={() =>
+                                                            handleSelectLocationSuggestion(
+                                                                suggestion
+                                                            )
+                                                        }
+                                                        disabled={controlsDisabled}
+                                                    >
+                                                        <FontAwesomeIcon
+                                                            icon={faLocationDot}
+                                                        />
 
-                                                    <FontAwesomeIcon icon={faLocationDot} />
+                                                        <span>
+                                                            {suggestion.location}
+                                                        </span>
+                                                    </button>
 
-                                                    <span>
-                                                        {suggestion.location}
-                                                    </span>
-
-                                                </button>
-
-                                            ))}
+                                                )
+                                            )}
 
                                             <small className="create-case-geocoder-credit">
                                                 Search powered by Geoapify
@@ -1557,7 +2015,9 @@ export default function CreateCase() {
                                     ) : (
 
                                         <small className="create-case-field-note">
-                                            Type an address. Selecting a suggestion or map pin is optional.
+                                            Type an address.
+                                            Selecting a suggestion
+                                            or map pin is optional.
                                         </small>
 
                                     )}
@@ -1572,13 +2032,13 @@ export default function CreateCase() {
                                     type="datetime-local"
                                     value={form.incidentDateTime}
                                     onChange={handleChange}
-                                    disabled={loading}
+                                    disabled={controlsDisabled}
                                     required
                                 />
 
                             </div>
 
-                            {/* Interactive Map */}
+                            {/* Map Preview */}
 
                             <div className="create-case-map-container">
 
@@ -1593,10 +2053,11 @@ export default function CreateCase() {
                                         type="button"
                                         className="create-case-map-select"
                                         onClick={handleOpenMap}
-                                        disabled={formBusy}
+                                        disabled={controlsDisabled}
                                     >
-
-                                        <FontAwesomeIcon icon={faMapMarkedAlt} />
+                                        <FontAwesomeIcon
+                                            icon={faMapMarkedAlt}
+                                        />
 
                                         <span>
                                             {hasCoordinates
@@ -1625,7 +2086,7 @@ export default function CreateCase() {
                                     <button
                                         type="button"
                                         onClick={handleUseCurrentLocation}
-                                        disabled={formBusy}
+                                        disabled={controlsDisabled}
                                     >
                                         {locatingCurrentLocation
                                             ? "Locating..."
@@ -1634,17 +2095,23 @@ export default function CreateCase() {
 
                                 </div>
 
-                                {/* Selected Coordinates */}
-
                                 {hasCoordinates && (
 
                                     <p className="create-case-coordinates">
 
-                                        <FontAwesomeIcon icon={faLocationDot} />
+                                        <FontAwesomeIcon
+                                            icon={faLocationDot}
+                                        />
 
-                                        {Number(selectedCoordinates.latitude).toFixed(6)},
-                                        {" "}
-                                        {Number(selectedCoordinates.longitude).toFixed(6)}
+                                        {Number(
+                                            selectedCoordinates.latitude
+                                        ).toFixed(6)}
+
+                                        {", "}
+
+                                        {Number(
+                                            selectedCoordinates.longitude
+                                        ).toFixed(6)}
 
                                     </p>
 
@@ -1654,17 +2121,19 @@ export default function CreateCase() {
 
                         </div>
 
-                        </div>
+                    </div>
 
                 </section>
 
-                {/* ============================================
-                    RIGHT SIDE - SUPPORTING INFORMATION
-                    ============================================ */}
+                {/* =========================================
+                   RIGHT SIDE — SUPPORTING INFORMATION
+                   ========================================= */}
 
                 <section className="create-case-right">
 
-                    {/* 3. Supporting Documents */}
+                    {/* =====================================
+                       3. SUPPORTING DOCUMENTS
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1674,23 +2143,22 @@ export default function CreateCase() {
                             description="Attach supporting photos (optional)."
                         />
 
-                        <label
-                            htmlFor="supportingDocuments"
+                        <div
                             className="create-case-upload-area"
-                            onDragOver={event => event.preventDefault()}
+                            onDragOver={event => {
+                                event.preventDefault();
+                            }}
                             onDrop={handleDrop}
                         >
 
-                            <FontAwesomeIcon icon={faCloudArrowUp} />
+                            <FontAwesomeIcon
+                                icon={faCloudArrowUp}
+                                aria-hidden="true"
+                            />
 
                             <p>
-                                Drag & Drop or Upload Photos
+                                Drag and drop photos here
                             </p>
-
-                            <small>
-                                JPG, PNG, or WebP. Maximum of
-                                5 images, 5 MB each.
-                            </small>
 
                             <input
                                 ref={fileInputRef}
@@ -1702,12 +2170,34 @@ export default function CreateCase() {
                                 multiple
                                 hidden
                                 disabled={
-                                    loading ||
+                                    controlsDisabled ||
                                     images.length >= MAX_IMAGES
                                 }
                             />
 
-                        </label>
+                            <button
+                                type="button"
+                                className="create-case-browse-button"
+                                onClick={() =>
+                                    fileInputRef.current?.click()
+                                }
+                                disabled={
+                                    controlsDisabled ||
+                                    images.length >= MAX_IMAGES
+                                }
+                            >
+                                {images.length >= MAX_IMAGES
+                                    ? "Maximum Images Reached"
+                                    : "Browse Files"}
+                            </button>
+
+                            <small>
+                                JPG, PNG, or WebP.
+                                Maximum of 5 images,
+                                5 MB each.
+                            </small>
+
+                        </div>
 
                         {/* Selected Photos */}
 
@@ -1733,9 +2223,13 @@ export default function CreateCase() {
                                             key={image.id}
                                             className="create-case-image-item"
                                         >
-
                                             <ReportPhoto
-                                                gallery={images.map(item => ({ src: item.previewUrl, alt: item.file.name }))}
+                                                gallery={
+                                                    images.map(item => ({
+                                                        src: item.previewUrl,
+                                                        alt: item.file.name
+                                                    }))
+                                                }
                                                 src={image.previewUrl}
                                                 alt={image.file.name}
                                             />
@@ -1746,16 +2240,12 @@ export default function CreateCase() {
                                                 onClick={() =>
                                                     removeImage(image.id)
                                                 }
-                                                disabled={loading}
-                                                aria-label={
-                                                    `Remove ${image.file.name}`
-                                                }
+                                                disabled={controlsDisabled}
+                                                aria-label={`Remove ${image.file.name}`}
                                             >
-
                                                 <FontAwesomeIcon
                                                     icon={faXmark}
                                                 />
-
                                             </button>
 
                                             <p title={image.file.name}>
@@ -1774,7 +2264,9 @@ export default function CreateCase() {
 
                     </div>
 
-                    {/* 4. Resident Information */}
+                    {/* =====================================
+                       4. RESIDENT INFORMATION
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1792,7 +2284,7 @@ export default function CreateCase() {
                             icon={faUser}
                             placeholder="Enter resident's full name..."
                             maxLength={200}
-                            disabled={loading}
+                            disabled={controlsDisabled}
                             required
                         />
 
@@ -1805,19 +2297,26 @@ export default function CreateCase() {
                             icon={faPhone}
                             placeholder="Enter contact number..."
                             maxLength={30}
-                            disabled={loading}
+                            disabled={controlsDisabled}
                         />
 
                         <ResidentAddressField
                             key={addressResetKey}
                             value={form.residentAddress}
-                            onChange={residentAddress => setForm(previous => ({ ...previous, residentAddress }))}
-                            disabled={loading}
+                            onChange={residentAddress =>
+                                setForm(previous => ({
+                                    ...previous,
+                                    residentAddress
+                                }))
+                            }
+                            disabled={controlsDisabled}
                         />
 
                     </div>
 
-                    {/* 5. Official Information */}
+                    {/* =====================================
+                       5. OFFICIAL INFORMATION
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1850,7 +2349,9 @@ export default function CreateCase() {
 
                     </div>
 
-                    {/* 6. Consent Declaration */}
+                    {/* =====================================
+                       6. CONSENT DECLARATION
+                       ===================================== */}
 
                     <div className="create-case-section">
 
@@ -1863,10 +2364,11 @@ export default function CreateCase() {
                         <div className="create-case-consent">
 
                             <p>
-                                The resident has been informed that
-                                their personal information will be
-                                collected and processed for the purpose
-                                of evaluating and resolving their report.
+                                The resident has been informed
+                                that their personal information
+                                will be collected and processed
+                                for the purpose of evaluating
+                                and resolving their report.
                             </p>
 
                             <label htmlFor="consentGiven">
@@ -1877,14 +2379,15 @@ export default function CreateCase() {
                                     name="consentGiven"
                                     checked={form.consentGiven}
                                     onChange={handleChange}
-                                    disabled={loading}
+                                    disabled={controlsDisabled}
                                     required
                                 />
 
                                 <span>
-                                    I confirm that the resident has
-                                    given consent to the processing
-                                    of their personal information.
+                                    I confirm that the resident
+                                    has given consent to the
+                                    processing of their
+                                    personal information.
                                 </span>
 
                             </label>
@@ -1893,7 +2396,9 @@ export default function CreateCase() {
 
                     </div>
 
-                    {/* Error Message */}
+                    {/* =====================================
+                       ERROR MESSAGE
+                       ===================================== */}
 
                     {error && (
 
@@ -1901,7 +2406,6 @@ export default function CreateCase() {
                             className="create-case-error"
                             role="alert"
                         >
-
                             <FontAwesomeIcon
                                 icon={faCircleExclamation}
                             />
@@ -1912,35 +2416,41 @@ export default function CreateCase() {
 
                     )}
 
-                    {/* Form Actions */}
+                    {/* =====================================
+                       FORM ACTIONS
+                       ===================================== */}
 
                     <div className="create-case-actions">
+
+                        {/* Upload Case */}
 
                         <button
                             type="submit"
                             className="upload-case-bttn"
                             disabled={
-                                formBusy ||
+                                controlsDisabled ||
                                 !official?.id ||
                                 submissionUncertain
                             }
                         >
-
                             {loading
                                 ? "Uploading Case..."
                                 : "Upload Case"}
-
                         </button>
+
+                        {/* Discard Case */}
 
                         <button
                             type="button"
                             className="discard-case-bttn"
-                            onClick={handleDiscard}
-                            disabled={formBusy}
+                            onClick={handleDiscardRequest}
+                            disabled={
+                                loading ||
+                                Boolean(activeDialog) ||
+                                Boolean(success)
+                            }
                         >
-
                             Discard Case
-
                         </button>
 
                     </div>
@@ -1949,24 +2459,65 @@ export default function CreateCase() {
 
             </form>
 
-            <CreateCaseMessageModal
-                isOpen={Boolean(success)}
-                message={success}
-                warning={caseWarning}
-                onClose={() => {
-                    setSuccess("");
-                    setCaseWarning("");
-                }}
-                onOverview={() => router.push("/admin/Overview")}
-            />
+            {/* =============================================
+               DISCARD CASE CONFIRMATION
 
-            {/* Universal Map Modal */}
+               Render only when explicitly requested.
+               ============================================= */}
+
+            {activeDialog === "discard" && (
+
+                <CaseDiscard
+                    isOpen={true}
+                    onCancel={handleCloseDialog}
+                    onConfirm={handleConfirmDiscard}
+                    loading={loading}
+                />
+
+            )}
+
+            {/* =============================================
+               UPLOAD CASE CONFIRMATION
+               ============================================= */}
+
+            {activeDialog === "upload" && (
+
+                <ConfirmCaseUpload
+                    isOpen={true}
+                    onCancel={handleCloseDialog}
+                    onConfirm={handleConfirmUpload}
+                    loading={loading}
+                />
+
+            )}
+
+            {/* =============================================
+               UPLOAD SUCCESS / PARTIAL SUCCESS
+               ============================================= */}
+
+            {success && (
+
+                <CaseUpload
+                    isOpen={true}
+                    message={success}
+                    warning={caseWarning}
+                    onClose={handleCloseSuccess}
+                    onOverview={handleReturnToOverview}
+                />
+
+            )}
+
+            {/* =============================================
+               UNIVERSAL MAP MODAL
+               ============================================= */}
 
             {showMapModal && (
 
                 <MapModal
                     isOpen={showMapModal}
-                    onClose={() => setShowMapModal(false)}
+                    onClose={() =>
+                        setShowMapModal(false)
+                    }
                     latitude={mapCoordinates.latitude}
                     longitude={mapCoordinates.longitude}
                     onSave={handleMapSave}

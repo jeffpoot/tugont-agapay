@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import ReportPhoto from "@/components/reports/ReportPhoto/page";
-import { createClient } from "@/lib/supabase/client";
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
+
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+import ReportPhoto from "@/components/reports/ReportPhoto/page";
+import ReportPriority from "@/components/reports/ReportPriority/page";
 
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
 import DiscardCreationModal from "@/components/modals/Resident/discardCreation/page";
 import ReportSubmittedModal from "@/components/modals/Resident/submitCreation/page";
-
-import ReportPriority from "@/components/reports/ReportPriority/page";
 
 import {
     getReportCategories,
@@ -25,6 +31,10 @@ import {
     faCircleCheck,
     faLock
 } from "@fortawesome/free-solid-svg-icons";
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
 
 const MAX_IMAGES = 5;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -40,10 +50,19 @@ const emptyCoordinates = {
     longitude: null
 };
 
+const disasterCategories =
+    getReportCategories("disaster_report");
+
+/* =========================================================
+   LOCATION UTILITIES
+   ========================================================= */
+
 function validCoordinates(value) {
     return (
         value?.latitude != null &&
         value?.longitude != null &&
+        String(value.latitude).trim() !== "" &&
+        String(value.longitude).trim() !== "" &&
         Number.isFinite(Number(value.latitude)) &&
         Number.isFinite(Number(value.longitude)) &&
         Math.abs(Number(value.latitude)) <= 90 &&
@@ -51,29 +70,63 @@ function validCoordinates(value) {
     );
 }
 
-// Resolve coordinates from the visible preview, or retry the same geocoder.
-async function resolveSubmissionCoordinates(address, coordinates) {
+function normalizeCoordinates(value) {
+    return validCoordinates(value)
+        ? {
+            latitude: Number(value.latitude),
+            longitude: Number(value.longitude)
+        }
+        : { ...emptyCoordinates };
+}
+
+async function resolveSubmissionCoordinates(
+    address,
+    coordinates
+) {
     if (validCoordinates(coordinates)) {
-        return { latitude: Number(coordinates.latitude), longitude: Number(coordinates.longitude) };
+        return normalizeCoordinates(coordinates);
     }
+
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        10000
+    );
+
     try {
-        const response = await fetch(`/api/geocode?q=${encodeURIComponent(address.trim())}`, {
-            signal: controller.signal,
-            cache: "no-store"
-        });
-        if (!response.ok) return { ...emptyCoordinates };
+        const response = await fetch(
+            `/api/geocode?q=${encodeURIComponent(address.trim())}`,
+            {
+                signal: controller.signal,
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            return { ...emptyCoordinates };
+        }
+
         const data = await response.json();
-        const match = Array.isArray(data.results) ? data.results.find(validCoordinates) : null;
-        return match ? { latitude: Number(match.latitude), longitude: Number(match.longitude) } : { ...emptyCoordinates };
-    } catch (error) {
-        console.warn("Submission geocoding unavailable:", error);
+
+        const match = Array.isArray(data.results)
+            ? data.results.find(validCoordinates)
+            : null;
+
+        return normalizeCoordinates(match);
+
+    } catch {
+        // Preserve written-address submissions if geocoding fails.
         return { ...emptyCoordinates };
+
     } finally {
         clearTimeout(timeout);
     }
 }
+
+/* =========================================================
+   BARANGAY ID VERIFICATION
+   ========================================================= */
 
 async function readVerificationStatus(supabase, userId) {
     const { data, error } = await supabase
@@ -81,62 +134,145 @@ async function readVerificationStatus(supabase, userId) {
         .select("status")
         .eq("resident_id", userId)
         .maybeSingle();
+
     if (error) throw error;
+
     return data?.status || "missing";
 }
 
 function VerificationNotice({ status, onRetry }) {
     const messages = {
-        loading: ["Checking Barangay ID", "Please wait while your verification status is checked."],
-        missing: ["Barangay ID Required", "You can browse your account, but you must submit a Barangay ID and have it verified before filing reports."],
-        pending: ["Barangay ID Verification Pending", "Your ID is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
-        rejected: ["Barangay ID Not Verified", "Your ID was not accepted. Contact your barangay office for assistance with verification."],
-        error: ["Unable to Check Verification", "Report creation is locked until your verification status can be confirmed."]
+        loading: [
+            "Checking Barangay ID",
+            "Please wait while your verification status is checked."
+        ],
+
+        missing: [
+            "Barangay ID Required",
+            "You must submit a Barangay ID and have it verified before filing reports."
+        ],
+
+        pending: [
+            "Barangay ID Verification Pending",
+            "Your ID is awaiting review by a barangay official. Report submission remains unavailable."
+        ],
+
+        rejected: [
+            "Barangay ID Not Verified",
+            "Your ID was not accepted. Visit User Settings to review the rejection reason and submit a replacement."
+        ],
+
+        error: [
+            "Unable to Check Verification",
+            "Report creation is locked until your verification status can be confirmed."
+        ]
     };
-    const [heading, message] = messages[status] || messages.error;
+
+    const [heading, message] =
+        messages[status] || messages.error;
+
     return (
-        <section className="resident-verification-notice" role="status" data-status={status}>
-            <FontAwesomeIcon icon={faLock} aria-hidden="true" />
-            <div><h2>{heading}</h2><p>{message}</p></div>
-            {status !== "loading" && <button type="button" onClick={onRetry}>Check Status</button>}
+        <section
+            className="resident-verification-notice"
+            role="status"
+            data-status={status}
+        >
+            <FontAwesomeIcon
+                icon={faLock}
+                aria-hidden="true"
+            />
+
+            <div>
+                <h2>{heading}</h2>
+                <p>{message}</p>
+            </div>
+
+            {status !== "loading" && (
+                <button
+                    type="button"
+                    onClick={onRetry}
+                >
+                    Check Status
+                </button>
+            )}
         </section>
     );
 }
+
+/* =========================================================
+   DISASTER REPORT PAGE
+   ========================================================= */
 
 export default function CreateDisaster() {
 
     const supabase = useMemo(() => createClient(), []);
     const router = useRouter();
 
+    /* =====================================================
+       REFERENCES
+       ===================================================== */
+
     const locationRequestRef = useRef(0);
+    const reverseRequestRef = useRef(0);
+
     const imagesRef = useRef([]);
     const submittingRef = useRef(false);
 
-    /* ========================================================
+    const mountedRef = useRef(false);
+    const dirtyRef = useRef(false);
+
+    const leaveAllowedRef = useRef(false);
+    const pendingDestinationRef = useRef("/resident");
+    const savedRef = useRef(false);
+
+    /* =====================================================
        FORM STATES
-       ======================================================== */
+       ===================================================== */
 
     const [fullName, setFullName] = useState("");
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
     const [location, setLocation] = useState("");
-    const [incidentDateTime, setIncidentDateTime] = useState("");
-    const [description, setDescription] = useState("");
-    const [consentGiven, setConsentGiven] = useState(false);
+
+    const [incidentDateTime, setIncidentDateTime] =
+        useState("");
+
+    const [description, setDescription] =
+        useState("");
+
+    const [consentGiven, setConsentGiven] =
+        useState(false);
 
     const [images, setImages] = useState([]);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-    const [submissionBlocked, setSubmissionBlocked] = useState(false);
 
-    /* ========================================================
-       MODAL STATES
-       ======================================================== */
-
-    const [showDiscardConfirmation, setShowDiscardConfirmation] =
+    const [submissionBlocked, setSubmissionBlocked] =
         useState(false);
+
+    /* =====================================================
+       VERIFICATION STATES
+       ===================================================== */
+
+    const [verificationStatus, setVerificationStatus] =
+        useState("loading");
+
+    const [verificationRetry, setVerificationRetry] =
+        useState(0);
+
+    const canCreateReports =
+        verificationStatus === "verified";
+
+    /* =====================================================
+       MODAL STATES
+       ===================================================== */
+
+    const [
+        showDiscardConfirmation,
+        setShowDiscardConfirmation
+    ] = useState(false);
 
     const [showSubmittedModal, setShowSubmittedModal] =
         useState(false);
@@ -144,112 +280,9 @@ export default function CreateDisaster() {
     const [showMapModal, setShowMapModal] =
         useState(false);
 
-    const [verificationStatus, setVerificationStatus] = useState("loading");
-    const [verificationRetry, setVerificationRetry] = useState(0);
-
-    useEffect(() => {
-        let cancelled = false;
-        let requestId = 0;
-        async function checkVerification() {
-            const id = ++requestId;
-            try {
-                const { data: { user }, error } = await supabase.auth.getUser();
-                if (error || !user) throw error || new Error("Please log in.");
-                const status = await readVerificationStatus(supabase, user.id);
-                if (!cancelled && id === requestId) setVerificationStatus(status);
-            } catch (error) {
-                console.error("Verification status check failed:", error);
-                if (!cancelled && id === requestId) setVerificationStatus("error");
-            }
-        }
-        checkVerification();
-        return () => {
-            cancelled = true;
-        };
-    }, [supabase, verificationRetry]);
-
-    const canCreateReports = verificationStatus === "verified";
-
-    // Keep the intended destination until the resident confirms discard.
-    const leaveAllowedRef = useRef(false);
-    const pendingDestinationRef = useRef("/resident");
-    const savedRef = useRef(false);
-
-    function requestDiscard(destination = "/resident") {
-        if (submittingRef.current) return;
-        pendingDestinationRef.current = destination;
-        setShowDiscardConfirmation(true);
-    }
-
-    function confirmDiscard() {
-        if (submittingRef.current) return;
-        leaveAllowedRef.current = true;
-        setShowDiscardConfirmation(false);
-        const destination = new URL(pendingDestinationRef.current, window.location.href);
-        if (destination.origin === window.location.origin) {
-            router.push(destination.pathname + destination.search + destination.hash);
-        } else {
-            window.location.assign(destination.href);
-        }
-    }
-
-    useEffect(() => {
-        if (!canCreateReports) return;
-        const currentUrl = window.location.href;
-        const originalState = window.history.state;
-        // A same-document entry catches ordinary browser Back before leaving.
-        if (!originalState?.__residentDiscardGuard) {
-            window.history.pushState({ ...originalState, __residentDiscardGuard: true }, "", currentUrl);
-        }
-
-        function guarded() {
-            return !leaveAllowedRef.current && !savedRef.current;
-        }
-
-        function beforeUnload(event) {
-            if (!guarded()) return;
-            event.preventDefault();
-            event.returnValue = "";
-        }
-
-        function onLinkClick(event) {
-            if (!guarded() || event.defaultPrevented || event.button !== 0 ||
-                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
-            if (!anchor || anchor.hasAttribute("download") ||
-                (anchor.target && anchor.target !== "_self")) return;
-            const target = new URL(anchor.href, window.location.href);
-            if (!/^https?:$/.test(target.protocol)) return;
-            if (target.origin === window.location.origin &&
-                target.pathname === window.location.pathname &&
-                target.search === window.location.search) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            requestDiscard(target.href);
-        }
-
-        function onPopState(event) {
-            if (!guarded()) return;
-            // Restore the creation URL before Next.js processes the traversal.
-            event.stopImmediatePropagation();
-            const destination = window.location.href;
-            window.history.pushState({ ...originalState, __residentDiscardGuard: true }, "", currentUrl);
-            requestDiscard(destination === currentUrl ? "/resident" : destination);
-        }
-
-        window.addEventListener("beforeunload", beforeUnload);
-        document.addEventListener("click", onLinkClick, true);
-        window.addEventListener("popstate", onPopState, true);
-        return () => {
-            window.removeEventListener("beforeunload", beforeUnload);
-            document.removeEventListener("click", onLinkClick, true);
-            window.removeEventListener("popstate", onPopState, true);
-        };
-    }, [canCreateReports]);
-
-    /* ========================================================
+    /* =====================================================
        LOCATION STATES
-       ======================================================== */
+       ===================================================== */
 
     const [selectedCoordinates, setSelectedCoordinates] =
         useState({ ...emptyCoordinates });
@@ -260,8 +293,10 @@ export default function CreateDisaster() {
     const [locationLoading, setLocationLoading] =
         useState(false);
 
-    const [locatingCurrentLocation, setLocatingCurrentLocation] =
-        useState(false);
+    const [
+        locatingCurrentLocation,
+        setLocatingCurrentLocation
+    ] = useState(false);
 
     const [locationSuggestions, setLocationSuggestions] =
         useState([]);
@@ -278,18 +313,26 @@ export default function CreateDisaster() {
     const [locationConfirmed, setLocationConfirmed] =
         useState(false);
 
-    /* ========================================================
-       CATEGORY AND PRIORITY
-       ======================================================== */
-
-    const disasterCategories =
-        getReportCategories("disaster_report");
+    /* =====================================================
+       DERIVED VALUES
+       ===================================================== */
 
     const automaticPriority =
         getReportPriority(category);
 
     const hasCoordinates =
         validCoordinates(selectedCoordinates);
+
+    const hasUnsavedChanges = Boolean(
+        title ||
+        category ||
+        location ||
+        incidentDateTime ||
+        description ||
+        consentGiven ||
+        images.length ||
+        hasCoordinates
+    );
 
     const formBusy =
         !canCreateReports ||
@@ -300,9 +343,130 @@ export default function CreateDisaster() {
         showDiscardConfirmation ||
         showSubmittedModal;
 
-    /* ========================================================
+    const imageGallery = useMemo(
+        () => images.map(image => ({
+            src: image.previewUrl,
+            alt: image.file.name
+        })),
+        [images]
+    );
+
+    /* =====================================================
+       COMPONENT LIFECYCLE
+       ===================================================== */
+
+    useEffect(() => {
+
+        mountedRef.current = true;
+
+        return () => {
+
+            mountedRef.current = false;
+
+            locationRequestRef.current += 1;
+            reverseRequestRef.current += 1;
+
+            imagesRef.current.forEach(image => {
+                URL.revokeObjectURL(image.previewUrl);
+            });
+
+            imagesRef.current = [];
+
+        };
+
+    }, []);
+
+    useEffect(() => {
+        dirtyRef.current = hasUnsavedChanges;
+    }, [hasUnsavedChanges]);
+
+    /* =====================================================
+       CHECK BARANGAY ID VERIFICATION
+       ===================================================== */
+
+    useEffect(() => {
+
+        let cancelled = false;
+        let requestId = 0;
+
+        async function checkVerification() {
+
+            if (submittingRef.current) return;
+
+            const id = ++requestId;
+
+            try {
+                const {
+                    data: { user },
+                    error
+                } = await supabase.auth.getUser();
+
+                if (error || !user) {
+                    throw error || new Error(
+                        "Please log in."
+                    );
+                }
+
+                const status =
+                    await readVerificationStatus(
+                        supabase,
+                        user.id
+                    );
+
+                if (
+                    !cancelled &&
+                    id === requestId &&
+                    !submittingRef.current
+                ) {
+                    setVerificationStatus(status);
+                }
+
+            } catch {
+
+                if (
+                    !cancelled &&
+                    id === requestId &&
+                    !submittingRef.current
+                ) {
+                    setVerificationStatus("error");
+                }
+
+            }
+        }
+
+        checkVerification();
+
+        window.addEventListener(
+            "focus",
+            checkVerification
+        );
+
+        const timer = window.setInterval(() => {
+
+            if (document.visibilityState === "visible") {
+                checkVerification();
+            }
+
+        }, 30000);
+
+        return () => {
+
+            cancelled = true;
+
+            window.removeEventListener(
+                "focus",
+                checkVerification
+            );
+
+            window.clearInterval(timer);
+
+        };
+
+    }, [supabase, verificationRetry]);
+
+    /* =====================================================
        FETCH AUTHENTICATED RESIDENT
-       ======================================================== */
+       ===================================================== */
 
     useEffect(() => {
 
@@ -311,19 +475,15 @@ export default function CreateDisaster() {
         async function getUserName() {
 
             try {
-
                 const {
                     data: { user },
                     error
                 } = await supabase.auth.getUser();
 
                 if (error || !user) {
-
-                    if (!cancelled) {
-                        setFullName("Resident");
-                    }
-
-                    return;
+                    throw error || new Error(
+                        "Session unavailable."
+                    );
                 }
 
                 const { data: profile } = await supabase
@@ -335,7 +495,10 @@ export default function CreateDisaster() {
                 const profileName = [
                     profile?.first_name,
                     profile?.last_name
-                ].filter(Boolean).join(" ").trim();
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .trim();
 
                 if (!cancelled) {
 
@@ -347,16 +510,13 @@ export default function CreateDisaster() {
 
                 }
 
-            } catch (error) {
-
-                console.error("Resident profile error:", error);
+            } catch {
 
                 if (!cancelled) {
                     setFullName("Resident");
                 }
 
             }
-
         }
 
         getUserName();
@@ -367,32 +527,220 @@ export default function CreateDisaster() {
 
     }, [supabase]);
 
-    /* ========================================================
+    /* =====================================================
+       DISCARD AND NAVIGATION
+       ===================================================== */
+
+    function navigateTo(destination) {
+
+        const target = new URL(
+            destination,
+            window.location.href
+        );
+
+        if (target.origin === window.location.origin) {
+
+            router.push(
+                target.pathname +
+                target.search +
+                target.hash
+            );
+
+        } else {
+
+            window.location.assign(target.href);
+
+        }
+    }
+
+    function requestDiscard(destination = "/resident") {
+
+        if (submittingRef.current) return;
+
+        if (
+            savedRef.current ||
+            !dirtyRef.current
+        ) {
+
+            leaveAllowedRef.current = true;
+
+            navigateTo(destination);
+
+            return;
+        }
+
+        pendingDestinationRef.current = destination;
+
+        setShowDiscardConfirmation(true);
+    }
+
+    function confirmDiscard() {
+
+        if (submittingRef.current) return;
+
+        leaveAllowedRef.current = true;
+
+        setShowDiscardConfirmation(false);
+
+        navigateTo(pendingDestinationRef.current);
+    }
+
+    /* =====================================================
+       PROTECT UNSAVED REPORTS
+       ===================================================== */
+
+    useEffect(() => {
+
+        function shouldGuard() {
+            return (
+                !leaveAllowedRef.current &&
+                (
+                    submittingRef.current ||
+                    (
+                        !savedRef.current &&
+                        dirtyRef.current
+                    )
+                )
+            );
+        }
+
+        function beforeUnload(event) {
+
+            if (!shouldGuard()) return;
+
+            event.preventDefault();
+            event.returnValue = "";
+
+        }
+
+        function onLinkClick(event) {
+
+            if (
+                !shouldGuard() ||
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const anchor =
+                event.target instanceof Element
+                    ? event.target.closest("a[href]")
+                    : null;
+
+            if (
+                !anchor ||
+                anchor.hasAttribute("download") ||
+                (
+                    anchor.target &&
+                    anchor.target !== "_self"
+                )
+            ) {
+                return;
+            }
+
+            const target = new URL(
+                anchor.href,
+                window.location.href
+            );
+
+            if (!/^https?:$/.test(target.protocol)) {
+                return;
+            }
+
+            if (
+                target.origin === window.location.origin &&
+                target.pathname === window.location.pathname &&
+                target.search === window.location.search
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            if (submittingRef.current) return;
+
+            pendingDestinationRef.current = target.href;
+
+            setShowDiscardConfirmation(true);
+
+        }
+
+        window.addEventListener(
+            "beforeunload",
+            beforeUnload
+        );
+
+        document.addEventListener(
+            "click",
+            onLinkClick,
+            true
+        );
+
+        return () => {
+
+            window.removeEventListener(
+                "beforeunload",
+                beforeUnload
+            );
+
+            document.removeEventListener(
+                "click",
+                onLinkClick,
+                true
+            );
+
+        };
+
+    }, []);
+
+    /* =====================================================
        AUTOMATIC ADDRESS SEARCH
-       ======================================================== */
+       ===================================================== */
 
     useEffect(() => {
 
         const query = locationSearchQuery.trim();
-        const requestId = ++locationRequestRef.current;
 
-        const controller = new AbortController();
+        const requestId =
+            ++locationRequestRef.current;
 
-        if (query.length < 4) {
+        if (
+            query.length < 4 ||
+            !canCreateReports ||
+            loading
+        ) {
+
             setSearchingLocation(false);
+
             return;
         }
 
+        const controller = new AbortController();
+
         setSearchingLocation(true);
 
+        let requestTimeout;
+
         const timer = setTimeout(async () => {
+
+            requestTimeout = setTimeout(
+                () => controller.abort(),
+                10000
+            );
 
             try {
 
                 const response = await fetch(
                     `/api/geocode?q=${encodeURIComponent(query)}`,
                     {
-                        signal: controller.signal
+                        signal: controller.signal,
+                        cache: "no-store"
                     }
                 );
 
@@ -400,14 +748,15 @@ export default function CreateDisaster() {
 
                 if (
                     controller.signal.aborted ||
-                    requestId !== locationRequestRef.current
+                    requestId !== locationRequestRef.current ||
+                    !mountedRef.current
                 ) {
                     return;
                 }
 
                 if (!response.ok) {
                     throw new Error(
-                        data.error || "Unable to search for locations."
+                        "Unable to search for locations."
                     );
                 }
 
@@ -415,38 +764,45 @@ export default function CreateDisaster() {
                     Array.isArray(data.results)
                         ? data.results
                         : []
-                ).filter(validCoordinates);
+                ).filter(result =>
+                    validCoordinates(result) &&
+                    typeof result.location === "string" &&
+                    result.location.trim()
+                );
 
                 setLocationSuggestions(results);
 
                 if (!results.length) {
 
+                    setSelectedCoordinates({
+                        ...emptyCoordinates
+                    });
+
+                    setMapCoordinates({
+                        ...emptyCoordinates
+                    });
+
                     setLocationSearchError(
-                        "No matching location found. You may submit the typed address or optionally select a location on the map."
+                        "No matching location found. You may still submit the written address."
                     );
 
                     return;
                 }
 
-                /* Automatically preview matching location */
-
-                const bestMatch = results[0];
-
-                const coordinates = {
-                    latitude: Number(bestMatch.latitude),
-                    longitude: Number(bestMatch.longitude)
-                };
+                const coordinates =
+                    normalizeCoordinates(results[0]);
 
                 setSelectedCoordinates(coordinates);
                 setMapCoordinates(coordinates);
 
                 setLocationConfirmed(false);
+                setLocationSearchError("");
 
-            } catch (error) {
+            } catch {
 
                 if (
-                    controller.signal.aborted ||
-                    requestId !== locationRequestRef.current
+                    requestId !== locationRequestRef.current ||
+                    !mountedRef.current
                 ) {
                     return;
                 }
@@ -454,14 +810,16 @@ export default function CreateDisaster() {
                 setLocationSuggestions([]);
 
                 setLocationSearchError(
-                    error.message || "Unable to search for locations."
+                    "Location search is unavailable. You may still submit the written address."
                 );
 
             } finally {
 
+                clearTimeout(requestTimeout);
+
                 if (
-                    !controller.signal.aborted &&
-                    requestId === locationRequestRef.current
+                    requestId === locationRequestRef.current &&
+                    mountedRef.current
                 ) {
                     setSearchingLocation(false);
                 }
@@ -471,15 +829,25 @@ export default function CreateDisaster() {
         }, 800);
 
         return () => {
+
             clearTimeout(timer);
+            clearTimeout(requestTimeout);
+
+            locationRequestRef.current += 1;
+
             controller.abort();
+
         };
 
-    }, [locationSearchQuery]);
+    }, [
+        locationSearchQuery,
+        canCreateReports,
+        loading
+    ]);
 
-    /* ========================================================
+    /* =====================================================
        CLEAR LOCATION SEARCH
-       ======================================================== */
+       ===================================================== */
 
     function clearLocationSearch() {
 
@@ -492,24 +860,25 @@ export default function CreateDisaster() {
 
     }
 
-    /* ========================================================
+    /* =====================================================
        MANUAL LOCATION INPUT
-       ======================================================== */
+       ===================================================== */
 
     function handleLocationChange(event) {
+
+        if (submittingRef.current) return;
 
         const value = event.target.value;
 
         if (value === location) return;
 
         locationRequestRef.current += 1;
+        reverseRequestRef.current += 1;
 
         setLocation(value);
 
         setLocationSuggestions([]);
         setLocationSearchError("");
-
-        /* Clear outdated coordinates */
 
         setSelectedCoordinates({
             ...emptyCoordinates
@@ -521,25 +890,32 @@ export default function CreateDisaster() {
 
         setLocationConfirmed(false);
 
-        setSearchingLocation(value.trim().length >= 4);
+        setSearchingLocation(
+            value.trim().length >= 4
+        );
+
         setLocationSearchQuery(value);
 
     }
 
-    /* ========================================================
+    /* =====================================================
        SELECT ADDRESS SUGGESTION
-       ======================================================== */
+       ===================================================== */
 
     function handleSelectLocationSuggestion(suggestion) {
 
-        if (!validCoordinates(suggestion)) return;
+        if (
+            submittingRef.current ||
+            !validCoordinates(suggestion) ||
+            !suggestion.location?.trim()
+        ) {
+            return;
+        }
 
         clearLocationSearch();
 
-        const coordinates = {
-            latitude: Number(suggestion.latitude),
-            longitude: Number(suggestion.longitude)
-        };
+        const coordinates =
+            normalizeCoordinates(suggestion);
 
         setLocation(suggestion.location);
 
@@ -550,13 +926,15 @@ export default function CreateDisaster() {
 
     }
 
-    /* ========================================================
+    /* =====================================================
        OPEN MAP PICKER
-       ======================================================== */
+       ===================================================== */
 
     function handleOpenMap() {
 
-        if (formBusy) return;
+        if (formBusy || submittingRef.current) return;
+
+        clearLocationSearch();
 
         setMapCoordinates({
             ...selectedCoordinates
@@ -566,13 +944,16 @@ export default function CreateDisaster() {
 
     }
 
-    /* ========================================================
+    /* =====================================================
        SAVE MAP LOCATION
-       ======================================================== */
+       ===================================================== */
 
     async function handleMapSave(coordinates) {
 
-        if (!validCoordinates(coordinates)) {
+        if (
+            submittingRef.current ||
+            !validCoordinates(coordinates)
+        ) {
 
             setLocationSearchError(
                 "Please select a valid disaster location."
@@ -583,76 +964,102 @@ export default function CreateDisaster() {
 
         clearLocationSearch();
 
-        const latitude = Number(coordinates.latitude);
-        const longitude = Number(coordinates.longitude);
+        const newCoordinates =
+            normalizeCoordinates(coordinates);
 
-        const newCoordinates = {
-            latitude,
-            longitude
-        };
+        const { latitude, longitude } =
+            newCoordinates;
+
+        const requestId =
+            ++reverseRequestRef.current;
 
         setSelectedCoordinates(newCoordinates);
         setMapCoordinates(newCoordinates);
 
         setLocationConfirmed(true);
-
         setShowMapModal(false);
         setLocationLoading(true);
 
-        setLocation("");
+        // Preserve the pin even if reverse geocoding fails.
+        const fallbackLocation =
+            `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+
+        setLocation(fallbackLocation);
         setError("");
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            10000
+        );
 
         try {
 
             const response = await fetch(
-                `/api/reverse-geocode?lat=${latitude}&lon=${longitude}`
+                `/api/reverse-geocode?lat=${latitude}&lon=${longitude}`,
+                {
+                    signal: controller.signal,
+                    cache: "no-store"
+                }
             );
 
             const data = await response.json();
 
             if (
+                !mountedRef.current ||
+                requestId !== reverseRequestRef.current
+            ) {
+                return;
+            }
+
+            if (
                 !response.ok ||
-                !data.location ||
+                typeof data.location !== "string" ||
+                !data.location.trim() ||
                 data.location === "Unknown location"
             ) {
-
                 throw new Error(
-                    data.error || "Unable to identify location."
+                    "Unable to identify location."
                 );
-
             }
 
             setLocation(data.location);
 
-        } catch (error) {
+        } catch {
 
-            console.error("Reverse geocoding error:", error);
+            if (
+                mountedRef.current &&
+                requestId === reverseRequestRef.current
+            ) {
 
-            // Preserve the confirmed map pin if address lookup fails.
+                setLocationSearchError(
+                    "The map pin was saved, but its address could not be identified."
+                );
 
-            setLocation(
-                `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
-            );
-
-            setLocationSearchError(
-                "The map pin was saved, but its address could not be identified."
-            );
+            }
 
         } finally {
 
-            setLocationLoading(false);
+            clearTimeout(timeout);
+
+            if (
+                mountedRef.current &&
+                requestId === reverseRequestRef.current
+            ) {
+                setLocationLoading(false);
+            }
 
         }
-
     }
 
-    /* ========================================================
+    /* =====================================================
        USE CURRENT LOCATION
-       ======================================================== */
+       ===================================================== */
 
     function handleUseCurrentLocation() {
 
-        if (formBusy) return;
+        if (formBusy || submittingRef.current) return;
 
         if (!navigator.geolocation) {
 
@@ -663,24 +1070,43 @@ export default function CreateDisaster() {
             return;
         }
 
+        clearLocationSearch();
+
         setLocatingCurrentLocation(true);
-        setLocationSearchError("");
 
         navigator.geolocation.getCurrentPosition(
 
             position => {
 
-                setMapCoordinates({
+                if (!mountedRef.current) return;
+
+                const coordinates = {
                     latitude: position.coords.latitude,
                     longitude: position.coords.longitude
-                });
+                };
 
                 setLocatingCurrentLocation(false);
+
+                if (!validCoordinates(coordinates)) {
+
+                    setLocationSearchError(
+                        "Unable to retrieve a valid current location."
+                    );
+
+                    return;
+                }
+
+                setMapCoordinates(
+                    normalizeCoordinates(coordinates)
+                );
+
                 setShowMapModal(true);
 
             },
 
-            error => {
+            geolocationError => {
+
+                if (!mountedRef.current) return;
 
                 const messages = {
                     1: "Location permission was denied.",
@@ -689,7 +1115,7 @@ export default function CreateDisaster() {
                 };
 
                 setLocationSearchError(
-                    messages[error.code] ||
+                    messages[geolocationError.code] ||
                     "Unable to retrieve your current location."
                 );
 
@@ -704,43 +1130,38 @@ export default function CreateDisaster() {
             }
 
         );
-
     }
 
-    /* ========================================================
-       IMAGE CLEANUP
-       ======================================================== */
-
-    useEffect(() => {
-
-        return () => {
-
-            imagesRef.current.forEach(image => {
-                URL.revokeObjectURL(image.previewUrl);
-            });
-
-        };
-
-    }, []);
-
-    /* ========================================================
+    /* =====================================================
        HANDLE IMAGE SELECTION
-       ======================================================== */
+       ===================================================== */
 
     function handleImageChange(event) {
 
-        if (submittingRef.current) return;
+        if (
+            submittingRef.current ||
+            !canCreateReports
+        ) {
+
+            event.target.value = "";
+
+            return;
+        }
 
         const selectedFiles = Array.from(
             event.target.files || []
         );
 
+        if (!selectedFiles.length) return;
+
         setError("");
 
-        if (
-            imagesRef.current.length + selectedFiles.length >
-            MAX_IMAGES
-        ) {
+        const remainingSlots = Math.max(
+            0,
+            MAX_IMAGES - imagesRef.current.length
+        );
+
+        if (selectedFiles.length > remainingSlots) {
 
             setError(
                 `You can only upload a maximum of ${MAX_IMAGES} images.`
@@ -752,13 +1173,23 @@ export default function CreateDisaster() {
         }
 
         const validImages = [];
+        const validationErrors = [];
 
         for (const file of selectedFiles) {
 
             if (!allowedImageTypes.includes(file.type)) {
 
-                setError(
-                    "Only JPG, PNG, and WebP images are allowed."
+                validationErrors.push(
+                    `${file.name}: Unsupported image format.`
+                );
+
+                continue;
+            }
+
+            if (file.size === 0) {
+
+                validationErrors.push(
+                    `${file.name}: The selected image is empty.`
                 );
 
                 continue;
@@ -766,8 +1197,8 @@ export default function CreateDisaster() {
 
             if (file.size > MAX_FILE_SIZE) {
 
-                setError(
-                    `${file.name} exceeds the 5 MB file size limit.`
+                validationErrors.push(
+                    `${file.name}: Exceeds the 5 MB file size limit.`
                 );
 
                 continue;
@@ -787,15 +1218,20 @@ export default function CreateDisaster() {
         ];
 
         imagesRef.current = updatedImages;
+
         setImages(updatedImages);
+
+        if (validationErrors.length) {
+            setError(validationErrors.join(" "));
+        }
 
         event.target.value = "";
 
     }
 
-    /* ========================================================
+    /* =====================================================
        REMOVE IMAGE
-       ======================================================== */
+       ===================================================== */
 
     function removeImage(imageId) {
 
@@ -809,22 +1245,27 @@ export default function CreateDisaster() {
             URL.revokeObjectURL(image.previewUrl);
         }
 
-        const updatedImages = imagesRef.current.filter(
-            item => item.id !== imageId
-        );
+        const updatedImages =
+            imagesRef.current.filter(
+                item => item.id !== imageId
+            );
 
         imagesRef.current = updatedImages;
+
         setImages(updatedImages);
+        setError("");
 
     }
 
-    /* ========================================================
+    /* =====================================================
        RESET FORM
-       ======================================================== */
+       ===================================================== */
 
     function resetForm() {
 
         clearLocationSearch();
+
+        reverseRequestRef.current += 1;
 
         setTitle("");
         setCategory("");
@@ -843,19 +1284,23 @@ export default function CreateDisaster() {
 
         setLocationConfirmed(false);
         setShowMapModal(false);
+        setLocationLoading(false);
 
         imagesRef.current.forEach(image => {
             URL.revokeObjectURL(image.previewUrl);
         });
 
         imagesRef.current = [];
+
         setImages([]);
+
+        dirtyRef.current = false;
 
     }
 
-    /* ========================================================
+    /* =====================================================
        SUBMIT DISASTER REPORT
-       ======================================================== */
+       ===================================================== */
 
     async function handleSubmit(event) {
 
@@ -872,7 +1317,9 @@ export default function CreateDisaster() {
         setError("");
         setSuccess("");
 
-        /* Validate required information */
+        /* -------------------------------------------------
+           Validate required information
+           ------------------------------------------------- */
 
         if (
             !title.trim() ||
@@ -889,8 +1336,6 @@ export default function CreateDisaster() {
             return;
         }
 
-        /* Validate title */
-
         if (title.trim().length > 200) {
 
             setError(
@@ -899,8 +1344,6 @@ export default function CreateDisaster() {
 
             return;
         }
-
-        /* Validate disaster category */
 
         if (
             !disasterCategories.includes(category) ||
@@ -914,8 +1357,6 @@ export default function CreateDisaster() {
             return;
         }
 
-        /* Validate description */
-
         if (description.trim().length < 10) {
 
             setError(
@@ -924,8 +1365,6 @@ export default function CreateDisaster() {
 
             return;
         }
-
-        /* Validate consent */
 
         if (!consentGiven) {
 
@@ -936,9 +1375,12 @@ export default function CreateDisaster() {
             return;
         }
 
-        /* Validate incident date */
+        /* -------------------------------------------------
+           Validate incident date
+           ------------------------------------------------- */
 
-        const incidentDate = new Date(incidentDateTime);
+        const incidentDate =
+            new Date(incidentDateTime);
 
         if (Number.isNaN(incidentDate.getTime())) {
 
@@ -958,7 +1400,55 @@ export default function CreateDisaster() {
             return;
         }
 
+        /* -------------------------------------------------
+           Validate selected attachments
+           ------------------------------------------------- */
+
+        if (imagesRef.current.length > MAX_IMAGES) {
+
+            setError(
+                `A maximum of ${MAX_IMAGES} images is allowed.`
+            );
+
+            return;
+        }
+
+        const invalidImage = imagesRef.current.some(
+            image =>
+                !allowedImageTypes.includes(image.file.type) ||
+                image.file.size === 0 ||
+                image.file.size > MAX_FILE_SIZE
+        );
+
+        if (invalidImage) {
+
+            setError(
+                "One or more selected images are invalid. Please review your attachments."
+            );
+
+            return;
+        }
+
+        /* -------------------------------------------------
+           Lock submission and capture form data
+           ------------------------------------------------- */
+
         submittingRef.current = true;
+
+        locationRequestRef.current += 1;
+
+        const submissionImages = [
+            ...imagesRef.current
+        ];
+
+        const submissionLocation =
+            location.trim();
+
+        const submissionCoordinateSnapshot = {
+            ...selectedCoordinates
+        };
+
+        setSearchingLocation(false);
         setLoading(true);
 
         let reportId = null;
@@ -966,13 +1456,15 @@ export default function CreateDisaster() {
         let insertionAttempted = false;
         let attachmentsSaved = false;
 
+        let verificationFailureStatus = null;
+
         const uploadedPaths = [];
 
         try {
 
-            /* ================================================
-               STEP 1 - GET AUTHENTICATED RESIDENT
-               ================================================ */
+            /* =============================================
+               STEP 1 — AUTHENTICATE RESIDENT
+               ============================================= */
 
             const {
                 data: { user },
@@ -989,20 +1481,43 @@ export default function CreateDisaster() {
 
             }
 
-            /* ================================================
-               STEP 2 - INSERT DISASTER REPORT
-               ================================================ */
+            /* =============================================
+               STEP 2 — VERIFY LOCATION
+               ============================================= */
 
-            // Recheck immediately before insertion; the database RLS is the final authority.
-            const latestVerification = await readVerificationStatus(supabase, user.id);
+            const submissionCoordinates =
+                await resolveSubmissionCoordinates(
+                    submissionLocation,
+                    submissionCoordinateSnapshot
+                );
+
+            /* =============================================
+               STEP 3 — RECHECK BARANGAY ID
+               ============================================= */
+
+            const latestVerification =
+                await readVerificationStatus(
+                    supabase,
+                    user.id
+                );
+
             if (latestVerification !== "verified") {
-                throw new Error("Your Barangay ID is not verified. Report submission is unavailable. Your draft has been kept.");
+
+                verificationFailureStatus =
+                    latestVerification;
+
+                throw new Error(
+                    "Your Barangay ID is not verified. Your draft has been retained."
+                );
+
             }
 
-            const submissionCoordinates = await resolveSubmissionCoordinates(location, selectedCoordinates);
-            console.debug("Report coordinates before insertion:", submissionCoordinates);
+            /* =============================================
+               STEP 4 — CREATE DISASTER REPORT
+               ============================================= */
 
             reportId = crypto.randomUUID();
+
             insertionAttempted = true;
 
             const {
@@ -1011,43 +1526,40 @@ export default function CreateDisaster() {
             } = await supabase
                 .from("reports")
                 .insert({
-
                     id: reportId,
 
                     resident_id: user.id,
-
                     submitted_by: user.id,
 
                     submission_source: "online",
-
                     report_type: "disaster_report",
 
                     title: title.trim(),
-
                     category,
-
                     description: description.trim(),
 
-                    location: location.trim(),
+                    location: submissionLocation,
 
-                    latitude: submissionCoordinates.latitude,
+                    latitude:
+                        submissionCoordinates.latitude,
 
-                    longitude: submissionCoordinates.longitude,
+                    longitude:
+                        submissionCoordinates.longitude,
 
                     incident_datetime:
                         incidentDate.toISOString(),
 
                     priority: automaticPriority,
-
                     status: "pending",
-
                     consent_given: true
-
                 })
-                .select("id, latitude, longitude")
+                .select("id")
                 .single();
 
             if (insertError) {
+
+                // Explicit database validation errors indicate
+                // that the insertion was rejected.
 
                 if (
                     typeof insertError.code === "string" &&
@@ -1059,18 +1571,17 @@ export default function CreateDisaster() {
                 throw insertError;
             }
 
-            console.debug("Report coordinates returned by Supabase:", { latitude: report.latitude, longitude: report.longitude });
             reportCreated = true;
 
-            /* ================================================
-               STEP 3 - UPLOAD SUPPORTING IMAGES
-               ================================================ */
+            /* =============================================
+               STEP 5 — UPLOAD SUPPORTING IMAGES
+               ============================================= */
 
-            if (imagesRef.current.length > 0) {
+            if (submissionImages.length > 0) {
 
                 const attachmentRecords = [];
 
-                for (const image of imagesRef.current) {
+                for (const image of submissionImages) {
 
                     const file = image.file;
 
@@ -1095,32 +1606,29 @@ export default function CreateDisaster() {
                     if (uploadError) {
 
                         throw new Error(
-                            `Failed to upload ${file.name}: ${uploadError.message}`
+                            "Unable to upload one or more supporting images."
                         );
 
                     }
 
-                    uploadedPaths.push(uploadData.path);
+                    const uploadedPath =
+                        uploadData?.path || filePath;
+
+                    uploadedPaths.push(uploadedPath);
 
                     attachmentRecords.push({
-
                         report_id: report.id,
-
-                        file_url: uploadData.path,
-
+                        file_url: uploadedPath,
                         file_name: file.name,
-
                         file_type: file.type,
-
                         uploaded_by: user.id
-
                     });
 
                 }
 
-                /* ============================================
-                   STEP 4 - SAVE ATTACHMENT RECORDS
-                   ============================================ */
+                /* =========================================
+                   STEP 6 — SAVE ATTACHMENT RECORDS
+                   ========================================= */
 
                 const {
                     error: attachmentError
@@ -1136,26 +1644,29 @@ export default function CreateDisaster() {
 
             }
 
-            /* ================================================
-               STEP 5 - SUCCESSFUL SUBMISSION
-               ================================================ */
+            /* =============================================
+               STEP 7 — SUCCESSFUL SUBMISSION
+               ============================================= */
 
             savedRef.current = true;
+
             resetForm();
+
             setShowSubmittedModal(true);
 
-        } catch (err) {
-
-            console.error(
-                "Disaster report submission error:",
-                err
-            );
+        } catch {
 
             let insertionUncertain = false;
 
-            /* Verify whether the report was already created */
+            /* =============================================
+               VERIFY WHETHER REPORT WAS ALREADY CREATED
+               ============================================= */
 
-            if (!reportCreated && insertionAttempted) {
+            if (
+                !reportCreated &&
+                insertionAttempted &&
+                reportId
+            ) {
 
                 try {
 
@@ -1168,7 +1679,10 @@ export default function CreateDisaster() {
                         .eq("id", reportId)
                         .maybeSingle();
 
-                    if (!verificationError && existingReport) {
+                    if (
+                        !verificationError &&
+                        existingReport
+                    ) {
 
                         reportCreated = true;
 
@@ -1186,25 +1700,28 @@ export default function CreateDisaster() {
 
             }
 
-            /* Remove uploaded images without attachment records */
+            /* =============================================
+               CLEAN UP ONLY UNLINKED UPLOADED IMAGES
+               ============================================= */
 
             if (
                 uploadedPaths.length > 0 &&
-                !attachmentsSaved
+                !attachmentsSaved &&
+                reportId
             ) {
 
                 try {
 
                     const {
                         data: savedAttachments,
-                        error: verificationError
+                        error: attachmentCheckError
                     } = await supabase
                         .from("report_attachments")
                         .select("file_url")
                         .eq("report_id", reportId)
                         .in("file_url", uploadedPaths);
 
-                    if (!verificationError) {
+                    if (!attachmentCheckError) {
 
                         const linkedPaths = new Set(
                             (savedAttachments || []).map(
@@ -1212,9 +1729,10 @@ export default function CreateDisaster() {
                             )
                         );
 
-                        const unlinkedPaths = uploadedPaths.filter(
-                            path => !linkedPaths.has(path)
-                        );
+                        const unlinkedPaths =
+                            uploadedPaths.filter(
+                                path => !linkedPaths.has(path)
+                            );
 
                         if (unlinkedPaths.length > 0) {
 
@@ -1226,9 +1744,8 @@ export default function CreateDisaster() {
 
                             if (cleanupError) {
 
-                                console.error(
-                                    "Attachment cleanup error:",
-                                    cleanupError
+                                console.warn(
+                                    "Attachment cleanup could not be completed."
                                 );
 
                             }
@@ -1237,23 +1754,26 @@ export default function CreateDisaster() {
 
                     }
 
-                } catch (cleanupError) {
+                } catch {
 
-                    console.error(
-                        "Attachment cleanup error:",
-                        cleanupError
+                    console.warn(
+                        "Attachment cleanup could not be verified."
                     );
 
                 }
 
             }
 
-            /* Prevent duplicate report submission */
+            /* =============================================
+               HANDLE SUBMISSION OUTCOME
+               ============================================= */
 
             if (reportCreated) {
 
                 savedRef.current = true;
+
                 resetForm();
+
                 setSubmissionBlocked(true);
 
                 setSuccess(
@@ -1261,7 +1781,9 @@ export default function CreateDisaster() {
                 );
 
                 setError(
-                    "Some supporting images could not be saved or confirmed. Please check your report history instead of submitting again."
+                    submissionImages.length > 0
+                        ? "Some supporting images could not be saved or confirmed. Please check your report history instead of submitting again."
+                        : "Your report was created. Please check your report history to confirm its details."
                 );
 
             } else if (insertionUncertain) {
@@ -1272,11 +1794,20 @@ export default function CreateDisaster() {
                     "Your submission could not be verified. Please check your report history before submitting again."
                 );
 
+            } else if (verificationFailureStatus) {
+
+                setVerificationStatus(
+                    verificationFailureStatus
+                );
+
+                setError(
+                    "Your Barangay ID must be verified before submitting. Your draft has been retained."
+                );
+
             } else {
 
                 setError(
-                    err?.message ||
-                    "Failed to submit your disaster report. Please try again."
+                    "Unable to submit your disaster report. Your entered information has been retained. Please try again."
                 );
 
             }
@@ -1284,713 +1815,694 @@ export default function CreateDisaster() {
         } finally {
 
             submittingRef.current = false;
+
             setLoading(false);
 
         }
 
     }
 
-    /* ========================================================
-       PAGE INTERFACE
-       ======================================================== */
+    /* =====================================================
+       VERIFICATION GATE
+       ===================================================== */
+
     if (!canCreateReports) {
+
         return (
             <main className="resident-verification-gate">
-                <VerificationNotice status={verificationStatus} onRetry={() => setVerificationRetry(value => value + 1)} />
-                <button type="button" className="resident-verification-home" onClick={() => router.replace("/resident")}>Return to Home</button>
+
+                <VerificationNotice
+                    status={verificationStatus}
+                    onRetry={() =>
+                        setVerificationRetry(
+                            value => value + 1
+                        )
+                    }
+                />
+
+                {hasUnsavedChanges && (
+
+                    <p role="status">
+                        Your unfinished disaster report is
+                        retained while you remain on this page.
+                    </p>
+
+                )}
+
+                <button
+                    type="button"
+                    className="resident-verification-home"
+                    onClick={() =>
+                        requestDiscard("/resident")
+                    }
+                >
+                    Return to Home
+                </button>
+
+                <DiscardCreationModal
+                    isOpen={showDiscardConfirmation}
+                    onCancel={() =>
+                        setShowDiscardConfirmation(false)
+                    }
+                    onConfirm={confirmDiscard}
+                />
+
             </main>
         );
     }
 
+    /* =====================================================
+       PAGE INTERFACE
+       ===================================================== */
 
     return (
-
         <main>
 
             <div className="LeftSidePanel-container">
 
-                {/* ============================================
-                    HEADER
-                    ============================================ */}
+                <form
+                    onSubmit={handleSubmit}
+                    className="resident-creation-form"
+                    aria-busy={loading}
+                >
 
-                <form onSubmit={handleSubmit} className="resident-creation-form">
+                    {/* =====================================
+                       LEFT COLUMN
+                       ===================================== */}
+
                     <div className="resident-creation-left">
-                    <div className="Disaster-header">
 
-                    <button
-                        type="button"
-                        className="Disaster-back-bttn"
-                        onClick={() => requestDiscard("/resident")}
-                        disabled={formBusy}
-                    >
+                        {/* Header */}
 
-                        Back
+                        <div className="Disaster-header">
 
-                    </button>
+                            <button
+                                type="button"
+                                className="Disaster-back-bttn"
+                                aria-label="Return to Resident Home"
+                                onClick={() =>
+                                    requestDiscard("/resident")
+                                }
+                                disabled={formBusy}
+                            >
+                                Back
+                            </button>
 
-                    <h1>Disaster Details</h1>
+                            <h1>Disaster Details</h1>
 
-                    <p>
+                            <p>
+                                Tell us about the disaster
+                                you&apos;d like to report,
+                                {" "}{fullName || "Resident"}.
+                            </p>
 
-                        Tell us about the disaster you'd like
-                        to report, {fullName}
+                        </div>
 
-                    </p>
+                        {/* Title */}
 
-                </div>
+                        <div className="Disaster-title-container">
 
-
-                    {/* ========================================
-                        TITLE
-                        ======================================== */}
-
-                    <div className="Disaster-title-container">
-
-                        <label htmlFor="Disaster-title">
-
-                            Title
-
-                        </label>
-
-                        <input
-                            id="Disaster-title"
-                            type="text"
-                            placeholder="What is your report all about?"
-                            value={title}
-                            onChange={event =>
-                                setTitle(event.target.value)
-                            }
-                            maxLength={200}
-                            disabled={loading}
-                            required
-                        />
-
-                    </div>
-
-                    {/* ========================================
-                        CATEGORY AND AUTOMATIC PRIORITY
-                        ======================================== */}
-
-                    <div className="Disaster-category-container">
-
-                        <label htmlFor="Disaster-category">
-
-                            Category
-
-                        </label>
-
-                        <select
-                            id="Disaster-category"
-                            className="Disaster-category-dropdown"
-                            value={category}
-                            onChange={event =>
-                                setCategory(event.target.value)
-                            }
-                            disabled={loading}
-                            required
-                        >
-
-                            <option value="" disabled>
-
-                                Select disaster category
-
-                            </option>
-
-                            {disasterCategories.map(item => (
-
-                                <option
-                                    key={item}
-                                    value={item}
-                                >
-
-                                    {item}
-
-                                </option>
-
-                            ))}
-
-                        </select>
-
-                        {/* Automatic Priority Indicator */}
-
-                        {category && (
-
-                            <div className="resident-automatic-priority">
-
-                                <span>Priority:</span>
-
-                                <ReportPriority
-                                    category={category}
-                                />
-
-                            </div>
-
-                        )}
-
-                    </div>
-
-                    {/* ========================================
-                        AUTOMATIC LOCATION SEARCH
-                        ======================================== */}
-
-                    <div className="Disaster-location-container resident-location-search">
-
-                        <p className="resident-location-note">
-
-                            <strong>Note:</strong> Type the disaster
-                            address or select a location on the map.
-
-                        </p>
-
-                        <label htmlFor="Disaster-location">
-
-                            Location
-
-                        </label>
-
-                        <div className="resident-location-input-wrapper">
+                            <label htmlFor="Disaster-title">
+                                Title
+                            </label>
 
                             <input
-                                id="Disaster-location"
+                                id="Disaster-title"
                                 type="text"
-                                placeholder={
-                                    locationLoading
-                                        ? "Identifying location..."
-                                        : "Street, barangay, city, or landmark"
+                                placeholder="What is your report all about?"
+                                value={title}
+                                onChange={event =>
+                                    setTitle(event.target.value)
                                 }
-                                value={location}
-                                onChange={handleLocationChange}
-                                autoComplete="off"
-                                disabled={
-                                    loading ||
-                                    locationLoading ||
-                                    locatingCurrentLocation ||
-                                    showMapModal
-                                }
+                                maxLength={200}
+                                disabled={loading}
                                 required
                             />
 
-                            {/* Loading Spinner */}
-
-                            {searchingLocation && (
-
-                                <span
-                                    className="resident-location-spinner"
-                                    aria-hidden="true"
-                                />
-
-                            )}
-
-                            {/* Confirmed Location Icon */}
-
-                            {locationConfirmed &&
-                                !searchingLocation &&
-                                !locationLoading && (
-
-                                <FontAwesomeIcon
-                                    icon={faCircleCheck}
-                                    className="resident-location-confirmed-icon"
-                                />
-
-                            )}
-
                         </div>
 
-                        {/* ====================================
-                            LOCATION SUGGESTIONS
-                            ==================================== */}
+                        {/* Category */}
 
-                        {locationSuggestions.length > 0 && (
+                        <div className="Disaster-category-container">
 
-                            <div className="resident-location-suggestions">
+                            <label htmlFor="Disaster-category">
+                                Category
+                            </label>
 
-                                {locationSuggestions.map(
-                                    (suggestion, index) => (
+                            <select
+                                id="Disaster-category"
+                                className="Disaster-category-dropdown"
+                                value={category}
+                                onChange={event =>
+                                    setCategory(event.target.value)
+                                }
+                                disabled={loading}
+                                required
+                            >
 
-                                        <button
-                                            key={suggestion.id || index}
-                                            type="button"
-                                            className="resident-location-suggestion"
-                                            onClick={() =>
-                                                handleSelectLocationSuggestion(
-                                                    suggestion
-                                                )
-                                            }
-                                            disabled={
-                                                loading ||
-                                                showMapModal ||
-                                                locatingCurrentLocation
-                                            }
-                                        >
+                                <option value="" disabled>
+                                    Select disaster category
+                                </option>
 
-                                            <FontAwesomeIcon
-                                                icon={faLocationDot}
-                                            />
+                                {disasterCategories.map(item => (
 
-                                            <span>
+                                    <option
+                                        key={item}
+                                        value={item}
+                                    >
+                                        {item}
+                                    </option>
 
-                                                {suggestion.location}
+                                ))}
 
-                                            </span>
+                            </select>
 
-                                        </button>
+                            {category && (
 
-                                    )
-                                )}
+                                <div className="resident-automatic-priority">
 
-                                <small className="resident-geocoder-credit">
+                                    <span>Priority:</span>
 
-                                    Search powered by Geoapify
-
-                                </small>
-
-                            </div>
-
-                        )}
-
-                        {/* Location Feedback */}
-
-                        <div
-                            className="resident-location-feedback"
-                            aria-live="polite"
-                        >
-
-                            {searchingLocation ? (
-
-                                <small>
-
-                                    Searching for matching locations...
-
-                                </small>
-
-                            ) : locationLoading ? (
-
-                                <small>
-
-                                    Identifying selected location...
-
-                                </small>
-
-                            ) : locationSearchError ? (
-
-                                <small className="resident-location-error">
-
-                                    {locationSearchError} {location.trim() && "You can still submit the typed address."}
-
-                                </small>
-
-                            ) : locationConfirmed ? (
-
-                                <small className="resident-location-confirmed">
-
-                                    <FontAwesomeIcon
-                                        icon={faCircleCheck}
+                                    <ReportPriority
+                                        category={category}
                                     />
 
-                                    Location confirmed.
-
-                                </small>
-
-                            ) : location.trim() ? (
-
-                                <small>
-
-                                    You may submit the typed address. The matching map preview will be saved automatically when available. Selecting a suggestion or map pin is optional.
-
-                                </small>
-
-                            ) : (
-
-                                <small>
-
-                                    Enter an address. Suggestions and map pins are optional.
-
-                                </small>
+                                </div>
 
                             )}
 
                         </div>
 
-                    </div>
+                        {/* Disaster Location */}
 
-                    {/* ========================================
-                        TIME AND DATE
-                        ======================================== */}
+                        <div className="Disaster-location-container resident-location-search">
 
-                    <div className="Disaster-time&date-container">
+                            <p className="resident-location-note">
 
-                        <label htmlFor="Disaster-time&date">
-
-                            Time &amp; Date
-
-                        </label>
-
-                        <input
-                            id="Disaster-time&date"
-                            type="datetime-local"
-                            value={incidentDateTime}
-                            onChange={event =>
-                                setIncidentDateTime(
-                                    event.target.value
-                                )
-                            }
-                            disabled={loading}
-                            required
-                        />
-
-                    </div>
-
-                    {/* ========================================
-                        DESCRIPTION
-                        ======================================== */}
-
-                    <div className="Disaster-Description-Container">
-
-                        <label htmlFor="Disaster-Description">
-
-                            Description
-
-                        </label>
-
-                        <textarea
-                            id="Disaster-Description"
-                            placeholder="Provide a detailed description of the disaster. Include what happened, when it occurred, and how it affects the community."
-                            value={description}
-                            onChange={event =>
-                                setDescription(event.target.value)
-                            }
-                            minLength={10}
-                            disabled={loading}
-                            required
-                        />
-
-                        <p>
-
-                            Minimum of 10 characters. Please provide
-                            specific details to help us understand
-                            and respond to the disaster report.
-
-                        </p>
-
-                    </div>
-
-                    {/* ========================================
-                        IMAGE UPLOAD
-                        ======================================== */}
-
-                    </div>
-                    <div className="resident-creation-right">
-                    <div className="Disaster-image-container">
-
-                        <div className="resident-upload-box">
-                        <div className="resident-upload-target">
-                        <label htmlFor="Disaster-images">
-
-                            Attach Images (Optional)
-
-                        </label>
-
-                        <input
-                            id="Disaster-images"
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            multiple
-                            onChange={handleImageChange}
-                            disabled={
-                                images.length >= MAX_IMAGES ||
-                                loading
-                            }
-                        />
-                        </div>
-
-
-                        
-
-                        {/* Selected Images */}
-
-                        {images.length > 0 && (
-
-                            <div className="Disaster-selected-images">
-
-                                <div className="Disaster-selected-images-header">
-
-                                    <h3>Selected Photos</h3>
-
-                                    <span>
-
-                                        {images.length}/{MAX_IMAGES} images
-
-                                    </span>
-
-                                </div>
-
-                                <div className="Disaster-image-carousel">
-
-                                    {images.map(image => (
-
-                                        <div
-                                            className="Disaster-image-preview"
-                                            key={image.id}
-                                        >
-
-                                            <ReportPhoto src={image.previewUrl} alt={image.file.name}
-                                                gallery={images.map(item => ({ src: item.previewUrl, alt: item.file.name }))} />
-
-                                            <button
-                                                type="button"
-                                                className="Disaster-remove-image"
-                                                onClick={() =>
-                                                    removeImage(image.id)
-                                                }
-                                                disabled={loading}
-                                                aria-label={`Remove ${image.file.name}`}
-                                            >
-
-                                                ×
-
-                                            </button>
-
-                                            <p title={image.file.name}>
-
-                                                {image.file.name}
-
-                                            </p>
-
-                                        </div>
-
-                                    ))}
-
-                                </div>
-
-                            </div>
-
-                        )}
-
-                    </div>
-                        <p>
-
-                            JPG, PNG, or WebP. Maximum of
-                            5 images, 5 MB each.
-
-                        </p>
-                    </div>
-
-                    {/* ========================================
-                        MAP PREVIEW
-                        ======================================== */}
-
-                    <div className="Disaster-map-container">
-
-                        <button
-                            type="button"
-                            className="Disaster-map-preview"
-                            onClick={handleOpenMap}
-                            disabled={formBusy}
-                        >
-
-                            <MapPreviewWrapper
-                                latitude={
-                                    selectedCoordinates.latitude
-                                }
-                                longitude={
-                                    selectedCoordinates.longitude
-                                }
-                            />
-
-                            <div className="Disaster-map-overlay">
-
-                                <span>
-
-                                    {hasCoordinates
-                                        ? "Change Pinned Location"
-                                        : "Select Location on Map"}
-
-                                </span>
-
-                            </div>
-
-                        </button>
-
-                        {/* Selected Coordinates */}
-
-                        {hasCoordinates && (
-
-                            <p className="Disaster-map-selected">
-
-                                <span>
-
-                                    {locationConfirmed
-                                        ? "Location pinned"
-                                        : "Approximate location (saved on submission)"}
-
-                                </span>
-
-                                <span>
-
-                                    {Number(
-                                        selectedCoordinates.latitude
-                                    ).toFixed(6)},
-
-                                    {" "}
-
-                                    {Number(
-                                        selectedCoordinates.longitude
-                                    ).toFixed(6)}
-
-                                </span>
+                                <strong>Note:</strong> Type the
+                                disaster address or select a
+                                location on the map.
 
                             </p>
 
-                        )}
+                            <label htmlFor="Disaster-location">
+                                Location
+                            </label>
 
-                    </div>
+                            <div className="resident-location-input-wrapper">
 
-                    {/* ========================================
-                        USE CURRENT LOCATION
-                        ======================================== */}
+                                <input
+                                    id="Disaster-location"
+                                    type="text"
+                                    placeholder={
+                                        locationLoading
+                                            ? "Identifying location..."
+                                            : "Street, barangay, city, or landmark"
+                                    }
+                                    value={location}
+                                    onChange={handleLocationChange}
+                                    autoComplete="off"
+                                    aria-describedby="disaster-location-feedback"
+                                    disabled={
+                                        loading ||
+                                        locationLoading ||
+                                        locatingCurrentLocation ||
+                                        showMapModal
+                                    }
+                                    required
+                                />
 
-                    <div className="Disaster-current-location-container resident-current-location-container">
+                                {searchingLocation && (
 
-                        <button
-                            type="button"
-                            onClick={handleUseCurrentLocation}
-                            disabled={formBusy}
-                        >
+                                    <span
+                                        className="resident-location-spinner"
+                                        aria-hidden="true"
+                                    />
 
-                            {locatingCurrentLocation
-                                ? "Locating..."
-                                : "Use My Current Location"}
+                                )}
 
-                        </button>
+                                {locationConfirmed &&
+                                    !searchingLocation &&
+                                    !locationLoading && (
 
-                    </div>
+                                        <FontAwesomeIcon
+                                            icon={faCircleCheck}
+                                            className="resident-location-confirmed-icon"
+                                            aria-hidden="true"
+                                        />
 
-                    {/* ========================================
-                        CONSENT DECLARATION
-                        ======================================== */}
+                                    )}
 
-                    <div className="Disaster-consent-container">
+                            </div>
 
-                        <h3>Consent Declaration</h3>
+                            {/* Address Suggestions */}
 
-                        <p>
+                            {locationSuggestions.length > 0 && (
 
-                            I agree that the information I provide
-                            may be collected and processed for the
-                            purpose of evaluating and resolving my
-                            disaster report, in accordance with
-                            applicable data privacy laws.
+                                <div className="resident-location-suggestions">
 
-                        </p>
+                                    {locationSuggestions.map(
+                                        (suggestion, index) => (
 
-                        <label htmlFor="Disaster-consent">
+                                            <button
+                                                key={suggestion.id || index}
+                                                type="button"
+                                                className="resident-location-suggestion"
+                                                onClick={() =>
+                                                    handleSelectLocationSuggestion(
+                                                        suggestion
+                                                    )
+                                                }
+                                                disabled={
+                                                    loading ||
+                                                    showMapModal ||
+                                                    locatingCurrentLocation
+                                                }
+                                            >
+
+                                                <FontAwesomeIcon
+                                                    icon={faLocationDot}
+                                                    aria-hidden="true"
+                                                />
+
+                                                <span>
+                                                    {suggestion.location}
+                                                </span>
+
+                                            </button>
+
+                                        )
+                                    )}
+
+                                    <small className="resident-geocoder-credit">
+                                        Search powered by Geoapify
+                                    </small>
+
+                                </div>
+
+                            )}
+
+                            {/* Location Feedback */}
+
+                            <div
+                                id="disaster-location-feedback"
+                                className="resident-location-feedback"
+                                aria-live="polite"
+                            >
+
+                                {searchingLocation ? (
+
+                                    <small>
+                                        Searching for matching locations...
+                                    </small>
+
+                                ) : locationLoading ? (
+
+                                    <small>
+                                        Identifying selected location...
+                                    </small>
+
+                                ) : locationSearchError ? (
+
+                                    <small className="resident-location-error">
+                                        {locationSearchError}
+                                    </small>
+
+                                ) : locationConfirmed ? (
+
+                                    <small className="resident-location-confirmed">
+
+                                        <FontAwesomeIcon
+                                            icon={faCircleCheck}
+                                            aria-hidden="true"
+                                        />
+
+                                        {" "}Location confirmed.
+
+                                    </small>
+
+                                ) : location.trim() ? (
+
+                                    <small>
+                                        You may submit the written address.
+                                        A matching map location will be saved
+                                        automatically when available.
+                                    </small>
+
+                                ) : (
+
+                                    <small>
+                                        Enter an address. Suggestions
+                                        and map pins are optional.
+                                    </small>
+
+                                )}
+
+                            </div>
+
+                        </div>
+
+                        {/* Incident Date and Time */}
+
+                        <div className="Disaster-time&date-container">
+
+                            <label htmlFor="Disaster-time">
+                                Time &amp; Date
+                            </label>
 
                             <input
-                                id="Disaster-consent"
-                                type="checkbox"
-                                checked={consentGiven}
+                                id="Disaster-time"
+                                type="datetime-local"
+                                value={incidentDateTime}
                                 onChange={event =>
-                                    setConsentGiven(
-                                        event.target.checked
+                                    setIncidentDateTime(
+                                        event.target.value
                                     )
                                 }
                                 disabled={loading}
                                 required
                             />
 
-                            I agree and consent to the processing
-                            of my information.
+                        </div>
 
-                        </label>
+                        {/* Description */}
+
+                        <div className="Disaster-Description-Container">
+
+                            <label htmlFor="Disaster-description">
+                                Description
+                            </label>
+
+                            <textarea
+                                id="Disaster-description"
+                                placeholder="Provide a detailed description of the disaster."
+                                value={description}
+                                onChange={event =>
+                                    setDescription(
+                                        event.target.value
+                                    )
+                                }
+                                minLength={10}
+                                disabled={loading}
+                                required
+                            />
+
+                            <p>
+                                Minimum of 10 characters. Please be
+                                specific to help us understand the
+                                situation and respond appropriately.
+                            </p>
+
+                        </div>
 
                     </div>
 
-                    {/* ========================================
-                        ERROR MESSAGE
-                        ======================================== */}
+                    {/* =====================================
+                       RIGHT COLUMN
+                       ===================================== */}
 
-                    {error && (
+                    <div className="resident-creation-right">
 
-                        <p
-                            className="error-message"
-                            role="alert"
-                        >
+                        {/* Supporting Images */}
 
-                            {error}
+                        <div className="Disaster-image-container">
 
-                        </p>
+                            <div className="resident-upload-box">
 
-                    )}
+                                <div className="resident-upload-target">
 
-                    {/* ========================================
-                        SUCCESS MESSAGE
-                        ======================================== */}
+                                    <label htmlFor="Disaster-images">
+                                        Attach Images (Optional)
+                                    </label>
 
-                    {success && (
+                                    <input
+                                        id="Disaster-images"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        multiple
+                                        onChange={handleImageChange}
+                                        disabled={
+                                            images.length >= MAX_IMAGES ||
+                                            loading
+                                        }
+                                    />
 
-                        <p
-                            className="success-message"
-                            role="status"
-                        >
+                                </div>
 
-                            {success}
+                                {images.length > 0 && (
 
-                        </p>
+                                    <div className="Disaster-selected-images">
 
-                    )}
+                                        <div className="Disaster-selected-images-header">
 
-                    {/* ========================================
-                        SUBMIT BUTTON
-                        ======================================== */}
+                                            <h3>Selected Photos</h3>
 
-                    <button
-                        type="submit"
-                        className="Disaster-submit-bttn"
-                        disabled={
-                            formBusy ||
-                            submissionBlocked
-                        }
-                    >
+                                            <span>
+                                                {images.length}/{MAX_IMAGES} images
+                                            </span>
 
-                        {loading
-                            ? "Submitting..."
-                            : "Submit Disaster Report"}
+                                        </div>
 
-                    </button>
+                                        <div className="Disaster-image-carousel">
 
-                    {submissionBlocked && (
+                                            {images.map(image => (
+
+                                                <div
+                                                    className="Disaster-image-preview"
+                                                    key={image.id}
+                                                >
+
+                                                    <ReportPhoto
+                                                        src={image.previewUrl}
+                                                        alt={image.file.name}
+                                                        gallery={imageGallery}
+                                                    />
+
+                                                    <button
+                                                        type="button"
+                                                        className="Disaster-remove-image"
+                                                        onClick={() =>
+                                                            removeImage(image.id)
+                                                        }
+                                                        disabled={loading}
+                                                        aria-label={`Remove ${image.file.name}`}
+                                                    >
+                                                        ×
+                                                    </button>
+
+                                                    <p title={image.file.name}>
+                                                        {image.file.name}
+                                                    </p>
+
+                                                </div>
+
+                                            ))}
+
+                                        </div>
+
+                                    </div>
+
+                                )}
+
+                            </div>
+
+                            <p>
+                                JPG, PNG, or WebP.
+                                Maximum of 5 images, 5 MB each.
+                            </p>
+
+                        </div>
+
+                        {/* Map Preview */}
+
+                        <div className="Disaster-map-container">
+
+                            <button
+                                type="button"
+                                className="Disaster-map-preview"
+                                aria-label="Select disaster location on the map"
+                                onClick={handleOpenMap}
+                                disabled={formBusy}
+                            >
+
+                                <MapPreviewWrapper
+                                    latitude={selectedCoordinates.latitude}
+                                    longitude={selectedCoordinates.longitude}
+                                />
+
+                                <div className="Disaster-map-overlay">
+
+                                    <span>
+                                        {hasCoordinates
+                                            ? "Change Pinned Location"
+                                            : "Select Location on Map"}
+                                    </span>
+
+                                </div>
+
+                            </button>
+
+                            {hasCoordinates && (
+
+                                <p className="Disaster-map-selected">
+
+                                    <span>
+                                        {locationConfirmed
+                                            ? "Location pinned"
+                                            : "Approximate location (saved on submission)"}
+                                    </span>
+
+                                    <span>
+
+                                        {Number(
+                                            selectedCoordinates.latitude
+                                        ).toFixed(6)},
+
+                                        {" "}
+
+                                        {Number(
+                                            selectedCoordinates.longitude
+                                        ).toFixed(6)}
+
+                                    </span>
+
+                                </p>
+
+                            )}
+
+                        </div>
+
+                        {/* Current Location */}
+
+                        <div className="Disaster-current-location-container resident-current-location-container">
+
+                            <button
+                                type="button"
+                                onClick={handleUseCurrentLocation}
+                                disabled={formBusy}
+                            >
+                                {locatingCurrentLocation
+                                    ? "Locating..."
+                                    : "Use My Current Location"}
+                            </button>
+
+                        </div>
+
+                        {/* Consent Declaration */}
+
+                        <div className="Disaster-consent-container">
+
+                            <h3>Consent Declaration</h3>
+
+                            <p>
+                                I agree that the information I provide
+                                may be collected and processed for the
+                                purpose of evaluating and resolving my
+                                disaster report, in accordance with
+                                applicable data privacy laws.
+                            </p>
+
+                            <label htmlFor="Disaster-consent">
+
+                                <input
+                                    id="Disaster-consent"
+                                    type="checkbox"
+                                    checked={consentGiven}
+                                    onChange={event =>
+                                        setConsentGiven(
+                                            event.target.checked
+                                        )
+                                    }
+                                    disabled={loading}
+                                    required
+                                />
+
+                                I agree and consent to the processing
+                                of my information.
+
+                            </label>
+
+                        </div>
+
+                        {/* Error Message */}
+
+                        {error && (
+
+                            <p
+                                className="error-message"
+                                role="alert"
+                            >
+                                {error}
+                            </p>
+
+                        )}
+
+                        {/* Success Message */}
+
+                        {success && (
+
+                            <p
+                                className="success-message"
+                                role="status"
+                            >
+                                {success}
+                            </p>
+
+                        )}
+
+                        {/* Submit Button */}
 
                         <button
-                            type="button"
-                            className="resident-return-home"
-                            onClick={() => savedRef.current ? router.push("/resident") : requestDiscard("/resident")}
+                            type="submit"
+                            className="Disaster-submit-bttn"
+                            disabled={
+                                formBusy ||
+                                submissionBlocked
+                            }
                         >
-
-                            Return to Home
-
+                            {loading
+                                ? "Submitting..."
+                                : "Submit Disaster Report"}
                         </button>
 
-                    )}
+                        {submissionBlocked && (
 
-                </div>
+                            <button
+                                type="button"
+                                className="resident-return-home"
+                                onClick={() =>
+                                    requestDiscard("/resident")
+                                }
+                            >
+                                Return to Home
+                            </button>
+
+                        )}
+
+                    </div>
+
                 </form>
 
             </div>
 
-            {/* ================================================
-                REPORT SUBMITTED MODAL
-                ================================================ */}
+            {/* =============================================
+               REPORT SUBMITTED MODAL
+               ============================================= */}
 
             <ReportSubmittedModal
                 isOpen={showSubmittedModal}
-                onClose={() =>
-                    router.push("/resident")
-                }
+                onClose={() => {
+
+                    leaveAllowedRef.current = true;
+
+                    router.push("/resident");
+
+                }}
             />
 
-            {/* ================================================
-                DISCARD CONFIRMATION MODAL
-                ================================================ */}
+            {/* =============================================
+               DISCARD CONFIRMATION MODAL
+               ============================================= */}
 
             <DiscardCreationModal
                 isOpen={showDiscardConfirmation}
@@ -2000,15 +2512,21 @@ export default function CreateDisaster() {
                 onConfirm={confirmDiscard}
             />
 
-            {/* ================================================
-                MAP MODAL
-                ================================================ */}
+            {/* =============================================
+               MAP MODAL
+               ============================================= */}
 
             <MapModal
                 isOpen={showMapModal}
-                onClose={() =>
-                    setShowMapModal(false)
-                }
+                onClose={() => {
+
+                    setMapCoordinates({
+                        ...selectedCoordinates
+                    });
+
+                    setShowMapModal(false);
+
+                }}
                 latitude={mapCoordinates.latitude}
                 longitude={mapCoordinates.longitude}
                 onSave={handleMapSave}
@@ -2016,7 +2534,5 @@ export default function CreateDisaster() {
             />
 
         </main>
-
     );
-
 }

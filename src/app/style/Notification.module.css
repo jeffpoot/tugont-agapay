@@ -650,3 +650,17 @@
     width: 22px;
     height: 22px;
 }
+/* Chic Part 04 — shared notification feedback. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  .badge { animation: badgeReveal 320ms cubic-bezier(.2,.75,.25,1) both; }
+  .popup { animation-duration:220ms; animation-timing-function:cubic-bezier(.2,.75,.25,1); }
+  .bellButton,.closeButton,.tab,.activeTab,.markAll,.item,.loadMore { transition:background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
+  @keyframes badgeReveal { from {opacity:0;scale:.8} 65% {opacity:1;scale:1.08} to {opacity:1;scale:1} }
+}
+@media screen {
+  .bellButton:focus-visible,.closeButton:focus-visible,.tab:focus-visible,.activeTab:focus-visible,.markAll:focus-visible,.item:focus-visible,.loadMore:focus-visible {outline:2px solid var(--notification-primary);outline-offset:-3px;}
+  .bellButton:focus-visible {outline-color:white;}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  .popup,.badge,.bellButton,.closeButton,.tab,.activeTab,.markAll,.item,.loadMore {animation:none!important;transition:none!important;}
+}

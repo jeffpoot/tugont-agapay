@@ -1,52 +1,128 @@
 "use client";
 
+import ResidentConfirmDialog from
+    "@/components/modals/Resident/ResidentConfirmDialog";
+
+/* =========================================================
+   DISCARD REPORT CREATION MODAL
+   ========================================================= */
+
 export default function DiscardCreationModal({
-    isOpen,
+    isOpen = false,
+    loading = false,
     onCancel,
     onConfirm
 }) {
     if (!isOpen) return null;
 
     return (
-        <div className="report-confirm-overlay">
-            <div className="report-confirm-modal discard-creation-modal">
+        <ResidentConfirmDialog
+            variant="discard-creation-modal"
+            loading={loading}
+            onDismiss={onCancel}
+        >
 
-                <div className="discard-creation-header">
-                    <span className="discard-creation-icon">i</span>
-                    <h3>Discard Report</h3>
-                </div>
+            {({
+                titleId,
+                descriptionId,
+                busy,
+                error,
+                runAction
+            }) => (
 
-                <p className="discard-creation-subtitle">
-                    Confirm your changes before proceeding.
-                </p>
+                <>
 
-                <p className="discard-creation-message">
-                    Are you sure you want to discard this report?
-                    All information entered in this report will be
-                    permanently lost and cannot be recovered.
-                </p>
+                    {/* MODAL HEADER */}
 
-                <div className="discard-creation-actions">
+                    <div className="discard-creation-header">
 
-                    <button
-                        type="button"
-                        className="discard-creation-cancel-bttn"
-                        onClick={onCancel}
+                        <span
+                            className="discard-creation-icon"
+                            aria-hidden="true"
+                        >
+                            i
+                        </span>
+
+                        <h3 id={titleId}>
+                            Discard Report
+                        </h3>
+
+                    </div>
+
+                    {/* MODAL SUBTITLE */}
+
+                    <p className="discard-creation-subtitle">
+
+                        Discard your unfinished report?
+
+                    </p>
+
+                    {/* CONFIRMATION MESSAGE */}
+
+                    <p
+                        id={descriptionId}
+                        className="discard-creation-message"
                     >
-                        Cancel
-                    </button>
 
-                    <button
-                        type="button"
-                        className="discard-creation-confirm-bttn"
-                        onClick={onConfirm}
-                    >
-                        Discard
-                    </button>
+                        Are you sure you want to discard
+                        this report? All unsaved information
+                        entered in this report will be lost
+                        and cannot be recovered.
 
-                </div>
+                    </p>
 
-            </div>
-        </div>
+                    {/* ERROR FEEDBACK */}
+
+                    {error && (
+
+                        <p
+                            className="resident-confirm-error"
+                            role="alert"
+                        >
+                            {error}
+                        </p>
+
+                    )}
+
+                    {/* MODAL ACTIONS */}
+
+                    <div className="discard-creation-actions">
+
+                        <button
+                            type="button"
+                            className="discard-creation-cancel-bttn"
+                            onClick={() =>
+                                runAction(onCancel)
+                            }
+                            disabled={busy}
+                            autoFocus
+                        >
+
+                            Cancel
+
+                        </button>
+
+                        <button
+                            type="button"
+                            className="discard-creation-confirm-bttn"
+                            onClick={() =>
+                                runAction(onConfirm)
+                            }
+                            disabled={busy}
+                        >
+
+                            {busy
+                                ? "Please wait..."
+                                : "Discard"}
+
+                        </button>
+
+                    </div>
+
+                </>
+
+            )}
+
+        </ResidentConfirmDialog>
     );
 }

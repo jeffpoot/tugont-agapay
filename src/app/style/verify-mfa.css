@@ -1,15 +1,467 @@
-.VerifyMfa-screen { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #edf2f2; box-sizing: border-box; }
-.VerifyMfa-card { width: min(100%, 420px); padding: 28px; box-sizing: border-box; background: white; color: #333; border: 1px solid #dce3e3; border-radius: 14px; box-shadow: 0 12px 35px #00000016; text-align: center; }
-.VerifyMfa-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: #edf5f4; color: #347573; font-size: 28px; }
-.VerifyMfa-card h1 { font-size: 22px; color: #347573; margin: 0 0 12px; }
-.VerifyMfa-card p { font-size: 13px; line-height: 1.6; margin: 0 0 20px; }
-.VerifyMfa-card form { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; width: 100%; }
-.VerifyMfa-card label { text-align: left; font-size: 13px; font-weight: 600; }
-.VerifyMfa-card input, .VerifyMfa-card select { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ccd8d6; border-radius: 7px; background: white; color: #333; font: inherit; }
-.VerifyMfa-card input { text-align: center; font-size: 24px; letter-spacing: 8px; }
-.VerifyMfa-card button { padding: 12px; border: 1px solid #347573; border-radius: 7px; background: #347573; color: white; font: inherit; font-size: 13px; cursor: pointer; }
-.VerifyMfa-card button.VerifyMfa-cancel { background: white; color: #347573; }
-.VerifyMfa-card button:disabled { opacity: .55; cursor: not-allowed; }
-.VerifyMfa-card small { display: block; margin-top: 18px; color: #666; font-size: 11px; }
-.VerifyMfa-card .VerifyMfa-error { background: #fff0f0; color: #a33; padding: 10px; border-radius: 7px; }
-.VerifyMfa-card :focus-visible { outline: 2px solid #347573; outline-offset: 2px; }
+/* =========================================================
+   MFA VERIFICATION — PAGE CONTAINER
+   ========================================================= */
+
+.VerifyMfa-screen {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: grid;
+    place-items: center;
+
+    padding: 24px;
+    box-sizing: border-box;
+
+    background: linear-gradient(
+        145deg,
+        #edf2fa 0%,
+        #f6f7fa 55%,
+        #e8eef8 100%
+    );
+
+    font-family: var(--font-inter, Arial), sans-serif;
+}
+
+/* =========================================================
+   VERIFICATION CARD
+   ========================================================= */
+
+.VerifyMfa-card {
+    width: min(100%, 460px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 42px 34px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+    color: #334155;
+
+    border: 1px solid #ced8e7;
+    border-radius: 20px;
+
+    box-shadow:
+        0 4px 10px rgba(30, 58, 138, 0.04),
+        0 18px 48px rgba(30, 58, 138, 0.08);
+
+    text-align: center;
+
+    animation: VerifyMfa-entrance 250ms ease-out;
+}
+
+/* =========================================================
+   VERIFICATION ICON
+   ========================================================= */
+
+.VerifyMfa-icon {
+    width: 84px;
+    height: 84px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 24px;
+
+    background: linear-gradient(
+        145deg,
+        #edf2ff,
+        #dfe8fa
+    );
+
+    border: 1px solid #cedbf3;
+    border-radius: 50%;
+
+    color: #1e3a8a;
+    font-size: 36px;
+
+    flex-shrink: 0;
+}
+
+.VerifyMfa-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+/* =========================================================
+   HEADINGS AND DESCRIPTION
+   ========================================================= */
+
+.VerifyMfa-card h1 {
+    margin: 0 0 14px;
+
+    color: #1e3a8a;
+
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+}
+
+.VerifyMfa-card p {
+    margin: 0 0 24px;
+
+    color: #64748b;
+
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   VERIFICATION FORM
+   ========================================================= */
+
+.VerifyMfa-card form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.VerifyMfa-card label {
+    width: 100%;
+
+    margin: 0;
+
+    color: #334155;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+/* =========================================================
+   VERIFICATION CODE AND SELECT INPUTS
+   ========================================================= */
+
+.VerifyMfa-card input,
+.VerifyMfa-card select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 12px 14px;
+    box-sizing: border-box;
+
+    background: #f7f9fc;
+    color: #1e3a8a;
+
+    border: 1px solid #ced8e7;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
+}
+
+.VerifyMfa-card input {
+    min-height: 60px;
+
+    padding: 14px 12px;
+
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    letter-spacing: 8px;
+    text-indent: 8px;
+    text-align: center;
+}
+
+.VerifyMfa-card input::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.VerifyMfa-card select {
+    cursor: pointer;
+}
+
+.VerifyMfa-card input:hover,
+.VerifyMfa-card select:hover {
+    border-color: #a8bbdf;
+}
+
+.VerifyMfa-card input:focus,
+.VerifyMfa-card select:focus {
+    outline: none;
+
+    background: #ffffff;
+    border-color: #34509a;
+
+    box-shadow:
+        0 0 0 3px rgba(52, 80, 154, 0.12);
+}
+
+/* =========================================================
+   PRIMARY BUTTON
+   ========================================================= */
+
+.VerifyMfa-card button {
+    width: 100%;
+    min-height: 46px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px 20px;
+
+    background: linear-gradient(
+        145deg,
+        #4162ac,
+        #1e3a8a
+    );
+
+    border: 1px solid #1e3a8a;
+    border-radius: 999px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 12px rgba(30, 58, 138, 0.15);
+
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.VerifyMfa-card button:not(:disabled):hover {
+    background: linear-gradient(
+        145deg,
+        #34549e,
+        #172d70
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 16px rgba(30, 58, 138, 0.22);
+}
+
+.VerifyMfa-card button:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+/* =========================================================
+   SECONDARY / CANCEL BUTTON
+   ========================================================= */
+
+.VerifyMfa-card button.VerifyMfa-cancel {
+    background: #ffffff;
+    border: 1px solid #b9c9e6;
+
+    color: #1e3a8a;
+
+    box-shadow: none;
+}
+
+.VerifyMfa-card button.VerifyMfa-cancel:not(:disabled):hover {
+    background: #edf2fa;
+    border-color: #34509a;
+
+    box-shadow:
+        0 4px 10px rgba(30, 58, 138, 0.06);
+}
+
+/* =========================================================
+   DISABLED AND LOADING STATES
+   ========================================================= */
+
+.VerifyMfa-card button:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+    transform: none;
+    box-shadow: none;
+}
+
+.VerifyMfa-card input:disabled,
+.VerifyMfa-card select:disabled {
+    background: #f1f5f9;
+
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   SUPPORTING INFORMATION
+   ========================================================= */
+
+.VerifyMfa-card small {
+    display: block;
+
+    width: 100%;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e2e8f0;
+
+    color: #64748b;
+
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* =========================================================
+   ERROR FEEDBACK
+   ========================================================= */
+
+.VerifyMfa-card .VerifyMfa-error {
+    width: 100%;
+
+    margin: 0;
+    padding: 12px 14px;
+    box-sizing: border-box;
+
+    background: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-left: 3px solid #dc2626;
+    border-radius: 8px;
+
+    color: #b91c1c;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-align: left;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+   ========================================================= */
+
+.VerifyMfa-card :focus-visible {
+    outline: 3px solid #91ace4;
+    outline-offset: 3px;
+}
+
+.VerifyMfa-card input:focus-visible,
+.VerifyMfa-card select:focus-visible {
+    outline: none;
+    border-color: #34509a;
+
+    box-shadow:
+        0 0 0 3px rgba(52, 80, 154, 0.16);
+}
+
+/* =========================================================
+   ENTRANCE ANIMATION
+   ========================================================= */
+
+@keyframes VerifyMfa-entrance {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 480px) {
+    .VerifyMfa-screen {
+        padding: 16px;
+    }
+
+    .VerifyMfa-card {
+        padding: 32px 24px;
+        border-radius: 16px;
+    }
+
+    .VerifyMfa-icon {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 20px;
+    }
+
+    .VerifyMfa-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .VerifyMfa-card h1 {
+        font-size: 24px;
+    }
+
+    .VerifyMfa-card p {
+        font-size: 13px;
+    }
+
+    .VerifyMfa-card input {
+        font-size: 24px;
+        letter-spacing: 6px;
+        text-indent: 6px;
+    }
+}
+
+@media (max-width: 360px) {
+    .VerifyMfa-card {
+        padding: 28px 18px;
+    }
+
+    .VerifyMfa-card h1 {
+        font-size: 22px;
+    }
+
+    .VerifyMfa-card input {
+        font-size: 22px;
+        letter-spacing: 5px;
+        text-indent: 5px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .VerifyMfa-card {
+        animation: none;
+    }
+
+    .VerifyMfa-card input,
+    .VerifyMfa-card select,
+    .VerifyMfa-card button {
+        transition: none;
+    }
+
+    .VerifyMfa-card button:not(:disabled):hover,
+    .VerifyMfa-card button:not(:disabled):active {
+        transform: none;
+    }
+}

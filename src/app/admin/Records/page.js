@@ -1239,13 +1239,14 @@ function ReportRecordsContent({ onViewDetails }) {
             )}
 
 
-            {/* =============================================
+           {/* =============================================
                 REPORT DETAILS MODAL
                 ============================================= */}
 
             {selectedReport && (
 
                 <ReportDetailsModal
+                    key={selectedReport.id}
                     report={selectedReport}
                     onClose={handleCloseDetails}
                     onViewProfile={handleViewResidentProfile}
@@ -1254,7 +1255,6 @@ function ReportRecordsContent({ onViewDetails }) {
 
             )}
 
-
             {/* =============================================
                 RESIDENT PROFILE MODAL
                 ============================================= */}
@@ -1262,19 +1262,24 @@ function ReportRecordsContent({ onViewDetails }) {
             {selectedResident && (
 
                 <ResidentProfileModal
+                    key={
+                        typeof selectedResident === "string"
+                            ? selectedResident
+                            : selectedResident.id
+                    }
                     resident={selectedResident}
                     residentId={
                         typeof selectedResident === "string"
-
                             ? selectedResident
-
                             : selectedResident.id
                     }
-                    onClose={() =>
-
-                        setSelectedResident(null)
-
-                    }
+                    onClose={() => {
+                        setSelectedResident(null);
+                    }}
+                    onViewDetails={report => {
+                        setSelectedResident(null);
+                        handleViewDetails(report);
+                    }}
                 />
 
             )}

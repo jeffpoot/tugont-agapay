@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&display=swap");
-
 /*COMMUNITY COMPLAINT*/
 
 :root {
@@ -13,7 +11,7 @@
     --page: #f3f4f6;
 }
 
-main {
+:where(.resident-layout) main {
     width: 100%;
     min-height: 100vh;
     padding: 110px 4% 60px;
@@ -2108,10 +2106,6 @@ main:has(> .resident-header-help-container) {
 }
 
 /* current page = darker button (Help page) */
-body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container)
-  .resident-header .nav-link[href="/resident/Help"] {
-  background: var(--blue-dark, #1b306b);
-}
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 700px) {
@@ -2165,9 +2159,6 @@ main:has(> .Create_bttn_container) {
 
 
 /* "New" is the active tab on the home page */
-body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .resident-navigation .nav-link:first-child {
-  background: var(--blue-dark, #1b306b);
-}
 
 /* ---------- Create button cards ---------- */
 .Create_bttn_container {
@@ -2623,13 +2614,6 @@ main:has(> .report-history-header) {
 
 
 /* nav: "Report History" is the active (darker) tab on this page */
-body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .resident-navigation .nav-link {
-  background: var(--blue, #1f3c88);
-}
-
-body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .resident-navigation .nav-link:nth-child(2) {
-  background: var(--blue-dark, #1b306b);
-}
 
 /* ---------- Blue bar: title (left) ---------- */
 .report-history-header {
@@ -3061,6 +3045,12 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-head
 .report-assignment-notice span {
   color: #f08a00;
   line-height: 1;
+}
+
+/* Unassigned clock icon only */
+.report-assignment-notice:not(.assigned):not(.rejected):not(.resolved) > span {
+  font-size: 20px;
+  flex-shrink: 0;
 }
 
 /* Case assignment status colors */
@@ -3550,10 +3540,6 @@ main:has(> .Resident-UserSettings-container) {
 
 
 /* nav: "User Settings" is the active (darker) tab on this page */
-body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container)
-  .resident-header .resident-navigation .nav-link[href="/resident/User_Settings"] {
-  background: var(--blue-dark, #1b306b);
-}
 
 /*---------- WHITE CARD ----------*/
 
@@ -4759,7 +4745,7 @@ button small.resident-mfa-status {
   }
 
   /* --- leave room for the taller header --- */
-  main {
+  :where(.resident-layout) main {
     padding-top: 130px;
   }
 
@@ -4928,7 +4914,7 @@ main:has(.resident-filter-popup) {
 
 
 /* ---------- 2. HOME PAGE: centered, evenly spaced content ---------- */
-main {
+:where(.resident-layout) main {
   padding-top: 130px;
 }
 
@@ -5018,7 +5004,7 @@ main:has(> .Create_bttn_container) {
     padding-top: 150px;
   }
 
-  main {
+  :where(.resident-layout) main {
     padding-top: 140px;
   }
 }
@@ -5075,19 +5061,6 @@ main:has(> .Create_bttn_container) {
   }
 
   /* active tab (same detection rules as the darker-blue current tab): wide pill with label */
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  ) {
-    flex: 1 1 auto;
-    width: auto;
-    padding: 0 16px;
-    gap: 8px;
-    justify-content: center;
-    color: #ffffff;
-  }
 
   main,
   main:has(> .Create_bttn_container),
@@ -5272,27 +5245,8 @@ main:has(.resident-filter-popup) {
   }
 
   /* the current page's tab: grows to take the free space */
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  ) {
-    flex: 1 1 40px;
-    padding: 0 16px;
-    gap: 8px;
-    color: #ffffff;
-  }
 
   /* label disappears right away when a tab collapses, instead of lingering */
-  .resident-header .nav-link:not(:is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  )) {
-    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s;
-  }
 
   .resident-header .nav-link:active {
     transform: scale(0.92);
@@ -5428,21 +5382,8 @@ main svg.svg-inline--fa,
 /* On the Complaint and Disaster forms "New" is the current tab.
    Before, no tab matched there, so on small screens every button
    collapsed into an icon while the user was filling out the fields. */
-body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .resident-navigation .nav-link:first-child,
-body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .resident-navigation .nav-link:first-child {
-  background: var(--blue-dark, #1b306b);
-}
 
 @media (max-width: 700px) {
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child
-  ) {
-    flex: 1 1 40px;
-    padding: 0 16px;
-    gap: 8px;
-    color: #ffffff;
-  }
 }
 
 
@@ -6016,21 +5957,11 @@ html {
   overflow-y: scroll;
 }
 
-main {
+:where(.resident-layout) main {
   overflow-anchor: none;
 }
 
 @media (max-width: 700px) {
-  .resident-header .nav-link:not(:is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  )) {
-    transition-delay: 0.25s, 0.25s, 0.25s, 0s, 0s, 0s, 0s;
-  }
 }
 
 
@@ -6041,37 +5972,7 @@ main {
   --nav-active: #12265a;
 }
 
-:is(
-  body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-  body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-) {
-  background: var(--nav-active);
-  flex-grow: 1.12;
-  margin: -3px 0;
-  padding: 15px 20px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 5px 12px rgba(10, 22, 60, 0.45);
-}
-
 @media (max-width: 700px) {
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  ) {
-    flex: 1 1 40px;
-    height: 46px;
-    margin: -3px 0;
-    padding: 0 18px;
-  }
 }
 
 
@@ -6324,17 +6225,6 @@ main:has(> .report-history-header) {
   pointer-events: none;
 }
 
-:is(
-  body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-  body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-  body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-  body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-)::after {
-  animation: navShine 0.7s ease 0.05s;
-}
-
 @keyframes navShine {
   0%   { transform: translateX(-120%); opacity: 1; }
   100% { transform: translateX(120%);  opacity: 1; }
@@ -6359,16 +6249,6 @@ main:has(> .report-history-header) {
   }
 
   /* pop animation when a tab is clicked / becomes the current page */
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  ) {
-    animation: navPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
 }
 
 /* ----- responsive (icon pills) ----- */
@@ -6390,16 +6270,6 @@ main:has(> .report-history-header) {
   }
 
   /* remove the collapse delay added in Round 8 */
-  .resident-header .nav-link:not(:is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  )) {
-    transition-delay: 0s;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6511,19 +6381,6 @@ main:has(> .report-history-header) {
   }
 
   /* the current page's tab: wide pill with its label */
-  :is(
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Create_bttn_container) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Complaint-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) .Disaster-header) .resident-header .nav-link:first-child,
-    body:has(main:not([style*="display: none"]):not([hidden]) > .report-history-header) .resident-header .nav-link:nth-child(2),
-    body:has(main:not([style*="display: none"]):not([hidden]) > .resident-header-help-container) .resident-header .nav-link[href="/resident/Help"],
-    body:has(main:not([style*="display: none"]):not([hidden]) > .Resident-UserSettings-container) .resident-header .nav-link[href="/resident/User_Settings"]
-  ) {
-    justify-content: center;
-    padding: 0 12px;
-    gap: 8px;
-    color: #ffffff;
-  }
 }
 
 
@@ -6742,26 +6599,8 @@ main:has(> .admin-header-help-guide-container) {
 }
 
 /* current tab on this page = "Help" (same look as the other current tabs) */
-body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-guide-container) .resident-header .nav-link[href="/resident/Help"] {
-  background: var(--nav-active, #12265a);
-  flex-grow: 1.12;
-  margin: -3px 0;
-  padding: 15px 20px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 5px 12px rgba(10, 22, 60, 0.45);
-}
 
 @media (max-width: 700px) {
-  body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-guide-container) .resident-header .nav-link[href="/resident/Help"] {
-    flex: 1 1 40px;
-    height: 46px;
-    margin: -3px 0;
-    padding: 0 12px;
-    gap: 8px;
-    justify-content: center;
-    color: #ffffff;
-  }
 
   .administrator-help-container {
     padding: 16px 18px 8px;
@@ -6811,7 +6650,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-g
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
   box-sizing: border-box;
   color: #111111;
-  font-family: "Raleway", "Segoe UI", Arial, sans-serif;
+  font-family: inherit;
   animation: confirmModalIn 0.25s ease;
 }
 
@@ -6863,7 +6702,7 @@ body:has(main:not([style*="display: none"]):not([hidden]) > .admin-header-help-g
   border-radius: 50%;
   background: var(--modal-accent);
   text-indent: 0;
-  font-family: "Raleway", "Segoe UI", Arial, sans-serif;
+  font-family: inherit;
   font-weight: 800;
   line-height: 1;
 }
@@ -8748,4 +8587,140 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+/* =========================================================
+   RESIDENT NAVIGATION — ROUTE-BASED ACTIVE STATE (PART 02)
+   The header supplies aria-current; page DOM is not inspected.
+   ========================================================= */
+.resident-header .nav-link[aria-current] {
+  background: var(--nav-active, #12265a);
+  flex-grow: 1.12;
+  margin: -3px 0;
+  padding: 15px 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 12px rgba(10,22,60,.45);
+}
+.resident-header .nav-link[aria-current]::after {
+  animation: navShine .7s ease .05s;
+}
+@media (min-width: 701px) {
+  .resident-header .nav-link[aria-current] {
+    animation: navPop .5s cubic-bezier(.34,1.56,.64,1);
+  }
+}
+@media (max-width: 700px) {
+  .resident-header .nav-link:not([aria-current]) {
+    justify-content: center;
+    padding: 0;
+    transition-delay: 0s;
+  }
+
+  .resident-header .nav-link:not([aria-current]) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .resident-header .nav-link[aria-current] {
+    flex: 1 1 40px;
+    width: auto;
+    min-width: 0;
+    height: 46px;
+    margin: -3px 0;
+    padding: 0 12px;
+    gap: 8px;
+    justify-content: center;
+    color: #fff;
+  }
+
+  .resident-header .nav-link[aria-current] > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resident-header .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .resident-header .resident-navigation {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .resident-header .nav-link[aria-current] {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+}
+/* Resident-only footer contrast; leave other roles' shared footer unchanged. */
+.resident-layout .system-footer {
+  color: #595959;
+}
+
+
+
+/* Resident native confirmation dialogs — Part 01 */
+dialog.report-confirm-overlay.resident-native-confirm {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.45);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+dialog.resident-native-confirm:not([open]) { display: none; }
+dialog.resident-native-confirm[open] { display: flex; }
+dialog.resident-native-confirm::backdrop { background: transparent; }
+dialog.resident-native-confirm > .report-confirm-modal {
+    flex-shrink: 0;
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    margin: auto;
+}
+dialog.resident-native-confirm .resident-confirm-error {
+    color: #a32428;
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+
+/* CROSS-ROLE VISUAL POLISH — screen only; no geometry changes outside navigation. */
+@media screen {
+    .resident-header .resident-navigation { box-shadow: 0 3px 8px rgba(31,60,136,.16), 0 9px 22px rgba(20,30,45,.16); }
+    .resident-header .nav-link { transition: flex-grow 220ms cubic-bezier(.2,.75,.25,1), flex-basis 220ms cubic-bezier(.2,.75,.25,1), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease; }
+    .resident-header .nav-link:focus-visible { outline: 2px solid #1F3C88; outline-offset: 2px; }
+    .resident-layout :is(.Resident-UserSettings-container,.recent-reports-container,.report-history-container,.resident-first-help-container,.resident-second-help-container,.resident-third-help-container,.resident-fourth-help-container,.resident-help-guide-container) { box-shadow: 0 2px 5px rgba(20,30,45,.05), 0 7px 22px rgba(20,30,45,.075); }
+    .resident-layout :is(.recent-filter-bttn,.filter-option,.filter-reset-button,.filter-apply-button,.Complaint-submit-bttn,.Disaster-submit-bttn,.Resident-Edit-Profile-Photo-Bttn,.resident-faq-link) { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+    .resident-layout .system-layout-content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):focus-visible { outline: 2px solid #1F3C88; outline-offset: 1px; }
+    .resident-layout :is(.recent-report-card,.resident-location-suggestion) { transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    .resident-header .nav-link[aria-current] { animation: none; }
+    .resident-header .nav-link[aria-current]::after { animation: none; }
+    dialog.resident-native-confirm[open] { animation: ta-dialog-fade 200ms cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes ta-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+    :is(.resident-layout :is(.recent-filter-bttn,.filter-option,.filter-reset-button,.filter-apply-button,.Complaint-submit-bttn,.Disaster-submit-bttn,.Resident-Edit-Profile-Photo-Bttn,.resident-faq-link)):not(:disabled):hover { box-shadow: 0 3px 9px rgba(31,60,136,.18); }
+    .resident-layout :is(.recent-report-card,.resident-location-suggestion):hover { box-shadow: 0 3px 9px rgba(31,60,136,.13); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .resident-header .nav-link,
+    .resident-layout :is(.recent-filter-bttn,.filter-option,.filter-reset-button,.filter-apply-button,.Complaint-submit-bttn,.Disaster-submit-bttn,.Resident-Edit-Profile-Photo-Bttn,.resident-faq-link),
+    .resident-layout :is(.recent-report-card,.resident-location-suggestion),
+    dialog.resident-native-confirm[open] { transition: none !important; animation: none !important; }
 }

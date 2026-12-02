@@ -34,7 +34,7 @@
 
     background: var(--page-bg);
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     padding: 24px;
 
@@ -122,7 +122,7 @@
 
 .login-form :is(h1, h2) {
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     color: var(--navy);
 
@@ -138,7 +138,7 @@
 
 .login-form :is(h1, h2) + * {
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     color: var(--navy);
 
@@ -268,7 +268,7 @@
 
     padding: 0 56px 0 48px;           /* left space for the icon, right space for the eye */
 
-    font-family: "Raleway", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     font-size: 12px;
 
@@ -542,7 +542,7 @@
 
     border-radius: 999px;
 
-    font-family: "Raleway", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     font-size: 14px;
 
@@ -652,7 +652,7 @@
 
     color: var(--navy);
 
-    font-family: "Raleway", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     font-size: 13px;
 
@@ -874,7 +874,7 @@
 
 .register-form :is(h1, h2) {
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     color: var(--navy);
 
@@ -890,7 +890,7 @@
 
 .register-form :is(h1, h2) + * {
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     color: var(--navy);
 
@@ -1012,7 +1012,7 @@
 
     padding: 0 14px 0 48px;           /* left space for the icon (the icon itself is drawn in section 6) */
 
-    font-family: "Raleway", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     font-size: 12px;
 
@@ -1576,7 +1576,7 @@
 
     border-radius: 999px;
 
-    font-family: "Raleway", Arial, sans-serif;
+    font-family: var(--font-inter, Arial), sans-serif;
 
     font-size: 14px;
 
@@ -1664,7 +1664,7 @@
 
     .register-form label[for],
 
-    #fullname, #address, #email, #phoneNumber,
+    .register-form > :is(#fullname, #address, #email, #phoneNumber),
 
     .register-form .photo-panel,
 
@@ -2031,7 +2031,7 @@ body:has(.auth-layout .login-form, .auth-layout .register-form) {
    ===================================================== */
 html:has(.fp-page), body:has(.fp-page) { height:auto; min-height:100%; overflow-y:auto; }
 .auth-layout:has(.fp-page) { height:auto; min-height:100dvh; overflow:visible; }
-.auth-layout main.fp-page, main.fp-page { display:flex; align-items:center; justify-content:center; min-height:100dvh; height:auto; padding:24px; background:#f3f4f6; box-sizing:border-box; font-family:Inter,Arial,sans-serif; }
+.auth-layout main.fp-page, main.fp-page { display:flex; align-items:center; justify-content:center; min-height:100dvh; height:auto; padding:24px; background:#f3f4f6; box-sizing:border-box; font-family: var(--font-inter, Arial), sans-serif; }
 .fp-page *, .fp-page *::before, .fp-page *::after { box-sizing:border-box; }
 .fp-shell { width:min(100%, 1000px); min-height:580px; background:#fff; border-radius:8px; box-shadow:0 2px 5px #0003; padding:38px 24px 60px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:38px; }
 .fp-shell > .auth-header { flex-shrink:0; }
@@ -2894,3 +2894,254 @@ main.terms-page {
 }
 
 .register-form input#phoneNumber[aria-invalid="true"] { box-shadow: inset 0 0 0 1px #c05252; }
+
+
+/* =========================================================
+   AUTH POLISH — preserve existing card sizes, grid and tabs.
+   No markup or authentication changes.
+   ========================================================= */
+.auth-layout {
+    --auth-outline: #aebfdb;
+    --auth-focus: #34509a;
+    --auth-satin: linear-gradient(135deg, #405fac, #203b83);
+    --auth-elevation: 0 2px 6px #162e6810, 0 12px 34px #162e6816;
+    font-family: var(--font-inter, Arial), sans-serif;
+}
+.auth-layout main:has(.login-form, .register-form),
+.auth-layout main.fp-page {
+    background: radial-gradient(ellipse at 90% 10%, #dce6fa 0%, transparent 50%),
+                linear-gradient(145deg, #f0f3fa, #f5f6f8 65%);
+}
+.auth-layout :is(.login-form, .register-form),
+.fp-page .fp-shell {
+    border: 1px solid #b5c5df;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px #162e6810, 0 12px 34px #162e6816;
+}
+.auth-layout :is(.login-form, .register-form) > :first-child :is(h1,h2) {
+    font-weight: 700;
+    line-height: 1.25;
+}
+.auth-layout :is(.login-form, .register-form) > :first-child :is(h1,h2) + p {
+    font-weight: 400;
+    line-height: 1.5;
+}
+/* Preserve the existing sliding active tab, including its dimensions. */
+.auth-layout :is(.login-form,.register-form) .auth-switch-container {
+    background: linear-gradient(135deg,#dbe6ff,#c9d9ff);
+    box-shadow: inset 0 0 0 1px #aabfe6, 0 3px 9px #203b8318;
+}
+.auth-layout :is(.login-form,.register-form) .auth-switch-container a {
+    font-weight: 600;
+}
+.auth-layout .login-form .auth-switch-container .auth-switch-button-login::before,
+.auth-layout .register-form .auth-switch-container .auth-switch-button-register::before {
+    background: linear-gradient(145deg,#fff,#f1f4fa);
+    box-shadow: inset 0 0 0 1px #b2c3e0, 0 3px 7px #203b8326;
+}
+/* Keep 42px fields and 6px label gaps: existing icon positioning depends on them. */
+.auth-layout :is(.login-input,.register-input) {
+    border: 1px solid #b9c7df;
+    background-color: #f3f5f9;
+    font-family: var(--font-inter, Arial), sans-serif;
+    font-size: 13px;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.auth-layout :is(.login-input,.register-input):focus {
+    border-color: #34509a;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px #34509a1c;
+}
+.auth-layout :is(.login-input,.register-input):-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #f3f5f9 inset, 0 0 0 3px #34509a1c;
+}
+.auth-layout .register-form .register-password-input-wrapper {
+    border: 1px solid #b9c7df;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.auth-layout .register-form .register-password-input-wrapper .register-input {
+    border: 0;
+    height: 40px;
+    box-shadow: none;
+    background: transparent;
+}
+.auth-layout .register-form .register-password-input-wrapper:focus-within {
+    border-color: #34509a;
+    box-shadow: 0 0 0 3px #34509a1c;
+}
+.auth-layout .register-form .register-password-input-wrapper:has(input[aria-invalid="true"]) {
+    border-color: #c05252;
+}
+.auth-layout :is(.login-input,.register-input)[aria-invalid="true"] { border-color: #c05252; }
+.auth-layout .register-form .register-password-requirements {
+    border-color: #bccbe3;
+    background: linear-gradient(145deg,#f8faff,#edf2fa);
+}
+.auth-layout .register-form .register-password-requirements li:not(.requirement-met) { color: #566174; }
+.auth-layout .register-form .register-password-match.password-unmatched { color: #a52831; }
+.auth-layout :is(.login-button,.register-button),
+.fp-page .fp-card .fp-primary,
+.fp-page .fp-card.fp-success .fp-primary,
+.terms-page .terms-return-button {
+    background: linear-gradient(135deg,#405fac,#203b83);
+    color: #fff;
+    box-shadow: inset 0 1px 0 #ffffff30,0 3px 9px #203b8329;
+    transition: box-shadow 180ms ease, filter 180ms ease, scale 100ms ease;
+    font-family: var(--font-inter, Arial), sans-serif;
+}
+.auth-layout :is(.login-button,.register-button):disabled { opacity:.55; cursor:not-allowed; }
+@media (hover:hover) and (pointer:fine) {
+    .auth-layout :is(.login-button,.register-button):hover:not(:disabled),
+    .fp-page .fp-card .fp-primary:hover:not(:disabled),
+    .fp-page .fp-card.fp-success .fp-primary:hover:not(:disabled),
+    .terms-page .terms-return-button:hover {
+        background: linear-gradient(135deg,#34509a,#172e6c);
+        color:#fff;
+        box-shadow: inset 0 1px 0 #ffffff30,0 6px 14px #203b8338;
+    }
+    .auth-layout :is(.login-form,.register-form) .password-toggle:hover:not(:disabled),
+    .fp-page .fp-card .fp-eye:hover:not(:disabled) { background-color:#1e3a8a0e; border-radius:8px; }
+}
+.auth-layout :is(.login-button,.register-button):active:not(:disabled),
+.fp-page .fp-card .fp-primary:active:not(:disabled),
+.terms-page .terms-return-button:active { scale:.98; }
+.auth-layout :is(button,a,input,select):focus-visible { outline:2px solid #34509a; outline-offset:3px; }
+.auth-layout .register-form .register-password-input-wrapper .register-input:focus-visible { outline:none; }
+.auth-layout .register-form .photo-panel {
+    border: 1px solid #b5c5df;
+    background: linear-gradient(145deg,#f6f8fc,#eaf0f9);
+}
+.auth-layout .register-form .photo-panel.register-id-dropzone { border:2px dashed #92a8ce; }
+.auth-layout .register-form .register-id-dropzone.is-dragging { background:#e8efff; border-color:#315bb3; }
+.auth-layout .register-form .register-id-dropzone.is-locked { border-style:solid; }
+.auth-layout .register-form .photo-placeholder { color:#65738b; }
+.auth-layout .register-form .register-id-drop-copy { color:#465773; }
+.auth-layout .register-form .photo-panel button { box-shadow:0 2px 5px #203b8312; }
+.auth-layout :is(.login-form,.register-form) .error-message {
+    color:#a52831; background:#fff2f2; border:1px solid #e5b6b9; border-radius:8px; padding:9px 12px;
+}
+.auth-layout :is(.login-form,.register-form) .success-message {
+    color:#286b47; background:#eff8f2; border:1px solid #b4d3bf; border-radius:8px; padding:9px 12px;
+}
+.auth-layout :is(.login-form,.register-form) :is(.error-message,.success-message):empty { display:none; }
+.auth-error-notification { border:1px solid #b5c5df; box-shadow:0 12px 36px #12265a32; }
+.fp-page .fp-card, .fp-page .fp-card.fp-success { border:1px solid #b5c5df; border-radius:12px; box-shadow:0 3px 9px #162e6810,0 10px 24px #162e6810; }
+.fp-page .fp-card .fp-input-wrap { border-color:#b9c7df; background:#f3f5f9; transition:border-color 180ms ease,box-shadow 180ms ease; }
+.fp-page .fp-card .fp-input-wrap:focus-within { border-color:#34509a; background:#fff; }
+.fp-page .fp-card .fp-notice { border:1px solid #b5c5df; }
+.fp-page .fp-card .fp-otp input { border-color:#92a8ce; }
+.terms-page .terms-header { background:linear-gradient(125deg,#284a96,#172e6c); }
+.terms-page .terms-card { border:1px solid #b5c5df; box-shadow:0 2px 6px #162e6810,0 12px 34px #162e6816; }
+/* Keep the tab slide and recovery-stage entrance; do not animate form dimensions. */
+@media(prefers-reduced-motion:reduce) {
+    .auth-layout *, .auth-layout *::before, .auth-layout *::after,
+    .fp-page *, .fp-page *::before, .fp-page *::after {
+        animation:none !important; transition:none !important;
+    }
+    .auth-layout :is(.login-button,.register-button):active,
+    .fp-page .fp-card .fp-primary:active, .terms-page .terms-return-button:active { scale:1; }
+}
+
+/* Stable shared header and tab geometry across login/register routes. */
+.auth-layout { font-family: var(--font-inter, Arial), sans-serif; }
+.auth-layout main:has(.login-form, .register-form) {
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+}
+html:has(.auth-layout :is(.login-form,.register-form)) { scrollbar-gutter: stable; }
+.auth-layout :is(.login-form,.register-form) {
+    width: min(90vw, 1080px) !important;
+    max-width: 100%;
+    padding-top: 38px;
+    animation: none;
+    transition: none;
+}
+.auth-layout :is(.login-form,.register-form) > .auth-header {
+    width: 100%; min-width: 0; flex: 0 0 100%;
+    align-self: start; justify-self: center;
+    font-family: var(--font-inter, Arial), sans-serif;
+    animation: none; transition: none;
+}
+.auth-layout :is(.login-form,.register-form) > .auth-header .logo {
+    display: block; width: 100px; height: 100px; object-fit: contain; flex-shrink: 0;
+}
+.auth-layout :is(.login-form,.register-form) > .auth-header .title {
+    font-family: inherit; font-size: 28px; font-weight: 700;
+    line-height: 1.25; margin: 0; text-wrap: wrap;
+    animation: none; transition: none; transform: none;
+}
+.auth-layout :is(.login-form,.register-form) > .auth-header .subtitle {
+    font-family: inherit; font-size: 13px; font-weight: 400;
+    line-height: 1.5; margin: 3px 0 24px;
+    animation: none; transition: none;
+}
+/* Login's content column is narrower; give both tab tracks the same usable width. */
+.auth-layout .login-form { padding-inline: max(24px, calc((min(90vw, 1080px) - 613px) / 2)); }
+.auth-layout :is(.login-form,.register-form) .auth-switch-container {
+    width: min(100%, 590px); height: 70px; flex-shrink: 0;
+    overflow: hidden; position: relative; isolation: isolate;
+}
+.auth-layout :is(.login-form,.register-form) .auth-switch-container a {
+    flex: 1 1 0; min-width: 0; height: 54px; z-index: auto;
+}
+/* Restore the original sliding pill; the card and header stay stationary. */
+@media (prefers-reduced-motion: no-preference) {
+    .auth-layout .login-form .auth-switch-container .auth-switch-button-login::before {
+        animation: auth-slide-to-login 360ms cubic-bezier(.22,1,.36,1) both;
+    }
+    .auth-layout .register-form .auth-switch-container .auth-switch-button-register::before {
+        animation: auth-slide-to-register 360ms cubic-bezier(.22,1,.36,1) both;
+    }
+}
+@media (max-width: 800px) {
+    .auth-layout :is(.login-form,.register-form) { width: 100% !important; padding: 28px 20px 32px; }
+    .auth-layout .login-form { padding-inline: 20px; }
+    .auth-layout main:has(.login-form,.register-form) { padding: 12px 20px; }
+}
+@media (max-width: 520px) {
+    .auth-layout :is(.login-form,.register-form) > .auth-header .title { font-size: 24px; }
+    .auth-layout :is(.login-form,.register-form) > .auth-header .subtitle { font-size: 12px; }
+}
+
+/* Terms document polish — scoped, no changes to other authentication routes. */
+.auth-layout main.terms-page, main.terms-page {
+    font-family: var(--font-inter, Arial), sans-serif;
+    background: linear-gradient(150deg,#e9eef8,#f5f7fb 40%,#edf1f8);
+    text-align: left;
+}
+.terms-page .terms-header-content h1 { font-size: 28px; line-height: 1.25; font-weight: 700; }
+.terms-page .terms-header-content p { font-size: 13px; line-height: 1.5; }
+.terms-page .terms-container { padding-block: 28px 40px; }
+.terms-page .terms-back-link { min-height: 40px; gap: 9px; }
+.terms-page .terms-back-link p { font-size: 14px; line-height: 1.5; }
+.terms-page .terms-card { border-radius: 14px; padding: clamp(20px,4vw,44px); }
+.terms-page .terms-document-header { border-bottom: 1px solid #b5c5df; }
+.terms-page .terms-document-icon { background: linear-gradient(145deg,#e8efff,#c9d9ff); border: 1px solid #b5c5df; border-radius: 12px; }
+.terms-page .terms-document-title h1 { font-size: clamp(23px,3vw,32px); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.terms-page .terms-document-title p { font-size: 13px; line-height: 1.5; color: #52647c; }
+.terms-page .terms-introduction { padding: 20px; margin: 24px 0 30px; border: 1px solid #c5d2e7; border-left: 4px solid #34509a; background: #f2f6fd; border-radius: 8px; }
+.terms-page .terms-introduction p, .terms-page .terms-section p { font-size: 15px; line-height: 1.8; color: #37465b; }
+.terms-page .terms-content { gap: 30px; }
+.terms-page .terms-section { gap: 12px; min-width: 0; }
+.terms-page .terms-section + .terms-section { border-top: 1px solid #e1e7f0; padding-top: 28px; }
+.terms-page .terms-section h2 { font-size: clamp(17px,2vw,21px); line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.terms-page .terms-subsection { gap: 8px; padding: 4px 0 4px 16px; border-left: 3px solid #b5c5df; }
+.terms-page .terms-subsection h3 { font-size: 16px; line-height: 1.45; font-weight: 650; }
+.terms-page .terms-list { gap: 8px; }
+.terms-page .terms-list li { font-size: 15px; line-height: 1.8; }
+.terms-page .terms-return-button p { font-size: 14px; line-height: 1.5; }
+.terms-page .terms-card-footer { margin-top: 36px; }
+@media(max-width:500px) {
+    .terms-page .terms-header-content h1 { font-size: 24px; }
+    .terms-page .terms-container { padding-block: 16px 24px; }
+    .terms-page .terms-card { padding: 20px 16px; }
+    .terms-page .terms-introduction { padding: 14px; margin: 20px 0 24px; }
+    .terms-page .terms-introduction p, .terms-page .terms-section p, .terms-page .terms-list li { font-size: 14px; }
+    .terms-page .terms-content { gap: 24px; }
+    .terms-page .terms-section + .terms-section { padding-top: 22px; }
+    .terms-page .terms-subsection { padding-left: 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .terms-page *, .terms-page *::before, .terms-page *::after { animation:none !important; transition:none !important; }
+}

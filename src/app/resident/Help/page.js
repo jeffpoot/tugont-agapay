@@ -16,24 +16,50 @@ import {
     faTriangleExclamation
 } from "@fortawesome/free-solid-svg-icons";
 
+import {
+    reportStatuses,
+    reportingSteps,
+    residentFAQs,
+    supportInformation,
+    emergencyHotlines
+} from "@/lib/resident/helpContent";
+
+/* =========================================================
+   CONTACT INFORMATION
+   ========================================================= */
+
+const supportItems = [
+    {
+        icon: faEnvelope,
+        title: "Email Support",
+        value: supportInformation.email
+    },
+    {
+        icon: faPhone,
+        title: "Phone Support",
+        value: supportInformation.phone
+    },
+    {
+        icon: faClock,
+        title: "Support Hours",
+        value: supportInformation.hours
+    },
+    {
+        icon: faLocationDot,
+        title: "Visit Our Office",
+        value: supportInformation.address
+    }
+];
+
+/* =========================================================
+   RESIDENT HELP PAGE
+   ========================================================= */
+
 export default function Help() {
-
-    const faqs = [
-        "How to file a report?",
-        "How to check report status?",
-        "How to edit my report?",
-        "How to delete my report?",
-        "How to change my password?",
-        "How to update my profile information?",
-        "What are the report status meanings?",
-        "Who can access this system?"
-    ];
-
     return (
-
         <main>
 
-            {/* Resident Help Container Header */}
+            {/* Page Header */}
 
             <div className="resident-header-help-container">
 
@@ -43,13 +69,16 @@ export default function Help() {
 
             </div>
 
-            {/* =================================================
-                1ST HELP CONTAINER
-                ================================================= */}
+            {/* =============================================
+               HOW TO REPORT AN ISSUE
+               ============================================= */}
 
             <div className="resident-first-help-container">
 
-                <FontAwesomeIcon icon={faBookOpenReader} />
+                <FontAwesomeIcon
+                    icon={faBookOpenReader}
+                    aria-hidden="true"
+                />
 
                 <h2>How to Report an Issue</h2>
 
@@ -57,88 +86,73 @@ export default function Help() {
                     A simple step-by-step guide to reporting issues.
                 </p>
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Choose a report type</p>
-                </div>
+                {reportingSteps.map(step => (
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Enter the required information</p>
-                </div>
+                    <div key={step}>
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Add a photo and location details</p>
-                </div>
+                        <FontAwesomeIcon
+                            icon={faRightLong}
+                            aria-hidden="true"
+                        />
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Review your report</p>
-                </div>
+                        <p>{step}</p>
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Submit your report</p>
-                </div>
+                    </div>
 
-                <div>
-                    <FontAwesomeIcon icon={faRightLong} />
-                    <p>Track your report</p>
-                </div>
+                ))}
 
             </div>
 
-            {/* =================================================
-                2ND HELP CONTAINER
-                ================================================= */}
+            {/* =============================================
+               REPORT STATUS GUIDE
+               ============================================= */}
 
             <div className="resident-second-help-container">
 
-                <FontAwesomeIcon icon={faFileLines} />
+                <FontAwesomeIcon
+                    icon={faFileLines}
+                    aria-hidden="true"
+                />
 
                 <h2>Report Status Guide</h2>
 
                 <p>What each status label means</p>
 
-                <table>
+                <table aria-label="Report status meanings">
 
                     <thead>
+
                         <tr>
-                            <th>Status</th>
-                            <th>Meaning</th>
+
+                            <th scope="col">
+                                Status
+                            </th>
+
+                            <th scope="col">
+                                Meaning
+                            </th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
 
-                        <tr>
-                            <td>Pending</td>
-                            <td>
-                                The report is awaiting review.
-                            </td>
-                        </tr>
+                        {reportStatuses.map(status => (
 
-                        <tr>
-                            <td>In Progress</td>
-                            <td>
-                                Action is currently being taken.
-                            </td>
-                        </tr>
+                            <tr key={status.name}>
 
-                        <tr>
-                            <td>Resolved</td>
-                            <td>
-                                The reported issue has been addressed, and its resolution has received final approval.
-                            </td>
-                        </tr>
+                                <td>
+                                    {status.name}
+                                </td>
 
-                        <tr>
-                            <td>Rejected</td>
-                            <td>
-                                The report has been deemed invalid or unsuitable for action, and its rejection has received final approval.
-                            </td>
-                        </tr>
+                                <td>
+                                    {status.description}
+                                </td>
+
+                            </tr>
+
+                        ))}
 
                     </tbody>
 
@@ -146,13 +160,16 @@ export default function Help() {
 
             </div>
 
-            {/* =================================================
-                3RD HELP CONTAINER - FAQ
-                ================================================= */}
+            {/* =============================================
+               FREQUENTLY ASKED QUESTIONS
+               ============================================= */}
 
             <div className="resident-third-help-container">
 
-                <FontAwesomeIcon icon={faCircleQuestion} />
+                <FontAwesomeIcon
+                    icon={faCircleQuestion}
+                    aria-hidden="true"
+                />
 
                 <h2>Frequently Asked Questions</h2>
 
@@ -160,18 +177,23 @@ export default function Help() {
                     Find answers to common questions about our services.
                 </p>
 
-                {faqs.map((question, index) => (
+                {residentFAQs.map(faq => (
 
                     <Link
-                        key={index}
-                        href={`/resident/Help/Help_Guide#faq-${index + 1}`}
+                        key={faq.id}
+                        href={`/resident/Help/Help_Guide#${faq.id}`}
                         className="resident-faq-link"
                         scroll={false}
                     >
 
-                        <p>{question}</p>
+                        <p>
+                            {faq.question}
+                        </p>
 
-                        <FontAwesomeIcon icon={faAngleRight} />
+                        <FontAwesomeIcon
+                            icon={faAngleRight}
+                            aria-hidden="true"
+                        />
 
                     </Link>
 
@@ -179,81 +201,122 @@ export default function Help() {
 
             </div>
 
-            {/* =================================================
-                4TH HELP CONTAINER - CONTACT SUPPORT
-                ================================================= */}
+            {/* =============================================
+               CONTACT SUPPORT
+               ============================================= */}
 
             <div className="resident-fourth-help-container">
 
                 <div>
-                    <FontAwesomeIcon icon={faHeadphones} />
+
+                    <FontAwesomeIcon
+                        icon={faHeadphones}
+                        aria-hidden="true"
+                    />
+
                     <h2>Contact Support</h2>
-                    <p>For problems with the system</p>
-                </div>
 
-                <div>
-                    <FontAwesomeIcon icon={faEnvelope} />
-                    <h2>Email Support</h2>
-                    <p>contact@support.com</p>
-                </div>
-
-                <div>
-                    <FontAwesomeIcon icon={faPhone} />
-                    <h2>Phone Support</h2>
-                    <p>0000-000-0000</p>
-                </div>
-
-                <div>
-                    <FontAwesomeIcon icon={faClock} />
-                    <h2>Support Hours</h2>
-                    <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
-                </div>
-
-                <div>
-                    <FontAwesomeIcon icon={faLocationDot} />
-                    <h2>Visit Our Office</h2>
-                    <p>123 Main Street, City, State 12345</p>
-                </div>
-
-                {/* Emergency Hotlines */}
-
-                <div>
-                    <FontAwesomeIcon icon={faTriangleExclamation} />
-                    <h2>Philippine Emergency Hotlines</h2>
-                </div>
-
-                <div>
-                    <p>National Emergency Hotline</p>
-                    <p>911</p>
-                </div>
-
-                <div>
-                    <p>Philippine Red Cross</p>
-                    <p>143</p>
-                </div>
-
-                <div>
                     <p>
-                        National Disaster Risk Reduction
-                        and Management Council
+                        For problems with the system, contact
+                        your barangay office for assistance.
                     </p>
-                    <p>(02) 8911-1406 / (02) 8912-2665</p>
+
                 </div>
 
-                <div>
-                    <p>Bureau of Fire Protection</p>
-                    <p>(02) 8426-0219 / (02) 8426-0246</p>
-                </div>
+                {supportItems.map(item => (
+
+                    <div key={item.title}>
+
+                        <FontAwesomeIcon
+                            icon={item.icon}
+                            aria-hidden="true"
+                        />
+
+                        <h2>
+                            {item.title}
+                        </h2>
+
+                        <p>
+                            {item.value ||
+                                "Contact the barangay office for details."}
+                        </p>
+
+                    </div>
+
+                ))}
+
+                {/* =========================================
+                   EMERGENCY HOTLINES
+                   ========================================= */}
 
                 <div>
-                    <p>Philippine National Police</p>
-                    <p>911 (Emergency Response) / (02) 8722-0650</p>
+
+                    <FontAwesomeIcon
+                        icon={faTriangleExclamation}
+                        aria-hidden="true"
+                    />
+
+                    <h2>Philippine Emergency Hotlines</h2>
+
+                    <p>
+                        For immediate threats to life, safety,
+                        or property, contact emergency services
+                        directly. Do not wait for a report
+                        submitted through this platform to
+                        be processed.
+                    </p>
+
+                </div>
+
+                {emergencyHotlines.map(hotline => (
+
+                    <div key={hotline.name}>
+
+                        <p>
+                            {hotline.name}
+                        </p>
+
+                        <p>
+
+                            <a
+                                href={hotline.href}
+                                aria-label={`Call ${hotline.name} at ${hotline.number}`}
+                            >
+                                {hotline.number}
+                            </a>
+
+                        </p>
+
+                    </div>
+
+                ))}
+
+                {/* Official Emergency Directory */}
+
+                <div>
+
+                    <p>
+                        Additional emergency contact information
+                        is available through the official
+                        Philippine government directory.
+                    </p>
+
+                    <p>
+
+                        <a
+                            href="https://ehotlines.e.gov.ph/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            View Emergency Hotline Directory
+                        </a>
+
+                    </p>
+
                 </div>
 
             </div>
 
         </main>
-
     );
-
 }

@@ -1,49 +1,105 @@
+"use client";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFloppyDisk } from "@fortawesome/free-solid-svg-icons";
+import {
+    faFloppyDisk,
+    faTriangleExclamation
+} from "@fortawesome/free-solid-svg-icons";
 
-export default function CaseUpload() {
+import {
+    CreateCaseDialog
+} from "@/components/modals/Admin/CreateCase/CaseDiscard/page";
+
+/* =========================================================
+   CASE UPLOAD SUCCESS / PARTIAL SUCCESS MODAL
+   ========================================================= */
+
+export default function CaseUpload({
+    isOpen = false,
+    message = "",
+    warning = "",
+    onClose,
+    onOverview
+}) {
+    if (!isOpen) return null;
+
+    const hasWarning = Boolean(warning);
+
+    function handleClose() {
+        if (hasWarning) {
+            onOverview?.();
+        } else {
+            onClose?.();
+        }
+    }
+
     return (
-        <div className="case-upload-overlay">
-            <div className="case-upload-modal">
+        <CreateCaseDialog
+            title={
+                hasWarning
+                    ? "Case Created with Warning"
+                    : "Case Uploaded"
+            }
+            description={
+                message ||
+                "The case has been successfully uploaded. The information has been saved and is ready for processing."
+            }
+            icon={
+                hasWarning
+                    ? faTriangleExclamation
+                    : faFloppyDisk
+            }
+            tone={
+                hasWarning
+                    ? "warning"
+                    : "success"
+            }
+            onClose={handleClose}
+        >
 
-                {/* Header */}
-                <div className="case-upload-header">
-                    <FontAwesomeIcon
-                        icon={faFloppyDisk}
-                        className="case-upload-icon"
-                    />
+            {/* Partial upload warning */}
 
-                    <h2>Case uploaded</h2>
-                </div>
+            {hasWarning && (
+                <p
+                    className="create-case-dialog-warning"
+                    role="alert"
+                >
+                    {warning}
+                </p>
+            )}
 
-                {/* Description */}
-                <div className="case-upload-content">
-                    <p>
-                        The case has been successfully uploaded.
-                        The information has been saved and is ready
-                        for processing.
-                    </p>
-                </div>
+            {/* Modal actions */}
 
-                {/* Buttons */}
-                <div className="case-upload-actions">
+            <div className="admin-action-footer">
+
+                {!hasWarning && (
                     <button
                         type="button"
-                        className="case-upload-cancel"
+                        className="admin-action-btn"
+                        data-tone="secondary"
+                        onClick={onOverview}
                     >
-                        Cancel
+                        Return to Overview
                     </button>
+                )}
 
-                    <button
-                        type="button"
-                        className="case-upload-okay"
-                    >
-                        Okay
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    className="admin-action-btn"
+                    data-tone={
+                        hasWarning
+                            ? "warning"
+                            : "success"
+                    }
+                    onClick={handleClose}
+                    autoFocus
+                >
+                    {hasWarning
+                        ? "Return to Overview"
+                        : "Okay"}
+                </button>
 
             </div>
-        </div>
+
+        </CreateCaseDialog>
     );
 }
