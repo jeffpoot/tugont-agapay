@@ -1471,3 +1471,247 @@ main.statistics-page { max-width: 1400px; padding-top: 24px; }
   @media (max-width: 560px) { .statistics-page .statistics-summary { grid-template-columns: minmax(0,1fr); } .statistics-page .statistics-summary-card { min-height: 96px; } }
   @media (max-width: 420px) { .statistics-page .statistics-status-list { grid-template-columns: minmax(0,1fr); } }
 }
+
+/* =====================================================================
+   PART 10 — SHARED STATISTICS DASHBOARD / SCREEN ONLY
+   Retain print styles, chart data, map and existing role layouts.
+   ===================================================================== */
+@media screen {
+  main.statistics-page {
+    width: 100%; min-width: 0; max-width: 1400px;
+    margin-inline: auto; padding: 24px clamp(12px, 2vw, 28px) 40px;
+    gap: 20px;
+  }
+  .statistics-page .statistics-print-toolbar { width: 100%; margin-inline: auto; gap: 12px; }
+  .statistics-page .statistics-print-toolbar > h1 { font-size: 26px; font-weight: 700; color: #1f4f4b; }
+  .statistics-page .statistics-print-toolbar > .admin-print-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 10px 16px; margin: 0;
+    border: 1px solid #347573; border-radius: 8px;
+    background: #347573; color: #fff; font: inherit; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+  }
+  .statistics-page .statistics-print-toolbar > .admin-print-button:hover { background: #285e5c; }
+  .statistics-page .statistics-print-toolbar > .admin-print-button:focus-visible { outline: 3px solid #347573; outline-offset: 3px; }
+  .statistics-page .statistics-summary { width: 100%; margin-inline: auto; gap: 16px; }
+  .statistics-page .statistics-summary-card { min-width: 0; min-height: 112px; border: 1px solid #d9dedd; border-radius: 12px; box-shadow: 0 2px 5px rgba(31,42,41,.08); }
+  .statistics-page .statistics-summary-information { overflow-wrap: anywhere; }
+  .statistics-page :is(.statistics-overview,.statistics-location-section,.statistics-monthly-section,.statistics-category-section) {
+    width: 100%; min-width: 0; margin-inline: auto; border: 1px solid #d9dedd;
+    border-radius: 12px; box-shadow: 0 2px 5px rgba(31,42,41,.08);
+  }
+  .statistics-page .statistics-overview-content { grid-template-columns: minmax(0, 580px) minmax(0, 240px); justify-content: center; gap: clamp(16px,4vw,56px); }
+  .statistics-page .statistics-status-list { justify-self: center; min-width: 0; }
+  .statistics-page .statistics-status-item { grid-template-columns: 24px minmax(0,1fr) max-content; }
+  .statistics-page .statistics-status-item > span { overflow-wrap: anywhere; }
+  .statistics-page .statistics-donut-container { min-width: 0; justify-self: center; width: 100%; }
+  .statistics-page .statistics-donut-chart { width: min(200px,100%); height: auto; aspect-ratio: 1; }
+  .statistics-page .statistics-location-section { grid-template-columns: minmax(0,360px) minmax(0,700px); justify-content: center; }
+  .statistics-page .statistics-location-legend { width: 100%; }
+  .statistics-page .location-legend-item { grid-template-columns: 24px minmax(0,1fr) max-content; max-width: 300px; }
+  .statistics-page .statistics-map-container { min-width: 0; width: 100%; }
+  .statistics-page .statistics-line-chart { min-width: 0; max-width: 100%; }
+  .statistics-page .statistics-category-item { min-width: 0; grid-template-columns: minmax(0,220px) minmax(0,1fr) minmax(32px,max-content); }
+  .statistics-page .statistics-category-name { overflow-wrap: anywhere; }
+  @media (max-width: 800px) {
+    .statistics-page .statistics-overview-content, .statistics-page .statistics-location-section { grid-template-columns: minmax(0,1fr); gap: 24px; }
+    .statistics-page .statistics-location-legend { max-width: 580px; justify-self: center; }
+    .statistics-page .statistics-map-container { height: 260px; }
+  }
+  @media (max-width: 560px) {
+    main.statistics-page { padding: 16px 12px 32px; gap: 16px; }
+    .statistics-page .statistics-print-toolbar > .admin-print-button { width: 100%; }
+    .statistics-page .statistics-summary { gap: 12px; }
+    .statistics-page .statistics-summary-card { min-height: 96px; }
+    .statistics-page .statistics-category-item { grid-template-columns: minmax(0,42%) minmax(0,1fr) minmax(28px,max-content); gap: 8px; }
+    .statistics-page .statistics-map-container { height: 230px; }
+  }
+}
+
+/* CROSS-ROLE VISUAL POLISH */
+@media screen {
+.statistics-page :is(.statistics-summary-card,.statistics-overview,.statistics-location-section,.statistics-monthly-section,.statistics-category-section) { box-shadow:0 2px 5px rgba(20,30,45,.05),0 7px 22px rgba(20,30,45,.075); }
+.statistics-page .admin-print-button { transition:background-color 180ms ease,box-shadow 180ms ease; }
+}
+@media screen and (hover:hover) and (pointer:fine) { .statistics-page .admin-print-button:not(:disabled):hover { box-shadow:0 3px 9px rgba(20,30,45,.18); } }
+@media screen and (prefers-reduced-motion:reduce) { .statistics-page .admin-print-button { transition:none !important; animation:none !important; } }
+
+
+/* SUPER ADMIN PART 05 — Shared dashboard, role-specific surface accents.
+   Scoped to the verified direct header/layout structure. Screen only.
+   Preserve status and priority colors, chart values, map and print behavior. */
+@media screen {
+  .system-layout:has(> .superadmin-header) main.statistics-page {
+    --stats-role: #a94a08;
+    --stats-role-hover: #873a06;
+    --stats-role-tint: #fff0df;
+    --stats-role-line: #e9dcd0;
+    background: #f4f5f5;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-print-toolbar > h1 {
+    color: #1d2430;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-print-toolbar > .admin-print-button,
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-error > button {
+    background-color: var(--stats-role);
+    border-color: var(--stats-role);
+    color: #fff;
+    min-height: 44px;
+    border-radius: 8px;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-print-toolbar > .admin-print-button:hover,
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-error > button:hover {
+    background-color: var(--stats-role-hover);
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page :is(.admin-print-button,.statistics-error > button,.statistics-map-expand-overlay):focus-visible {
+    outline: 3px solid var(--stats-role);
+    outline-offset: 3px;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page :is(.statistics-summary-card,.statistics-overview,.statistics-location-section,.statistics-monthly-section,.statistics-category-section) {
+    border-color: var(--stats-role-line);
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-summary-information > h2 {
+    color: #1d2430;
+    font-variant-numeric: tabular-nums;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-summary-card:is(.total-reports,.community-reports) .statistics-summary-icon {
+    background: var(--stats-role-tint);
+    color: var(--stats-role);
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-category-bar {
+    background: #eee7df;
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-category-bar > div {
+    background: linear-gradient(90deg,#a94a08,#e69b43);
+  }
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-loading svg {
+    color: var(--stats-role);
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-summary-card:hover {
+    border-color: #d4aa82;
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  .system-layout:has(> .superadmin-header) .statistics-page .statistics-error > button {
+    transition: none;
+  }
+}
+
+/* ADMIN — stronger teal surface outlines, without changing geometry or print. */
+@media screen {
+  .system-layout.admin-layout .statistics-page :is(.statistics-summary-card,.statistics-overview,.statistics-location-section,.statistics-monthly-section,.statistics-category-section) {
+    border-color: #adc8c5;
+  }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+  .system-layout.admin-layout .statistics-page .statistics-summary-card:hover {
+    border-color: #689c97;
+  }
+}
+
+/* ADMIN — match Super Admin statistics surface treatment in teal. */
+@media screen {
+  .system-layout.admin-layout main.statistics-page {
+    --stats-role: #347573;
+    --stats-role-hover: #285e5c;
+    --stats-role-tint: #e4f0ee;
+    --stats-role-line: #92b6b2;
+    background: #f4f5f5;
+  }
+  .system-layout.admin-layout .statistics-page :is(.statistics-summary-card,.statistics-overview,.statistics-location-section,.statistics-monthly-section,.statistics-category-section) {
+    border: 1px solid var(--stats-role-line);
+    background-image: linear-gradient(160deg,#fff 55%,#f5f9f8 100%);
+  }
+  .system-layout.admin-layout .statistics-page .statistics-summary-information > h2 {
+    color: #1d2430;
+    font-variant-numeric: tabular-nums;
+  }
+  .system-layout.admin-layout .statistics-page .statistics-summary-card:is(.total-reports,.community-reports) .statistics-summary-icon {
+    background: var(--stats-role-tint);
+    color: var(--stats-role);
+  }
+  .system-layout.admin-layout .statistics-page .statistics-category-bar {
+    background: #e1ebe9;
+  }
+  .system-layout.admin-layout .statistics-page .statistics-category-bar > div {
+    background: linear-gradient(90deg,#347573,#79aaa5);
+  }
+}
+@media screen and (hover:hover) and (pointer:fine) {
+  .system-layout.admin-layout .statistics-page .statistics-summary-card:hover {
+    border-color: #347573;
+  }
+}
+
+/* Shared compact vertical status legend — both administrative roles */
+@media screen {
+  .statistics-page .statistics-status-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 230px;
+    align-self: center;
+    justify-self: center;
+  }
+  .statistics-page .statistics-status-item {
+    grid-template-columns: 24px minmax(0, 1fr) max-content;
+    gap: 10px;
+    min-height: 26px;
+    align-items: center;
+  }
+  .statistics-page .statistics-status-item.resolved { order: 0; }
+  .statistics-page .statistics-status-item.in-progress { order: 1; }
+  .statistics-page .statistics-status-item.pending { order: 2; }
+  .statistics-page .statistics-status-item.rejected { order: 3; }
+  .statistics-page .statistics-status-item > strong { text-align: right; }
+}
+
+/* Shared Overview — center the legend and chart as one compact group. */
+@media screen {
+  .statistics-page .statistics-overview {
+    padding-block: 20px;
+  }
+  .statistics-page .statistics-overview > h2 {
+    margin-bottom: 12px;
+  }
+  .statistics-page .statistics-overview-content {
+    display: grid;
+    grid-template-columns: minmax(0, 180px) minmax(0, 200px);
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    min-height: 0;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .statistics-page .statistics-status-list {
+    max-width: 180px;
+    gap: 6px;
+  }
+  .statistics-page .statistics-status-item {
+    grid-template-columns: 24px minmax(0, 1fr) max-content;
+    gap: 8px;
+    min-height: 26px;
+  }
+  .statistics-page .statistics-donut-container {
+    width: 100%;
+    min-width: 0;
+  }
+  .statistics-page .statistics-donut-chart {
+    width: min(200px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  @media (max-width: 520px) {
+    .statistics-page .statistics-overview-content {
+      grid-template-columns: minmax(0, 180px);
+      gap: 16px;
+    }
+    .statistics-page .statistics-donut-chart {
+      width: min(180px, 100%);
+    }
+  }
+}

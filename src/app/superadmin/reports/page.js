@@ -9,13 +9,17 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+
 import SuperAdminFilter, {
     DEFAULT_FILTERS
 } from "@/components/modals/superAdminFilter/page";
+
 import ReportRow from "@/components/superadmin/reportComponent/page";
 import ReportPreview from "@/components/superadmin/reportPreview/page";
+
 import ReportReject from "@/components/superadmin/reportreject/page";
 import ReportRejectConfirmation from "@/components/superadmin/reportRejectConfirmation/page";
+
 import ReportResolved from "@/components/superadmin/reportResolved/page";
 import ReportResolvedConfirmation from "@/components/superadmin/reportResolvedConfirmation/page";
 
@@ -28,22 +32,47 @@ import {
     faChevronRight
 } from "@fortawesome/free-solid-svg-icons";
 
-const REPORTS_PER_PAGE = 8;
+
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+
+const REPORTS_PER_PAGE = 10;
+
+
+/* =========================================================
+   SUPER ADMIN REPORT RECORDS
+   ========================================================= */
 
 export default function SuperAdminReportRecords() {
 
-    const supabase = useMemo(() => createClient(), []);
+    const supabase = useMemo(
+        () => createClient(),
+        []
+    );
 
-    // Report states
+
+    /* =====================================================
+       REPORT STATES
+       ===================================================== */
+
     const [reports, setReports] = useState([]);
+
     const [loading, setLoading] = useState(true);
+
     const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
+
     const [currentPage, setCurrentPage] = useState(1);
 
-    // Filter states
-    const [showFilters, setShowFilters] = useState(false);
+
+    /* =====================================================
+       FILTER STATES
+       ===================================================== */
+
+    const [showFilters, setShowFilters] =
+        useState(false);
 
     const [filters, setFilters] = useState({
         ...DEFAULT_FILTERS
@@ -53,13 +82,24 @@ export default function SuperAdminReportRecords() {
         ...DEFAULT_FILTERS
     });
 
-    // Selected report
+
+    /* =====================================================
+       SELECTED REPORT
+       ===================================================== */
+
     const [selectedReportId, setSelectedReportId] =
         useState(null);
 
-    // Confirmation modal states
-    const [actionModal, setActionModal] = useState(null);
-    const [successModal, setSuccessModal] = useState(null);
+
+    /* =====================================================
+       CONFIRMATION MODAL STATES
+       ===================================================== */
+
+    const [actionModal, setActionModal] =
+        useState(null);
+
+    const [successModal, setSuccessModal] =
+        useState(null);
 
     const [recommendedStatus, setRecommendedStatus] =
         useState(null);
@@ -67,7 +107,8 @@ export default function SuperAdminReportRecords() {
     const [actionLoading, setActionLoading] =
         useState(false);
 
-    const [actionError, setActionError] = useState("");
+    const [actionError, setActionError] =
+        useState("");
 
     const actionLock = useRef(false);
 
@@ -79,41 +120,66 @@ export default function SuperAdminReportRecords() {
     const fetchReports = useCallback(async () => {
 
         setLoading(true);
+
         setError("");
 
         try {
 
-            const { data, error: reportError } = await supabase
+            const {
+                data,
+                error: reportError
+            } = await supabase
+
                 .from("reports")
+
                 .select("*")
+
                 .is("archived_at", null)
+
                 .order("created_at", {
                     ascending: false
                 });
 
-            if (reportError) throw reportError;
+            if (reportError) {
+                throw reportError;
+            }
 
             const reportList = data || [];
 
-            // Collect unique resident IDs
+
+            /* Collect Unique Resident IDs */
+
             const residentIds = [
+
                 ...new Set(
+
                     reportList
-                        .map(report => report.resident_id)
+
+                        .map(report =>
+                            report.resident_id
+                        )
+
                         .filter(Boolean)
+
                 )
+
             ];
+
 
             let residentMap = new Map();
 
-            // Fetch resident information
+
+            /* Fetch Resident Information */
+
             if (residentIds.length > 0) {
 
                 const {
                     data: residents,
                     error: residentError
                 } = await supabase
+
                     .from("profiles")
+
                     .select(`
                         id,
                         first_name,
@@ -122,52 +188,89 @@ export default function SuperAdminReportRecords() {
                         phone_number,
                         address
                     `)
+
                     .in("id", residentIds);
 
-                if (residentError) throw residentError;
+                if (residentError) {
+                    throw residentError;
+                }
 
                 residentMap = new Map(
-                    (residents || []).map(resident => [
-                        resident.id,
-                        resident
-                    ])
+
+                    (residents || []).map(
+                        resident => [
+                            resident.id,
+                            resident
+                        ]
+                    )
+
                 );
+
             }
 
-            // Combine reports with resident information
-            const formattedReports = reportList.map(report => {
 
-                const resident = residentMap.get(
-                    report.resident_id
-                );
+            /* Combine Reports With Resident Information */
 
-                const fullName = [
-                    resident?.first_name,
-                    resident?.last_name
-                ]
-                    .filter(Boolean)
-                    .join(" ")
-                    .trim();
+            const formattedReports = reportList.map(
+                report => {
 
-                return {
-                    ...report,
-                    resident_name:
-                        report.submission_source === "walk_in"
-                            ? report.walk_in_resident_name?.trim() || "Unknown Walk-in Resident"
-                            : fullName || "Unknown Resident",
-                    resident: resident || null
-                };
-            });
+                    const resident = residentMap.get(
+                        report.resident_id
+                    );
+
+                    const fullName = [
+
+                        resident?.first_name,
+
+                        resident?.last_name
+
+                    ]
+
+                        .filter(Boolean)
+
+                        .join(" ")
+
+                        .trim();
+
+
+                    return {
+
+                        ...report,
+
+                        resident_name:
+
+                            report.submission_source ===
+                            "walk_in"
+
+                                ? report.walk_in_resident_name
+                                    ?.trim() ||
+                                    "Unknown Walk-in Resident"
+
+                                : fullName ||
+                                    "Unknown Resident",
+
+                        resident: resident || null
+
+                    };
+
+                }
+            );
 
             setReports(formattedReports);
 
         } catch (err) {
 
-            console.error("Report records error:", err);
+            console.error(
+                "Report records error:",
+                err
+            );
 
             setError(
+
                 err?.message ||
+
                 "Unable to load report records."
+
             );
 
         } finally {
@@ -179,9 +282,11 @@ export default function SuperAdminReportRecords() {
     }, [supabase]);
 
 
-    useEffect(() => {
+    /* =====================================================
+       INITIAL REPORT FETCH
+       ===================================================== */
 
-        console.log("SUPER ADMIN REVIEW WORKFLOW V2 LOADED");
+    useEffect(() => {
 
         fetchReports();
 
@@ -195,10 +300,16 @@ export default function SuperAdminReportRecords() {
     const selectedReport = useMemo(() => {
 
         return reports.find(
-            report => report.id === selectedReportId
+
+            report =>
+                report.id === selectedReportId
+
         ) || null;
 
-    }, [reports, selectedReportId]);
+    }, [
+        reports,
+        selectedReportId
+    ]);
 
 
     /* =====================================================
@@ -207,122 +318,299 @@ export default function SuperAdminReportRecords() {
 
     const filteredReports = useMemo(() => {
 
-        const searchValue = search.trim().toLowerCase();
+        const searchValue =
+            search.trim().toLowerCase();
 
         let result = reports.filter(report => {
 
             const reportTypeLabel =
+
                 report.report_type === "disaster_report"
+
                     ? "Disaster Report"
+
                     : "Community Complaint";
 
+
+            /* Searchable Report Information */
+
             const searchableValues = [
+
                 report.title,
+
                 report.resident_name,
+
                 report.report_number,
+
                 report.category,
+
                 report.location,
+
                 reportTypeLabel,
+
                 report.status?.replaceAll("_", " "),
+
                 report.priority?.replaceAll("_", " ")
+
             ];
 
+
+            /* Search Matching */
+
             const matchesSearch =
+
                 !searchValue ||
+
                 searchableValues.some(value =>
+
                     String(value || "")
+
                         .toLowerCase()
+
                         .includes(searchValue)
+
                 );
 
+
+            /* Report Type Filter */
+
             const matchesType =
+
                 !filters.type ||
+
                 report.report_type === filters.type;
 
+
+            /* Status Filter */
+
             const matchesStatus =
+
                 !filters.status ||
+
                 report.status === filters.status;
 
+
+            /* Priority Filter */
+
             const matchesPriority =
-                !filters.priority || report.priority === filters.priority;
+
+                !filters.priority ||
+
+                report.priority === filters.priority;
+
 
             return (
+
                 matchesSearch &&
+
                 matchesType &&
+
                 matchesStatus &&
+
                 matchesPriority
+
             );
 
         });
 
+
+        /* Sort Reports */
+
         result.sort((a, b) => {
 
-            const dateA = new Date(a.created_at).getTime();
-            const dateB = new Date(b.created_at).getTime();
+            const dateA = new Date(
+                a.created_at
+            ).getTime();
+
+            const dateB = new Date(
+                b.created_at
+            ).getTime();
+
+
+            /* Alphabetical: A-Z */
 
             if (filters.sort === "az") {
-                return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+
+                return String(
+                    a.title || ""
+                ).localeCompare(
+
+                    String(b.title || ""),
+
+                    undefined,
+
+                    {
+                        sensitivity: "base"
+                    }
+
+                );
+
             }
+
+
+            /* Alphabetical: Z-A */
+
             if (filters.sort === "za") {
-                return String(b.title || "").localeCompare(String(a.title || ""), undefined, { sensitivity: "base" });
+
+                return String(
+                    b.title || ""
+                ).localeCompare(
+
+                    String(a.title || ""),
+
+                    undefined,
+
+                    {
+                        sensitivity: "base"
+                    }
+
+                );
+
             }
-            return filters.sort === "oldest" ? dateA - dateB : dateB - dateA;
+
+
+            /* Sort By Date */
+
+            return filters.sort === "oldest"
+
+                ? dateA - dateB
+
+                : dateB - dateA;
 
         });
 
         return result;
 
-    }, [reports, search, filters]);
+    }, [
+        reports,
+        search,
+        filters
+    ]);
 
 
     /* =====================================================
        PAGINATION
+
+       10 reports per page.
+       Page indicator is consistent with Admin Records.
        ===================================================== */
 
-    const totalReports = filteredReports.length;
+    const totalReports =
+        filteredReports.length;
+
 
     const totalPages = Math.max(
+
         1,
-        Math.ceil(totalReports / REPORTS_PER_PAGE)
+
+        Math.ceil(
+            totalReports / REPORTS_PER_PAGE
+        )
+
     );
 
-    const activePage = Math.min(currentPage, totalPages);
+
+    const activePage = Math.max(
+
+        1,
+
+        Math.min(
+            currentPage,
+            totalPages
+        )
+
+    );
+
 
     const startIndex =
+
         (activePage - 1) * REPORTS_PER_PAGE;
 
+
     const paginatedReports = filteredReports.slice(
+
         startIndex,
+
         startIndex + REPORTS_PER_PAGE
+
     );
+
 
     const firstReport = totalReports > 0
+
         ? startIndex + 1
+
         : 0;
 
+
     const lastReport = Math.min(
+
         startIndex + REPORTS_PER_PAGE,
+
         totalReports
+
     );
 
-    const paginationNumbers = useMemo(() => {
 
-        const visibleCount = Math.min(5, totalPages);
+    /* Keep Current Page Within Valid Range */
 
-        const firstPage = Math.max(
-            1,
-            Math.min(
-                activePage - 2,
-                totalPages - visibleCount + 1
+    useEffect(() => {
+
+        setCurrentPage(previous =>
+
+            Math.max(
+                1,
+                Math.min(previous, totalPages)
             )
+
         );
 
-        return Array.from(
-            { length: visibleCount },
-            (_, index) => firstPage + index
-        );
+    }, [totalPages]);
 
-    }, [activePage, totalPages]);
+
+    /* =====================================================
+       PAGINATION CONTROLS
+       ===================================================== */
+
+    function handlePreviousPage() {
+
+        if (
+            loading ||
+            activePage <= 1
+        ) {
+            return;
+        }
+
+        setCurrentPage(activePage - 1);
+
+    }
+
+
+    function handleNextPage() {
+
+        if (
+            loading ||
+            activePage >= totalPages
+        ) {
+            return;
+        }
+
+        setCurrentPage(activePage + 1);
+
+    }
+
+
+    /* =====================================================
+       SEARCH CONTROL
+       ===================================================== */
+
+    function handleSearchChange(event) {
+
+        setSearch(event.target.value);
+
+        setCurrentPage(1);
+
+    }
 
 
     /* =====================================================
@@ -332,25 +620,47 @@ export default function SuperAdminReportRecords() {
     function handleToggleFilters() {
 
         if (!showFilters) {
-            setDraftFilters({ ...filters });
+
+            setDraftFilters({
+                ...filters
+            });
+
         }
 
-        setShowFilters(previous => !previous);
+        setShowFilters(previous =>
+            !previous
+        );
+
     }
+
 
     function handleApplyFilters() {
 
-        setFilters({ ...draftFilters });
+        setFilters({
+            ...draftFilters
+        });
+
         setCurrentPage(1);
+
         setShowFilters(false);
+
     }
+
 
     function handleResetFilters() {
 
-        setDraftFilters({ ...DEFAULT_FILTERS });
-        setFilters({ ...DEFAULT_FILTERS });
+        setDraftFilters({
+            ...DEFAULT_FILTERS
+        });
+
+        setFilters({
+            ...DEFAULT_FILTERS
+        });
+
         setCurrentPage(1);
+
         setShowFilters(false);
+
     }
 
 
@@ -360,74 +670,126 @@ export default function SuperAdminReportRecords() {
 
     function handleViewDetails(report) {
 
-        if (actionLock.current || actionModal) return;
+        if (
+            actionLock.current ||
+            actionModal
+        ) {
+            return;
+        }
 
         setSelectedReportId(report.id);
+
         setRecommendedStatus(null);
+
         setActionError("");
+
         setShowFilters(false);
+
     }
+
 
     function handleClosePreview() {
 
-        if (actionLock.current || actionModal) return;
+        if (
+            actionLock.current ||
+            actionModal
+        ) {
+            return;
+        }
 
         setSelectedReportId(null);
+
         setRecommendedStatus(null);
+
         setActionError("");
+
     }
 
 
     /* =====================================================
        OPEN CONFIRMATION MODAL
 
-       approve = approve the official's decision
-       return  = return the official's submission
+       approve = Approve the official's decision.
+       return  = Return the submission for revision.
        ===================================================== */
 
-    function handleOpenAction(action, finalStatus) {
-
-        console.log("OPEN ACTION DEBUG:", {
-            action,
-            finalStatus,
-            reportId: selectedReport?.id
-        });
+    function handleOpenAction(
+        action,
+        finalStatus
+    ) {
 
         if (
+
             actionLock.current ||
+
             actionLoading ||
+
             actionModal ||
+
             !selectedReport
+
         ) {
             return;
         }
+
+
+        /* Validate Report Status */
 
         if (
+
             selectedReport.status !== "in_progress" ||
+
             selectedReport.archived_at
+
         ) {
+
             setActionError(
+
                 "Only active reports in progress can be reviewed."
+
             );
+
+            return;
+
+        }
+
+
+        /* Validate Requested Action */
+
+        if (
+            !["approve", "return"].includes(action)
+        ) {
             return;
         }
 
-        if (!["approve", "return"].includes(action)) {
-            return;
-        }
 
-        if (!["resolved", "rejected"].includes(finalStatus)) {
+        /* Validate Recommended Final Status */
+
+        if (
+
+            !["resolved", "rejected"].includes(
+                finalStatus
+            )
+
+        ) {
 
             setActionError(
+
                 "No eligible official submission was found."
+
             );
 
             return;
+
         }
+
 
         setActionError("");
+
         setRecommendedStatus(finalStatus);
+
         setActionModal(action);
+
     }
 
 
@@ -437,157 +799,234 @@ export default function SuperAdminReportRecords() {
 
     function handleCancelAction() {
 
-        if (actionLock.current || actionLoading) return;
+        if (
+
+            actionLock.current ||
+
+            actionLoading
+
+        ) {
+            return;
+        }
 
         setActionModal(null);
+
         setRecommendedStatus(null);
+
         setActionError("");
+
     }
 
 
     /* =====================================================
-       CONFIRM REPORT
+       APPROVE REPORT
 
        Approves the official's recommendation.
-       The report becomes resolved or rejected.
+
+       The original report becomes either:
+       - Resolved
+       - Rejected
        ===================================================== */
 
     async function handleFinalizeReport() {
 
         if (
+
             !selectedReport ||
+
             actionLoading ||
+
             actionLock.current ||
+
             actionModal !== "approve" ||
-            !["resolved", "rejected"].includes(recommendedStatus)
+
+            !["resolved", "rejected"].includes(
+                recommendedStatus
+            )
+
         ) {
             return;
         }
+
 
         const reportId = selectedReport.id;
 
         const requestedStatus = recommendedStatus;
 
+
         actionLock.current = true;
 
         setActionLoading(true);
+
         setActionError("");
+
 
         let approvalCompleted = false;
 
+
         try {
 
-            console.log("APPROVAL REQUEST:", {
-                reportId,
-                requestedStatus
-            });
-
             /* =============================================
-            FINALIZE REPORT THROUGH SUPABASE RPC
-            ============================================= */
+               FINALIZE REPORT THROUGH SUPABASE RPC
+               ============================================= */
 
-            const { error: finalizeError } =
-                await supabase.rpc("finalize_report", {
+            const {
+                error: finalizeError
+            } = await supabase.rpc(
+
+                "finalize_report",
+
+                {
                     p_report_id: reportId,
-                    p_final_status: requestedStatus
-                });
 
-            if (finalizeError) throw finalizeError;
+                    p_final_status: requestedStatus
+                }
+
+            );
+
+            if (finalizeError) {
+                throw finalizeError;
+            }
 
             approvalCompleted = true;
 
+
             /* =============================================
-            FETCH ACTUAL FINAL REPORT STATUS
-            ============================================= */
+               FETCH ACTUAL FINAL REPORT STATUS
+               ============================================= */
 
             const {
                 data: updatedReport,
                 error: fetchError
             } = await supabase
+
                 .from("reports")
-                .select("id, report_number, title, status")
+
+                .select(`
+                    id,
+                    report_number,
+                    title,
+                    status
+                `)
+
                 .eq("id", reportId)
+
                 .single();
 
-            if (fetchError) throw fetchError;
+            if (fetchError) {
+                throw fetchError;
+            }
+
 
             const actualFinalStatus = String(
+
                 updatedReport?.status || ""
+
             )
+
                 .trim()
+
                 .toLowerCase();
 
-            console.log("APPROVAL RESULT:", {
-                reportId,
-                requestedStatus,
-                actualFinalStatus
-            });
 
             /* =============================================
-            VERIFY FINAL STATUS
-            ============================================= */
+               VERIFY FINAL STATUS
+               ============================================= */
 
             if (
+
                 !["resolved", "rejected"].includes(
                     actualFinalStatus
                 )
+
             ) {
+
                 throw new Error(
+
                     "The approval completed, but the final report status could not be verified."
+
                 );
+
             }
 
-            if (requestedStatus !== actualFinalStatus) {
+
+            /* Check Requested And Actual Status */
+
+            if (
+                requestedStatus !== actualFinalStatus
+            ) {
 
                 console.warn(
+
                     "Report status mismatch:",
+
                     {
                         requestedStatus,
+
                         actualFinalStatus
                     }
+
                 );
 
             }
 
+
             /* =============================================
-            CLOSE ACTION MODAL
-            ============================================= */
+               CLOSE ACTION MODAL AND PREVIEW
+               ============================================= */
 
             setActionModal(null);
+
             setRecommendedStatus(null);
+
             setSelectedReportId(null);
 
+
             /* =============================================
-            DISPLAY ACTUAL APPROVED OUTCOME
-            ============================================= */
+               DISPLAY ACTUAL APPROVED OUTCOME
+               ============================================= */
 
             setSuccessModal(actualFinalStatus);
 
+
             /* =============================================
-            REFRESH REPORT RECORDS
-            ============================================= */
+               REFRESH REPORT RECORDS
+               ============================================= */
 
             await fetchReports();
+
 
         } catch (err) {
 
             console.error(
+
                 "Report approval error:",
+
                 err?.message || err,
+
                 {
                     details: err?.details,
+
                     code: err?.code
                 }
+
             );
+
+
+            /* Approval Succeeded But Verification Failed */
 
             if (approvalCompleted) {
 
                 setActionModal(null);
+
                 setRecommendedStatus(null);
+
                 setSelectedReportId(null);
 
                 setActionError(
+
                     "The approval request succeeded, but its final status could not be verified. Please check the report records."
+
                 );
 
                 await fetchReports();
@@ -595,8 +1034,11 @@ export default function SuperAdminReportRecords() {
             } else {
 
                 setActionError(
+
                     err?.message ||
+
                     "Unable to approve the official's submission."
+
                 );
 
             }
@@ -604,199 +1046,289 @@ export default function SuperAdminReportRecords() {
         } finally {
 
             actionLock.current = false;
+
             setActionLoading(false);
 
         }
+
     }
 
 
     /* =====================================================
-       REJECT REPORT
+       RETURN REPORT FOR REVISION
 
-       Returns the official's submission for revision.
+       Returns the official's submission.
 
        IMPORTANT:
-       This function never calls finalize_report().
+       This does not finalize or reject the original report.
        The original report remains In Progress.
        ===================================================== */
 
     async function handleReturnReport(explanation) {
 
-        console.log("RETURN HANDLER DEBUG:", {
-            actionModal,
-            recommendedStatus,
-            reportId: selectedReport?.id,
-            hasExplanation:
-                typeof explanation === "string" &&
-                Boolean(explanation.trim())
-        });
-
         if (
+
             !selectedReport ||
+
             actionLoading ||
+
             actionLock.current ||
+
             actionModal !== "return"
+
         ) {
             return;
         }
 
+
         const returnExplanation =
+
             typeof explanation === "string"
+
                 ? explanation.trim()
+
                 : "";
+
+
+        /* Validate Required Explanation */
 
         if (!returnExplanation) {
 
             setActionError(
+
                 "Please provide a reason for returning this submission."
+
             );
 
             return;
+
         }
 
+
         const reportId = selectedReport.id;
+
 
         actionLock.current = true;
 
         setActionLoading(true);
+
         setActionError("");
+
 
         try {
 
-            console.log(
-                "Calling return_report_submission RPC"
+            /* =============================================
+               RETURN SUBMISSION THROUGH SUPABASE RPC
+               ============================================= */
+
+            const {
+                error: returnError
+            } = await supabase.rpc(
+
+                "return_report_submission",
+
+                {
+                    p_report_id: reportId,
+
+                    p_explanation: returnExplanation
+                }
+
             );
 
-            const { error: returnError } =
-                await supabase.rpc(
-                    "return_report_submission",
-                    {
-                        p_report_id: reportId,
-                        p_explanation: returnExplanation
-                    }
-                );
+            if (returnError) {
+                throw returnError;
+            }
 
-            if (returnError) throw returnError;
 
-            console.log("Submission returned successfully");
+            /* Close Action Modal And Preview */
 
             setActionModal(null);
+
             setRecommendedStatus(null);
+
             setSelectedReportId(null);
 
-            // Returned is a success-modal state,
-            // not an original report status.
+
+            /* Display Returned Submission Confirmation */
+
             setSuccessModal("returned");
+
+
+            /* Refresh Report Records */
 
             await fetchReports();
 
         } catch (err) {
 
-            console.error("Return submission error:", {
-                message: err?.message,
-                details: err?.details,
-                code: err?.code
-            });
+            console.error(
+
+                "Return submission error:",
+
+                err?.message || err,
+
+                {
+                    details: err?.details,
+
+                    code: err?.code
+                }
+
+            );
 
             setActionError(
+
                 err?.message ||
+
                 "Unable to return the official's submission."
+
             );
 
         } finally {
 
             actionLock.current = false;
+
             setActionLoading(false);
 
         }
+
     }
 
 
     /* =====================================================
-       MAIN JSX
+       MAIN REPORT RECORDS INTERFACE
        ===================================================== */
 
     return (
 
         <main className="superadmin-reports">
 
-            {/* Page Header */}
 
-            <div className="superadmin-reports-top-container">
-
-                <h1>Report Records</h1>
-
-                <p>
-                    Final check and manage all community
-                    reports from residents
-                </p>
-
-            </div>
-
-
-            {/* Reports and Preview Layout */}
+            {/* =============================================
+                REPORT RECORDS LAYOUT
+                ============================================= */}
 
             <div
                 className={`manage-reports-layout ${
-                    selectedReport ? "preview-open" : ""
+                    selectedReport
+                        ? "has-preview"
+                        : ""
                 }`}
             >
 
-                {/* Reports Table Container */}
+
+                {/* =========================================
+                    REPORT RECORDS PANEL
+                    ========================================= */}
 
                 <div className="manage-reports-container">
 
-                    {/* Search and Filters */}
+
+                    {/* =====================================
+                        PAGE HEADER
+                        ===================================== */}
+
+                    <div className="manage-reports-header">
+
+                        <h1>
+                            Report Records
+                        </h1>
+
+                        <p>
+                            Manage, monitor, and review
+                            submitted reports.
+                        </p>
+
+                    </div>
+
+
+                    {/* =====================================
+                        SEARCH AND FILTER CONTROLS
+                        ===================================== */}
 
                     <div className="manage-reports-controls">
+
+
+                        {/* Search Reports */}
 
                         <div className="manage-reports-search">
 
                             <input
-                                type="text"
-                                id="superadmin-report-search"
-                                name="reportSearch"
-                                aria-label="Search reports"
+
+                                type="search"
+
                                 placeholder="Search reports..."
+
+                                aria-label="Search report records"
+
                                 value={search}
-                                onChange={event => {
-                                    setSearch(event.target.value);
-                                    setCurrentPage(1);
-                                }}
+
+                                onChange={handleSearchChange}
+
                             />
 
                             <FontAwesomeIcon
+
                                 icon={faMagnifyingGlass}
+
+                                aria-hidden="true"
+
                             />
 
                         </div>
 
 
-                        {/* Filter Wrapper */}
+                        {/* Filter Reports */}
 
                         <div className="manage-reports-filter-wrapper">
 
                             <button
+
                                 type="button"
-                                className="manage-reports-filter"
-                                onClick={handleToggleFilters}
+
+                                className={`manage-reports-filter-button ${
+                                    showFilters
+                                        ? "active"
+                                        : ""
+                                }`}
+
                                 aria-expanded={showFilters}
+
+                                onClick={handleToggleFilters}
+
                             >
 
-                                <FontAwesomeIcon icon={faFilter} />
+                                <FontAwesomeIcon
 
-                                Filters
+                                    icon={faFilter}
+
+                                    aria-hidden="true"
+
+                                />
+
+                                <span>
+                                    Filters
+                                </span>
 
                             </button>
 
 
+                            {/* Filter Popup */}
+
                             <SuperAdminFilter
+
                                 isOpen={showFilters}
+
                                 draftFilters={draftFilters}
+
                                 setDraftFilters={setDraftFilters}
+
                                 onApply={handleApplyFilters}
+
                                 onReset={handleResetFilters}
-                                onClose={() => setShowFilters(false)}
+
+                                onClose={() =>
+                                    setShowFilters(false)
+                                }
+
                             />
 
                         </div>
@@ -804,98 +1336,186 @@ export default function SuperAdminReportRecords() {
                     </div>
 
 
-                    {/* Reports Table */}
+                    {/* =====================================
+                        REPORTS TABLE
+                        ===================================== */}
 
                     <div className="manage-reports-table-container">
 
                         <table className="manage-reports-table">
 
+
+                            {/* Table Header */}
+
                             <thead>
 
                                 <tr>
 
-                                    <th>#</th>
-                                    <th>Report Title</th>
-                                    <th>Resident</th>
-                                    <th>Type</th>
-                                    <th>Status</th>
-                                    <th>Date</th>
+                                    <th scope="col">
+                                        #
+                                    </th>
+
+                                    <th scope="col">
+                                        Report Title
+                                    </th>
+
+                                    <th scope="col">
+                                        Resident
+                                    </th>
+
+                                    <th scope="col">
+                                        Type
+                                    </th>
+
+                                    <th scope="col">
+                                        Status
+                                    </th>
+
+                                    <th scope="col">
+                                        Date
+                                    </th>
 
                                     {!selectedReport && (
-                                        <th>Action</th>
+
+                                        <th scope="col">
+                                            Action
+                                        </th>
+
                                     )}
 
                                 </tr>
 
                             </thead>
 
+
+                            {/* Table Body */}
+
                             <tbody>
+
+
+                                {/* Loading State */}
 
                                 {loading ? (
 
                                     <tr>
 
                                         <td
-                                            colSpan={selectedReport ? 6 : 7}
+
+                                            colSpan={
+                                                selectedReport
+                                                    ? 6
+                                                    : 7
+                                            }
+
                                             className="manage-reports-empty"
+
+                                            role="status"
+
                                         >
+
                                             Loading reports...
+
                                         </td>
 
                                     </tr>
+
+
+                                /* Error State */
 
                                 ) : error ? (
 
                                     <tr>
 
                                         <td
-                                            colSpan={selectedReport ? 6 : 7}
+
+                                            colSpan={
+                                                selectedReport
+                                                    ? 6
+                                                    : 7
+                                            }
+
                                             className="manage-reports-error"
+
                                         >
 
-                                            <p>{error}</p>
+                                            <p role="alert">
+                                                {error}
+                                            </p>
 
                                             <button
+
                                                 type="button"
+
                                                 onClick={fetchReports}
+
                                             >
+
                                                 Try Again
+
                                             </button>
 
                                         </td>
 
                                     </tr>
 
+
+                                /* Empty State */
+
                                 ) : paginatedReports.length === 0 ? (
 
                                     <tr>
 
                                         <td
-                                            colSpan={selectedReport ? 6 : 7}
+
+                                            colSpan={
+                                                selectedReport
+                                                    ? 6
+                                                    : 7
+                                            }
+
                                             className="manage-reports-empty"
+
                                         >
+
                                             No reports found.
+
                                         </td>
 
                                     </tr>
 
+
+                                /* Report Records */
+
                                 ) : (
 
-                                    paginatedReports.map(report => (
+                                    paginatedReports.map(
+                                        report => (
 
-                                        <ReportRow
-                                            key={report.id}
-                                            report={report}
-                                            isSelected={
-                                                selectedReportId === report.id
-                                            }
-                                            hideAction={
-                                                Boolean(selectedReport)
-                                            }
-                                            onViewDetails={handleViewDetails}
-                                        />
+                                            <ReportRow
 
-                                    ))
+                                                key={report.id}
+
+                                                report={report}
+
+                                                isSelected={
+                                                    selectedReportId ===
+                                                    report.id
+                                                }
+
+                                                hideAction={
+                                                    Boolean(
+                                                        selectedReport
+                                                    )
+                                                }
+
+                                                onViewDetails={
+                                                    handleViewDetails
+                                                }
+
+                                            />
+
+                                        )
+                                    )
 
                                 )}
 
@@ -906,81 +1526,109 @@ export default function SuperAdminReportRecords() {
                     </div>
 
 
-                    {/* Pagination Footer */}
+                    {/* =====================================
+                        PAGINATION FOOTER
+
+                        Consistent with Admin Report Records
+                        ===================================== */}
 
                     <div className="manage-reports-footer">
 
+
+                        {/* Displayed Reports Range */}
+
                         <p>
-                            Showing {firstReport}-{lastReport} of{" "}
+
+                            Showing {firstReport}–{lastReport} of{" "}
+
                             {totalReports} reports
+
                         </p>
 
-                        <div className="manage-reports-pagination">
+
+                        {/* Pagination Controls */}
+
+                        <div
+
+                            className="manage-reports-pagination"
+
+                            role="navigation"
+
+                            aria-label="Report records pagination"
+
+                        >
+
 
                             {/* Previous Page */}
 
                             <button
+
                                 type="button"
+
                                 aria-label="Previous page"
+
+                                title="Previous page"
+
                                 disabled={
-                                    activePage <= 1 || loading
+                                    activePage <= 1 ||
+                                    loading
                                 }
-                                onClick={() =>
-                                    setCurrentPage(activePage - 1)
-                                }
+
+                                onClick={handlePreviousPage}
+
                             >
 
                                 <FontAwesomeIcon
+
                                     icon={faChevronLeft}
+
+                                    aria-hidden="true"
+
                                 />
 
                             </button>
 
 
-                            {/* Page Numbers */}
+                            {/* Current Page Indicator */}
 
-                            {paginationNumbers.map(page => (
+                            <span
 
-                                <button
-                                    type="button"
-                                    key={page}
-                                    className={
-                                        activePage === page
-                                            ? "active"
-                                            : ""
-                                    }
-                                    aria-current={
-                                        activePage === page
-                                            ? "page"
-                                            : undefined
-                                    }
-                                    disabled={loading}
-                                    onClick={() =>
-                                        setCurrentPage(page)
-                                    }
-                                >
-                                    {page}
-                                </button>
+                                className="manage-reports-page-label"
 
-                            ))}
+                                aria-live="polite"
+
+                            >
+
+                                Page {activePage} of {totalPages}
+
+                            </span>
 
 
                             {/* Next Page */}
 
                             <button
+
                                 type="button"
+
                                 aria-label="Next page"
+
+                                title="Next page"
+
                                 disabled={
                                     activePage >= totalPages ||
                                     loading
                                 }
-                                onClick={() =>
-                                    setCurrentPage(activePage + 1)
-                                }
+
+                                onClick={handleNextPage}
+
                             >
 
                                 <FontAwesomeIcon
+
                                     icon={faChevronRight}
+
+                                    aria-hidden="true"
+
                                 />
 
                             </button>
@@ -992,28 +1640,50 @@ export default function SuperAdminReportRecords() {
                 </div>
 
 
-                {/* Right-Side Report Preview */}
+                {/* =========================================
+                    RIGHT-SIDE REPORT PREVIEW
+                    ========================================= */}
 
                 {selectedReport && (
 
                     <ReportPreview
+
                         key={selectedReport.id}
+
                         report={selectedReport}
+
                         onClose={handleClosePreview}
 
+
+                        /* Return For Revision */
+
                         onReject={finalStatus =>
+
                             handleOpenAction(
+
                                 "return",
+
                                 finalStatus
+
                             )
+
                         }
 
+
+                        /* Approve Official Submission */
+
                         onConfirm={finalStatus =>
+
                             handleOpenAction(
+
                                 "approve",
+
                                 finalStatus
+
                             )
+
                         }
+
                     />
 
                 )}
@@ -1021,74 +1691,116 @@ export default function SuperAdminReportRecords() {
             </div>
 
 
-            {/* Action Validation Error */}
+            {/* =============================================
+                ACTION VALIDATION ERROR
+                ============================================= */}
 
             {!actionModal && actionError && (
 
                 <p
+
                     className="manage-reports-error"
+
                     role="alert"
+
                 >
+
                     {actionError}
+
                 </p>
 
             )}
 
 
-            {/* Reject Report Confirmation Modal */}
+            {/* =============================================
+                RETURN FOR REVISION CONFIRMATION
+                ============================================= */}
 
             {actionModal === "return" && selectedReport && (
 
                 <ReportReject
+
                     report={selectedReport}
+
                     recommendedStatus={recommendedStatus}
+
                     onCancel={handleCancelAction}
+
                     onConfirm={handleReturnReport}
+
                     loading={actionLoading}
+
                     error={actionError}
+
                 />
 
             )}
 
 
-            {/* Confirm Report Modal */}
+            {/* =============================================
+                APPROVE REPORT CONFIRMATION
+                ============================================= */}
 
             {actionModal === "approve" && selectedReport && (
 
                 <ReportResolved
+
                     report={selectedReport}
+
                     recommendedStatus={recommendedStatus}
+
                     onCancel={handleCancelAction}
+
                     onConfirm={handleFinalizeReport}
+
                     loading={actionLoading}
+
                     error={actionError}
+
                 />
 
             )}
 
 
-            {/* Returned Submission Success Modal */}
+            {/* =============================================
+                RETURNED SUBMISSION SUCCESS MODAL
+                ============================================= */}
 
             {successModal === "returned" && (
 
                 <ReportRejectConfirmation
-                    onClose={() => setSuccessModal(null)}
+
+                    onClose={() =>
+                        setSuccessModal(null)
+                    }
+
                 />
 
             )}
 
 
-            {/* Approved Submission Success Modal */}
+            {/* =============================================
+                APPROVED SUBMISSION SUCCESS MODAL
+                ============================================= */}
 
-            {["resolved", "rejected"].includes(successModal) && (
+            {["resolved", "rejected"].includes(
+                successModal
+            ) && (
 
                 <ReportResolvedConfirmation
+
                     finalStatus={successModal}
-                    onClose={() => setSuccessModal(null)}
+
+                    onClose={() =>
+                        setSuccessModal(null)
+                    }
+
                 />
 
             )}
 
         </main>
+
     );
+
 }

@@ -5,14 +5,21 @@ import {
     useMemo,
     useState,
     useCallback,
-    useRef
+    useRef,
+    Suspense
 } from "react";
 
-import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense } from "react";
+import {
+    useSearchParams,
+    useRouter
+} from "next/navigation";
+
 import { createClient } from "@/lib/supabase/client";
+
 import AdminFilter from "@/components/modals/UserAccounts_AdminFilter/page";
+
 import ResidentProfileModal from "@/components/modals/Admin/ResidentProfileModal/page";
+
 import DetailedReportModal from "@/components/modals/Admin/DetailedReportModal/page";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -24,7 +31,9 @@ import {
     faUser,
     faSpinner,
     faCircleExclamation,
-    faRotateRight
+    faRotateRight,
+    faChevronLeft,
+    faChevronRight
 } from "@fortawesome/free-solid-svg-icons";
 
 /* ============================================================
@@ -32,18 +41,24 @@ import {
    ============================================================ */
 
 const PAGE_SIZE = 500;
+const USERS_PER_PAGE = 10;
+
+const verificationTabs = [
+    ["all", "All Residents"],
+    ["pending", "Pending Verification"],
+    ["verified", "Verified"],
+    ["rejected", "Rejected"]
+];
 
 /* ============================================================
    FETCH ALL DATABASE ROWS
    ============================================================ */
 
 async function fetchAllRows(createQuery) {
-
     let rows = [];
     let offset = 0;
 
     while (true) {
-
         const { data, error } = await createQuery()
             .range(offset, offset + PAGE_SIZE - 1);
 
@@ -68,7 +83,6 @@ async function fetchAllRows(createQuery) {
    ============================================================ */
 
 function AccountAvatar({ user }) {
-
     const [imageFailed, setImageFailed] = useState(false);
 
     useEffect(() => {
@@ -102,19 +116,37 @@ function AccountAvatar({ user }) {
    ============================================================ */
 
 export default function UserAccounts() {
-    return <Suspense fallback={<main>Loading user accounts...</main>}><UserAccountsContent /></Suspense>;
+    return (
+        <Suspense
+            fallback={
+                <main>Loading user accounts...</main>
+            }
+        >
+            <UserAccountsContent />
+        </Suspense>
+    );
 }
+
+/* ============================================================
+   USER ACCOUNTS CONTENT
+   ============================================================ */
 
 function UserAccountsContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const requestedResident = searchParams.get("residentId");
-    const requestKey = searchParams.get("notificationId");
-    const openedRequest = useRef(null);
-    const [verificationFilter, setVerificationFilter] = useState("all");
-    const [navigationError, setNavigationError] = useState("");
 
-    const supabase = useMemo(() => createClient(), []);
+    const requestedResident =
+        searchParams.get("residentId");
+
+    const requestKey =
+        searchParams.get("notificationId");
+
+    const openedRequest = useRef(null);
+
+    const supabase = useMemo(
+        () => createClient(),
+        []
+    );
 
     /* ========================================================
        STATES
@@ -125,7 +157,18 @@ function UserAccountsContent() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const [navigationError, setNavigationError] =
+        useState("");
+
+    const [loadedNavigationKey, setLoadedNavigationKey] =
+        useState(null);
+
+    /* Search and Filters */
+
     const [searchTerm, setSearchTerm] = useState("");
+
+    const [verificationFilter, setVerificationFilter] =
+        useState("all");
 
     const filterButtonRef = useRef(null);
 
@@ -136,6 +179,13 @@ function UserAccountsContent() {
         useState({
             sort: "Newest"
         });
+
+    /* Pagination */
+
+    const [currentPage, setCurrentPage] =
+        useState(1);
+
+    /* Resident Profile and Report Details */
 
     const [selectedUser, setSelectedUser] =
         useState(null);
@@ -154,12 +204,10 @@ function UserAccountsContent() {
        ======================================================== */
 
     const fetchUsers = useCallback(async () => {
-
         setLoading(true);
         setError("");
 
         try {
-
             /* ================================================
                STEP 1 - VERIFY AUTHENTICATED ADMINISTRATOR
                ================================================ */
@@ -204,12 +252,9 @@ function UserAccountsContent() {
 
             /* ================================================
                STEP 2 - FETCH RESIDENT PROFILES ONLY
-
-               Admin and Super Admin accounts are excluded.
                ================================================ */
 
             const profiles = await fetchAllRows(() =>
-
                 supabase
                     .from("profiles")
                     .select(`
@@ -230,7 +275,6 @@ function UserAccountsContent() {
                     .order("id", {
                         ascending: true
                     })
-
             );
 
             /* ================================================
@@ -240,7 +284,6 @@ function UserAccountsContent() {
                ================================================ */
 
             const reports = await fetchAllRows(() =>
-
                 supabase
                     .from("reports")
                     .select(`
@@ -254,7 +297,6 @@ function UserAccountsContent() {
                     .order("id", {
                         ascending: true
                     })
-
             );
 
             /* ================================================
@@ -264,22 +306,20 @@ function UserAccountsContent() {
             const reportCounts = new Map();
 
             reports.forEach(report => {
-
                 const residentId = report.resident_id;
 
                 if (!residentId) return;
 
                 if (!reportCounts.has(residentId)) {
-
                     reportCounts.set(residentId, {
                         total: 0,
                         complaints: 0,
                         disasters: 0
                     });
-
                 }
 
-                const counts = reportCounts.get(residentId);
+                const counts =
+                    reportCounts.get(residentId);
 
                 counts.total += 1;
 
@@ -287,33 +327,47 @@ function UserAccountsContent() {
                     report.report_type ===
                     "community_complaint"
                 ) {
-
                     counts.complaints += 1;
-
                 }
 
                 if (
                     report.report_type ===
                     "disaster_report"
                 ) {
-
                     counts.disasters += 1;
-
                 }
-
             });
 
             /* ================================================
-               STEP 5 - FORMAT RESIDENT ACCOUNT DATA
+               STEP 5 - FETCH VERIFICATION STATUS
                ================================================ */
 
-            const verificationRows = await fetchAllRows(() => supabase
-                .from("resident_verifications")
-                .select("resident_id,status,submitted_at")
-                .order("resident_id", { ascending: true }));
-            const verificationMap = new Map(verificationRows.map(row => [row.resident_id, row]));
-            const formattedUsers = profiles.map(profile => {
+            const verificationRows =
+                await fetchAllRows(() =>
+                    supabase
+                        .from("resident_verifications")
+                        .select(`
+                            resident_id,
+                            status,
+                            submitted_at
+                        `)
+                        .order("resident_id", {
+                            ascending: true
+                        })
+                );
 
+            const verificationMap = new Map(
+                verificationRows.map(row => [
+                    row.resident_id,
+                    row
+                ])
+            );
+
+            /* ================================================
+               STEP 6 - FORMAT RESIDENT ACCOUNT DATA
+               ================================================ */
+
+            const formattedUsers = profiles.map(profile => {
                 const fullName = [
                     profile.first_name,
                     profile.last_name
@@ -330,9 +384,11 @@ function UserAccountsContent() {
                     };
 
                 return {
-
                     ...profile,
-                    verification_status: verificationMap.get(profile.id)?.status || "not_submitted",
+
+                    verification_status:
+                        verificationMap.get(profile.id)
+                            ?.status || "not_submitted",
 
                     full_name:
                         fullName || "Unnamed Resident",
@@ -347,15 +403,12 @@ function UserAccountsContent() {
 
                     total_disasters:
                         counts.disasters
-
                 };
-
             });
 
             setUsers(formattedUsers);
 
         } catch (error) {
-
             console.error(
                 "User accounts loading error:",
                 error
@@ -369,9 +422,7 @@ function UserAccountsContent() {
             );
 
         } finally {
-
             setLoading(false);
-
         }
 
     }, [supabase]);
@@ -381,59 +432,115 @@ function UserAccountsContent() {
        ======================================================== */
 
     useEffect(() => {
-        if (!requestedResident) fetchUsers();
-    }, [fetchUsers, requestedResident]);
+        if (!requestedResident) {
+            fetchUsers();
+        }
+    }, [
+        fetchUsers,
+        requestedResident
+    ]);
 
     /* ========================================================
-       SEARCH AND FILTER RESIDENT ACCOUNTS
+       NOTIFICATION-BASED RESIDENT NAVIGATION
        ======================================================== */
 
-    /* ========================================================
-   SEARCH AND SORT RESIDENT ACCOUNTS
-   ======================================================== */
-
-    const [loadedNavigationKey, setLoadedNavigationKey] = useState(null);
     useEffect(() => {
-        if (!requestedResident) { setLoadedNavigationKey(null); return; }
+        if (!requestedResident) {
+            setLoadedNavigationKey(null);
+            return;
+        }
+
         let active = true;
-        fetchUsers().finally(() => { if (active) setLoadedNavigationKey(`${requestedResident}:${requestKey || ""}`); });
-        return () => { active = false; };
-    }, [requestedResident, requestKey, fetchUsers]);
+
+        fetchUsers().finally(() => {
+            if (active) {
+                setLoadedNavigationKey(
+                    `${requestedResident}:${requestKey || ""}`
+                );
+            }
+        });
+
+        return () => {
+            active = false;
+        };
+
+    }, [
+        requestedResident,
+        requestKey,
+        fetchUsers
+    ]);
 
     useEffect(() => {
-        if (!requestedResident || loading || error || loadedNavigationKey !== `${requestedResident}:${requestKey || ""}`) return;
-        const key = `${requestedResident}:${requestKey || ""}`;
-        if (openedRequest.current === key) return;
-        const target = users.find(user => user.id === requestedResident);
+        if (
+            !requestedResident ||
+            loading ||
+            error ||
+            loadedNavigationKey !==
+                `${requestedResident}:${requestKey || ""}`
+        ) {
+            return;
+        }
+
+        const key =
+            `${requestedResident}:${requestKey || ""}`;
+
+        if (openedRequest.current === key) {
+            return;
+        }
+
+        const target = users.find(
+            user => user.id === requestedResident
+        );
+
         openedRequest.current = key;
+
         if (target) {
             setNavigationError("");
             setSelectedReport(null);
             setReportError("");
             setSelectedUser(target);
+
         } else {
-            setNavigationError("This resident is no longer available. Refresh the account list to check again.");
+            setNavigationError(
+                "This resident is no longer available. Refresh the account list to check again."
+            );
         }
-        router.replace("/admin/UserAccounts", { scroll: false });
-    }, [requestedResident, requestKey, loading, error, users, router, loadedNavigationKey]);
+
+        router.replace(
+            "/admin/UserAccounts",
+            {
+                scroll: false
+            }
+        );
+
+    }, [
+        requestedResident,
+        requestKey,
+        loading,
+        error,
+        users,
+        router,
+        loadedNavigationKey
+    ]);
 
     useEffect(() => {
-        if (!requestedResident) openedRequest.current = null;
+        if (!requestedResident) {
+            openedRequest.current = null;
+        }
     }, [requestedResident]);
 
+    /* ========================================================
+       SEARCH, FILTER AND SORT RESIDENT ACCOUNTS
+       ======================================================== */
 
-
-    const verificationTabs = [["all", "All Residents"], ["pending", "Pending Verification"], ["verified", "Verified"], ["rejected", "Rejected"]];
     const filteredUsers = useMemo(() => {
-
         const query = searchTerm
             .trim()
             .toLowerCase();
 
-        /* Search resident information */
+        /* Search Resident Information */
 
         const results = users.filter(user => {
-
             const searchableText = [
                 user.full_name,
                 user.first_name,
@@ -446,14 +553,23 @@ function UserAccountsContent() {
                 .join(" ")
                 .toLowerCase();
 
-            return searchableText.includes(query) && (verificationFilter === "all" || user.verification_status === verificationFilter);
+            const matchesSearch =
+                searchableText.includes(query);
 
+            const matchesVerification =
+                verificationFilter === "all" ||
+                user.verification_status ===
+                    verificationFilter;
+
+            return (
+                matchesSearch &&
+                matchesVerification
+            );
         });
 
-        /* Sort resident accounts */
+        /* Sort Resident Accounts */
 
         return results.sort((a, b) => {
-
             const dateA =
                 Date.parse(a.created_at) || 0;
 
@@ -463,14 +579,14 @@ function UserAccountsContent() {
             switch (appliedFilters.sort) {
 
                 case "Oldest":
-
                     return (
                         dateA - dateB ||
-                        a.full_name.localeCompare(b.full_name)
+                        a.full_name.localeCompare(
+                            b.full_name
+                        )
                     );
 
                 case "A-Z":
-
                     return a.full_name.localeCompare(
                         b.full_name,
                         "en",
@@ -480,16 +596,14 @@ function UserAccountsContent() {
                     );
 
                 case "Newest":
-
                 default:
-
                     return (
                         dateB - dateA ||
-                        a.full_name.localeCompare(b.full_name)
+                        a.full_name.localeCompare(
+                            b.full_name
+                        )
                     );
-
             }
-
         });
 
     }, [
@@ -498,17 +612,93 @@ function UserAccountsContent() {
         appliedFilters.sort,
         verificationFilter
     ]);
+
+    /* ========================================================
+       USER ACCOUNTS PAGINATION
+
+       Pagination is applied AFTER searching, filtering
+       and sorting the resident accounts.
+       ======================================================== */
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(
+            filteredUsers.length / USERS_PER_PAGE
+        )
+    );
+
+    const safeCurrentPage = Math.min(
+        currentPage,
+        totalPages
+    );
+
+    const startIndex =
+        (safeCurrentPage - 1) * USERS_PER_PAGE;
+
+    const endIndex = Math.min(
+        startIndex + USERS_PER_PAGE,
+        filteredUsers.length
+    );
+
+    const paginatedUsers = filteredUsers.slice(
+        startIndex,
+        endIndex
+    );
+
+    /* Adjust page when the number of results decreases */
+
+    useEffect(() => {
+        setCurrentPage(previous =>
+            Math.min(previous, totalPages)
+        );
+    }, [totalPages]);
+
+    /* ========================================================
+       SEARCH AND FILTER HANDLERS
+       ======================================================== */
+
+    function handleSearchChange(event) {
+        setSearchTerm(event.target.value);
+        setCurrentPage(1);
+    }
+
+    function handleVerificationFilter(value) {
+        setVerificationFilter(value);
+        setCurrentPage(1);
+    }
+
+    function handleApplyFilters(filters) {
+        setAppliedFilters(filters);
+        setCurrentPage(1);
+    }
+
+    /* ========================================================
+       PAGINATION HANDLERS
+       ======================================================== */
+
+    function handlePreviousPage() {
+        setCurrentPage(
+            Math.max(1, safeCurrentPage - 1)
+        );
+    }
+
+    function handleNextPage() {
+        setCurrentPage(
+            Math.min(
+                totalPages,
+                safeCurrentPage + 1
+            )
+        );
+    }
+
     /* ========================================================
        OPEN RESIDENT PROFILE
        ======================================================== */
 
     function handleViewProfile(user) {
-
         setSelectedReport(null);
         setReportError("");
-
         setSelectedUser(user);
-
     }
 
     /* ========================================================
@@ -516,14 +706,13 @@ function UserAccountsContent() {
        ======================================================== */
 
     function handleCloseProfile() {
-
         if (loadingReport) return;
 
         setSelectedUser(null);
-        fetchUsers();
         setSelectedReport(null);
         setReportError("");
 
+        fetchUsers();
     }
 
     /* ========================================================
@@ -531,7 +720,6 @@ function UserAccountsContent() {
        ======================================================== */
 
     async function handleViewDetails(report) {
-
         if (
             !report?.id ||
             !selectedUser?.id ||
@@ -544,8 +732,7 @@ function UserAccountsContent() {
         setReportError("");
 
         try {
-
-            /* Retrieve the latest report information */
+            /* Retrieve Latest Report Information */
 
             const {
                 data,
@@ -575,7 +762,7 @@ function UserAccountsContent() {
                 throw error;
             }
 
-            /* Identify the currently assigned official */
+            /* Identify Currently Assigned Official */
 
             const activeAssignment = (
                 data.report_assignments || []
@@ -591,10 +778,9 @@ function UserAccountsContent() {
                 .join(" ")
                 .trim();
 
-            /* Format report for DetailedReportModal */
+            /* Format Detailed Report Information */
 
             setSelectedReport({
-
                 ...data,
 
                 is_assigned:
@@ -605,11 +791,9 @@ function UserAccountsContent() {
 
                 assigned_official:
                     officialName || null
-
             });
 
         } catch (error) {
-
             console.error(
                 "Report details loading error:",
                 error
@@ -620,11 +804,8 @@ function UserAccountsContent() {
             );
 
         } finally {
-
             setLoadingReport(false);
-
         }
-
     }
 
     /* ========================================================
@@ -634,10 +815,8 @@ function UserAccountsContent() {
        ======================================================== */
 
     function handleCloseReport() {
-
         setSelectedReport(null);
         setReportError("");
-
     }
 
     /* ========================================================
@@ -645,7 +824,6 @@ function UserAccountsContent() {
        ======================================================== */
 
     return (
-
         <main className="user-accounts-page">
 
             {/* ================================================
@@ -664,19 +842,65 @@ function UserAccountsContent() {
             </div>
 
             {/* ================================================
-                SEARCH AND FILTER
+                NOTIFICATION NAVIGATION ERROR
                 ================================================ */}
 
-            {navigationError && <p role="alert">{navigationError}</p>}
-            <div className="verification-account-tabs" aria-label="Verification status filters">
-                {verificationTabs.map(([value, label]) => (
-                    <button key={value} type="button" aria-pressed={verificationFilter === value}
-                        className={verificationFilter === value ? "active" : ""}
-                        onClick={() => setVerificationFilter(value)}>
-                        {label} ({loading || error ? "—" : value === "all" ? users.length : users.filter(u => u.verification_status === value).length})
-                    </button>
-                ))}
+            {navigationError && (
+                <p role="alert">
+                    {navigationError}
+                </p>
+            )}
+
+            {/* ================================================
+                VERIFICATION STATUS TABS
+                ================================================ */}
+
+            <div
+                className="verification-account-tabs"
+                aria-label="Verification status filters"
+            >
+
+                {verificationTabs.map(([value, label]) => {
+
+                    const count =
+                        loading || error
+                            ? "—"
+                            : value === "all"
+                                ? users.length
+                                : users.filter(user =>
+                                    user.verification_status ===
+                                    value
+                                ).length;
+
+                    return (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={
+                                verificationFilter === value
+                            }
+                            className={
+                                verificationFilter === value
+                                    ? "active"
+                                    : ""
+                            }
+                            onClick={() =>
+                                handleVerificationFilter(value)
+                            }
+                        >
+
+                            {label} ({count})
+
+                        </button>
+                    );
+                })}
+
             </div>
+
+            {/* ================================================
+                SEARCH AND FILTER CONTROLS
+                ================================================ */}
+
             <div className="user-accounts-controls">
 
                 {/* Search Residents */}
@@ -687,11 +911,7 @@ function UserAccountsContent() {
                         type="text"
                         placeholder="Search users..."
                         value={searchTerm}
-                        onChange={event =>
-                            setSearchTerm(
-                                event.target.value
-                            )
-                        }
+                        onChange={handleSearchChange}
                         aria-label="Search resident accounts"
                     />
 
@@ -723,11 +943,7 @@ function UserAccountsContent() {
                         }
                     >
 
-                        <span>
-
-                            Filters
-
-                        </span>
+                        <span>Filters</span>
 
                         <FontAwesomeIcon icon={faFilter} />
 
@@ -735,8 +951,10 @@ function UserAccountsContent() {
 
                     <AdminFilter
                         isOpen={showFilter}
-                        onClose={() => setShowFilter(false)}
-                        onApply={setAppliedFilters}
+                        onClose={() =>
+                            setShowFilter(false)
+                        }
+                        onApply={handleApplyFilters}
                         filters={appliedFilters}
                         anchorRef={filterButtonRef}
                     />
@@ -788,30 +1006,37 @@ function UserAccountsContent() {
 
                 <table className="user-accounts-table">
 
-                    {/* Table Header */}
+                    {/* TABLE HEADER */}
 
                     <thead>
 
                         <tr>
 
-                            <th>No.</th>
+                            <th scope="col">No.</th>
 
-                            <th>User</th>
+                            <th scope="col">User</th>
 
-                            <th>Phone Number</th>
+                            <th scope="col">
+                                Phone Number
+                            </th>
 
-                            <th>Email</th>
+                            <th scope="col">Email</th>
 
-                            <th>Total Reports</th>
-                            <th>Verification</th>
+                            <th scope="col">
+                                Total Reports
+                            </th>
 
-                            <th>Action</th>
+                            <th scope="col">
+                                Verification
+                            </th>
+
+                            <th scope="col">Action</th>
 
                         </tr>
 
                     </thead>
 
-                    {/* Table Body */}
+                    {/* TABLE BODY */}
 
                     <tbody>
 
@@ -825,7 +1050,10 @@ function UserAccountsContent() {
 
                                 <td colSpan={7}>
 
-                                    <div className="user-accounts-loading">
+                                    <div
+                                        className="user-accounts-loading"
+                                        role="status"
+                                    >
 
                                         <FontAwesomeIcon
                                             icon={faSpinner}
@@ -844,9 +1072,9 @@ function UserAccountsContent() {
 
                         ) : error ? (
 
-                            /* =================================
+                            /* ================================
                                ERROR STATE
-                               ================================= */
+                               ================================ */
 
                             <tr>
 
@@ -865,8 +1093,13 @@ function UserAccountsContent() {
 
                                         <button
                                             type="button"
+                                            className="user-accounts-refresh-bttn"
                                             onClick={fetchUsers}
                                         >
+
+                                            <FontAwesomeIcon
+                                                icon={faRotateRight}
+                                            />
 
                                             Try Again
 
@@ -880,9 +1113,9 @@ function UserAccountsContent() {
 
                         ) : filteredUsers.length === 0 ? (
 
-                            /* =================================
+                            /* ================================
                                EMPTY STATE
-                               ================================= */
+                               ================================ */
 
                             <tr>
 
@@ -896,7 +1129,8 @@ function UserAccountsContent() {
 
                                         <p>
 
-                                            {searchTerm.trim()
+                                            {searchTerm.trim() ||
+                                            verificationFilter !== "all"
 
                                                 ? "No matching resident accounts found."
 
@@ -912,11 +1146,11 @@ function UserAccountsContent() {
 
                         ) : (
 
-                            /* =================================
-                               REGISTERED RESIDENT ACCOUNTS
-                               ================================= */
+                            /* ================================
+                               PAGINATED RESIDENT ACCOUNTS
+                               ================================ */
 
-                            filteredUsers.map((user, index) => (
+                            paginatedUsers.map((user, index) => (
 
                                 <tr key={user.id}>
 
@@ -924,7 +1158,7 @@ function UserAccountsContent() {
 
                                     <td>
 
-                                        {index + 1}
+                                        {startIndex + index + 1}
 
                                     </td>
 
@@ -941,9 +1175,7 @@ function UserAccountsContent() {
                                             <div className="user-account-name-information">
 
                                                 <span>
-
                                                     {user.full_name}
-
                                                 </span>
 
                                                 <small className="user-account-role role-resident">
@@ -1006,9 +1238,24 @@ function UserAccountsContent() {
 
                                     </td>
 
-                                    <td><span className={`verification-account-badge ${user.verification_status}`}>
-                                        {verificationTabs.find(([value]) => value === user.verification_status)?.[1] || "Unknown"}
-                                    </span></td>
+                                    {/* Verification Status */}
+
+                                    <td>
+
+                                        <span
+                                            className={`verification-account-badge ${user.verification_status}`}
+                                        >
+
+                                            {verificationTabs.find(
+                                                ([value]) =>
+                                                    value ===
+                                                    user.verification_status
+                                            )?.[1] || "Unknown"}
+
+                                        </span>
+
+                                    </td>
+
                                     {/* View Profile */}
 
                                     <td>
@@ -1025,7 +1272,12 @@ function UserAccountsContent() {
                                                 icon={faEye}
                                             />
 
-                                            {user.verification_status === "pending" ? "Review ID" : "View Profile"}
+                                            {user.verification_status ===
+                                            "pending"
+
+                                                ? "Review ID"
+
+                                                : "View Profile"}
 
                                         </button>
 
@@ -1044,23 +1296,101 @@ function UserAccountsContent() {
             </div>
 
             {/* ================================================
-                RESIDENT PROFILE MODAL
+                TABLE PAGINATION
 
-                Reuses the existing ResidentProfileModal.
+                Uses the same styling as Report Records.
+                ================================================ */}
+
+            {!loading &&
+            !error &&
+            filteredUsers.length > 0 && (
+
+                <nav
+                    className="report-records-pagination"
+                    aria-label="Resident accounts pagination"
+                >
+
+                    {/* Pagination Summary */}
+
+                    <p
+                        className="report-records-pagination-info"
+                        aria-live="polite"
+                    >
+
+                        Showing {startIndex + 1}–{endIndex} of
+                        {" "}
+                        {filteredUsers.length} residents
+
+                    </p>
+
+                    {/* Pagination Controls */}
+
+                    <div className="report-records-pagination-buttons">
+
+                        {/* Previous Page */}
+
+                        <button
+                            type="button"
+                            className="report-records-page-button"
+                            aria-label="Previous page"
+                            disabled={
+                                safeCurrentPage === 1
+                            }
+                            onClick={handlePreviousPage}
+                        >
+
+                            <FontAwesomeIcon
+                                icon={faChevronLeft}
+                            />
+
+                        </button>
+
+                        {/* Current Page */}
+
+                        <span
+                            className="report-records-page-number"
+                            aria-live="polite"
+                        >
+
+                            Page {safeCurrentPage} of {totalPages}
+
+                        </span>
+
+                        {/* Next Page */}
+
+                        <button
+                            type="button"
+                            className="report-records-page-button"
+                            aria-label="Next page"
+                            disabled={
+                                safeCurrentPage === totalPages
+                            }
+                            onClick={handleNextPage}
+                        >
+
+                            <FontAwesomeIcon
+                                icon={faChevronRight}
+                            />
+
+                        </button>
+
+                    </div>
+
+                </nav>
+
+            )}
+
+            {/* ================================================
+                RESIDENT PROFILE MODAL
                 ================================================ */}
 
             {selectedUser && !selectedReport && (
 
                 <ResidentProfileModal
-
                     key={selectedUser.id}
-
                     resident={selectedUser}
-
                     onClose={handleCloseProfile}
-
                     onViewDetails={handleViewDetails}
-
                 />
 
             )}
@@ -1069,8 +1399,9 @@ function UserAccountsContent() {
                 REPORT DETAILS LOADING AND ERROR FEEDBACK
                 ================================================ */}
 
-            {selectedUser && !selectedReport &&
-                (loadingReport || reportError) && (
+            {selectedUser &&
+            !selectedReport &&
+            (loadingReport || reportError) && (
 
                 <div
                     className="user-accounts-report-feedback"
@@ -1084,11 +1415,13 @@ function UserAccountsContent() {
                         alignItems: "center",
                         gap: "12px",
                         padding: "14px 18px",
-                        maxWidth: "min(360px, calc(100vw - 48px))",
+                        maxWidth:
+                            "min(360px, calc(100vw - 48px))",
                         backgroundColor: "#ffffff",
                         border: "1px solid #d6d6d6",
                         borderRadius: "8px",
-                        boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
+                        boxShadow:
+                            "0 4px 16px rgba(0,0,0,0.15)",
                         color: reportError
                             ? "#d9444a"
                             : "#347573"
@@ -1107,7 +1440,9 @@ function UserAccountsContent() {
                     <span>
 
                         {loadingReport
+
                             ? "Loading report details..."
+
                             : reportError}
 
                     </span>
@@ -1116,7 +1451,9 @@ function UserAccountsContent() {
 
                         <button
                             type="button"
-                            onClick={() => setReportError("")}
+                            onClick={() =>
+                                setReportError("")
+                            }
                             style={{
                                 border: "none",
                                 background: "transparent",
@@ -1145,21 +1482,14 @@ function UserAccountsContent() {
             {selectedReport && (
 
                 <DetailedReportModal
-
                     key={selectedReport.id}
-
                     report={selectedReport}
-
                     onClose={handleCloseReport}
-
                     readOnly={true}
-
                 />
 
             )}
 
         </main>
-
     );
-
 }

@@ -1,17 +1,28 @@
-
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
+
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { cleanPhilippineMobile, normalizePhilippineMobile } from "@/lib/phone-number";
+
+import {
+    cleanPhilippineMobile,
+    normalizePhilippineMobile
+} from "@/lib/phone-number";
+
 import { createClient } from "@/lib/supabase/client";
+
 import BarangayID from "@/components/resident/BarangayID/page";
 import ChangePassword from "@/components/modals/ChangePassword/page";
 import TwoFactorAuth from "@/components/modals/TwoFactorAuth/page";
-import "@/app/style/resident.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     faIdCard,
     faUser,
@@ -21,357 +32,1237 @@ import {
     faPencil,
     faAngleRight,
     faKey,
-    faCamera,
+    faCamera
 } from "@fortawesome/free-solid-svg-icons";
 
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+
+const imageExtensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+};
+
+function formatFullName(firstName, lastName) {
+    return [firstName, lastName]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+}
+
+function normalizeName(value) {
+    return value.trim().replace(/\s+/g, " ");
+}
+
+/* =========================================================
+   USER SETTINGS PAGE
+   ========================================================= */
+
 export default function UserSettings() {
+
     const supabase = useMemo(() => createClient(), []);
     const router = useRouter();
+
+    /* =====================================================
+       REFERENCES
+       ===================================================== */
+
     const fileInputRef = useRef(null);
+    const operationLock = useRef(false);
+    const mountedRef = useRef(false);
+    const previewUrlRef = useRef(null);
+
+    const originalNameRef = useRef({
+        firstName: "",
+        lastName: ""
+    });
+
+    /* =====================================================
+       ACCOUNT STATES
+       ===================================================== */
 
     const [userId, setUserId] = useState(null);
-    const [showChangePassword, setShowChangePassword] = useState(false);
-    const [showTwoFactor, setShowTwoFactor] = useState(false);
-    const [mfaEnabled, setMfaEnabled] = useState(null);
-
-    useEffect(() => {
-        if (!userId) return;
-        let active = true;
-        setMfaEnabled(null);
-        async function loadMfaStatus() {
-            try {
-                const { data, error } = await supabase.auth.mfa.listFactors();
-                if (error) throw error;
-                if (active) setMfaEnabled(data.totp.some(f => f.status === "verified"));
-            } catch {
-                if (active) setMfaEnabled(null);
-            }
-        }
-        loadMfaStatus();
-        return () => { active = false; };
-    }, [supabase, userId]);
 
     const [fullname, setFullname] = useState("");
     const [email, setEmail] = useState("");
     const [phoneNumber, setPhoneNumber] = useState("");
     const [address, setAddress] = useState("");
+
     const [profilePhoto, setProfilePhoto] = useState("");
+    const [photoPreview, setPhotoPreview] = useState("");
+    const [photoLoadFailed, setPhotoLoadFailed] =
+        useState(false);
+
+    /* =====================================================
+       SECURITY STATES
+       ===================================================== */
+
+    const [showChangePassword, setShowChangePassword] =
+        useState(false);
+
+    const [showTwoFactor, setShowTwoFactor] =
+        useState(false);
+
+    const [mfaEnabled, setMfaEnabled] = useState(null);
+
+    /* =====================================================
+       LOADING AND FEEDBACK STATES
+       ===================================================== */
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
 
+    const [profileLoaded, setProfileLoaded] =
+        useState(false);
+
+    const [profileRetry, setProfileRetry] = useState(0);
+
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    // Load authenticated user's profile
+    /* =====================================================
+       DERIVED VALUES
+       ===================================================== */
+
+    const busy =
+        loading ||
+        saving ||
+        uploading ||
+        loggingOut;
+
+    const controlsDisabled =
+        !userId ||
+        !profileLoaded ||
+        busy ||
+        showChangePassword ||
+        showTwoFactor;
+
+    const displayedPhoto =
+        photoPreview || profilePhoto;
+
+    const invalidPhoneNumber = Boolean(
+        phoneNumber.trim() &&
+        !normalizePhilippineMobile(phoneNumber)
+    );
+
+    /* =====================================================
+       COMPONENT LIFECYCLE
+       ===================================================== */
+
     useEffect(() => {
-        const loadProfile = async () => {
-            const {
-                data: { user },
-                error: authError,
-            } = await supabase.auth.getUser();
 
-            if (authError || !user) {
-                router.replace("/login");
-                return;
+        mountedRef.current = true;
+
+        return () => {
+
+            mountedRef.current = false;
+
+            if (previewUrlRef.current) {
+
+                URL.revokeObjectURL(
+                    previewUrlRef.current
+                );
+
+                previewUrlRef.current = null;
+
             }
 
-            setUserId(user.id);
-
-            const { data, error: profileError } = await supabase
-                .from("profiles")
-                .select(
-                    "first_name, last_name, email, phone_number, address, profile_photo_url"
-                )
-                .eq("id", user.id)
-                .single();
-
-            if (profileError) {
-                setError(profileError.message);
-                setLoading(false);
-                return;
-            }
-
-            setFullname(
-                [data.first_name, data.last_name]
-                    .filter(Boolean)
-                    .join(" ")
-            );
-
-            setEmail(data.email || user.email || "");
-            setPhoneNumber(data.phone_number || "");
-            setAddress(data.address || "");
-            setProfilePhoto(data.profile_photo_url || "");
-
-            setLoading(false);
         };
 
-        loadProfile();
-    }, [router, supabase]);
+    }, []);
 
-    // Save profile information
-    const handleSaveChanges = async (e) => {
-        e.preventDefault();
+    useEffect(() => {
+        setPhotoLoadFailed(false);
+    }, [displayedPhoto]);
+
+    /* =====================================================
+       CLEAR PHOTO PREVIEW
+       ===================================================== */
+
+    function clearPhotoPreview() {
+
+        if (previewUrlRef.current) {
+
+            URL.revokeObjectURL(
+                previewUrlRef.current
+            );
+
+            previewUrlRef.current = null;
+
+        }
+
+        if (mountedRef.current) {
+            setPhotoPreview("");
+        }
+
+    }
+
+    /* =====================================================
+       VERIFY AUTHENTICATED USER
+       ===================================================== */
+
+    async function getAuthenticatedUser() {
+
+        const {
+            data: { user },
+            error: authError
+        } = await supabase.auth.getUser();
+
+        if (
+            authError ||
+            !user ||
+            user.id !== userId
+        ) {
+
+            throw new Error(
+                "Your session could not be verified. Please log in again."
+            );
+
+        }
+
+        return user;
+
+    }
+
+    /* =====================================================
+       LOAD RESIDENT PROFILE
+       ===================================================== */
+
+    useEffect(() => {
+
+        let active = true;
+
+        async function loadProfile() {
+
+            setLoading(true);
+            setProfileLoaded(false);
+            setError("");
+            setMessage("");
+
+            try {
+
+                const {
+                    data: { user },
+                    error: authError
+                } = await supabase.auth.getUser();
+
+                if (!active) return;
+
+                if (authError) {
+
+                    throw new Error(
+                        "Unable to verify your account. Please try again."
+                    );
+
+                }
+
+                if (!user) {
+
+                    router.replace("/login");
+
+                    return;
+
+                }
+
+                setUserId(user.id);
+
+                const {
+                    data: profile,
+                    error: profileError
+                } = await supabase
+                    .from("profiles")
+                    .select(`
+                        first_name,
+                        last_name,
+                        email,
+                        phone_number,
+                        address,
+                        profile_photo_url
+                    `)
+                    .eq("id", user.id)
+                    .single();
+
+                if (profileError || !profile) {
+
+                    throw new Error(
+                        "Unable to load your profile information."
+                    );
+
+                }
+
+                if (!active) return;
+
+                originalNameRef.current = {
+                    firstName: profile.first_name || "",
+                    lastName: profile.last_name || ""
+                };
+
+                setFullname(
+                    formatFullName(
+                        profile.first_name,
+                        profile.last_name
+                    )
+                );
+
+                // Supabase Auth is the authoritative login email.
+                setEmail(
+                    user.email ||
+                    profile.email ||
+                    ""
+                );
+
+                setPhoneNumber(
+                    profile.phone_number || ""
+                );
+
+                setAddress(
+                    profile.address || ""
+                );
+
+                setProfilePhoto(
+                    profile.profile_photo_url || ""
+                );
+
+                setProfileLoaded(true);
+
+            } catch (err) {
+
+                if (active) {
+
+                    setError(
+                        err.message ||
+                        "Unable to load your account information."
+                    );
+
+                }
+
+            } finally {
+
+                if (active) {
+                    setLoading(false);
+                }
+
+            }
+
+        }
+
+        loadProfile();
+
+        return () => {
+            active = false;
+        };
+
+    }, [
+        supabase,
+        router,
+        profileRetry
+    ]);
+
+    /* =====================================================
+       LOAD TWO-FACTOR AUTHENTICATION STATUS
+       ===================================================== */
+
+    useEffect(() => {
 
         if (!userId) return;
 
-        setSaving(true);
-        setError("");
-        setMessage("");
+        let active = true;
 
-        if (phoneNumber.trim() && !normalizePhilippineMobile(phoneNumber)) {
-            setError("Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).");
-            setSaving(false);
-            return;
-        }
+        setMfaEnabled(null);
 
-        const nameParts = fullname.trim().split(/\s+/);
-        const firstName = nameParts.shift() || "";
-        const lastName = nameParts.join(" ");
+        async function loadMfaStatus() {
 
-        if (!firstName) {
-            setError("Please enter your full name.");
-            setSaving(false);
-            return;
-        }
+            try {
 
-        const { error: updateError } = await supabase
-            .from("profiles")
-            .update({
-                first_name: firstName,
-                last_name: lastName,
-                phone_number: normalizePhilippineMobile(phoneNumber) || null,
-                address: address.trim(),
-            })
-            .eq("id", userId);
+                const {
+                    data,
+                    error
+                } = await supabase.auth.mfa.listFactors();
 
-        if (updateError) {
-            setError(updateError.message);
-            setSaving(false);
-            return;
-        }
+                if (error) throw error;
 
-        // Update email through Supabase Auth if changed
-        const {
-            data: { user },
-        } = await supabase.auth.getUser();
+                const enabled =
+                    (data?.totp || []).some(
+                        factor =>
+                            factor.status === "verified"
+                    );
 
-        if (email.trim() !== user?.email) {
-            const { error: emailError } =
-                await supabase.auth.updateUser({
-                    email: email.trim(),
-                });
+                if (active) {
+                    setMfaEnabled(enabled);
+                }
 
-            if (emailError) {
-                setError(
-                    "Your other profile information was saved, but the email could not be updated: " +
-                    emailError.message
-                );
-                setSaving(false);
-                return;
+            } catch {
+
+                if (active) {
+                    setMfaEnabled(null);
+                }
+
             }
 
-            setMessage(
-                "Profile saved. Please check your email to confirm your new email address."
-            );
-        } else {
-            setMessage("Profile information saved successfully.");
         }
 
-        setSaving(false);
-    };
+        loadMfaStatus();
 
-    // Upload profile photo
-    const handlePhotoUpload = async (e) => {
-        const file = e.target.files?.[0];
+        return () => {
+            active = false;
+        };
 
-        if (!file || !userId) return;
+    }, [
+        supabase,
+        userId,
+        showTwoFactor
+    ]);
+
+    /* =====================================================
+       PREPARE PROFILE NAME
+       ===================================================== */
+
+    function prepareName() {
+
+        const enteredName = normalizeName(fullname);
+
+        if (!enteredName) {
+
+            throw new Error(
+                "Please enter your full name."
+            );
+
+        }
+
+        const originalName = normalizeName(
+            formatFullName(
+                originalNameRef.current.firstName,
+                originalNameRef.current.lastName
+            )
+        );
+
+        // Do not split or alter an unchanged existing name.
+        if (enteredName === originalName) {
+
+            return {
+                firstName:
+                    originalNameRef.current.firstName,
+
+                lastName:
+                    originalNameRef.current.lastName
+            };
+
+        }
+
+        /*
+         * Retain the original full-name input interface.
+         * Preserve the existing surname when possible.
+         */
+
+        const existingLastName =
+            normalizeName(
+                originalNameRef.current.lastName
+            );
+
+        if (
+            existingLastName &&
+            enteredName.endsWith(
+                ` ${existingLastName}`
+            )
+        ) {
+
+            const firstName = enteredName
+                .slice(
+                    0,
+                    -existingLastName.length
+                )
+                .trim();
+
+            return {
+                firstName,
+                lastName: existingLastName
+            };
+
+        }
+
+        // Fallback to the existing name-splitting convention.
+        const nameParts = enteredName.split(" ");
+
+        return {
+            firstName: nameParts.shift() || "",
+            lastName: nameParts.join(" ")
+        };
+
+    }
+
+    /* =====================================================
+       SAVE PROFILE INFORMATION
+       ===================================================== */
+
+    async function handleSaveChanges(event) {
+
+        event.preventDefault();
+
+        if (
+            controlsDisabled ||
+            operationLock.current
+        ) {
+            return;
+        }
 
         setError("");
         setMessage("");
 
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        ];
+        let preparedName;
 
-        if (!allowedTypes.includes(file.type)) {
-            setError("Please select a JPG, PNG, or WEBP image.");
-            e.target.value = "";
+        try {
+
+            preparedName = prepareName();
+
+        } catch (err) {
+
+            setError(err.message);
+
+            return;
+
+        }
+
+        const {
+            firstName,
+            lastName
+        } = preparedName;
+
+        if (
+            firstName.length > 100 ||
+            lastName.length > 100
+        ) {
+
+            setError(
+                "First and last names must not exceed 100 characters each."
+            );
+
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            setError("The profile photo must not exceed 5 MB.");
-            e.target.value = "";
+        const requestedEmail =
+            email.trim();
+
+        if (
+            !requestedEmail ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+                requestedEmail
+            )
+        ) {
+
+            setError(
+                "Please enter a valid email address."
+            );
+
+            return;
+
+        }
+
+        if (requestedEmail.length > 255) {
+
+            setError(
+                "The email address is too long."
+            );
+
+            return;
+
+        }
+
+        const normalizedPhone =
+            normalizePhilippineMobile(phoneNumber);
+
+        if (
+            phoneNumber.trim() &&
+            !normalizedPhone
+        ) {
+
+            setError(
+                "Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX)."
+            );
+
+            return;
+
+        }
+
+        operationLock.current = true;
+
+        setSaving(true);
+
+        let profileSaved = false;
+
+        try {
+
+            /* =============================================
+               STEP 1 — VERIFY ACCOUNT
+               ============================================= */
+
+            const user =
+                await getAuthenticatedUser();
+
+            /* =============================================
+               STEP 2 — UPDATE PROFILE
+               ============================================= */
+
+            const {
+                data: updatedProfile,
+                error: updateError
+            } = await supabase
+                .from("profiles")
+                .update({
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone_number:
+                        normalizedPhone || null,
+                    address: address.trim()
+                })
+                .eq("id", user.id)
+                .select(`
+                    first_name,
+                    last_name,
+                    phone_number,
+                    address
+                `)
+                .single();
+
+            if (
+                updateError ||
+                !updatedProfile
+            ) {
+
+                throw new Error(
+                    "Unable to save your profile information."
+                );
+
+            }
+
+            profileSaved = true;
+
+            originalNameRef.current = {
+                firstName:
+                    updatedProfile.first_name || "",
+
+                lastName:
+                    updatedProfile.last_name || ""
+            };
+
+            if (mountedRef.current) {
+
+                setFullname(
+                    formatFullName(
+                        updatedProfile.first_name,
+                        updatedProfile.last_name
+                    )
+                );
+
+                setPhoneNumber(
+                    updatedProfile.phone_number || ""
+                );
+
+                setAddress(
+                    updatedProfile.address || ""
+                );
+
+            }
+
+            /* =============================================
+               STEP 3 — REQUEST EMAIL CHANGE IF NECESSARY
+               ============================================= */
+
+            const currentEmail =
+                user.email || "";
+
+            const emailChanged =
+                requestedEmail.toLowerCase() !==
+                currentEmail.toLowerCase();
+
+            if (emailChanged) {
+
+                const {
+                    data: authData,
+                    error: emailError
+                } = await supabase.auth.updateUser({
+                    email: requestedEmail
+                });
+
+                if (emailError) {
+
+                    throw new Error(
+                        "Your profile was saved, but the email change could not be requested."
+                    );
+
+                }
+
+                if (!mountedRef.current) return;
+
+                const confirmedEmail =
+                    authData?.user?.email ||
+                    currentEmail;
+
+                /*
+                 * Do not display an unconfirmed email as
+                 * the account's active login email.
+                 */
+
+                setEmail(confirmedEmail);
+
+                if (
+                    confirmedEmail.toLowerCase() ===
+                    requestedEmail.toLowerCase()
+                ) {
+
+                    setMessage(
+                        "Profile information and email updated successfully."
+                    );
+
+                } else {
+
+                    setMessage(
+                        "Profile saved. An email change was requested. Follow the confirmation instructions sent to your email address."
+                    );
+
+                }
+
+            } else if (mountedRef.current) {
+
+                setEmail(currentEmail);
+
+                setMessage(
+                    "Profile information saved successfully."
+                );
+
+            }
+
+        } catch (err) {
+
+            if (mountedRef.current) {
+
+                setError(
+                    profileSaved
+                        ? "Your profile information was saved, but the email change could not be completed or confirmed."
+                        : err.message ||
+                          "Unable to save your profile information."
+                );
+
+            }
+
+        } finally {
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setSaving(false);
+            }
+
+        }
+
+    }
+
+    /* =====================================================
+       OPEN PROFILE PHOTO FILE PICKER
+       ===================================================== */
+
+    function openPhotoPicker() {
+
+        if (
+            controlsDisabled ||
+            operationLock.current
+        ) {
             return;
         }
 
-        // Display preview immediately
-        const previewUrl = URL.createObjectURL(file);
-        setProfilePhoto(previewUrl);
+        fileInputRef.current?.click();
+
+    }
+
+    /* =====================================================
+       UPLOAD PROFILE PHOTO
+       ===================================================== */
+
+    async function handlePhotoUpload(event) {
+
+        const input = event.target;
+
+        const file = input.files?.[0];
+
+        input.value = "";
+
+        if (
+            !file ||
+            controlsDisabled ||
+            operationLock.current
+        ) {
+            return;
+        }
+
+        setError("");
+        setMessage("");
+
+        const extension =
+            imageExtensions[file.type];
+
+        if (!extension) {
+
+            setError(
+                "Please select a JPG, PNG, or WebP image."
+            );
+
+            return;
+
+        }
+
+        if (file.size === 0) {
+
+            setError(
+                "The selected image is empty."
+            );
+
+            return;
+
+        }
+
+        if (file.size > MAX_PHOTO_SIZE) {
+
+            setError(
+                "The profile photo must not exceed 5 MB."
+            );
+
+            return;
+
+        }
+
+        operationLock.current = true;
 
         setUploading(true);
 
-        try {
-            const extension = file.name.split(".").pop().toLowerCase();
-            const filePath = `${userId}/profile.${extension}`;
+        let storageUploaded = false;
 
-            // Upload to Supabase Storage
-            const { error: uploadError } = await supabase.storage
+        try {
+
+            /* =============================================
+               STEP 1 — VERIFY ACCOUNT
+               ============================================= */
+
+            const user =
+                await getAuthenticatedUser();
+
+            if (!mountedRef.current) return;
+
+            /* =============================================
+               STEP 2 — CREATE TEMPORARY PREVIEW
+               ============================================= */
+
+            clearPhotoPreview();
+
+            const previewUrl =
+                URL.createObjectURL(file);
+
+            previewUrlRef.current = previewUrl;
+
+            setPhotoPreview(previewUrl);
+            setPhotoLoadFailed(false);
+
+            /* =============================================
+               STEP 3 — UPLOAD PROFILE PHOTO
+               ============================================= */
+
+            const filePath =
+                `${user.id}/profile.${extension}`;
+
+            const {
+                error: uploadError
+            } = await supabase.storage
                 .from("profile-photos")
                 .upload(filePath, file, {
                     upsert: true,
-                    contentType: file.type,
+                    contentType: file.type
                 });
 
-            if (uploadError) throw uploadError;
+            if (uploadError) {
 
-            // Generate public URL
-            const { data: publicUrlData } = supabase.storage
+                throw new Error(
+                    "Unable to upload your profile photo."
+                );
+
+            }
+
+            storageUploaded = true;
+
+            /* =============================================
+               STEP 4 — GENERATE PHOTO URL
+               ============================================= */
+
+            const {
+                data: publicUrlData
+            } = supabase.storage
                 .from("profile-photos")
                 .getPublicUrl(filePath);
 
-            const photoUrl = `${publicUrlData.publicUrl}?t=${Date.now()}`;
+            if (!publicUrlData?.publicUrl) {
 
-            // Update profiles table
-            const { data: updatedProfile, error: updateError } = await supabase
+                throw new Error(
+                    "Unable to retrieve the profile photo URL."
+                );
+
+            }
+
+            const publicUrl = new URL(
+                publicUrlData.publicUrl
+            );
+
+            // Avoid displaying an outdated cached image.
+            publicUrl.searchParams.set(
+                "t",
+                String(Date.now())
+            );
+
+            const photoUrl =
+                publicUrl.toString();
+
+            /* =============================================
+               STEP 5 — SAVE PHOTO URL
+               ============================================= */
+
+            const {
+                data: updatedProfile,
+                error: updateError
+            } = await supabase
                 .from("profiles")
                 .update({
-                    profile_photo_url: photoUrl,
+                    profile_photo_url: photoUrl
                 })
-                .eq("id", userId)
+                .eq("id", user.id)
                 .select("profile_photo_url")
                 .single();
 
-            if (updateError) throw updateError;
+            if (
+                updateError ||
+                !updatedProfile?.profile_photo_url
+            ) {
 
-            if (!updatedProfile) {
-                throw new Error("Profile photo URL was not saved.");
+                throw new Error(
+                    "Unable to confirm the profile photo update."
+                );
+
             }
 
-            // Display the actual Supabase URL
-            setProfilePhoto(photoUrl);
+            /* =============================================
+               STEP 6 — DISPLAY SAVED PHOTO
+               ============================================= */
 
-            setMessage("Profile photo updated successfully.");
-        } catch (error) {
-            console.error("Profile photo upload error:", error);
-            console.log("Error message:", error?.message);
-            console.log("Error code:", error?.code);
-            console.log("Error details:", error?.details);
-            console.log("Error hint:", error?.hint);
-            console.log("Full error:", JSON.stringify(error));
+            if (mountedRef.current) {
 
-            setError(
-                error?.message ||
-                error?.details ||
-                "Failed to upload profile photo. Check the browser console."
-            );
-        }finally{
-            setUploading(false);
-            e.target.value = "";
+                setProfilePhoto(
+                    updatedProfile.profile_photo_url
+                );
+
+                setPhotoLoadFailed(false);
+
+                setMessage(
+                    "Profile photo updated successfully."
+                );
+
+            }
+
+        } catch (err) {
+
+            if (mountedRef.current) {
+
+                setError(
+                    storageUploaded
+                        ? "The image was uploaded, but the profile update could not be confirmed. Reload your profile before trying again."
+                        : err.message ||
+                          "Unable to upload your profile photo."
+                );
+
+            }
+
+        } finally {
+
+            // Remove the temporary image and display the saved URL.
+            clearPhotoPreview();
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setUploading(false);
+            }
+
         }
-    };
 
-    // Sign out
-    const handleLogout = async () => {
-        setLoggingOut(true);
-        setError("");
+    }
 
-        const { error: logoutError } =
-            await supabase.auth.signOut();
+    /* =====================================================
+       LOGOUT
+       ===================================================== */
 
-        if (logoutError) {
-            setError(logoutError.message);
-            setLoggingOut(false);
+    async function handleLogout() {
+
+        if (
+            busy ||
+            operationLock.current ||
+            showChangePassword ||
+            showTwoFactor
+        ) {
             return;
         }
 
-        router.replace("/login");
-    };
+        operationLock.current = true;
+
+        setLoggingOut(true);
+        setError("");
+        setMessage("");
+
+        try {
+
+            const {
+                error: logoutError
+            } = await supabase.auth.signOut();
+
+            if (logoutError) {
+
+                throw new Error(
+                    "Unable to log out. Please try again."
+                );
+
+            }
+
+            router.replace("/login");
+            router.refresh();
+
+        } catch (err) {
+
+            if (mountedRef.current) {
+
+                setError(
+                    err.message ||
+                    "Unable to log out."
+                );
+
+            }
+
+        } finally {
+
+            operationLock.current = false;
+
+            if (mountedRef.current) {
+                setLoggingOut(false);
+            }
+
+        }
+
+    }
+
+    /* =====================================================
+       LOADING STATE
+       ===================================================== */
 
     if (loading) {
-        return <p>Loading account information...</p>;
+
+        return (
+            <main>
+
+                <p role="status">
+                    Loading account information...
+                </p>
+
+            </main>
+        );
+
     }
+
+    /* =====================================================
+       PROFILE LOADING ERROR
+       ===================================================== */
+
+    if (!profileLoaded) {
+
+        return (
+            <main>
+
+                <div className="Resident-UserSettings-container">
+
+                    <h1>User Settings</h1>
+
+                    <p role="alert">
+                        {error ||
+                            "Unable to load your account information."}
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setProfileRetry(
+                                value => value + 1
+                            )
+                        }
+                        disabled={loggingOut}
+                    >
+                        Retry
+                    </button>
+
+                    <button
+                        type="button"
+                        className="logout-button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                    >
+                        {loggingOut
+                            ? "Logging out..."
+                            : "Logout"}
+                    </button>
+
+                </div>
+
+            </main>
+        );
+
+    }
+
+    /* =====================================================
+       PAGE INTERFACE
+       ===================================================== */
 
     return (
         <main>
+
             <div className="Resident-UserSettings-container">
+
                 <h1>User Settings</h1>
 
-                {error && <p role="alert">{error}</p>}
-                {message && <p role="status">{message}</p>}
+                {/* Feedback Messages */}
 
-                <form onSubmit={handleSaveChanges}>
+                {error && (
+                    <p role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {message && (
+                    <p role="status">
+                        {message}
+                    </p>
+                )}
+
+                {/* =========================================
+                   ACCOUNT PROFILE FORM
+                   ========================================= */}
+
+                <form
+                    onSubmit={handleSaveChanges}
+                    aria-busy={saving || uploading}
+                >
 
                     {/* Account Profile */}
+
                     <div className="Resident-Account-Profile">
 
                         <div>
-                            <FontAwesomeIcon icon={faIdCard} />
+
+                            <FontAwesomeIcon
+                                icon={faIdCard}
+                                aria-hidden="true"
+                            />
+
                             <h2>Account Information</h2>
+
                         </div>
 
                         {/* Profile Photo Section */}
+
                         <div className="Resident-Profile-Header">
 
                             <div
                                 className="Resident-Profile-Photo-Container"
-                                onClick={() =>
-                                    fileInputRef.current?.click()
-                                }
                                 role="button"
-                                tabIndex={0}
-                                onKeyDown={(e) => {
+                                tabIndex={
+                                    controlsDisabled
+                                        ? -1
+                                        : 0
+                                }
+                                aria-label="Change profile photo"
+                                aria-disabled={controlsDisabled}
+                                onClick={openPhotoPicker}
+                                onKeyDown={event => {
+
                                     if (
-                                        e.key === "Enter" ||
-                                        e.key === " "
+                                        event.key === "Enter" ||
+                                        event.key === " "
                                     ) {
-                                        e.preventDefault();
-                                        fileInputRef.current?.click();
+
+                                        event.preventDefault();
+
+                                        openPhotoPicker();
+
                                     }
+
                                 }}
                             >
-                                {profilePhoto ? (
-                                    <Image
-                                        src={profilePhoto || "/default-profile.png"}
-                                        alt="Resident profile photo"
-                                        width={100}
-                                        height={100}
-                                        className="Resident-Profile-Photo"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <FontAwesomeIcon
-                                        icon={faUser}
-                                        className="Resident-Profile-Photo-Placeholder"
-                                    />
-                                )}
+
+                                {displayedPhoto &&
+                                    !photoLoadFailed ? (
+
+                                        <Image
+                                            src={displayedPhoto}
+                                            alt="Resident profile photo"
+                                            width={100}
+                                            height={100}
+                                            className="Resident-Profile-Photo"
+                                            unoptimized
+                                            onError={() =>
+                                                setPhotoLoadFailed(true)
+                                            }
+                                        />
+
+                                    ) : (
+
+                                        <FontAwesomeIcon
+                                            icon={faUser}
+                                            className="Resident-Profile-Photo-Placeholder"
+                                            aria-hidden="true"
+                                        />
+
+                                    )}
 
                                 <div className="Resident-Profile-Photo-Overlay">
-                                    <FontAwesomeIcon icon={faCamera} />
+
+                                    <FontAwesomeIcon
+                                        icon={faCamera}
+                                        aria-hidden="true"
+                                    />
+
                                 </div>
+
                             </div>
+
+                            {/* Hidden File Input */}
 
                             <input
                                 ref={fileInputRef}
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
+                                aria-label="Select profile photo"
                                 hidden
+                                disabled={controlsDisabled}
                                 onChange={handlePhotoUpload}
                             />
 
                             {/* Profile Description */}
+
                             <div className="Resident-Profile-Description">
+
                                 <h3>Profile Photo</h3>
+
                                 <p>
                                     Upload a photo to personalize your account.
                                 </p>
+
                                 <p>
-                                    JPEG, PNG, or WEBP
+                                    JPEG, PNG, or WebP
                                     <br />
                                     Maximum 5 MB
                                     <br />
@@ -379,166 +1270,355 @@ export default function UserSettings() {
                                     <br />
                                     Square image recommended
                                 </p>
+
                             </div>
 
                             {/* Edit Photo Button */}
+
                             <button
                                 type="button"
                                 className="Resident-Edit-Profile-Photo-Bttn"
-                                onClick={() =>
-                                    fileInputRef.current?.click()
-                                }
-                                disabled={uploading}
+                                onClick={openPhotoPicker}
+                                disabled={controlsDisabled}
                             >
-                                <FontAwesomeIcon icon={faPencil} />
+
+                                <FontAwesomeIcon
+                                    icon={faPencil}
+                                    aria-hidden="true"
+                                />
+
                                 {uploading
                                     ? "Uploading..."
                                     : "Edit Profile Photo"}
+
                             </button>
 
                         </div>
+
                     </div>
 
-                    {/* Account Information Fields */}
+                    {/* =====================================
+                       ACCOUNT INFORMATION FIELDS
+                       ===================================== */}
+
                     <div className="Resident-Top-Account-Information-Container">
 
                         {/* Full Name */}
+
                         <div>
-                            <FontAwesomeIcon icon={faUser} />
+
+                            <FontAwesomeIcon
+                                icon={faUser}
+                                aria-hidden="true"
+                            />
+
                             <h2>Full Name</h2>
+
                             <label htmlFor="fullname">
                                 Full Name
                             </label>
+
                             <input
                                 id="fullname"
                                 type="text"
+                                autoComplete="name"
                                 placeholder="Enter your full name"
                                 className="register-input"
                                 value={fullname}
-                                onChange={(e) =>
-                                    setFullname(e.target.value)
+                                onChange={event =>
+                                    setFullname(
+                                        event.target.value
+                                    )
                                 }
+                                maxLength={201}
+                                disabled={controlsDisabled}
                                 required
                             />
-                            <FontAwesomeIcon icon={faPencil} />
+
+                            <FontAwesomeIcon
+                                icon={faPencil}
+                                aria-hidden="true"
+                            />
+
                         </div>
 
                         {/* Email */}
+
                         <div>
-                            <FontAwesomeIcon icon={faEnvelope} />
+
+                            <FontAwesomeIcon
+                                icon={faEnvelope}
+                                aria-hidden="true"
+                            />
+
                             <h2>Email</h2>
-                            <label htmlFor="email">Email</label>
+
+                            <label htmlFor="email">
+                                Email
+                            </label>
+
                             <input
                                 id="email"
                                 type="email"
+                                autoComplete="email"
                                 placeholder="Enter your email"
                                 className="register-input"
                                 value={email}
-                                onChange={(e) =>
-                                    setEmail(e.target.value)
+                                onChange={event =>
+                                    setEmail(
+                                        event.target.value
+                                    )
                                 }
+                                maxLength={255}
+                                disabled={controlsDisabled}
                                 required
                             />
-                            <FontAwesomeIcon icon={faPencil} />
+
+                            <FontAwesomeIcon
+                                icon={faPencil}
+                                aria-hidden="true"
+                            />
+
                         </div>
 
                         {/* Phone Number */}
+
                         <div>
-                            <FontAwesomeIcon icon={faPhone} />
+
+                            <FontAwesomeIcon
+                                icon={faPhone}
+                                aria-hidden="true"
+                            />
+
                             <h2>Phone Number</h2>
+
                             <label htmlFor="phoneNumber">
                                 Phone Number
                             </label>
+
                             <input
                                 id="phoneNumber"
                                 type="tel"
                                 inputMode="tel"
                                 autoComplete="tel"
                                 maxLength={13}
-                                aria-invalid={Boolean(phoneNumber && !normalizePhilippineMobile(phoneNumber))}
+                                aria-invalid={invalidPhoneNumber}
                                 placeholder="09XXXXXXXXX or +639XXXXXXXXX"
-                                title="Enter an 11-digit Philippine mobile number starting with 09, or use +63 followed by 10 digits."
+                                title="Enter a valid Philippine mobile number."
                                 className="register-input"
                                 value={phoneNumber}
-                                onChange={(e) =>
-                                    setPhoneNumber(cleanPhilippineMobile(e.target.value))
+                                onChange={event =>
+                                    setPhoneNumber(
+                                        cleanPhilippineMobile(
+                                            event.target.value
+                                        )
+                                    )
                                 }
+                                disabled={controlsDisabled}
                             />
-                            <FontAwesomeIcon icon={faPencil} />
+
+                            <FontAwesomeIcon
+                                icon={faPencil}
+                                aria-hidden="true"
+                            />
+
                         </div>
 
                         {/* Address */}
+
                         <div>
-                            <FontAwesomeIcon icon={faLocationDot} />
+
+                            <FontAwesomeIcon
+                                icon={faLocationDot}
+                                aria-hidden="true"
+                            />
+
                             <h2>Address</h2>
+
                             <label htmlFor="address">
                                 Address
                             </label>
+
                             <input
                                 id="address"
                                 type="text"
+                                autoComplete="street-address"
                                 placeholder="Enter your address"
                                 className="register-input"
                                 value={address}
-                                onChange={(e) =>
-                                    setAddress(e.target.value)
+                                onChange={event =>
+                                    setAddress(
+                                        event.target.value
+                                    )
                                 }
+                                disabled={controlsDisabled}
                             />
-                            <FontAwesomeIcon icon={faPencil} />
+
+                            <FontAwesomeIcon
+                                icon={faPencil}
+                                aria-hidden="true"
+                            />
+
                         </div>
+
                     </div>
+
+                    {/* Save Profile Button */}
 
                     <button
                         type="submit"
-                        disabled={saving}
+                        disabled={
+                            controlsDisabled ||
+                            invalidPhoneNumber
+                        }
                     >
-                        {saving ? "Saving..." : "Save Changes"}
+                        {saving
+                            ? "Saving..."
+                            : "Save Changes"}
                     </button>
 
                 </form>
 
-                <BarangayID key={userId} userId={userId} />
+                {/* =========================================
+                   BARANGAY ID VERIFICATION
+                   ========================================= */}
 
-                {/* Security and Privacy */}
+                {userId && (
+                    <BarangayID
+                        key={userId}
+                        userId={userId}
+                    />
+                )}
+
+                {/* =========================================
+                   SECURITY AND PRIVACY
+                   ========================================= */}
+
                 <div className="Resident-SecurityAndPrivacy-Container">
-                    <FontAwesomeIcon icon={faKey} />
+
+                    <FontAwesomeIcon
+                        icon={faKey}
+                        aria-hidden="true"
+                    />
+
                     <h2>Security and Privacy</h2>
-                    <button type="button" className="resident-security-row"
-                        disabled={!userId || loading || saving || uploading || loggingOut}
-                        aria-haspopup="dialog" aria-expanded={showChangePassword}
-                        onClick={() => setShowChangePassword(true)}>
+
+                    {/* Change Password */}
+
+                    <button
+                        type="button"
+                        className="resident-security-row"
+                        disabled={controlsDisabled}
+                        aria-haspopup="dialog"
+                        aria-expanded={showChangePassword}
+                        onClick={() => {
+
+                            if (!operationLock.current) {
+                                setShowChangePassword(true);
+                            }
+
+                        }}
+                    >
+
                         <span>Change Password</span>
-                        <FontAwesomeIcon icon={faAngleRight} />
+
+                        <FontAwesomeIcon
+                            icon={faAngleRight}
+                            aria-hidden="true"
+                        />
+
                     </button>
-                    <button type="button" className="resident-security-row"
-                        disabled={!userId || loading || saving || uploading || loggingOut}
-                        aria-haspopup="dialog" aria-expanded={showTwoFactor}
-                        onClick={() => setShowTwoFactor(true)}>
-                        <span>Two-Factor Authentication
-                            <small className={mfaEnabled === true ? "resident-mfa-enabled" : "resident-mfa-status"}>
-                                {mfaEnabled === null ? "Status unavailable" : mfaEnabled ? "Enabled" : "Not configured"}
+
+                    {/* Two-Factor Authentication */}
+
+                    <button
+                        type="button"
+                        className="resident-security-row"
+                        disabled={controlsDisabled}
+                        aria-haspopup="dialog"
+                        aria-expanded={showTwoFactor}
+                        onClick={() => {
+
+                            if (!operationLock.current) {
+                                setShowTwoFactor(true);
+                            }
+
+                        }}
+                    >
+
+                        <span>
+
+                            Two-Factor Authentication
+
+                            <small
+                                className={
+                                    mfaEnabled === true
+                                        ? "resident-mfa-enabled"
+                                        : "resident-mfa-status"
+                                }
+                            >
+
+                                {mfaEnabled === null
+                                    ? "Status unavailable"
+                                    : mfaEnabled
+                                        ? "Enabled"
+                                        : "Not configured"}
+
                             </small>
+
                         </span>
-                        <FontAwesomeIcon icon={faAngleRight} />
+
+                        <FontAwesomeIcon
+                            icon={faAngleRight}
+                            aria-hidden="true"
+                        />
+
                     </button>
+
                 </div>
 
-                {/* Logout */}
+                {/* =========================================
+                   LOGOUT
+                   ========================================= */}
+
                 <button
                     type="button"
                     className="logout-button"
                     onClick={handleLogout}
-                    disabled={loggingOut}
+                    disabled={controlsDisabled}
                 >
-                    {loggingOut ? "Logging out..." : "Logout"}
+                    {loggingOut
+                        ? "Logging out..."
+                        : "Logout"}
                 </button>
 
             </div>
-            <ChangePassword isOpen={showChangePassword}
-                onClose={() => setShowChangePassword(false)} role="resident" />
-            <TwoFactorAuth isOpen={showTwoFactor}
-                onClose={() => setShowTwoFactor(false)}
-                onStatusChange={setMfaEnabled} role="resident" />
+
+            {/* =============================================
+               CHANGE PASSWORD MODAL
+               ============================================= */}
+
+            <ChangePassword
+                isOpen={showChangePassword}
+                onClose={() =>
+                    setShowChangePassword(false)
+                }
+                role="resident"
+            />
+
+            {/* =============================================
+               TWO-FACTOR AUTHENTICATION MODAL
+               ============================================= */}
+
+            <TwoFactorAuth
+                isOpen={showTwoFactor}
+                onClose={() =>
+                    setShowTwoFactor(false)
+                }
+                onStatusChange={setMfaEnabled}
+                role="resident"
+            />
+
         </main>
     );
 }

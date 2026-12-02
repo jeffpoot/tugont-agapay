@@ -7,8 +7,7 @@ import { connection } from "next/server";
 import SessionTimeout from "@/components/modals/SessionTimeout/page";
 
 import "@/app/style/admin.css";
-
-export const instant = false;
+import "@/app/style/motion.css";
 
 export default async function AdminLayout({ children }) {
 
@@ -16,7 +15,7 @@ export default async function AdminLayout({ children }) {
     await requireAdmin();
 
     return (
-        <div className="system-layout">
+        <div className="system-layout admin-layout">
 
             <AdminHeader />
 
@@ -26,7 +25,6 @@ export default async function AdminLayout({ children }) {
 
             <Footer />
 
-            {/* Automatic Session Timeout */}
             <SessionTimeout role="barangay_official" />
 
         </div>

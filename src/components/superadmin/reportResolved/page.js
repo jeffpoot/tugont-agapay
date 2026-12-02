@@ -1,5 +1,14 @@
 "use client";
 
+import { useRef, useState } from "react";
+
+import ReviewDialog from
+    "@/components/superadmin/ReviewDialog/ReviewDialog";
+
+/* =========================================================
+   APPROVE OFFICIAL SUBMISSION
+   ========================================================= */
+
 export default function ReportResolved({
     report,
     recommendedStatus,
@@ -8,10 +17,17 @@ export default function ReportResolved({
     loading = false,
     error = ""
 }) {
+    const submitLock = useRef(false);
 
-    /* ============================================================
-       RECOMMENDED REPORT STATUS
-       ============================================================ */
+    const [submitting, setSubmitting] =
+        useState(false);
+
+    const [localError, setLocalError] =
+        useState("");
+
+    /* =====================================================
+       RECOMMENDATION VALIDATION
+       ===================================================== */
 
     const isResolution =
         recommendedStatus === "resolved";
@@ -22,265 +38,353 @@ export default function ReportResolved({
     const isValidRecommendation =
         isResolution || isRejection;
 
+    const isBusy =
+        loading || submitting;
 
-    /* ============================================================
-       DYNAMIC MODAL TITLE
-       ============================================================ */
+    const canApprove =
+        Boolean(report?.id) &&
+        report?.status === "in_progress" &&
+        !report?.archived_at &&
+        isValidRecommendation &&
+        typeof onConfirm === "function";
+
+    /* =====================================================
+       DYNAMIC MODAL CONTENT
+       ===================================================== */
 
     const modalTitle = isResolution
+
         ? "Approve Resolution?"
+
         : isRejection
+
             ? "Approve Rejection?"
+
             : "Approve Submission?";
 
-
-    /* ============================================================
-       SUBMISSION TYPE
-       ============================================================ */
-
     const submissionType = isResolution
+
         ? "Resolution Submission"
+
         : isRejection
+
             ? "Rejection Request"
+
             : "Unknown Submission";
 
-
-    /* ============================================================
-       FINAL REPORT STATUS
-       ============================================================ */
-
     const finalStatusLabel = isResolution
+
         ? "Resolved"
+
         : isRejection
+
             ? "Rejected"
+
             : "Unknown";
 
-
-    /* ============================================================
-       DYNAMIC CONFIRMATION MESSAGE
-       ============================================================ */
-
     const confirmationMessage = isResolution
+
         ? "Are you sure you want to approve the Barangay Official's resolution submission?"
+
         : isRejection
+
             ? "Are you sure you want to approve the Barangay Official's rejection request?"
+
             : "No valid official recommendation was found.";
 
-
-    /* ============================================================
-       DYNAMIC APPROVAL BUTTON
-       ============================================================ */
-
     const confirmButtonLabel = isResolution
+
         ? "Approve Resolution"
+
         : isRejection
+
             ? "Approve Rejection"
+
             : "Approve Submission";
 
-
     const loadingButtonLabel = isResolution
+
         ? "Approving Resolution..."
+
         : isRejection
+
             ? "Approving Rejection..."
+
             : "Approving...";
 
+    /* =====================================================
+       CANCEL APPROVAL
+       ===================================================== */
 
-    /* ============================================================
+    function handleCancel() {
+        if (
+            isBusy ||
+            submitLock.current
+        ) {
+            return;
+        }
+
+        onCancel?.();
+    }
+
+    /* =====================================================
+       CONFIRM APPROVAL
+
+       The parent reports page remains responsible
+       for executing the finalize_report RPC.
+       ===================================================== */
+
+    async function handleConfirm() {
+        if (
+            isBusy ||
+            submitLock.current ||
+            !canApprove
+        ) {
+            return;
+        }
+
+        submitLock.current = true;
+
+        setSubmitting(true);
+        setLocalError("");
+
+        try {
+            await onConfirm();
+
+        } catch (err) {
+            setLocalError(
+                err?.message ||
+                "Unable to approve the official's submission."
+            );
+
+        } finally {
+            submitLock.current = false;
+
+            setSubmitting(false);
+        }
+    }
+
+    /* =====================================================
        MODAL INTERFACE
-       ============================================================ */
+       ===================================================== */
 
     return (
+        <ReviewDialog
+            variant="report-resolved"
+            title={modalTitle}
+            loading={isBusy}
+            onClose={handleCancel}
+        >
 
-        <div className="report-resolved-overlay">
+            {({ titleId }) => (
 
-            <div
-                className="report-resolved-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="report-resolved-title"
-            >
+                <>
 
-                {/* =============================================
-                    MODAL HEADER
-                    ============================================= */}
+                    {/* =====================================
+                       MODAL HEADER
+                       ===================================== */}
 
-                <div className="report-resolved-header">
+                    <div className="report-resolved-header">
 
-                    <h2 id="report-resolved-title">
+                        <h2 id={titleId}>
+                            {modalTitle}
+                        </h2>
 
-                        {modalTitle}
+                    </div>
 
-                    </h2>
+                    {/* =====================================
+                       MODAL MESSAGE
+                       ===================================== */}
 
-                </div>
+                    <div className="report-resolved-message">
 
+                        <p>
+                            {confirmationMessage}
+                        </p>
 
-                {/* =============================================
-                    MODAL MESSAGE
-                    ============================================= */}
+                        {/* Report Title */}
 
-                <div className="report-resolved-message">
+                        {report?.title && (
 
-                    <p>
+                            <p>
 
-                        {confirmationMessage}
+                                <strong>
+                                    {report.title}
+                                </strong>
 
-                    </p>
+                            </p>
 
+                        )}
 
-                    {/* Report Title */}
+                        {/* Report Number */}
 
-                    {report?.title && (
+                        {report?.report_number != null && (
+
+                            <p>
+
+                                <strong>
+                                    Report No.:{" "}
+                                </strong>
+
+                                #{
+                                    String(report.report_number)
+                                        .padStart(3, "0")
+                                }
+
+                            </p>
+
+                        )}
+
+                        {/* Submission Type */}
 
                         <p>
 
                             <strong>
-                                {report.title}
+                                Submission Type:{" "}
                             </strong>
 
+                            {submissionType}
+
                         </p>
 
-                    )}
-
-
-                    {/* Submission Type */}
-
-                    <p>
-
-                        <strong>
-                            Submission Type:{" "}
-                        </strong>
-
-                        {submissionType}
-
-                    </p>
-
-
-                    {/* Final Report Status */}
-
-                    <p>
-
-                        <strong>
-                            Final Report Status:{" "}
-                        </strong>
-
-                        {finalStatusLabel}
-
-                    </p>
-
-
-                    {/* =========================================
-                        RESOLUTION APPROVAL MESSAGE
-                        ========================================= */}
-
-                    {isResolution && (
+                        {/* Final Status */}
 
                         <p>
 
-                            Approving this resolution submission
-                            will officially mark the report as
-                            Resolved and notify the resident.
+                            <strong>
+                                Final Report Status:{" "}
+                            </strong>
+
+                            {finalStatusLabel}
+
+                        </p>
+
+                        {/* Resolution Approval */}
+
+                        {isResolution && (
+
+                            <p>
+
+                                Approving this resolution
+                                submission will officially
+                                mark the report as Resolved.
+
+                            </p>
+
+                        )}
+
+                        {/* Rejection Approval */}
+
+                        {isRejection && (
+
+                            <p>
+
+                                Approving this rejection
+                                request will officially mark
+                                the report as Rejected based
+                                on the reason provided by the
+                                Barangay Official.
+
+                            </p>
+
+                        )}
+
+                        {/* Invalid Recommendation */}
+
+                        {!canApprove && (
+
+                            <p
+                                className="report-resolved-error"
+                                role="alert"
+                            >
+
+                                No eligible submission is
+                                available for approval.
+
+                            </p>
+
+                        )}
+
+                    </div>
+
+                    {/* =====================================
+                       ERROR FEEDBACK
+                       ===================================== */}
+
+                    {(error || localError) && (
+
+                        <p
+                            className="report-resolved-error"
+                            role="alert"
+                        >
+
+                            {error || localError}
 
                         </p>
 
                     )}
 
+                    {/* =====================================
+                       LOADING FEEDBACK
+                       ===================================== */}
 
-                    {/* =========================================
-                        REJECTION APPROVAL MESSAGE
-                        ========================================= */}
+                    {isBusy && (
 
-                    {isRejection && (
-
-                        <p>
-
-                            Approving this rejection request
-                            will officially mark the report as
-                            Rejected based on the reason
-                            provided by the Barangay Official.
-
-                        </p>
-
-                    )}
-
-
-                    {/* =========================================
-                        INVALID RECOMMENDATION
-                        ========================================= */}
-
-                    {!isValidRecommendation && (
-
-                        <p className="report-resolved-error">
-
-                            No eligible resolution or rejection
-                            submission is available for approval.
-
-                        </p>
+                        <span
+                            role="status"
+                            style={{
+                                position: "absolute",
+                                width: "1px",
+                                height: "1px",
+                                overflow: "hidden",
+                                clipPath: "inset(50%)"
+                            }}
+                        >
+                            {loadingButtonLabel}
+                        </span>
 
                     )}
 
-                </div>
+                    {/* =====================================
+                       MODAL ACTIONS
+                       ===================================== */}
 
+                    <div className="report-resolved-actions">
 
-                {/* =============================================
-                    ERROR MESSAGE
-                    ============================================= */}
+                        <button
+                            type="button"
+                            onClick={handleCancel}
+                            disabled={isBusy}
+                            autoFocus
+                        >
 
-                {error && (
+                            Cancel
 
-                    <p
-                        className="report-resolved-error"
-                        role="alert"
-                    >
+                        </button>
 
-                        {error}
+                        <button
+                            type="button"
+                            onClick={handleConfirm}
+                            disabled={
+                                isBusy ||
+                                !canApprove
+                            }
+                        >
 
-                    </p>
+                            {isBusy
 
-                )}
+                                ? loadingButtonLabel
 
+                                : confirmButtonLabel}
 
-                {/* =============================================
-                    MODAL ACTIONS
-                    ============================================= */}
+                        </button>
 
-                <div className="report-resolved-actions">
+                    </div>
 
-                    {/* Cancel Button */}
+                </>
 
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        disabled={loading}
-                    >
+            )}
 
-                        Cancel
-
-                    </button>
-
-
-                    {/* Dynamic Approval Button */}
-
-                    <button
-                        type="button"
-                        onClick={onConfirm}
-                        disabled={
-                            loading ||
-                            !isValidRecommendation
-                        }
-                    >
-
-                        {loading
-                            ? loadingButtonLabel
-                            : confirmButtonLabel}
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
+        </ReviewDialog>
     );
 }

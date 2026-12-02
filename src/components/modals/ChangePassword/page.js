@@ -1,4 +1,4 @@
-    "use client";
+"use client";
 
 import {
     useEffect,
@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import useScrollLock from "@/hooks/useScrollLock";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -24,7 +25,6 @@ import {
     faCheck
 } from "@fortawesome/free-solid-svg-icons";
 
-
 /* =========================================================
    PASSWORD REQUIREMENTS
    ========================================================= */
@@ -32,35 +32,28 @@ import {
 const MIN_PASSWORD_LENGTH = 8;
 
 const passwordRequirements = [
-
     {
         label: `At least ${MIN_PASSWORD_LENGTH} characters`,
         validate: value =>
             value.length >= MIN_PASSWORD_LENGTH
     },
-
     {
         label: "At least one uppercase letter",
         validate: value => /[A-Z]/.test(value)
     },
-
     {
         label: "At least one lowercase letter",
         validate: value => /[a-z]/.test(value)
     },
-
     {
         label: "At least one number",
         validate: value => /[0-9]/.test(value)
     },
-
     {
         label: "At least one symbol",
         validate: value => /[^A-Za-z0-9\s]/.test(value)
     }
-
 ];
-
 
 /* =========================================================
    PASSWORD INPUT COMPONENT
@@ -75,17 +68,13 @@ function PasswordInput({
     autoComplete,
     disabled
 }) {
-
     const [visible, setVisible] = useState(false);
 
     return (
-
         <div className="ChangePassword-field">
 
             <label htmlFor={id}>
-
                 {label}
-
             </label>
 
             <div className="ChangePassword-input-wrapper">
@@ -93,6 +82,7 @@ function PasswordInput({
                 <FontAwesomeIcon
                     icon={faLock}
                     className="ChangePassword-input-icon"
+                    aria-hidden="true"
                 />
 
                 <input
@@ -114,6 +104,7 @@ function PasswordInput({
                     onClick={() =>
                         setVisible(previous => !previous)
                     }
+                    disabled={disabled}
                     aria-label={
                         visible
                             ? "Hide password"
@@ -121,72 +112,61 @@ function PasswordInput({
                     }
                     aria-pressed={visible}
                 >
-
                     <FontAwesomeIcon
                         icon={visible ? faEyeSlash : faEye}
+                        aria-hidden="true"
                     />
-
                 </button>
 
             </div>
 
         </div>
-
     );
-
 }
 
-
 /* =========================================================
-   SUPABASE ERROR MESSAGES
+   AUTHENTICATION ERROR MESSAGES
    ========================================================= */
 
 function getErrorMessage(error) {
-
     switch (error?.code) {
 
         case "invalid_credentials":
         case "current_password_invalid":
-
             return "The current password is incorrect.";
 
         case "same_password":
-
             return "Your new password must be different from your current password.";
 
         case "weak_password":
-
             return "Your password does not meet the required security requirements.";
 
-        case "reauthentication_not_valid":
+        case "reauthentication_needed":
+            return "Additional verification is required before changing your password.";
 
+        case "reauthentication_not_valid":
+        case "otp_expired":
             return "The verification code is incorrect or expired. Please try again or request a new code.";
 
         case "over_email_send_rate_limit":
-
             return "The email sending limit has been reached. Please try again later.";
 
         case "over_request_rate_limit":
-
             return "Too many requests. Please wait before trying again.";
 
         case "session_not_found":
         case "session_expired":
         case "refresh_token_not_found":
-
+        case "user_not_found":
             return "Your session has expired. Please log in again.";
 
+        case "insufficient_aal":
+            return "Additional account authentication is required. Please verify your identity and try again.";
+
         default:
-
-            return (
-                error?.message ||
-                "Unable to update your password. Please try again."
-            );
-
+            return "Unable to update your password. Please try again.";
     }
-
 }
-
 
 /* =========================================================
    UNIVERSAL CHANGE PASSWORD MODAL
@@ -197,16 +177,17 @@ export default function ChangePassword({
     onClose,
     role = "resident"
 }) {
-
     const supabase = useMemo(
         () => createClient(),
         []
     );
 
     const modalRef = useRef(null);
-
     const busyRef = useRef(false);
+    const requestRef = useRef(0);
 
+    // Shared background scroll protection.
+    useScrollLock(isOpen);
 
     /* =====================================================
        PASSWORD STATES
@@ -221,7 +202,6 @@ export default function ChangePassword({
     const [confirmPassword, setConfirmPassword] =
         useState("");
 
-
     /* =====================================================
        VERIFICATION STATES
        ===================================================== */
@@ -235,9 +215,11 @@ export default function ChangePassword({
     const [emailSent, setEmailSent] =
         useState(false);
 
-    const [resendCooldown, setResendCooldown] =
+    const [resendDeadline, setResendDeadline] =
         useState(0);
 
+    const [resendCooldown, setResendCooldown] =
+        useState(0);
 
     /* =====================================================
        GENERAL STATES
@@ -258,9 +240,8 @@ export default function ChangePassword({
     const [message, setMessage] =
         useState("");
 
-
     /* =====================================================
-       PASSWORD VALIDATION
+       DERIVED VALIDATION
        ===================================================== */
 
     const meetsRequirements =
@@ -274,7 +255,11 @@ export default function ChangePassword({
     const isDifferentPassword =
         currentPassword !== newPassword;
 
-    const busy = loading || sendingCode;
+    const validVerificationCode =
+        /^\d{6}$/.test(verificationCode);
+
+    const busy =
+        loading || sendingCode;
 
     const canSubmit =
         Boolean(currentPassword) &&
@@ -283,18 +268,19 @@ export default function ChangePassword({
         isDifferentPassword &&
         (
             !requiresVerification ||
-            verificationCode.length === 6
+            validVerificationCode
         ) &&
-        !busy;
-
+        !busy &&
+        !success;
 
     /* =====================================================
-       RESET MODAL WHEN OPENED
+       RESET MODAL STATE
        ===================================================== */
 
     useEffect(() => {
+        requestRef.current += 1;
 
-        if (!isOpen) return;
+        busyRef.current = false;
 
         setCurrentPassword("");
         setNewPassword("");
@@ -311,106 +297,152 @@ export default function ChangePassword({
         setError("");
         setMessage("");
 
-        busyRef.current = false;
-
-    }, [isOpen]);
-
-
-    /* =====================================================
-       RESEND COOLDOWN
-       ===================================================== */
-
-    useEffect(() => {
-
-        if (resendCooldown <= 0) return;
-
-        const timer = setTimeout(() => {
-
-            setResendCooldown(previous =>
-                Math.max(0, previous - 1)
-            );
-
-        }, 1000);
-
-        return () => clearTimeout(timer);
-
-    }, [resendCooldown]);
-
-
-    /* =====================================================
-       PREVENT BACKGROUND SCROLLING
-       ===================================================== */
-
-    useEffect(() => {
-
-        if (!isOpen) return;
-
-        const previousOverflow =
-            document.body.style.overflow;
-
-        const previousFocus =
-            document.activeElement;
-
-        document.body.style.overflow = "hidden";
-
-        modalRef.current?.focus();
-
         return () => {
-
-            document.body.style.overflow =
-                previousOverflow;
-
-            previousFocus?.focus?.();
-
+            requestRef.current += 1;
         };
 
     }, [isOpen]);
 
+    /* =====================================================
+       VERIFICATION CODE COOLDOWN
+       ===================================================== */
+
+    useEffect(() => {
+        if (!resendDeadline) {
+            setResendCooldown(0);
+            return;
+        }
+
+        function updateCooldown() {
+            const remaining = Math.max(
+                0,
+                Math.ceil(
+                    (resendDeadline - Date.now()) / 1000
+                )
+            );
+
+            setResendCooldown(remaining);
+        }
+
+        updateCooldown();
+
+        const timer = window.setInterval(
+            updateCooldown,
+            1000
+        );
+
+        window.addEventListener(
+            "focus",
+            updateCooldown
+        );
+
+        return () => {
+            window.clearInterval(timer);
+
+            window.removeEventListener(
+                "focus",
+                updateCooldown
+            );
+        };
+
+    }, [resendDeadline]);
+
+    /* =====================================================
+       MODAL FOCUS MANAGEMENT
+       ===================================================== */
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousFocus =
+            document.activeElement;
+
+        modalRef.current?.focus();
+
+        return () => {
+            if (
+                previousFocus instanceof HTMLElement &&
+                previousFocus.isConnected
+            ) {
+                previousFocus.focus();
+            }
+        };
+
+    }, [isOpen]);
+
+    /* =====================================================
+       SUCCESS STATE FOCUS
+       ===================================================== */
+
+    useEffect(() => {
+        if (!isOpen || !success) return;
+
+        modalRef.current
+            ?.querySelector(".ChangePassword-success button")
+            ?.focus();
+
+    }, [isOpen, success]);
 
     /* =====================================================
        CLOSE MODAL
        ===================================================== */
 
     function handleClose() {
-
         if (busyRef.current) return;
+
+        requestRef.current += 1;
 
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
 
         setVerificationCode("");
+        setRequiresVerification(false);
+        setEmailSent(false);
 
+        setSuccess(false);
         setError("");
         setMessage("");
 
         onClose?.();
-
     }
-
 
     /* =====================================================
        KEYBOARD ACCESSIBILITY
        ===================================================== */
 
     function handleKeyDown(event) {
-
         if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
 
             handleClose();
 
             return;
-
         }
 
         if (event.key !== "Tab") return;
 
-        const focusableElements =
+        const focusableElements = Array.from(
             modalRef.current?.querySelectorAll(
-                'button:not([disabled]), input:not([disabled]), [href], [tabindex="0"]'
-            );
+                [
+                    "button:not([disabled])",
+                    'input:not([disabled]):not([type="hidden"])',
+                    "a[href]",
+                    '[tabindex="0"]'
+                ].join(", ")
+            ) || []
+        ).filter(element =>
+            element.getClientRects().length > 0
+        );
 
-        if (!focusableElements?.length) return;
+        if (!focusableElements.length) {
+            event.preventDefault();
+
+            modalRef.current?.focus();
+
+            return;
+        }
 
         const firstElement =
             focusableElements[0];
@@ -420,59 +452,78 @@ export default function ChangePassword({
                 focusableElements.length - 1
             ];
 
+        const activeElement =
+            document.activeElement;
+
+        const focusIsOutside =
+            !focusableElements.includes(
+                activeElement
+            );
+
         if (
             event.shiftKey &&
             (
-                document.activeElement === firstElement ||
-                document.activeElement === modalRef.current
+                activeElement === firstElement ||
+                focusIsOutside
             )
         ) {
-
             event.preventDefault();
 
             lastElement.focus();
 
         } else if (
             !event.shiftKey &&
-            document.activeElement === lastElement
+            (
+                activeElement === lastElement ||
+                focusIsOutside
+            )
         ) {
-
             event.preventDefault();
 
             firstElement.focus();
-
         }
-
     }
-
 
     /* =====================================================
        REQUEST EMAIL VERIFICATION CODE
        ===================================================== */
 
-    async function requestVerificationCode() {
+    async function requestVerificationCode(requestId) {
+        if (requestId !== requestRef.current) {
+            return;
+        }
+
+        if (Date.now() < resendDeadline) {
+            setError(
+                "Please wait before requesting another verification code."
+            );
+
+            return;
+        }
 
         setSendingCode(true);
-
         setError("");
         setMessage("");
 
         try {
-
             const { error: reauthError } =
                 await supabase.auth.reauthenticate();
 
+            if (requestId !== requestRef.current) {
+                return;
+            }
+
             if (reauthError) {
-
                 throw reauthError;
-
             }
 
             setRequiresVerification(true);
-
             setEmailSent(true);
-
             setVerificationCode("");
+
+            setResendDeadline(
+                Date.now() + 60000
+            );
 
             setResendCooldown(60);
 
@@ -481,197 +532,211 @@ export default function ChangePassword({
             );
 
         } catch (err) {
+            if (requestId === requestRef.current) {
 
-            setError(getErrorMessage(err));
+                if (
+                    err?.code === "over_email_send_rate_limit" ||
+                    err?.code === "over_request_rate_limit"
+                ) {
+                    setResendDeadline(
+                        Date.now() + 60000
+                    );
+
+                    setResendCooldown(60);
+                }
+
+                setError(
+                    getErrorMessage(err)
+                );
+            }
 
         } finally {
-
-            setSendingCode(false);
-
+            if (requestId === requestRef.current) {
+                setSendingCode(false);
+            }
         }
-
     }
-
 
     /* =====================================================
        RESEND VERIFICATION CODE
        ===================================================== */
 
     async function handleResendCode() {
-
         if (
+            !isOpen ||
             busyRef.current ||
-            resendCooldown > 0
-        ) return;
+            Date.now() < resendDeadline ||
+            success
+        ) {
+            return;
+        }
 
         busyRef.current = true;
 
-        try {
+        const requestId =
+            ++requestRef.current;
 
-            await requestVerificationCode();
+        try {
+            await requestVerificationCode(
+                requestId
+            );
 
         } finally {
-
-            busyRef.current = false;
-
+            if (requestId === requestRef.current) {
+                busyRef.current = false;
+            }
         }
-
     }
-
 
     /* =====================================================
        UPDATE PASSWORD
        ===================================================== */
 
     async function handleUpdatePassword(event) {
-
         event.preventDefault();
 
-        if (busyRef.current) return;
+        if (
+            !isOpen ||
+            busyRef.current ||
+            success
+        ) {
+            return;
+        }
 
         setError("");
         setMessage("");
 
-
-        /* Validate current password */
+        /* Validate current password. */
 
         if (!currentPassword) {
-
             setError(
                 "Please enter your current password."
             );
 
             return;
-
         }
 
-
-        /* Validate password strength */
+        /* Validate password requirements. */
 
         if (!meetsRequirements) {
-
             setError(
                 "Please meet all password requirements."
             );
 
             return;
-
         }
 
-
-        /* Validate password confirmation */
+        /* Validate confirmation password. */
 
         if (!passwordsMatch) {
-
             setError(
                 "Your new passwords do not match."
             );
 
             return;
-
         }
 
-
-        /* Prevent identical passwords */
+        /* Prevent identical passwords. */
 
         if (!isDifferentPassword) {
-
             setError(
                 "Your new password must be different from your current password."
             );
 
             return;
-
         }
 
-
-        /* Validate verification code when required */
+        /* Validate additional verification. */
 
         if (
             requiresVerification &&
-            !/^\d{6}$/.test(verificationCode)
+            !validVerificationCode
         ) {
-
             setError(
                 "Please enter the six-digit verification code."
             );
 
             return;
-
         }
 
+        /* Lock the operation before sending requests. */
+
         busyRef.current = true;
+
+        const requestId =
+            ++requestRef.current;
 
         setLoading(true);
 
         try {
+
+            /* =============================================
+               STEP 1 — VERIFY AUTHENTICATED SESSION
+               ============================================= */
 
             const {
                 data: { user },
                 error: authError
             } = await supabase.auth.getUser();
 
+            if (requestId !== requestRef.current) {
+                return;
+            }
+
             if (authError) {
-
                 throw authError;
-
             }
 
             if (!user) {
-
-                throw new Error(
+                setError(
                     "Your session has expired. Please log in again."
                 );
 
+                return;
             }
 
-
-            /* Prepare password update */
+            /* =============================================
+               STEP 2 — PREPARE PASSWORD UPDATE
+               ============================================= */
 
             const passwordData = {
-
                 current_password: currentPassword,
-
                 password: newPassword
-
             };
 
-
-            /* Include email nonce only when required */
-
             if (requiresVerification) {
-
                 passwordData.nonce =
                     verificationCode;
-
             }
 
-
-            /* Submit password change to Supabase */
+            /* =============================================
+               STEP 3 — SUBMIT PASSWORD UPDATE
+               ============================================= */
 
             const { error: updateError } =
                 await supabase.auth.updateUser(
                     passwordData
                 );
 
+            if (requestId !== requestRef.current) {
+                return;
+            }
 
             /* =============================================
-               SECURE PASSWORD CHANGE:
-
-               Supabase requires an additional verification
-               code when the session is no longer recent.
+               STEP 4 — HANDLE ADDITIONAL VERIFICATION
                ============================================= */
 
             if (
                 updateError?.code ===
                 "reauthentication_needed"
             ) {
-
                 setRequiresVerification(true);
 
-                if (resendCooldown === 0) {
+                if (Date.now() >= resendDeadline) {
 
-                    await requestVerificationCode();
+                    await requestVerificationCode(
+                        requestId
+                    );
 
                 } else {
 
@@ -682,69 +747,70 @@ export default function ChangePassword({
                 }
 
                 return;
-
             }
 
+            /* Handle invalid or expired verification codes. */
 
-            /* Handle other authentication errors */
-
-            if (updateError) {
+            if (
+                updateError?.code ===
+                    "reauthentication_not_valid" ||
+                updateError?.code ===
+                    "otp_expired"
+            ) {
+                setVerificationCode("");
+                setRequiresVerification(true);
 
                 throw updateError;
-
             }
 
+            if (updateError) {
+                throw updateError;
+            }
 
             /* =============================================
-               PASSWORD UPDATE SUCCESSFUL
+               STEP 5 — SUCCESSFUL PASSWORD UPDATE
                ============================================= */
 
             setCurrentPassword("");
-
             setNewPassword("");
-
             setConfirmPassword("");
 
             setVerificationCode("");
-
             setRequiresVerification(false);
-
             setEmailSent(false);
 
             setError("");
-
             setMessage("");
 
             setSuccess(true);
 
         } catch (err) {
-
-            setError(getErrorMessage(err));
+            if (requestId === requestRef.current) {
+                setError(
+                    getErrorMessage(err)
+                );
+            }
 
         } finally {
+            if (requestId === requestRef.current) {
+                setLoading(false);
 
-            setLoading(false);
-
-            busyRef.current = false;
-
+                busyRef.current = false;
+            }
         }
-
     }
 
-
     /* =====================================================
-       HIDE MODAL WHEN CLOSED
+       HIDE CLOSED MODAL
        ===================================================== */
 
     if (!isOpen) return null;
 
-
     /* =====================================================
-       MODAL CONTENT
+       MODAL INTERFACE
        ===================================================== */
 
     return (
-
         <div
             className={`ChangePassword-overlay ${
                 role === "admin" ||
@@ -753,13 +819,11 @@ export default function ChangePassword({
                     : "ChangePassword-resident"
             }`}
             onClick={event => {
-
-                if (event.target === event.currentTarget) {
-
+                if (
+                    event.target === event.currentTarget
+                ) {
                     handleClose();
-
                 }
-
             }}
         >
 
@@ -769,25 +833,26 @@ export default function ChangePassword({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="ChangePassword-title"
+                aria-busy={busy}
                 tabIndex={-1}
                 onKeyDown={handleKeyDown}
             >
 
-
                 {/* =========================================
-                    MODAL HEADER
-                    ========================================= */}
+                   MODAL HEADER
+                   ========================================= */}
 
                 <div className="ChangePassword-header">
 
                     <div className="ChangePassword-title-group">
 
-                        <FontAwesomeIcon icon={faKey} />
+                        <FontAwesomeIcon
+                            icon={faKey}
+                            aria-hidden="true"
+                        />
 
                         <h2 id="ChangePassword-title">
-
                             Change Password
-
                         </h2>
 
                     </div>
@@ -799,17 +864,17 @@ export default function ChangePassword({
                         disabled={busy}
                         aria-label="Close change password"
                     >
-
-                        <FontAwesomeIcon icon={faXmark} />
-
+                        <FontAwesomeIcon
+                            icon={faXmark}
+                            aria-hidden="true"
+                        />
                     </button>
 
                 </div>
 
-
                 {/* =========================================
-                    SUCCESS CONFIRMATION
-                    ========================================= */}
+                   SUCCESS CONFIRMATION
+                   ========================================= */}
 
                 {success ? (
 
@@ -822,22 +887,19 @@ export default function ChangePassword({
 
                             <FontAwesomeIcon
                                 icon={faCircleCheck}
+                                aria-hidden="true"
                             />
 
                         </div>
 
                         <h3>
-
                             Password Updated Successfully!
-
                         </h3>
 
                         <p>
-
                             Your account password has been
                             changed. Please use your new
                             password the next time you log in.
-
                         </p>
 
                         <button
@@ -845,9 +907,7 @@ export default function ChangePassword({
                             className="ChangePassword-submit"
                             onClick={handleClose}
                         >
-
                             Done
-
                         </button>
 
                     </div>
@@ -856,19 +916,15 @@ export default function ChangePassword({
 
                     <>
 
-
-                        {/* MODAL DESCRIPTION */}
+                        {/* Modal Description */}
 
                         <p className="ChangePassword-description">
-
                             Enter your current password and
                             create a new password to secure
                             your account.
-
                         </p>
 
-
-                        {/* ERROR MESSAGE */}
+                        {/* Error Feedback */}
 
                         {error && (
 
@@ -879,6 +935,7 @@ export default function ChangePassword({
 
                                 <FontAwesomeIcon
                                     icon={faCircleExclamation}
+                                    aria-hidden="true"
                                 />
 
                                 <span>{error}</span>
@@ -887,8 +944,7 @@ export default function ChangePassword({
 
                         )}
 
-
-                        {/* INFORMATION MESSAGE */}
+                        {/* Information Feedback */}
 
                         {message && (
 
@@ -899,6 +955,7 @@ export default function ChangePassword({
 
                                 <FontAwesomeIcon
                                     icon={faEnvelope}
+                                    aria-hidden="true"
                                 />
 
                                 <span>{message}</span>
@@ -907,17 +964,14 @@ export default function ChangePassword({
 
                         )}
 
-
-                        {/* =============================
-                            PASSWORD FORM
-                            ============================= */}
+                        {/* =================================
+                           PASSWORD FORM
+                           ================================= */}
 
                         <form
                             className="ChangePassword-form"
                             onSubmit={handleUpdatePassword}
                         >
-
-                            {/* CURRENT PASSWORD */}
 
                             <PasswordInput
                                 id="change-current-password"
@@ -929,9 +983,6 @@ export default function ChangePassword({
                                 disabled={busy}
                             />
 
-
-                            {/* NEW PASSWORD */}
-
                             <PasswordInput
                                 id="change-new-password"
                                 label="New Password"
@@ -941,9 +992,6 @@ export default function ChangePassword({
                                 autoComplete="new-password"
                                 disabled={busy}
                             />
-
-
-                            {/* CONFIRM NEW PASSWORD */}
 
                             <PasswordInput
                                 id="change-confirm-password"
@@ -955,40 +1003,36 @@ export default function ChangePassword({
                                 disabled={busy}
                             />
 
-
-                            {/* PASSWORD MATCH VALIDATION */}
+                            {/* Password Match Validation */}
 
                             {confirmPassword &&
                                 !passwordsMatch && (
 
-                                <p className="ChangePassword-validation-error">
+                                    <p className="ChangePassword-validation-error">
+                                        Passwords do not match.
+                                    </p>
 
-                                    Passwords do not match.
-
-                                </p>
-
-                            )}
+                                )}
 
                             {newPassword &&
-                                currentPassword === newPassword && (
+                                !isDifferentPassword && (
 
-                                <p className="ChangePassword-validation-error">
+                                    <p className="ChangePassword-validation-error">
+                                        New password must be different
+                                        from your current password.
+                                    </p>
 
-                                    New password must be different
-                                    from your current password.
+                                )}
 
-                                </p>
-
-                            )}
-
-
-                            {/* =========================
-                                PASSWORD REQUIREMENTS
-                                ========================= */}
+                            {/* =============================
+                               PASSWORD REQUIREMENTS
+                               ============================= */}
 
                             <div className="ChangePassword-requirements">
 
-                                <h3>Password Requirements</h3>
+                                <h3>
+                                    Password Requirements
+                                </h3>
 
                                 {passwordRequirements.map(
                                     requirement => {
@@ -999,7 +1043,6 @@ export default function ChangePassword({
                                             );
 
                                         return (
-
                                             <div
                                                 key={requirement.label}
                                                 className={`ChangePassword-requirement ${
@@ -1015,30 +1058,38 @@ export default function ChangePassword({
                                                             ? faCheck
                                                             : faXmark
                                                     }
+                                                    aria-hidden="true"
                                                 />
 
                                                 <span>
-
                                                     {requirement.label}
+                                                </span>
 
+                                                <span
+                                                    style={{
+                                                        position: "absolute",
+                                                        width: "1px",
+                                                        height: "1px",
+                                                        overflow: "hidden",
+                                                        clipPath: "inset(50%)",
+                                                        whiteSpace: "nowrap"
+                                                    }}
+                                                >
+                                                    {passed
+                                                        ? "Requirement met"
+                                                        : "Requirement not met"}
                                                 </span>
 
                                             </div>
-
                                         );
-
                                     }
                                 )}
 
                             </div>
 
-
-                            {/* =========================
-                                EMAIL VERIFICATION
-
-                                ONLY DISPLAYED WHEN
-                                SUPABASE REQUIRES IT
-                                ========================= */}
+                            {/* =============================
+                               EMAIL VERIFICATION
+                               ============================= */}
 
                             {requiresVerification && (
 
@@ -1048,31 +1099,26 @@ export default function ChangePassword({
 
                                         <FontAwesomeIcon
                                             icon={faEnvelope}
+                                            aria-hidden="true"
                                         />
 
                                         <h3>
-
                                             Verify Your Identity
-
                                         </h3>
 
                                     </div>
 
                                     <p>
-
                                         Additional verification
                                         is required to change
                                         your password.
 
                                         {emailSent &&
                                             " Enter the code sent to your registered email."}
-
                                     </p>
 
                                     <label htmlFor="change-password-code">
-
                                         Verification Code
-
                                     </label>
 
                                     <input
@@ -1084,14 +1130,13 @@ export default function ChangePassword({
                                         placeholder="000000"
                                         value={verificationCode}
                                         disabled={busy}
+                                        required
                                         onChange={event =>
-
                                             setVerificationCode(
                                                 event.target.value
                                                     .replace(/\D/g, "")
                                                     .slice(0, 6)
                                             )
-
                                         }
                                     />
 
@@ -1104,33 +1149,22 @@ export default function ChangePassword({
                                             resendCooldown > 0
                                         }
                                     >
-
                                         {sendingCode
-
                                             ? "Requesting code..."
-
                                             : resendCooldown > 0
-
                                                 ? `Resend code in ${resendCooldown}s`
-
                                                 : emailSent
-
                                                     ? "Resend Verification Code"
-
-                                                    : "Send Verification Code"
-
-                                        }
-
+                                                    : "Send Verification Code"}
                                     </button>
 
                                 </div>
 
                             )}
 
-
-                            {/* =========================
-                                MODAL FOOTER
-                                ========================= */}
+                            {/* =============================
+                               MODAL FOOTER
+                               ============================= */}
 
                             <div className="ChangePassword-footer">
 
@@ -1140,9 +1174,7 @@ export default function ChangePassword({
                                     onClick={handleClose}
                                     disabled={busy}
                                 >
-
                                     Cancel
-
                                 </button>
 
                                 <button
@@ -1156,25 +1188,18 @@ export default function ChangePassword({
                                         <FontAwesomeIcon
                                             icon={faSpinner}
                                             spin
+                                            aria-hidden="true"
                                         />
 
                                     )}
 
                                     {sendingCode
-
                                         ? "Requesting Code..."
-
                                         : loading
-
                                             ? "Updating..."
-
                                             : requiresVerification
-
                                                 ? "Verify and Update"
-
-                                                : "Update Password"
-
-                                    }
+                                                : "Update Password"}
 
                                 </button>
 
@@ -1189,7 +1214,5 @@ export default function ChangePassword({
             </div>
 
         </div>
-
     );
-
 }

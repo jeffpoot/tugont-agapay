@@ -1,8 +1,26 @@
-
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-// Get authenticated user
+/* =========================================================
+   ROLE CONFIGURATION
+   ========================================================= */
+
+const ROLE_PROFILES = {
+    resident: "resident",
+    barangay_official: "admin",
+    super_admin: "admin"
+};
+
+const ROLE_DESTINATIONS = {
+    resident: "/resident",
+    barangay_official: "/admin/Overview",
+    super_admin: "/superadmin/reports"
+};
+
+/* =========================================================
+   AUTHENTICATION AND MFA VERIFICATION
+   ========================================================= */
+
 async function getAuthenticatedUser() {
     const supabase = await createClient();
 
@@ -15,69 +33,130 @@ async function getAuthenticatedUser() {
         redirect("/login");
     }
 
-    const { data: aal, error: aalError } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const {
+        data: aal,
+        error: aalError
+    } = await supabase.auth.mfa
+        .getAuthenticatorAssuranceLevel();
 
-    if (aalError || !aal?.currentLevel || !aal?.nextLevel ||
-        (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2")) {
+    if (
+        aalError ||
+        !aal?.currentLevel ||
+        !aal?.nextLevel ||
+        (
+            aal.nextLevel === "aal2" &&
+            aal.currentLevel !== "aal2"
+        )
+    ) {
         redirect("/auth/verify-mfa");
     }
 
     return { supabase, user };
 }
 
-// Check profile role
+/* =========================================================
+   ACCOUNT ROLE VERIFICATION
+   ========================================================= */
+
+export async function getAuthorizedAccount() {
+    const { supabase, user } =
+        await getAuthenticatedUser();
+
+    const [profileResult, roleResult] =
+        await Promise.all([
+            supabase
+                .from("profiles")
+                .select("id, role")
+                .eq("id", user.id)
+                .maybeSingle(),
+
+            supabase
+                .from("user_roles")
+                .select("role")
+                .eq("user_id", user.id)
+                .maybeSingle()
+        ]);
+
+    if (
+        profileResult.error ||
+        roleResult.error ||
+        !profileResult.data ||
+        !roleResult.data
+    ) {
+        redirect("/unauthorized");
+    }
+
+    const profile = profileResult.data;
+    const role = roleResult.data.role;
+
+    const validRole = Object.prototype.hasOwnProperty.call(
+        ROLE_PROFILES,
+        role
+    );
+
+    if (
+        !validRole ||
+        profile.role !== ROLE_PROFILES[role]
+    ) {
+        redirect("/unauthorized");
+    }
+
+    return {
+        supabase,
+        user,
+        profile,
+        role,
+        destination: ROLE_DESTINATIONS[role]
+    };
+}
+
+/* =========================================================
+   ROLE-BASED ACCESS CONTROL
+   ========================================================= */
+
 export async function requireRole(allowedRoles = []) {
-    const { supabase, user } = await getAuthenticatedUser();
+    const account = await getAuthorizedAccount();
 
-    const { data: profile, error: profileError } =
-        await supabase
-            .from("profiles")
-            .select("id, role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-    if (profileError || !profile) {
+    if (!allowedRoles.includes(account.role)) {
         redirect("/unauthorized");
     }
 
-    if (!allowedRoles.includes(profile.role)) {
-        redirect("/unauthorized");
-    }
-
-    return { user, profile };
+    return account;
 }
 
-// Barangay Official pages
+/* =========================================================
+   BARANGAY OFFICIAL AUTHORIZATION
+   ========================================================= */
+
 export async function requireAdmin() {
-    return requireRole(["admin"]);
+    return requireRole(["barangay_official"]);
 }
 
-// Super Admin-only pages
+/* =========================================================
+   SUPER ADMIN AUTHORIZATION
+   ========================================================= */
+
 export async function requireSuperAdmin() {
-    const { supabase, user } = await getAuthenticatedUser();
+    const account = await requireRole(["super_admin"]);
 
     const { data: isSuperAdmin, error } =
-        await supabase.rpc("is_super_admin");
+        await account.supabase.rpc("is_super_admin");
 
     if (error || isSuperAdmin !== true) {
         redirect("/unauthorized");
     }
 
-    return {
-        user,
-        role: "super_admin"
-    };
+    return account;
 }
 
-// Resident-only pages
+/* =========================================================
+   RESIDENT AUTHORIZATION
+   ========================================================= */
+
 export async function requireResidentRole() {
     return requireRole(["resident"]);
 }
 
-// Authenticated resident pages
 export async function requireResident() {
-    const { user } = await getAuthenticatedUser();
-
-    return { user };
+    return requireResidentRole();
 }

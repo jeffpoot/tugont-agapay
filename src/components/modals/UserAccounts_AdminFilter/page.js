@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+    useEffect,
+    useRef,
+    useState
+} from "react";
+
+/* =========================================================
+   AVAILABLE SORT OPTIONS
+   ========================================================= */
 
 const sortOptions = [
     "Newest",
@@ -8,70 +16,122 @@ const sortOptions = [
     "A-Z"
 ];
 
+const DEFAULT_SORT = "Newest";
+
+/* =========================================================
+   USER ACCOUNTS FILTER
+   ========================================================= */
+
 export default function AdminFilter({
-    isOpen,
+    isOpen = false,
     onClose,
     onApply,
     filters,
     anchorRef
 }) {
-
     const panelRef = useRef(null);
+    const selectedOptionRef = useRef(null);
+    const closeRef = useRef(onClose);
 
     const [selectedSort, setSelectedSort] =
-        useState("Newest");
+        useState(DEFAULT_SORT);
 
-    /* ========================================================
-       LOAD CURRENT FILTER
-       ======================================================== */
+    closeRef.current = onClose;
 
-    useEffect(() => {
-
-        if (isOpen) {
-
-            setSelectedSort(
-                filters?.sort || "Newest"
-            );
-
-        }
-
-    }, [isOpen, filters?.sort]);
-
-    /* ========================================================
-       CLOSE WHEN CLICKING OUTSIDE OR PRESSING ESCAPE
-       ======================================================== */
+    /* =====================================================
+       LOAD APPLIED FILTERS
+       ===================================================== */
 
     useEffect(() => {
+        if (!isOpen) return;
 
+        const currentSort =
+            filters?.sort || DEFAULT_SORT;
+
+        setSelectedSort(
+            sortOptions.includes(currentSort)
+                ? currentSort
+                : DEFAULT_SORT
+        );
+
+    }, [
+        isOpen,
+        filters?.sort
+    ]);
+
+    /* =====================================================
+       POPUP FOCUS MANAGEMENT
+       ===================================================== */
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        selectedOptionRef.current?.focus();
+
+    }, [isOpen]);
+
+    /* =====================================================
+       OUTSIDE CLICK AND ESCAPE HANDLING
+       ===================================================== */
+
+    useEffect(() => {
         if (!isOpen) return;
 
         function handleOutsideClick(event) {
+            const target = event.target;
+
+            if (!(target instanceof Node)) {
+                return;
+            }
 
             const clickedInsidePanel =
-                panelRef.current?.contains(event.target);
+                panelRef.current?.contains(target);
 
-            const clickedFilterButton =
-                anchorRef?.current?.contains(event.target);
+            const clickedAnchor =
+                anchorRef?.current?.contains(target);
 
             if (
                 !clickedInsidePanel &&
-                !clickedFilterButton
+                !clickedAnchor
             ) {
-
-                onClose?.();
-
+                closeRef.current?.();
             }
-
         }
 
         function handleEscape(event) {
-
-            if (event.key === "Escape") {
-
-                onClose?.();
-
+            if (
+                event.key !== "Escape" ||
+                event.defaultPrevented
+            ) {
+                return;
             }
 
+            const activeElement =
+                document.activeElement;
+
+            const focusedInsidePanel =
+                panelRef.current?.contains(
+                    activeElement
+                );
+
+            const focusedAnchor =
+                anchorRef?.current?.contains(
+                    activeElement
+                );
+
+            if (
+                !focusedInsidePanel &&
+                !focusedAnchor
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            closeRef.current?.();
+
+            anchorRef?.current?.focus();
         }
 
         document.addEventListener(
@@ -85,7 +145,6 @@ export default function AdminFilter({
         );
 
         return () => {
-
             document.removeEventListener(
                 "pointerdown",
                 handleOutsideClick
@@ -95,39 +154,113 @@ export default function AdminFilter({
                 "keydown",
                 handleEscape
             );
-
         };
 
-    }, [isOpen, onClose, anchorRef]);
+    }, [
+        isOpen,
+        anchorRef
+    ]);
 
-    /* ========================================================
-       RESET FILTER
-       ======================================================== */
+    /* =====================================================
+       CLOSE FILTER AND RESTORE FOCUS
+       ===================================================== */
 
-    function handleReset() {
+    function closeFilter() {
+        onClose?.();
 
-        setSelectedSort("Newest");
-
+        anchorRef?.current?.focus();
     }
 
-    /* ========================================================
+    /* =====================================================
+       RESET DRAFT FILTER
+       ===================================================== */
+
+    function handleReset() {
+        setSelectedSort(DEFAULT_SORT);
+    }
+
+    /* =====================================================
        APPLY FILTER
-       ======================================================== */
+       ===================================================== */
 
     function handleApply() {
-
         onApply?.({
             sort: selectedSort
         });
 
-        onClose?.();
-
+        closeFilter();
     }
+
+    /* =====================================================
+       KEYBOARD NAVIGATION
+       ===================================================== */
+
+    function handleOptionKeyDown(event, index) {
+        let nextIndex;
+
+        switch (event.key) {
+            case "ArrowRight":
+            case "ArrowDown":
+
+                nextIndex =
+                    (index + 1) %
+                    sortOptions.length;
+
+                break;
+
+            case "ArrowLeft":
+            case "ArrowUp":
+
+                nextIndex =
+                    (
+                        index -
+                        1 +
+                        sortOptions.length
+                    ) % sortOptions.length;
+
+                break;
+
+            case "Home":
+
+                nextIndex = 0;
+
+                break;
+
+            case "End":
+
+                nextIndex =
+                    sortOptions.length - 1;
+
+                break;
+
+            default:
+                return;
+        }
+
+        event.preventDefault();
+
+        setSelectedSort(
+            sortOptions[nextIndex]
+        );
+
+        panelRef.current
+            ?.querySelector(
+                `[data-sort-index="${nextIndex}"]`
+            )
+            ?.focus();
+    }
+
+    /* =====================================================
+       CLOSED STATE
+       ===================================================== */
 
     if (!isOpen) return null;
 
-    return (
+    /* =====================================================
+       FILTER INTERFACE
+       ===================================================== */
 
+    return (
         <div
             ref={panelRef}
             id="admin-user-accounts-filter"
@@ -136,7 +269,9 @@ export default function AdminFilter({
             aria-labelledby="admin-user-filter-title"
         >
 
-            {/* Filter Header */}
+            {/* =============================================
+               FILTER HEADER
+               ============================================= */}
 
             <div className="admin-user-filter-header">
 
@@ -146,43 +281,69 @@ export default function AdminFilter({
 
             </div>
 
-            {/* Sort Options */}
+            {/* =============================================
+               SORT OPTIONS
+               ============================================= */}
 
             <div className="admin-user-filter-section">
 
-                <h3>SORT</h3>
+                <h3 id="admin-user-sort-title">
+                    SORT
+                </h3>
 
-                <div className="admin-user-filter-options">
+                <div
+                    className="admin-user-filter-options"
+                    role="radiogroup"
+                    aria-labelledby="admin-user-sort-title"
+                >
 
-                    {sortOptions.map(option => (
+                    {sortOptions.map((option, index) => {
 
-                        <button
-                            key={option}
-                            type="button"
-                            className={`admin-user-filter-option ${
-                                selectedSort === option
-                                    ? "active"
-                                    : ""
-                            }`}
-                            onClick={() =>
-                                setSelectedSort(option)
-                            }
-                            aria-pressed={
-                                selectedSort === option
-                            }
-                        >
+                        const isSelected =
+                            selectedSort === option;
 
-                            {option}
-
-                        </button>
-
-                    ))}
+                        return (
+                            <button
+                                key={option}
+                                ref={
+                                    isSelected
+                                        ? selectedOptionRef
+                                        : null
+                                }
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                tabIndex={
+                                    isSelected ? 0 : -1
+                                }
+                                data-sort-index={index}
+                                className={`admin-user-filter-option${
+                                    isSelected
+                                        ? " active"
+                                        : ""
+                                }`}
+                                onClick={() =>
+                                    setSelectedSort(option)
+                                }
+                                onKeyDown={event =>
+                                    handleOptionKeyDown(
+                                        event,
+                                        index
+                                    )
+                                }
+                            >
+                                {option}
+                            </button>
+                        );
+                    })}
 
                 </div>
 
             </div>
 
-            {/* Filter Actions */}
+            {/* =============================================
+               FILTER ACTIONS
+               ============================================= */}
 
             <div className="admin-user-filter-actions">
 
@@ -191,9 +352,7 @@ export default function AdminFilter({
                     className="admin-user-filter-reset"
                     onClick={handleReset}
                 >
-
                     Reset
-
                 </button>
 
                 <button
@@ -201,15 +360,11 @@ export default function AdminFilter({
                     className="admin-user-filter-apply"
                     onClick={handleApply}
                 >
-
                     Apply Filters
-
                 </button>
 
             </div>
 
         </div>
-
     );
-
 }

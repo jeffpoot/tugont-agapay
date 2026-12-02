@@ -9,7 +9,13 @@ import {
 } from "react";
 
 import "@/app/style/admin.css";
+import AnimatedCount from "@/components/shared/AnimatedCount";
+
 import Link from "next/link";
+import {
+    useCaseActionDialogs,
+    CaseActionDialog
+} from "@/components/modals/Admin/CaseActionDialogs/CaseActionDialogs";
 
 import { createClient } from "@/lib/supabase/client";
 
@@ -644,6 +650,7 @@ function RecentReportCard({
    ===================================================================== */
 
 export default function Overview() {
+    const caseDialogs = useCaseActionDialogs();
 
     const supabase = useMemo(
         () => createClient(),
@@ -2116,9 +2123,7 @@ export default function Overview() {
         }
 
         if (
-            !window.confirm(
-                "Accept this case and assign it to yourself?"
-            )
+            !(await caseDialogs.confirm("accept"))
         ) {
 
             return;
@@ -2304,6 +2309,8 @@ export default function Overview() {
 
             await fetchReports();
 
+            caseDialogs.notify("accepted");
+
         } catch (acceptError) {
 
             console.error(
@@ -2311,11 +2318,7 @@ export default function Overview() {
                 acceptError
             );
 
-            window.alert(
-                `Failed to accept case: ${
-                    acceptError.message
-                }`
-            );
+            caseDialogs.notify("error", `Failed to accept case: ${acceptError.message}`);
 
         } finally {
 
@@ -2347,9 +2350,7 @@ export default function Overview() {
         }
 
         if (
-            !window.confirm(
-                "Withdraw your assignment from this case?"
-            )
+            !(await caseDialogs.confirm("withdraw"))
         ) {
 
             return;
@@ -2609,6 +2610,8 @@ export default function Overview() {
 
             await fetchReports();
 
+            caseDialogs.notify("withdrawn");
+
         } catch (withdrawError) {
 
             console.error(
@@ -2616,11 +2619,7 @@ export default function Overview() {
                 withdrawError
             );
 
-            window.alert(
-                `Failed to withdraw assignment: ${
-                    withdrawError.message
-                }`
-            );
+            caseDialogs.notify("error", `Failed to withdraw assignment: ${withdrawError.message}`);
 
         } finally {
 
@@ -2818,13 +2817,7 @@ export default function Overview() {
 
             await fetchReports();
 
-            window.alert(
-
-                "Resolution submitted successfully. " +
-
-                "Waiting for Super Admin approval."
-
-            );
+            caseDialogs.notify("resolution");
 
         } catch (resolutionError) {
 
@@ -3025,13 +3018,7 @@ export default function Overview() {
 
             await fetchReports();
 
-            window.alert(
-
-                "Rejection request submitted successfully. " +
-
-                "Waiting for Super Admin approval."
-
-            );
+            caseDialogs.notify("rejection");
 
         } catch (rejectionError) {
 
@@ -3090,65 +3077,84 @@ export default function Overview() {
             <section className="overview-welcome-container">
 
                 <h1>
-
                     Kumusta, Brgy. Off.{" "}
-
                     {officialName || "Official"}
-
                 </h1>
 
                 <p>
-
                     Manage your community reports and
                     monitor their progress.
-
                 </p>
 
                 <style>{`
-                        .admin-overview-page .overview-statistics > [data-status-link-card] {
-                            transition: transform 160ms ease;
+                    .admin-overview-page
+                    .overview-statistics > [data-status-link-card] {
+                        transition: transform 160ms ease;
+                    }
+
+                    @media (hover: hover) and (pointer: fine) {
+                        .admin-overview-page
+                        .overview-statistics > [data-status-link-card]:hover {
+                            transform: translateY(-3px);
                         }
-                        @media (hover: hover) and (pointer: fine) {
-                            .admin-overview-page .overview-statistics > [data-status-link-card]:hover {
-                                transform: translateY(-3px);
-                            }
+                    }
+
+                    .admin-overview-page
+                    .overview-statistics > [data-status-link-card]:focus-within {
+                        outline: 2px solid #347573;
+                        outline-offset: 3px;
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .admin-overview-page
+                        .overview-statistics > [data-status-link-card] {
+                            transition: none;
                         }
-                        .admin-overview-page .overview-statistics > [data-status-link-card]:focus-within {
-                            outline: 2px solid #347573;
-                            outline-offset: 3px;
+
+                        .admin-overview-page
+                        .overview-statistics > [data-status-link-card]:hover {
+                            transform: none;
                         }
-                        @media (prefers-reduced-motion: reduce) {
-                            .admin-overview-page .overview-statistics > [data-status-link-card] {
-                                transition: none;
-                            }
-                            .admin-overview-page .overview-statistics > [data-status-link-card]:hover {
-                                transform: none;
-                            }
-                        }
-                    `}</style>
+                    }
+                `}</style>
+
                 <div className="overview-statistics">
 
+                    {/* =============================================
+                        PENDING STATISTICS
+                        ============================================= */}
 
-                    {/* Pending Statistics */}
+                    <div
+                        className="overview-statistics-pending"
+                        data-status-link-card
+                        style={{ position: "relative" }}
+                    >
 
-                    <div className="overview-statistics-pending" data-status-link-card style={{ position: "relative" }}>
                         <Link
                             href="/admin/Records?status=pending"
                             aria-label="View pending report records"
                             title="View pending report records"
-                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                zIndex: 1,
+                                borderRadius: "inherit",
+                                cursor: "pointer",
+                                outlineOffset: "3px"
+                            }}
                         />
 
-                        <FontAwesomeIcon
-                            icon={faClock}
-                        />
+                        <FontAwesomeIcon icon={faClock} />
 
                         <div>
 
                             <p>PENDING</p>
 
                             <h2>
-                                {pendingCount}
+                                <AnimatedCount
+                                    value={pendingCount}
+                                    enabled={!loading}
+                                />
                             </h2>
 
                         </div>
@@ -3156,26 +3162,41 @@ export default function Overview() {
                     </div>
 
 
-                    {/* In Progress Statistics */}
+                    {/* =============================================
+                        IN PROGRESS STATISTICS
+                        ============================================= */}
 
-                    <div className="overview-statistics-in-progress" data-status-link-card style={{ position: "relative" }}>
+                    <div
+                        className="overview-statistics-in-progress"
+                        data-status-link-card
+                        style={{ position: "relative" }}
+                    >
+
                         <Link
                             href="/admin/Records?status=in_progress"
                             aria-label="View in progress report records"
                             title="View in progress report records"
-                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                zIndex: 1,
+                                borderRadius: "inherit",
+                                cursor: "pointer",
+                                outlineOffset: "3px"
+                            }}
                         />
 
-                        <FontAwesomeIcon
-                            icon={faSpinner}
-                        />
+                        <FontAwesomeIcon icon={faSpinner} />
 
                         <div>
 
                             <p>IN PROGRESS</p>
 
                             <h2>
-                                {inProgressCount}
+                                <AnimatedCount
+                                    value={inProgressCount}
+                                    enabled={!loading}
+                                />
                             </h2>
 
                         </div>
@@ -3183,26 +3204,41 @@ export default function Overview() {
                     </div>
 
 
-                    {/* Resolved Statistics */}
+                    {/* =============================================
+                        RESOLVED STATISTICS
+                        ============================================= */}
 
-                    <div className="overview-statistics-resolved" data-status-link-card style={{ position: "relative" }}>
+                    <div
+                        className="overview-statistics-resolved"
+                        data-status-link-card
+                        style={{ position: "relative" }}
+                    >
+
                         <Link
                             href="/admin/Records?status=resolved"
                             aria-label="View resolved report records"
                             title="View resolved report records"
-                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                zIndex: 1,
+                                borderRadius: "inherit",
+                                cursor: "pointer",
+                                outlineOffset: "3px"
+                            }}
                         />
 
-                        <FontAwesomeIcon
-                            icon={faCircleCheck}
-                        />
+                        <FontAwesomeIcon icon={faCircleCheck} />
 
                         <div>
 
                             <p>RESOLVED</p>
 
                             <h2>
-                                {resolvedCount}
+                                <AnimatedCount
+                                    value={resolvedCount}
+                                    enabled={!loading}
+                                />
                             </h2>
 
                         </div>
@@ -3210,26 +3246,41 @@ export default function Overview() {
                     </div>
 
 
-                    {/* Rejected Statistics */}
+                    {/* =============================================
+                        REJECTED STATISTICS
+                        ============================================= */}
 
-                    <div className="overview-statistics-rejected" data-status-link-card style={{ position: "relative" }}>
+                    <div
+                        className="overview-statistics-rejected"
+                        data-status-link-card
+                        style={{ position: "relative" }}
+                    >
+
                         <Link
                             href="/admin/Records?status=rejected"
                             aria-label="View rejected report records"
                             title="View rejected report records"
-                            style={{ position: "absolute", inset: 0, zIndex: 1, borderRadius: "inherit", cursor: "pointer", outlineOffset: "3px" }}
+                            style={{
+                                position: "absolute",
+                                inset: 0,
+                                zIndex: 1,
+                                borderRadius: "inherit",
+                                cursor: "pointer",
+                                outlineOffset: "3px"
+                            }}
                         />
 
-                        <FontAwesomeIcon
-                            icon={faFileCircleXmark}
-                        />
+                        <FontAwesomeIcon icon={faFileCircleXmark} />
 
                         <div>
 
                             <p>REJECTED</p>
 
                             <h2>
-                                {rejectedCount}
+                                <AnimatedCount
+                                    value={rejectedCount}
+                                    enabled={!loading}
+                                />
                             </h2>
 
                         </div>
@@ -3686,6 +3737,10 @@ export default function Overview() {
                 />
 
             )}
+
+        <CaseActionDialog
+                controller={caseDialogs}
+            />
 
         </main>
 

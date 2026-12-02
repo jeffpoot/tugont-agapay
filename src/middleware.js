@@ -9,7 +9,7 @@ import {
     preferenceOptions
 } from "@/lib/supabase/session-policy";
 
-export async function proxy(request) {
+export async function middleware(request) {
 
     let response = NextResponse.next({ request });
 
@@ -382,7 +382,7 @@ export async function proxy(request) {
 }
 
 /* =========================================================
-   PROXY MATCHER
+   MIDDLEWARE MATCHER
    ========================================================= */
 
 export const config = {

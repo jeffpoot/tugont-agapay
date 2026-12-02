@@ -9128,7 +9128,7 @@ main.admin-help-guide-page {
     border-radius: 12px;
     background: #fff;
     color: #263534;
-    font-family: Arial, sans-serif;
+    font-family: var(--font-inter, sans-serif), sans-serif;
     text-align: center;
     overflow-y: auto;
     box-shadow: 0 12px 40px #0003;
@@ -9429,7 +9429,7 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
     .official-print-document {
         display: block !important;
         width: 100%; margin: 0; padding: 0;
-        font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.45;
+        font-family: var(--font-inter, sans-serif), sans-serif; font-size: 10pt; line-height: 1.45;
         color: #222; background: white;
         print-color-adjust: exact; -webkit-print-color-adjust: exact;
     }
@@ -10299,4 +10299,1493 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
 }
 @media screen and (max-width: 640px) {
     .report-records-page .report-records-search { flex: 1 1 100%; max-width: 100%; }
+}
+
+
+/* =========================================================
+   ADMIN PART 01 — SCOPED DESIGN FOUNDATION
+   Existing page layouts are retained for incremental review.
+   Screen rules intentionally exclude print layouts.
+   ========================================================= */
+.admin-layout {
+    --admin-primary: #347573;
+    --admin-primary-hover: #285e5c;
+    --admin-primary-active: #1f4f4b;
+    --admin-primary-soft: #edf5f4;
+    --admin-surface: #fff;
+    --admin-background: #f4f5f5;
+    --admin-text: #1f2937;
+    --admin-muted: #59666c;
+    --admin-border: #d9dedd;
+    --admin-success: #287b50;
+    --admin-danger: #b52c35;
+    --admin-warning: #a96614;
+    --admin-font-page: 1.625rem;
+    --admin-font-section: 1.25rem;
+    --admin-font-card: 1.0625rem;
+    --admin-font-body: .875rem;
+    --admin-font-support: .8125rem;
+    --admin-font-status: .75rem;
+    --admin-font-button: .875rem;
+    --admin-space-1: 4px;
+    --admin-space-2: 8px;
+    --admin-space-3: 12px;
+    --admin-space-4: 16px;
+    --admin-space-6: 24px;
+    --admin-space-8: 32px;
+    --admin-radius-control: 8px;
+    --admin-radius-card: 10px;
+    --admin-radius-panel: 12px;
+    --admin-control-height: 40px;
+    --admin-input-height: 44px;
+    --admin-shadow-card: 0 2px 6px rgb(0 0 0 / 8%);
+    font-family: var(--font-inter, sans-serif), sans-serif;
+}
+@media screen {
+    .admin-layout :where(main) {
+        font-size: var(--admin-font-body);
+        line-height: 1.5;
+        min-width: 0;
+    }
+    .admin-layout :where(main) :where(h1) { font-size: var(--admin-font-page); }
+    .admin-layout :where(main) :where(h2) { font-size: var(--admin-font-section); }
+    .admin-layout :where(main) :where(h3) { font-size: var(--admin-font-card); }
+    .admin-layout :where(main) :where(p) { font-size: var(--admin-font-body); }
+    .admin-layout :where(main) :where(small) { font-size: var(--admin-font-support); }
+    .admin-layout :where(button, input, select, textarea) { font-family: inherit; }
+    .admin-layout :where(button:not(:disabled)) { cursor: pointer; }
+    .admin-layout :where(button:disabled) { cursor: not-allowed; }
+    .admin-layout :where(button, a[href], input, select, textarea):focus-visible {
+        outline: 2px solid var(--admin-primary);
+        outline-offset: 3px;
+    }
+    /* Existing View Details actions: strengthen affordance without
+       changing the report-card grid or navigation workflow. */
+    .admin-layout .admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) .view-details-bttn {
+        background: var(--admin-primary);
+        color: white;
+        border: 1px solid var(--admin-primary);
+        border-radius: var(--admin-radius-control);
+        min-height: 36px;
+        height: auto;
+        padding: 8px 12px;
+        font-size: var(--admin-font-support);
+        font-weight: 600;
+    }
+    .admin-layout .admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) .view-details-bttn:hover:not(:disabled) {
+        background: var(--admin-primary-hover);
+        border-color: var(--admin-primary-hover);
+        color: white;
+    }
+    .admin-layout .admin-overview-page :is(.overview-unassigned-card, .assigned-report-card, .compact-report-card) .view-details-bttn:disabled {
+        background: #e5e7eb;
+        border-color: #d1d5db;
+        color: #69717c;
+        cursor: not-allowed;
+    }
+}
+
+/* ADMIN PART 02 — Navigation and shared footer normalization.
+   In-flow header preserves the existing floating pill without fixed offsets. */
+@media screen {
+    .admin-layout > .admin-header { position: relative; z-index: 100; flex-shrink: 0; overflow: visible; }
+    .admin-layout > .admin-header .admin-header-top {
+        height: auto; min-height: 108px; padding: 16px clamp(16px, 3vw, 40px) 42px;
+        gap: 16px; align-items: center; background: var(--admin-primary);
+        box-shadow: 0 4px 12px rgb(31 79 75 / 15%);
+    }
+    .admin-layout .admin-header-brand { gap: 12px; min-width: 0; }
+    .admin-layout .admin-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .admin-layout .admin-header-text { gap: 3px; min-width: 0; }
+    .admin-layout .admin-title { font-size: 26px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+    .admin-layout .admin-subtitle { font-size: 13px; line-height: 1.4; color: #fff; max-width: none; }
+    .admin-layout .admin-header-actions { gap: 12px; flex-shrink: 0; }
+    .admin-layout .admin-menu-button { width: 44px; height: 44px; padding: 0; border-radius: 8px; font-size: 20px; }
+    .admin-layout .admin-menu-button:hover, .admin-layout .admin-menu-button[aria-expanded="true"] { background: rgb(255 255 255 / 16%); opacity: 1; }
+    .admin-layout .admin-header-actions button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .admin-layout .admin-header .admin-navigation {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        width: min(1000px, calc(100% - 32px)); max-width: none; min-height: 60px;
+        gap: 10px; padding: 8px 12px; margin: -30px auto 0; border-radius: 999px;
+        box-shadow: 0 6px 18px rgb(31 79 75 / 20%);
+    }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link {
+        width: 100%; min-width: 0; max-width: none; min-height: 44px; padding: 10px 8px;
+        flex-direction: row; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.3;
+        color: #fff; white-space: normal; text-align: center; transform: none;
+        background: var(--admin-primary); border-radius: 999px;
+        box-shadow: 0 2px 5px rgb(31 79 75 / 15%);
+    }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link:hover { background: var(--admin-primary-hover); }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link.active { background: var(--admin-primary-active); font-weight: 700; box-shadow: 0 3px 8px rgb(31 79 75 / 30%); }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link:focus-visible { outline: 2px solid var(--admin-primary-active); outline-offset: 3px; }
+    .admin-layout > .admin-header + .system-layout-content > main { padding-top: 32px; margin-top: 0; }
+    .admin-layout .admin-user-services-wrapper { z-index: 4; }
+    .admin-layout .admin-user-services-modal { width: 360px; max-width: calc(100vw - 32px); padding: 16px; top: calc(100% + 10px); box-shadow: 0 8px 24px rgb(0 0 0 / 16%); }
+    .admin-layout .admin-user-services-title { font-size: 18px; color: var(--admin-text); margin-bottom: 8px; }
+    .admin-layout .admin-user-services-option { gap: 12px; min-height: 76px; padding: 12px 8px; border-radius: 8px; }
+    .admin-layout .admin-user-services-icon { width: 40px; height: 40px; background: var(--admin-primary-soft); border-radius: 8px; }
+    .admin-layout .admin-user-services-icon > svg:first-child { width: 22px; height: 22px; }
+    .admin-layout .admin-user-services-icon > .admin-user-services-icon-overlay { width: 8px; height: 8px; }
+    .admin-layout .admin-user-services-text > h3 { font-size: 15px; font-weight: 600; }
+    .admin-layout .admin-user-services-text > p { font-size: 13px; color: var(--admin-muted); line-height: 1.5; }
+    .admin-layout .admin-user-services-divider { background: var(--admin-border); margin: 4px 0; }
+    .admin-layout .system-footer { color: #595959; font-size: 12px; }
+}
+@media screen and (max-width: 760px) {
+    .admin-layout .admin-title { font-size: 22px; }
+    .admin-layout .admin-subtitle { font-size: 12px; }
+    .admin-layout .admin-header-actions { gap: 4px; }
+    .admin-layout .admin-header .admin-navigation { gap: 6px; padding: 8px; border-radius: 22px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link { flex-direction: column; font-size: 12px; min-height: 58px; gap: 5px; padding: 8px 4px; }
+    .admin-layout > .admin-header + .system-layout-content > main { padding-top: 24px; }
+}
+@media screen and (max-width: 480px) {
+    .admin-layout > .admin-header .admin-header-top { padding-inline: 12px; gap: 8px; }
+    .admin-layout .admin-logo { width: 36px; height: 36px; }
+    .admin-layout .admin-header-brand { gap: 8px; }
+    .admin-layout .admin-title { font-size: 18px; }
+    .admin-layout .admin-subtitle { font-size: 11px; }
+    .admin-layout .admin-header .admin-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(100% - 24px); }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link { flex-direction: row; min-height: 44px; font-size: 12px; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .admin-layout .admin-header .admin-nav-link, .admin-layout .admin-user-services-modal { animation: none; transition: none; }
+}
+
+/* ADMIN PART 03 — Overview: resident-coherent proportions.
+   Scope to screen and Overview; preserve all existing case handlers. */
+@media screen {
+    .admin-layout .admin-overview-page {
+        --overview-support-scale: .8125rem;
+        --overview-card-height: 120px;
+        --overview-card-padding: 20px;
+        --overview-card-gap: 16px;
+        --overview-action-width: 144px;
+        --overview-action-height: 40px;
+        box-sizing: border-box;
+        width: 100%; max-width: 1440px; margin-inline: auto;
+        padding-inline: clamp(16px, 3vw, 40px); padding-bottom: 32px;
+        gap: 24px;
+    }
+    .admin-layout .admin-overview-page .overview-cases-layout { gap: 24px; }
+    .admin-layout .admin-overview-page :is(.overview-welcome-container,.overview-current-cases-container,.overview-cases-container,.overview-recent-reports-container) {
+        border: 1px solid var(--admin-border); border-radius: 12px;
+        box-shadow: 0 2px 6px rgb(0 0 0 / 8%); min-width: 0;
+    }
+    .admin-layout .admin-overview-page .overview-welcome-container { padding: 24px; }
+    .admin-layout .admin-overview-page .overview-welcome-container > h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+    .admin-layout .admin-overview-page .overview-welcome-container > p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--admin-muted); }
+    .admin-layout .admin-overview-page .overview-statistics { gap: 16px; margin-top: 24px; }
+    .admin-layout .admin-overview-page .overview-statistics > div { min-height: 100px; padding: 16px; gap: 16px; border-radius: 10px; box-shadow: var(--admin-shadow-card); }
+    .admin-layout .admin-overview-page .overview-statistics > div > svg.svg-inline--fa { box-sizing: content-box; width: 28px; height: 28px; padding: 10px; color: white; }
+    .admin-layout .admin-overview-page .overview-statistics > div > div > p { font-size: 12px; font-weight: 600; line-height: 1.4; margin: 0 0 4px; }
+    .admin-layout .admin-overview-page .overview-statistics > div > div > h2 { font-size: 28px; font-weight: 700; line-height: 1.1; margin: 0; }
+    .admin-layout .admin-overview-page .overview-section-header { padding: 20px 24px; gap: 16px; flex-wrap: wrap; }
+    .admin-layout .admin-overview-page .overview-section-header > h2 { font-size: 20px; font-weight: 600; line-height: 1.3; white-space: normal; margin: 0; flex-shrink: 1; }
+    .admin-layout .admin-overview-page .overview-search { flex: 0 1 360px; max-width: 100%; }
+    .admin-layout .admin-overview-page .overview-search input { height: 44px; font-size: 14px; border-radius: 8px; }
+    .admin-layout .admin-overview-page .overview-search svg.svg-inline--fa { width: 15px; height: 15px; }
+    .admin-layout .admin-overview-page .overview-current-cases-count { padding: 10px 24px; }
+    .admin-layout .admin-overview-page .overview-current-cases-count > h2 { font-size: 15px; font-weight: 600; line-height: 1.4; margin: 0; }
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list,.overview-recent-reports-list) { padding: 24px 32px; gap: 16px; }
+    .admin-layout .admin-overview-page .overview-current-cases-list { max-height: 520px; min-height: 0; overflow-y: auto; }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-categories { gap: 20px; padding: 0 24px 24px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-category { border-radius: 10px; min-width: 0; container-type: inline-size; }
+    .admin-layout .admin-overview-page .overview-case-category > h3 { padding: 14px 16px; font-size: 15px; font-weight: 600; }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-list { padding: 20px; gap: 16px; min-height: 220px; max-height: 520px; overflow-y: auto; border: 0; }
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list,.overview-case-list,.overview-recent-reports-list) { scrollbar-width: thin; scrollbar-color: var(--admin-primary) #edf0f0; overscroll-behavior-y: auto; }
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card,
+    .admin-layout .admin-overview-page .overview-cases-container .overview-unassigned-card,
+    .admin-layout .admin-overview-page .overview-recent-reports-list > .compact-report-card {
+        width: 100%; max-width: none; min-height: 120px; height: auto; margin: 0;
+        padding: 18px 22px; gap: 8px 20px; border-radius: 13px;
+        background: #f1f2f3; box-shadow: 0 2px 4px rgb(0 0 0 / 10%); flex: 0 0 auto;
+    }
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card { grid-template-areas: 'assignment date' 'title action' 'labels action' 'submission submission'; }
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card:not(:has(.assigned-report-content > .assigned-report-date:nth-of-type(2))) { grid-template-areas: 'assignment date' 'title action' 'labels action'; }
+    .admin-layout .admin-overview-page .overview-current-cases-list .assigned-report-content { display: contents; }
+    .admin-layout .admin-overview-page .overview-current-cases-list .assigned-report-header { background: transparent; padding: 0; color: var(--admin-muted); font-size: 13px; line-height: 1.4; }
+    .admin-layout .admin-overview-page :is(.overview-unassigned-info,.assigned-report-content,.compact-report-main) > h2 { font-size: 17px; font-weight: 600; line-height: 1.4; margin: 0; overflow-wrap: anywhere; min-width: 0; }
+    .admin-layout .admin-overview-page :is(.overview-unassigned-label,.overview-unassigned-date,.assigned-report-date,.compact-report-date,.compact-report-location,.compact-report-description) { font-size: 13px; line-height: 1.5; color: var(--admin-muted); }
+    .admin-layout .admin-overview-page :is(.overview-unassigned-labels,.assigned-report-labels,.compact-report-main) { gap: 8px 12px; flex-wrap: wrap; }
+    .admin-layout .admin-overview-page .overview-unassigned-info { gap: 8px; }
+    .admin-layout .admin-overview-page .overview-unassigned-body { gap: 12px 16px; }
+    .admin-layout .admin-overview-page :is(.assigned-report-card,.overview-unassigned-card,.compact-report-card) :is(.report-status,.report-priority) { font-size: 12px; min-height: 24px; padding: 3px 9px; line-height: 1.35; gap: 6px; white-space: normal; }
+    .admin-layout .admin-overview-page .compact-report-actions { gap: 8px; }
+    .admin-layout .admin-overview-page .compact-report-description { overflow-wrap: anywhere; }
+    .admin-layout .admin-overview-page :is(.assigned-report-card,.overview-unassigned-card,.compact-report-card) .view-details-bttn { min-height: 40px; height: auto; padding: 9px 14px; font-size: 14px; font-weight: 600; gap: 8px; border-radius: 8px; }
+    .admin-layout .admin-overview-page :is(.assigned-report-card,.overview-unassigned-card,.compact-report-card) .view-details-bttn svg.svg-inline--fa { width: 16px; height: 16px; flex-shrink: 0; }
+}
+@container (max-width: 430px) {
+    .admin-layout .admin-overview-page .overview-unassigned-body { grid-template-columns: minmax(0,1fr); }
+    .admin-layout .admin-overview-page .overview-unassigned-body > .overview-unassigned-view { justify-self: end; }
+}
+@media screen and (max-width: 960px) {
+    .admin-layout .admin-overview-page .overview-statistics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-categories { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (max-width: 640px) {
+    .admin-layout .admin-overview-page { padding-inline: 12px; gap: 16px; }
+    .admin-layout .admin-overview-page .overview-cases-layout { gap: 16px; }
+    .admin-layout .admin-overview-page :is(.overview-welcome-container,.overview-section-header) { padding: 16px; }
+    .admin-layout .admin-overview-page .overview-welcome-container > h1 { font-size: 22px; }
+    .admin-layout .admin-overview-page .overview-section-header > h2 { font-size: 18px; }
+    .admin-layout .admin-overview-page .overview-search { flex: 1 1 100%; }
+    .admin-layout .admin-overview-page .overview-statistics { gap: 10px; }
+    .admin-layout .admin-overview-page .overview-statistics > div { padding: 12px; gap: 10px; justify-content: flex-start; }
+    .admin-layout .admin-overview-page .overview-statistics > div > svg.svg-inline--fa { width: 22px; height: 22px; padding: 8px; }
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list,.overview-recent-reports-list) { padding: 16px; gap: 12px; }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-categories { padding: 0 16px 16px; gap: 16px; }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-list { padding: 14px; gap: 12px; min-height: 0; }
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list,.overview-cases-container,.overview-recent-reports-list) :is(.assigned-report-card,.overview-unassigned-card,.compact-report-card) { padding: 16px; min-height: 0; gap: 8px; }
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card,
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card:not(:has(.assigned-report-content > .assigned-report-date:nth-of-type(2))) { grid-template-columns: minmax(0,1fr); grid-template-areas: 'assignment' 'date' 'title' 'labels' 'submission' 'action'; }
+    .admin-layout .admin-overview-page .overview-current-cases-list > .assigned-report-card:not(:has(.assigned-report-content > .assigned-report-date:nth-of-type(2))) { grid-template-areas: 'assignment' 'date' 'title' 'labels' 'action'; }
+    .admin-layout .admin-overview-page .overview-current-cases-list .assigned-report-content > .assigned-report-date:first-of-type { justify-self: start; }
+    .admin-layout .admin-overview-page .overview-recent-reports-list > .compact-report-card { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; }
+    .admin-layout .admin-overview-page .compact-report-actions { grid-column: 1; grid-row: auto; justify-self: end; width: 100%; min-width: 0; }
+    .admin-layout .admin-overview-page .overview-unassigned-body { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (max-width: 380px) {
+    .admin-layout .admin-overview-page .overview-statistics { grid-template-columns: minmax(0,1fr); }
+}
+
+/* ADMIN PART 03 refinement: compact report-list viewport.
+   2.75 nominal 120px cards + two 16px gaps + top padding. */
+@media screen and (min-width: 641px) {
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list, .overview-recent-reports-list) {
+        box-sizing: border-box;
+        min-height: 0;
+        max-height: calc(24px + 2.75 * 120px + 2 * 16px);
+        overflow-y: auto;
+    }
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-list {
+        box-sizing: border-box;
+        min-height: 220px;
+        max-height: calc(20px + 2.75 * 120px + 2 * 16px);
+        overflow-y: auto;
+    }
+}
+@media screen and (max-width: 640px) {
+    .admin-layout .admin-overview-page :is(.overview-current-cases-list, .overview-recent-reports-list),
+    .admin-layout .admin-overview-page .overview-cases-container .overview-case-list {
+        box-sizing: border-box;
+        min-height: 0;
+        max-height: 440px;
+        overflow-y: auto;
+    }
+}
+
+/* ADMIN PART 04 — Report details, screen-only refinements. */
+@media screen {
+    .admin-report-details-overlay.report-details-overlay {
+        --teal: #347573;
+        font-family: var(--font-inter), Inter, sans-serif;
+        padding: 20px;
+        overflow: hidden;
+        align-items: center;
+        background: rgba(0,0,0,.5);
+        overscroll-behavior: contain;
+    }
+    .admin-report-details-overlay.report-details-overlay .report-details-modal {
+        max-width: 1240px !important;
+        max-height: calc(100vh - 40px) !important;
+        max-height: calc(100dvh - 40px) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        margin: 0 auto;
+        padding: 24px !important;
+        border-radius: 14px;
+        box-shadow: 0 12px 36px rgba(0,0,0,.2);
+        font-size: 14px;
+        line-height: 1.5;
+        min-height: 0;
+    }
+    .admin-report-details-overlay .report-details-modal > .report-details-header {
+        align-items: flex-start !important;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .admin-report-details-overlay .report-details-header h2 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; color: #1f4f4b; font-weight: 700; }
+    .admin-report-details-overlay .report-details-header p { font-size: 13px; line-height: 1.5; margin: 0; }
+    .admin-report-details-overlay .report-details-back-bttn { flex: 0 0 40px; height: 40px; border-radius: 50%; background: #347573; color: white; font-size: 18px; }
+    .admin-report-details-overlay .report-details-back-bttn:hover:not(:disabled) { background: #285e5c; }
+    .admin-report-details-overlay.report-details-overlay .report-details-content { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr) !important; gap: 20px !important; }
+    .admin-report-details-overlay .report-details-left, .admin-report-details-overlay .report-details-right { gap: 18px; }
+    .admin-report-details-overlay .report-assignment-banner { position: static; margin: 0; padding: 16px 18px; min-height: 64px; gap: 12px; justify-content: space-between; background: #e6f2eb; color: #245b3d; border: 1px solid #b9d6c5; border-radius: 12px; box-shadow: none; flex-wrap: wrap; }
+    .admin-report-details-overlay .report-assignment-banner:has(.accept-case-bttn) { background: #edf5f4; color: #1f4f4b; border-color: #c8dedb; }
+    .admin-report-details-overlay .report-assignment-banner > div { flex: 1 1 180px; min-width: 0; justify-content: flex-start; gap: 10px; }
+    .admin-report-details-overlay .report-assignment-banner > div > span { font-size: 14px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+    .admin-report-details-overlay .report-assignment-banner > div > svg.svg-inline--fa { width: 18px; height: 18px; padding: 0; background: transparent; color: inherit; flex-shrink: 0; }
+    .admin-report-details-overlay .report-assignment-banner :is(.accept-case-bttn,.withdraw-case-bttn) { position: static; transform: none; min-width: 0; min-height: 40px; padding: 9px 16px; font-size: 14px; font-weight: 600; box-shadow: none; }
+    .admin-report-details-overlay .accept-case-bttn { background: #347573; color: #fff; border-color: #347573; }
+    .admin-report-details-overlay .withdraw-case-bttn { background: #a15c12; color: #fff; border-color: #a15c12; }
+    .admin-report-details-overlay .report-details-section, .admin-report-details-overlay .report-assignment-banner + .report-details-section { border-radius: 12px; border: 1px solid #dce3e3; box-shadow: 0 2px 5px rgba(0,0,0,.06); min-width: 0; }
+    .admin-report-details-overlay .report-details-section-title, .admin-report-details-overlay .report-assignment-banner + .report-details-section > .report-details-section-title { gap: 10px; padding: 14px 18px; min-height: 48px; background: #edf5f4; border-bottom: 1px solid #dce3e3; box-shadow: none; }
+    .admin-report-details-overlay .report-details-section .report-details-section-title > svg.svg-inline--fa { box-sizing: content-box; width: 20px; height: 20px; padding: 0; background: transparent; color: #347573; flex-shrink: 0; }
+    .admin-report-details-overlay .report-details-section-title > h3 { font-size: 17px; line-height: 1.4; font-weight: 600; color: #1f4f4b; }
+    .admin-report-details-overlay.report-details-overlay .report-basic-information { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 20px; padding: 20px; }
+    .admin-report-details-overlay .report-information-column { gap: 16px; }
+    .admin-report-details-overlay .report-information-column .report-information-item { grid-template-columns: minmax(0,1fr); gap: 4px; align-items: start; }
+    .admin-report-details-overlay .report-information-item > label { font-size: 13px; font-weight: 600; color: #546360; }
+    .admin-report-details-overlay .report-information-item > p { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+    .admin-report-details-overlay .report-information-column:first-child .report-information-item:last-child > p { text-align: left; white-space: pre-wrap; }
+    .admin-report-details-overlay .report-details-modal :is(.report-status,.report-priority) { font-size: 12px; max-width: 100%; white-space: normal; }
+    .admin-report-details-overlay .report-details-modal .report-attached-photos { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding: 20px; gap: 12px; overscroll-behavior-inline: contain; }
+    .admin-report-details-overlay .report-details-modal .report-photo-item { flex: 0 0 128px; border-radius: 8px; }
+    .admin-report-details-overlay .report-details-modal .report-photo-item img { height: 112px; width: 100%; object-fit: cover; }
+    .admin-report-details-overlay .report-photo-item a { display: block; padding: 12px; color: #285e5c; font-size: 13px; overflow-wrap: anywhere; text-decoration: underline; }
+    .admin-report-details-overlay .no-attached-photos { font-size: 13px; color: #546360; }
+    .admin-report-details-overlay .report-location-section { padding: 16px; }
+    .admin-report-details-overlay .report-location-section h3 { font-size: 14px; margin: 0 0 10px; }
+    .admin-report-details-overlay .report-map-preview { height: 180px; border-radius: 8px; }
+    .admin-report-details-overlay .report-map-preview iframe { width: 100%; height: 100%; }
+    .admin-report-details-overlay .report-details-modal .Complaint-map-selected { flex-wrap: wrap; font-size: 12px; padding: 10px 0 0; overflow-wrap: anywhere; }
+    .admin-report-details-overlay .report-details-right .report-details-section:first-child > p { display: block; margin: 0; padding: 0 16px 16px; font-size: 13px; overflow-wrap: anywhere; }
+    .admin-report-details-overlay .report-submitted-by { grid-template-columns: 64px minmax(0,1fr); gap: 14px; padding: 18px; }
+    .admin-report-details-overlay .report-submitter-avatar { width: 64px; height: 64px; }
+    .admin-report-details-overlay .report-submitter-information h4 { font-size: 16px; font-weight: 600; }
+    .admin-report-details-overlay .report-submitter-information p, .admin-report-details-overlay .report-walk-in-field p { font-size: 13px; }
+    .admin-report-details-overlay .report-details-modal .report-view-profile-bttn { justify-content: center; min-height: 40px; font-size: 14px; padding: 9px 16px; background: #347573; color: white; border-color: #347573; }
+    .admin-report-details-overlay .report-details-modal .report-view-profile-bttn:hover:not(:disabled) { background: #285e5c; }
+    .admin-report-details-overlay .admin-print-button { min-height: 40px; font-size: 14px; font-weight: 600; padding: 9px 16px; }
+    .admin-report-details-overlay .report-details-modal .report-details-actions > .resolve-case-bttn { background: #287b50; color: white; border-color: #287b50; }
+    .admin-report-details-overlay .report-details-modal .report-details-actions > .resolve-case-bttn:hover:not(:disabled) { background: #20643f; }
+    .admin-report-details-overlay .report-details-modal .report-details-actions > button { font-size: 14px; box-shadow: none; }
+    .admin-report-details-overlay button:disabled { cursor: not-allowed; opacity: .55; }
+    .admin-report-details-overlay button:focus-visible, .admin-report-details-overlay a:focus-visible { outline: 2px solid #347573; outline-offset: 3px; }
+}
+@media screen and (max-width: 1000px) {
+    .admin-report-details-overlay.report-details-overlay .report-details-content { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media screen and (max-width: 600px) {
+    .admin-report-details-overlay.report-details-overlay { padding: 8px; }
+    .admin-report-details-overlay.report-details-overlay .report-details-modal { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; padding: 14px !important; }
+    .admin-report-details-overlay .report-details-header h2 { font-size: 20px; }
+    .admin-report-details-overlay.report-details-overlay .report-basic-information { grid-template-columns: minmax(0,1fr) !important; padding: 16px; }
+    .admin-report-details-overlay .report-assignment-banner { flex-direction: column; align-items: stretch; }
+    .admin-report-details-overlay .report-assignment-banner > div { flex: 0 1 auto; }
+    .admin-report-details-overlay .report-details-modal .report-attached-photos { padding: 16px; }
+    .admin-report-details-overlay .report-details-modal > .report-details-header { gap: 12px; margin-bottom: 16px; }
+}
+@media print {
+    html:has(body > .official-print-document) { overflow: visible !important; height: auto !important; }
+}
+
+/* Part 05 — consolidated native dialogs */
+dialog.admin-action-dialog {
+        --action-teal: #347573;
+        --action-green: #287b50;
+        --action-red: #b52c35;
+        --action-amber: #94540e;
+        box-sizing: border-box;
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        width: min(440px, calc(100% - 32px));
+        max-width: none;
+        height: fit-content;
+        max-height: calc(100dvh - 32px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 24px;
+        border: 1px solid #dce2e2;
+        border-radius: 14px;
+        background: #fff;
+        color: #1f2937;
+        font-family: var(--font-inter, Inter), sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
+        box-shadow: 0 20px 60px #0003;
+        text-align: left;
+    }
+dialog.admin-action-dialog:not([open]) { display: none; }
+dialog.admin-action-dialog::backdrop { background: rgba(15,23,42,.52); }
+dialog.admin-action-dialog.admin-action-wide { width: min(860px, calc(100% - 32px)); }
+.admin-action-dialog .admin-action-heading { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 22px; }
+.admin-action-dialog .admin-action-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 10px; background: #edf5f4; color: #347573; }
+.admin-action-dialog .admin-action-icon svg { width: 24px; height: 24px; }
+.admin-action-dialog .admin-action-icon[data-tone="success"] { background: #e6f2eb; color: #287b50; }
+.admin-action-dialog .admin-action-icon[data-tone="danger"] { background: #fcebec; color: #b52c35; }
+.admin-action-dialog .admin-action-icon[data-tone="warning"] { background: #fff2dd; color: #94540e; }
+.admin-action-dialog .admin-action-heading h2 { margin: 0 0 6px; padding: 0; color: #1f2937; font-size: 20px; line-height: 1.35; font-weight: 650; }
+.admin-action-dialog p { margin: 0; font-size: 14px; line-height: 1.55; color: #475569; overflow-wrap: anywhere; }
+.admin-action-dialog .admin-action-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.admin-action-dialog button.admin-action-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; min-height: 42px; padding: 9px 17px; font: inherit; font-weight: 600; line-height: 1.4; cursor: pointer; color: #fff; background: #347573; box-shadow: none; }
+.admin-action-dialog button.admin-action-btn:hover:not(:disabled) { filter: brightness(.91); }
+.admin-action-dialog button.admin-action-btn:focus-visible, .admin-action-dialog :is(textarea, input):focus-visible { outline: 3px solid #7eb6b4; outline-offset: 2px; }
+.admin-action-dialog button.admin-action-btn[data-tone="success"] { background: #287b50; }
+.admin-action-dialog button.admin-action-btn[data-tone="danger"] { background: #b52c35; }
+.admin-action-dialog button.admin-action-btn[data-tone="warning"] { background: #94540e; }
+.admin-action-dialog button.admin-action-btn[data-tone="secondary"] { background: #fff; color: #334155; border-color: #cbd5e1; }
+.admin-action-dialog button.admin-action-btn:disabled { opacity: .55; cursor: not-allowed; }
+.admin-action-dialog .admin-action-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.admin-action-dialog .admin-action-fields, .admin-action-dialog .admin-action-evidence { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.admin-action-dialog .admin-action-label, .admin-action-dialog legend { font: inherit; font-weight: 600; color: #1f2937; padding: 0; margin: 0; }
+.admin-action-dialog .admin-action-optional { font-size: 12px; color: #64748b; font-weight: 400; }
+.admin-action-dialog textarea { box-sizing: border-box; display: block; width: 100%; min-height: 136px; resize: vertical; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; color: #1f2937; background: #fff; }
+.admin-action-dialog .admin-action-tips { background: #edf5f4; border-radius: 8px; padding: 13px; color: #285e5c; }
+.admin-action-dialog .admin-action-tips ul { padding-left: 18px; margin: 8px 0 0; font-size: 13px; }
+.admin-action-dialog .admin-action-reasons { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.admin-action-dialog .admin-action-reasons legend { margin-bottom: 12px; }
+.admin-action-dialog .admin-action-reason { display: flex; align-items: flex-start; gap: 8px; font: inherit; color: #334155; cursor: pointer; }
+.admin-action-dialog .admin-action-reason input { margin: 4px 0 0; accent-color: #347573; flex-shrink: 0; width: 16px; height: 16px; }
+.admin-action-dialog .admin-action-drop { box-sizing: border-box; flex: 1; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; padding: 18px; background: #f8faf9; border: 2px dashed #b8cbca; border-radius: 10px; overflow-wrap: anywhere; }
+.admin-action-dialog .admin-action-drop[data-dragging="true"] { border-color: #347573; background: #edf5f4; }
+.admin-action-dialog .admin-action-drop > svg { font-size: 32px; width: 32px; height: 32px; color: #347573; }
+.admin-action-dialog .admin-action-drop small { color: #64748b; font-size: 12px; }
+.admin-action-dialog .admin-action-error { margin-top: 16px; padding: 12px; border-radius: 8px; background: #fcebec; color: #92232c; }
+@media (max-width: 680px) {
+        dialog.admin-action-dialog { padding: 18px; }
+        .admin-action-dialog .admin-action-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
+        .admin-action-dialog .admin-action-drop { min-height: 170px; }
+        .admin-action-dialog .admin-action-footer button { flex: 1 1 auto; }
+    }
+@media print { dialog.admin-action-dialog { display: none !important; } }
+
+/* Ensure the open dialog has explicit dimensions despite global resets. */
+@media screen {
+ dialog.admin-action-dialog[open] { display: block; position: fixed !important; inset: 0 !important; margin: auto !important; box-sizing: border-box; height: fit-content; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+ dialog.admin-action-dialog .admin-action-heading > div:last-child { flex: 1; min-width: 0; }
+ dialog.admin-action-dialog .admin-action-tips ul { list-style: disc; }
+ dialog.admin-action-dialog input[hidden] { display: none !important; }
+}
+
+/* Part 06 — Create Case: screen-only, Admin-specific normalization */
+@media screen {
+ .admin-layout .create-case-page { width: min(100%,1440px); margin-inline:auto; box-sizing:border-box; padding:0 24px 32px; }
+ .admin-layout .create-case-page .create-case-layout { width:100%; max-width:none; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); column-gap:24px; align-items:start; }
+ .admin-layout .create-case-page .create-case-layout > h1 { font-size:26px; line-height:1.3; margin:0 0 6px; }
+ .admin-layout .create-case-page .create-case-layout > p { font-size:14px; margin:0 0 24px; }
+ .admin-layout .create-case-page .create-case-left { padding:24px; gap:24px; border-radius:12px; }
+ .admin-layout .create-case-page .create-case-right > .create-case-section { padding:20px 24px; }
+ .admin-layout .create-case-page .create-case-section-title { gap:12px; margin-bottom:18px; }
+ .admin-layout .create-case-page .create-case-section-title > span { width:32px; height:32px; font-size:15px; flex-shrink:0; }
+ .admin-layout .create-case-page .create-case-section-title h2 { font-size:18px; font-weight:600; }
+ .admin-layout .create-case-page .create-case-section-title p { font-size:13px; color:#52605c; }
+ .admin-layout .create-case-page .create-case-field { gap:8px; margin-bottom:16px; }
+ .admin-layout .create-case-page .create-case-field > label { font-size:14px; }
+ .admin-layout .create-case-page .create-case-field :is(input,select,textarea) { font-size:14px; min-height:44px; border-radius:8px; }
+ .admin-layout .create-case-page .create-case-field textarea { min-height:120px; }
+ .admin-layout .create-case-page .create-case-type-card { min-height:96px; border-radius:10px; }
+ .admin-layout .create-case-page .create-case-type-card h2 { font-size:15px; }
+ .admin-layout .create-case-page .create-case-type-card p { font-size:13px; }
+ .admin-layout .create-case-page .create-case-field-note, .admin-layout .create-case-page .create-case-location-error { font-size:12px; }
+ .admin-layout .create-case-page .create-case-map-container { border-radius:10px; margin-top:28px; }
+ .admin-layout .create-case-page .create-case-map-preview { height:220px; }
+ .admin-layout .create-case-page .create-case-map-preview iframe { width:100%; height:100%; }
+ .admin-layout .create-case-page .create-case-map-select { min-height:40px; font-size:13px; }
+ .admin-layout .create-case-page .create-case-map-footer { padding:12px; }
+ .admin-layout .create-case-page .create-case-map-footer :is(p,button) { font-size:12px; }
+ .admin-layout .create-case-page .create-case-upload-area { min-height:180px; padding:24px 16px; gap:12px; border:2px dashed #a7c4c1; border-radius:10px; background:#f5faf9; cursor:default; }
+ .admin-layout .create-case-page .create-case-upload-area:hover { background:#edf5f4; }
+ .admin-layout .create-case-page .create-case-upload-area > svg { color:#347573; width:32px; height:32px; }
+ .admin-layout .create-case-page .create-case-upload-area p { font-size:14px; font-weight:500; color:#334155; }
+ .admin-layout .create-case-page .create-case-upload-area small { font-size:12px; color:#52605c; }
+ .admin-layout .create-case-page .create-case-browse-button { display:inline-flex; justify-content:center; align-items:center; min-height:40px; padding:9px 18px; border:1px solid #347573; border-radius:8px; color:white; background:#347573; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+ .admin-layout .create-case-page .create-case-browse-button:hover:not(:disabled) { background:#285e5c; }
+ .admin-layout .create-case-page .create-case-upload-area input[hidden] { display:none !important; }
+ .admin-layout .create-case-page .create-case-images-grid { display:flex; justify-content:flex-start; gap:12px; overflow-x:auto; }
+ .admin-layout .create-case-page .create-case-image-item { flex:0 0 116px; border-radius:8px; }
+ .admin-layout .create-case-page .create-case-image-item img { height:100px; object-fit:cover; }
+ .admin-layout .create-case-page .create-case-image-item p { font-size:12px; }
+ .admin-layout .create-case-page .create-case-consent { padding:16px; border-radius:8px; }
+ .admin-layout .create-case-page .create-case-consent :is(p,label) { font-size:13px; }
+ .admin-layout .create-case-page .create-case-actions { gap:12px; margin-top:20px; }
+ .admin-layout .create-case-page .create-case-actions button { min-height:44px; font-size:14px; border-radius:8px; font-weight:600; }
+ .admin-layout .create-case-page .upload-case-bttn { background:#287b50; color:#fff; }
+ .admin-layout .create-case-page .upload-case-bttn:hover:not(:disabled) { background:#20643f; }
+ .admin-layout .create-case-page .discard-case-bttn { background:#fff; color:#b52c35; border:1px solid #b52c35; }
+ .admin-layout .create-case-page .discard-case-bttn:hover:not(:disabled) { background:#fcebec; }
+ .admin-layout .create-case-page .create-case-error p { font-size:13px; }
+ .admin-layout .create-case-page :is(button,input,select,textarea):focus-visible { outline:2px solid #347573; outline-offset:2px; }
+ .admin-layout .create-case-page button:disabled { opacity:.55; cursor:not-allowed; }
+ dialog.admin-action-dialog .create-case-dialog-warning { margin-top:12px; border-radius:8px; padding:12px; background:#fff2dd; color:#78420c; }
+}
+@media screen and (max-width:1100px) {
+ .admin-layout .create-case-page .create-case-location-layout { grid-template-columns:minmax(0,1fr); }
+ .admin-layout .create-case-page .create-case-map-container { margin-top:0; }
+}
+@media screen and (max-width:900px) {
+ .admin-layout .create-case-page .create-case-layout { grid-template-columns:minmax(0,1fr); }
+ .admin-layout .create-case-page .create-case-right { margin-top:24px; }
+}
+@media screen and (max-width:600px) {
+ .admin-layout .create-case-page { padding:0 12px 24px; }
+ .admin-layout .create-case-page .create-case-left, .admin-layout .create-case-page .create-case-right > .create-case-section { padding:16px; }
+ .admin-layout .create-case-page .create-case-type-options { flex-direction:column; }
+ .admin-layout .create-case-page .create-case-actions { flex-wrap:wrap; }
+ .admin-layout .create-case-page .create-case-actions button { flex:1 1 140px; }
+}
+
+/* Admin modal completion — Resident Profile (screen only) */
+@media screen {
+ dialog.resident-profile-modal-overlay { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; box-sizing:border-box; border:0; padding:24px; background:transparent; overflow:auto; overscroll-behavior:contain; }
+ dialog.resident-profile-modal-overlay:not([open]) { display:none !important; }
+ dialog.resident-profile-modal-overlay[open] { display:flex; align-items:flex-start; justify-content:center; }
+ dialog.resident-profile-modal-overlay::backdrop { background:rgba(18,31,30,.58); }
+ dialog.resident-profile-modal-overlay .resident-profile-modal { max-width:1240px; padding:24px; border-radius:12px; margin:auto; font-size:14px; line-height:1.5; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal-header { height:auto; min-height:48px; align-items:center; gap:12px; }
+ dialog.resident-profile-modal-overlay .resident-profile-back-button { width:40px; height:40px; flex:0 0 40px; margin:0; border:1px solid #cbdcda; border-radius:8px; background:#fff; font-size:18px; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal-header h2 { font-size:22px; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal-header p { font-size:13px; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal-content { display:grid; grid-template-columns:minmax(260px,320px) minmax(0,1fr); gap:20px; margin-top:20px; }
+ dialog.resident-profile-modal-overlay .resident-profile-information { padding:24px 20px; border:1px solid #d9e3e1; border-radius:12px; min-width:0; text-align:center; }
+ dialog.resident-profile-modal-overlay .resident-profile-avatar-container, dialog.resident-profile-modal-overlay .resident-profile-avatar { width:88px; height:88px; }
+ dialog.resident-profile-modal-overlay .resident-profile-avatar-container { margin:0 auto 12px; display:grid; place-items:center; border-radius:50%; background:#edf5f4; color:#347573; font-size:32px; }
+ dialog.resident-profile-modal-overlay .resident-profile-information > h3 { font-size:18px; margin:0; overflow-wrap:anywhere; }
+ dialog.resident-profile-modal-overlay .resident-profile-account-type { font-size:12px; margin:8px 0 20px; }
+ dialog.resident-profile-modal-overlay .resident-profile-contact-list { gap:16px; padding:0; text-align:left; }
+ dialog.resident-profile-modal-overlay .resident-profile-contact-item { gap:12px; font-size:13px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-toolbar { position:static; display:flex; gap:12px; margin:0 0 16px; align-items:center; flex-wrap:wrap; }
+ dialog.resident-profile-modal-overlay .resident-profile-search { flex:1 1 200px; width:auto; min-width:0; }
+ dialog.resident-profile-modal-overlay .resident-profile-search input { font-size:14px; height:44px; }
+ dialog.resident-profile-modal-overlay .resident-profile-filter-button { min-height:44px; font-size:14px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-groups { gap:16px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section { padding:18px; border:1px solid #d9e3e1; border-radius:12px; min-width:0; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section-header { gap:10px; flex-wrap:wrap; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section-title { gap:10px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section-title h3 { font-size:17px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section-title > svg.svg-inline--fa { width:18px; height:18px; padding:9px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-total { font-size:12px; padding:4px 10px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-list { max-height:320px; gap:12px; overscroll-behavior:contain; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-card { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto; gap:12px; padding:14px; border-radius:10px; box-shadow:none; flex-shrink:0; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-information { display:flex; flex-direction:column; gap:8px; min-width:0; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-information > h4 { font-size:15px; font-weight:600; white-space:normal; overflow-wrap:anywhere; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-date { font-size:12px; }
+ dialog.resident-profile-modal-overlay :is(.report-status,.report-priority) { font-size:11px; padding:3px 8px; white-space:normal; }
+ dialog.resident-profile-modal-overlay .resident-profile-view-details-button { grid-column:auto; grid-row:auto; justify-content:center; min-height:40px; padding:8px 14px; background:#347573; color:#fff; font-size:13px; }
+ dialog.resident-profile-modal-overlay .resident-profile-view-details-button:hover:not(:disabled) { background:#285e5c; }
+ dialog.resident-profile-modal-overlay .resident-profile-view-details-button:disabled, dialog.resident-profile-modal-overlay .resident-profile-back-button:disabled { opacity:.5; cursor:not-allowed; }
+ dialog.resident-profile-modal-overlay .resident-id-review { margin-top:20px; padding-top:18px; gap:12px; font-size:13px; }
+ dialog.resident-profile-modal-overlay .resident-id-review h4 { font-size:16px; }
+ dialog.resident-profile-modal-overlay .resident-id-review button { min-height:40px; border-radius:8px; }
+ dialog.resident-profile-modal-overlay .resident-id-review textarea { font-size:14px; }
+ dialog.resident-profile-modal-overlay :is(button,input,textarea):focus-visible { outline:2px solid #347573; outline-offset:2px; }
+ dialog.resident-profile-modal-overlay dialog.resident-id-full-viewer:not([open]) { display:none; }
+}
+@media screen and (max-width:900px) {
+ dialog.resident-profile-modal-overlay { padding:12px; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal-content { grid-template-columns:minmax(0,1fr); }
+ dialog.resident-profile-modal-overlay .resident-profile-modal { padding:18px; }
+ dialog.resident-profile-modal-overlay .resident-profile-information { width:auto; max-width:none; }
+}
+@media screen and (max-width:600px) {
+ dialog.resident-profile-modal-overlay { padding:8px; }
+ dialog.resident-profile-modal-overlay .resident-profile-modal { padding:14px; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-card { grid-template-columns:minmax(0,1fr); }
+ dialog.resident-profile-modal-overlay .resident-profile-view-details-button { width:100%; }
+ dialog.resident-profile-modal-overlay .resident-profile-report-section { padding:12px; }
+}
+
+
+/* Resident Profile — fixed modal shell and compact independent report lists */
+@media screen {
+    dialog.resident-profile-modal-overlay {
+        padding: 16px;
+        overflow: hidden;
+    }
+    dialog.resident-profile-modal-overlay[open] {
+        align-items: center;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-modal {
+        --profile-report-card-height: 96px;
+        --profile-report-gap: 10px;
+        --profile-report-list-limit: 292px; /* 2.75 x 96 + 2 x 10 + 8 padding */
+        display: flex;
+        flex-direction: column;
+        height: min(880px, calc(100vh - 32px));
+        height: min(880px, calc(100dvh - 32px));
+        max-height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        padding: 20px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-modal-header {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-modal-content {
+        flex: 1 1 0;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        margin-top: 16px;
+        gap: 16px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-information {
+        align-self: start;
+        max-height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+    dialog.resident-profile-modal-overlay main.resident-profile-reports-container {
+        display: flex !important;
+        flex-direction: column;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        overflow: visible !important;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-toolbar {
+        flex: 0 0 auto;
+        margin-bottom: 12px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-groups {
+        flex: 0 1 auto;
+        min-height: 0;
+        gap: 12px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-section {
+        display: flex;
+        flex-direction: column;
+        flex: 0 1 auto;
+        min-height: 0;
+        padding: 12px 14px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-section-header {
+        flex: 0 0 auto;
+        margin-bottom: 8px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-section-title > svg.svg-inline--fa {
+        padding: 6px;
+        width: 16px;
+        height: 16px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-list {
+        box-sizing: border-box;
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: var(--profile-report-list-limit);
+        gap: var(--profile-report-gap);
+        padding: 2px 8px 6px 2px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-card {
+        box-sizing: border-box;
+        flex: 0 0 var(--profile-report-card-height);
+        height: var(--profile-report-card-height);
+        min-height: var(--profile-report-card-height);
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 8px 12px;
+        gap: 10px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-information {
+        gap: 3px;
+        min-width: 0;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-information > h4 {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-meta {
+        gap: 4px 6px;
+    }
+    dialog.resident-profile-modal-overlay :is(.report-status, .report-priority) {
+        padding: 2px 6px;
+        line-height: 1.3;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-view-details-button {
+        white-space: nowrap;
+        min-height: 36px;
+        padding: 6px 10px;
+    }
+}
+/* On narrow screens, keep the shell and header fixed; allow the stacked content to scroll. */
+@media screen and (max-width: 900px) {
+    dialog.resident-profile-modal-overlay { padding: 8px; }
+    dialog.resident-profile-modal-overlay .resident-profile-modal {
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        padding: 14px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-modal-content {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-information,
+    dialog.resident-profile-modal-overlay main.resident-profile-reports-container {
+        flex: 0 0 auto;
+        max-height: none !important;
+        overflow: visible;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-information { align-self: stretch; }
+}
+@media screen and (max-width: 600px) {
+    dialog.resident-profile-modal-overlay .resident-profile-modal {
+        --profile-report-card-height: 138px;
+        --profile-report-list-limit: 407.5px;
+    }
+    dialog.resident-profile-modal-overlay .resident-profile-report-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 6px;
+    }
+}
+
+
+/* Barangay ID verification — nested action dialogs */
+@media screen {
+    .admin-action-dialog .barangay-id-dialog-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+    .admin-action-dialog .barangay-id-dialog-fields textarea {
+        min-height: 116px;
+        max-height: 40dvh;
+    }
+    .admin-action-dialog .barangay-id-character-count {
+        align-self: flex-end;
+        color: #64748b;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+    .admin-action-dialog .admin-action-error small {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+    }
+}
+
+/* ============================================================
+   ADMIN PART 07 — USER ACCOUNTS PAGE NORMALIZATION
+   Scoped to the account directory; no modal or data changes.
+   ============================================================ */
+@media screen {
+    main.user-accounts-page {
+        --teal: #347573;
+        --teal-dark: #1f4f4b;
+        --teal-soft: #edf5f4;
+        gap: 16px;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .user-accounts-page .user-accounts-header h1 {
+        font-size: 26px;
+        line-height: 1.25;
+        font-weight: 700;
+        margin: 0 0 6px;
+    }
+    .user-accounts-page .user-accounts-header p {
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0;
+    }
+    .user-accounts-page .verification-account-tabs {
+        gap: 8px;
+        margin: 4px 0 0;
+    }
+    .user-accounts-page .verification-account-tabs button {
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    .user-accounts-page .verification-account-tabs button:not(.active):hover {
+        background: #edf5f4;
+        border-color: #347573;
+    }
+    .user-accounts-page .verification-account-tabs button:focus-visible {
+        outline: 2px solid #347573;
+        outline-offset: 3px;
+    }
+    .user-accounts-page .user-accounts-controls {
+        gap: 12px;
+        flex-wrap: nowrap;
+    }
+    .user-accounts-page .user-accounts-search {
+        flex: 1 1 480px;
+        max-width: 620px;
+        width: auto;
+    }
+    .user-accounts-page .user-accounts-search input {
+        height: 44px;
+        font: inherit;
+        font-size: 14px;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+    .user-accounts-page .user-accounts-filter-wrapper {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        margin-left: auto;
+    }
+    .user-accounts-page .user-accounts-filter-wrapper > .user-accounts-filter {
+        min-height: 44px;
+        height: 44px;
+        border-radius: 8px;
+        font-size: 14px;
+        box-shadow: none;
+    }
+    .user-accounts-page .user-accounts-summary p { font-size: 13px; line-height: 1.5; }
+    .user-accounts-page .user-accounts-refresh-bttn,
+    .user-accounts-page .user-accounts-error button {
+        min-height: 40px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .user-accounts-page .user-accounts-table-container {
+        border: 1px solid #d9dedd;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(31, 42, 41, .06);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    .user-accounts-page .user-accounts-table { min-width: 960px; }
+    .user-accounts-page .user-accounts-table thead tr { background: #347573; }
+    .user-accounts-page .user-accounts-table th {
+        font-size: 13px;
+        line-height: 1.4;
+        padding: 14px 10px;
+    }
+    .user-accounts-page .user-accounts-table td {
+        font-size: 14px;
+        line-height: 1.45;
+        padding: 14px 10px;
+    }
+    .user-accounts-page .user-accounts-table th:nth-child(1) { width: 5%; }
+    .user-accounts-page .user-accounts-table th:nth-child(2) { width: 22%; text-align: left; }
+    .user-accounts-page .user-accounts-table th:nth-child(3) { width: 14%; }
+    .user-accounts-page .user-accounts-table th:nth-child(4) { width: 22%; }
+    .user-accounts-page .user-accounts-table th:nth-child(5) { width: 10%; }
+    .user-accounts-page .user-accounts-table th:nth-child(6) { width: 14%; }
+    .user-accounts-page .user-accounts-table th:nth-child(7) { width: 13%; }
+    .user-accounts-page .user-account-name { flex-wrap: nowrap; gap: 10px; }
+    .user-accounts-page .user-account-avatar { flex: 0 0 36px; width: 36px; height: 36px; }
+    .user-accounts-page .user-account-name-information > span { font-size: 14px; line-height: 1.4; }
+    .user-accounts-page .user-account-role { font-size: 12px; line-height: 1.4; }
+    .user-accounts-page .verification-account-badge { font-size: 12px; padding: 5px 9px; line-height: 1.4; }
+    .user-accounts-page .view-profile-bttn {
+        min-height: 40px;
+        padding: 7px 9px;
+        font-size: 13px;
+        line-height: 1.3;
+        gap: 6px;
+        flex-wrap: nowrap;
+        white-space: normal;
+    }
+    .user-accounts-page .view-profile-bttn:hover { background: #347573; color: #fff; }
+    .user-accounts-page :is(.user-accounts-loading, .user-accounts-empty, .user-accounts-error) p { font-size: 14px; }
+}
+@media screen and (max-width: 600px) {
+    .user-accounts-page .user-accounts-header h1 { font-size: 24px; }
+    .user-accounts-page .verification-account-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .user-accounts-page .verification-account-tabs button { white-space: normal; padding: 8px; }
+    .user-accounts-page .user-accounts-search { flex: 1 1 0; }
+    .user-accounts-page .user-accounts-filter-wrapper > .user-accounts-filter { min-width: 88px; padding: 8px 12px; }
+}
+
+/* ============================================================
+   ADMIN PART 09 — CONSISTENT DIRECTORY AND RECORDS TABLES
+   ============================================================ */
+@media screen {
+    main:is(.user-accounts-page, .report-records-page) {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 24px var(--admin-side-gutter) 48px;
+        gap: 16px;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table-container, .report-records-table-container) {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid #d9dedd;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(31, 42, 41, .06);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table, .report-records-table) {
+        width: 100%;
+        min-width: 1080px;
+        max-width: none;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table, .report-records-table) thead tr {
+        background: #347573;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table, .report-records-table) th {
+        box-sizing: border-box;
+        height: 46px;
+        padding: 14px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #fff;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table, .report-records-table) td {
+        box-sizing: border-box;
+        height: 69px;
+        padding: 14px 10px;
+        font-size: 14px;
+        line-height: 1.45;
+        vertical-align: middle;
+        border-bottom: 1px solid #eef0ef;
+    }
+    :is(.user-accounts-page, .report-records-page) :is(.user-accounts-table, .report-records-table) tbody tr:last-child td {
+        border-bottom: 0;
+    }
+    .report-records-page .report-records-table tbody tr + tr { border-top: 0; }
+    .report-records-page .report-record-view-bttn,
+    .user-accounts-page .view-profile-bttn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 40px;
+        padding: 7px 9px;
+        font-size: 13px;
+        line-height: 1.3;
+        gap: 6px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+    .report-records-page .report-records-table .report-status {
+        font-size: 12px;
+        line-height: 1.4;
+        padding: 5px 9px;
+    }
+    :is(.user-accounts-page, .report-records-page) .report-records-pagination {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 0;
+        font-size: 14px;
+        flex-wrap: wrap;
+    }
+    :is(.user-accounts-page, .report-records-page) .report-records-pagination-info {
+        font-size: 14px;
+        color: #6b7673;
+    }
+    :is(.user-accounts-page, .report-records-page) .report-records-page-number {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* ADMIN PART 09 — Responsive table correction (screen only).
+   Keep desktop proportions, compact tablet tables, stack rows on phones. */
+@media screen {
+    .admin-layout, .admin-layout > .system-layout-content { min-width: 0; max-width: 100%; }
+    .admin-layout > .system-layout-content > main:is(.user-accounts-page,.report-records-page) {
+        width: 100%; max-width: 100%; min-width: 0;
+        padding-inline: clamp(12px, 3vw, 40px);
+        box-sizing: border-box;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table-container,.report-records-table-container) {
+        align-self: stretch; min-width: 0; max-width: 100%; width: 100%;
+        overflow-x: auto;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) {
+        width: 100%; min-width: 900px; table-layout: fixed;
+    }
+    .user-accounts-page .user-accounts-table th:nth-child(1) { width: 5%; }
+    .user-accounts-page .user-accounts-table th:nth-child(2) { width: 21%; }
+    .user-accounts-page .user-accounts-table th:nth-child(3) { width: 14%; }
+    .user-accounts-page .user-accounts-table th:nth-child(4) { width: 22%; }
+    .user-accounts-page .user-accounts-table th:nth-child(5) { width: 10%; }
+    .user-accounts-page .user-accounts-table th:nth-child(6) { width: 14%; }
+    .user-accounts-page .user-accounts-table th:nth-child(7) { width: 14%; }
+    .user-accounts-page .user-account-name { padding-left: 0; min-width: 0; }
+    .user-accounts-page .user-account-name-information { min-width: 0; overflow-wrap: anywhere; }
+    .user-accounts-page .user-account-email { white-space: normal; overflow-wrap: anywhere; }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) :is(th,td) {
+        overflow-wrap: anywhere; white-space: normal;
+    }
+    .report-records-page .report-records-table .report-status,
+    .user-accounts-page .verification-account-badge {
+        max-width: 100%; width: auto; white-space: normal; text-align: center;
+        overflow-wrap: anywhere; box-sizing: border-box;
+    }
+    .report-records-page .report-record-view-bttn,
+    .user-accounts-page .view-profile-bttn {
+        max-width: 100%; width: auto; white-space: normal; text-align: center;
+        overflow-wrap: anywhere;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-controls,.report-records-controls) {
+        display: flex; flex-wrap: wrap; min-width: 0; gap: 12px; overflow: visible;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-search,.report-records-search) {
+        flex: 1 1 240px; width: auto; min-width: 0; max-width: 65%;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-search,.report-records-search) input {
+        box-sizing: border-box; width: 100%; min-width: 0; height: 44px;
+    }
+    .report-records-page .RecordsAdminFilter-wrapper > .report-records-filter { height: 44px; min-height: 44px; }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-filter-wrapper,.RecordsAdminFilter-wrapper) {
+        flex: 0 0 auto; margin-left: auto; min-width: 0; max-width: 100%; width: auto;
+    }
+    :is(.user-accounts-page,.report-records-page) .report-records-pagination { min-width: 0; gap: 12px; }
+    :is(.user-accounts-page,.report-records-page) .report-records-pagination-buttons { flex-shrink: 0; max-width: 100%; }
+    :is(.user-accounts-page,.report-records-page) .report-records-page-button { flex: 0 0 36px; width: 36px; height: 36px; }
+    .user-accounts-page .user-accounts-summary { flex-wrap: wrap; min-width: 0; }
+}
+@media screen and (max-width: 1100px) {
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) :is(th,td) { padding-inline: 8px; }
+}
+@media screen and (max-width: 760px) {
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-search,.report-records-search) { flex: 1 1 100%; max-width: 100%; }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-filter-wrapper,.RecordsAdminFilter-wrapper) { margin-left: auto; }
+    .user-accounts-page .verification-account-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .user-accounts-page .verification-account-tabs button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    /* The table remains semantic and horizontally scrollable; only its own
+       container scrolls. The compact width keeps buttons and badges legible. */
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) { min-width: 760px; }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) :is(th,td) { padding-inline: 6px; }
+    :is(.user-accounts-page,.report-records-page) :is(.view-profile-bttn,.report-record-view-bttn) { padding-inline: 6px; }
+    :is(.user-accounts-page,.report-records-page) .report-records-pagination { flex-direction: column; align-items: center; text-align: center; }
+    :is(.user-accounts-page,.report-records-page) .report-records-page-button { flex-basis: 44px; width: 44px; height: 44px; }
+}
+@media screen and (max-width: 480px) {
+    .user-accounts-page .admin-user-filter-modal,
+    .report-records-page .RecordsAdminFilter-modal {
+        position: fixed; inset: min(130px,20dvh) 12px auto;
+        width: auto; max-width: none; max-height: calc(80dvh - 12px);
+        overflow-y: auto; padding: 16px;
+    }
+    .user-accounts-page .admin-user-filter-actions { margin-top: 16px; }
+    .user-accounts-page .admin-user-filter-actions > button { min-width: 0; }
+}
+
+/* ADMIN PART 09 — Adaptive tables: keep primary actions visible. */
+@media screen {
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table-container,.report-records-table-container) {
+        container-type: inline-size;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) {
+        min-width: 0; width: 100%; table-layout: fixed;
+    }
+    .user-accounts-page .user-accounts-table td:nth-child(3),
+    .user-accounts-page .user-accounts-table td:nth-child(4) {
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .user-accounts-page .user-account-email { white-space: nowrap; overflow-wrap: normal; }
+    .user-accounts-page .user-account-name { flex-wrap: nowrap; }
+    .user-accounts-page .user-account-avatar { flex-shrink: 0; }
+    :is(.user-accounts-page,.report-records-page) :is(.view-profile-bttn,.report-record-view-bttn) {
+        width: auto; max-width: 100%; white-space: nowrap; flex-wrap: nowrap; gap: 5px;
+        min-height: 40px; padding-inline: 8px; overflow-wrap: normal;
+    }
+    :is(.user-accounts-page,.report-records-page) :is(.view-profile-bttn,.report-record-view-bttn) svg { flex-shrink: 0; }
+}
+@container (max-width: 1100px) {
+    .user-accounts-page .user-accounts-table tr > :is(th,td):not([colspan]):is(:nth-child(3),:nth-child(4)) { display: none; }
+    .user-accounts-page .user-accounts-table th:nth-child(1) { width: 7%; }
+    .user-accounts-page .user-accounts-table th:nth-child(2) { width: 36%; }
+    .user-accounts-page .user-accounts-table th:nth-child(5) { width: 17%; }
+    .user-accounts-page .user-accounts-table th:nth-child(6) { width: 19%; }
+    .user-accounts-page .user-accounts-table th:nth-child(7) { width: 21%; }
+    .report-records-page .report-records-table tr > :is(th,td):not([colspan]):nth-child(6) { display: none; }
+    .report-records-page .report-records-table :is(th,td):nth-child(1) { width: 6%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(2) { width: 15%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(3) { width: 26%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(4) { width: 17%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(5) { width: 16%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(7) { width: 20%; }
+}
+@container (max-width: 650px) {
+    .report-records-page .report-records-table tr > :is(th,td):not([colspan]):nth-child(4) { display: none; }
+    .report-records-page .report-records-table :is(th,td):nth-child(1) { width: 7%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(2) { width: 20%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(3) { width: 29%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(5) { width: 20%; }
+    .report-records-page .report-records-table :is(th,td):nth-child(7) { width: 24%; }
+    .user-accounts-page .user-accounts-table tr > :is(th,td):not([colspan]):nth-child(5) { display: none; }
+    .user-accounts-page .user-accounts-table th:nth-child(1) { width: 8%; }
+    .user-accounts-page .user-accounts-table th:nth-child(2) { width: 40%; }
+    .user-accounts-page .user-accounts-table th:nth-child(6) { width: 23%; }
+    .user-accounts-page .user-accounts-table th:nth-child(7) { width: 29%; }
+}
+@container (max-width: 480px) {
+    .user-accounts-page .user-accounts-table tr > :is(th,td):not([colspan]):nth-child(1),
+    .report-records-page .report-records-table tr > :is(th,td):not([colspan]):is(:nth-child(1),:nth-child(2)) { display: none; }
+    .user-accounts-page .user-accounts-table th:nth-child(2),
+    .report-records-page .report-records-table :is(th,td):nth-child(3) { width: 40%; }
+    .user-accounts-page .user-accounts-table th:nth-child(6),
+    .report-records-page .report-records-table :is(th,td):nth-child(5) { width: 27%; }
+    .user-accounts-page .user-accounts-table th:nth-child(7),
+    .report-records-page .report-records-table :is(th,td):nth-child(7) { width: 33%; }
+    :is(.user-accounts-page,.report-records-page) :is(.user-accounts-table,.report-records-table) :is(th,td) { padding: 10px 5px; font-size: 12px; }
+    :is(.user-accounts-page,.report-records-page) :is(.view-profile-bttn,.report-record-view-bttn) { white-space: normal; font-size: 12px; min-height: 44px; padding-inline: 4px; }
+    .user-accounts-page .user-account-name { align-items: flex-start; gap: 5px; }
+    .user-accounts-page .user-account-avatar { width: 24px; height: 24px; flex: 0 0 24px; }
+    .user-accounts-page .user-account-name-information > span { font-size: 12px; }
+    .user-accounts-page .user-account-role { font-size: 11px; }
+    .report-records-page .report-records-table .report-status,
+    .user-accounts-page .verification-account-badge { font-size: 11px; white-space: normal; padding: 4px; }
+}
+
+/* ============================================================
+   ADMIN PART 11 — USER SETTINGS NORMALIZATION
+   Scoped to the existing settings markup; preserves shared modals.
+   ============================================================ */
+@media screen {
+main.admin-user-settings-page {
+  width: 100%; min-width: 0; max-width: 100%;
+  padding: 24px clamp(12px, 2vw, 32px) 48px;
+  background: #F4F5F5;
+}
+.admin-user-settings-page .Admin-UserSettings-container {
+  width: 100%; max-width: 1300px; min-width: 0;
+  margin: 0 auto; padding: clamp(16px, 2.5vw, 32px);
+  border: 1px solid #dfe5e3; border-radius: 12px;
+  box-shadow: 0 2px 8px #172c2910;
+}
+.admin-user-settings-page .Admin-UserSettings-container > h1 {
+  margin: 0 0 24px; font-size: 26px; line-height: 1.3; color: #1F4F4B;
+}
+.admin-user-settings-page .Admin-UserSettings-container > form {
+  display: grid; grid-template-columns: minmax(240px, 1fr) repeat(2,minmax(0,1fr));
+  gap: 20px; margin: 0; align-items: start; min-width: 0;
+}
+.admin-user-settings-page .Admin-Account-Profile > div:first-child {
+  grid-column: 1 / -1; grid-row: 1; margin: 0; gap: 10px;
+}
+.admin-user-settings-page .Admin-Account-Profile > div:first-child > h2,
+.admin-user-settings-page .Admin-SecurityAndPrivacy-Container > h2 {
+  font-size: 20px; line-height: 1.35; font-weight: 700; color: #1F4F4B;
+}
+.admin-user-settings-page .Admin-Account-Profile > div:first-child > svg.svg-inline--fa {
+  width: 22px; height: 22px; flex: 0 0 auto;
+}
+.admin-user-settings-page .Admin-Profile-Header {
+  grid-column: 1; grid-row: 2 / 4; align-self: stretch;
+  grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto;
+  justify-items: center; align-content: center; gap: 14px;
+  min-width: 0; padding: 20px 16px; text-align: center;
+  border: 1px solid #dce5e2; border-radius: 12px;
+  background: #f7faf9; box-shadow: none;
+}
+.admin-user-settings-page .Admin-Profile-Photo-Container {
+  grid-column: 1; grid-row: 1; justify-self: center;
+  width: 104px; height: 104px; max-width: 100%; aspect-ratio: 1;
+}
+.admin-user-settings-page .Admin-Profile-Photo-Container > svg.Admin-Profile-Photo-Placeholder {
+  width: 46px; height: 46px;
+}
+.admin-user-settings-page .Admin-Profile-Description {
+  grid-column: 1; grid-row: 2; justify-self: stretch;
+  overflow-wrap: anywhere;
+}
+.admin-user-settings-page .Admin-Profile-Description > h3 { font-size: 17px; margin: 0 0 8px; }
+.admin-user-settings-page .Admin-Profile-Description > p { font-size: 13px; line-height: 1.5; margin: 0 0 6px; }
+.admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn {
+  grid-column: 1; grid-row: 3; margin: 0; min-height: 40px; max-width: 100%;
+  padding: 8px 14px; border-radius: 8px; font-size: 14px; white-space: normal;
+}
+.admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn > svg.svg-inline--fa { display: inline-block; flex: 0 0 auto; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(n) {
+  margin: 0; min-width: 0; align-self: start; row-gap: 8px;
+}
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(1) { grid-column: 2 / 4; grid-row: 2; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(2) { grid-column: 2; grid-row: 3; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(3) { grid-column: 3; grid-row: 3; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(4) { grid-column: 2 / 4; grid-row: 4; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > h2 { font-size: 14px; line-height: 1.4; }
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > input {
+  width: 100%; min-width: 0; height: 44px; padding: 0 38px 0 12px;
+  border: 1px solid #cdd8d6; border-radius: 8px; background: #f7f9f9;
+  box-shadow: none; font-size: 14px; color: #263333;
+}
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > input:focus {
+  border-color: #347573; background: #fff; box-shadow: 0 0 0 3px #34757326;
+}
+.admin-user-settings-page .Admin-Top-Account-Information-Container > div > svg.svg-inline--fa:last-child {
+  right: 12px; bottom: 14px; width: 16px; height: 16px; min-height: 0;
+}
+.admin-user-settings-page .Admin-UserSettings-container > form > button[type="submit"] {
+  grid-column: 1 / -1; grid-row: 5; justify-self: end;
+  margin: 0; min-height: 44px; height: auto; padding: 10px 24px;
+  border-radius: 8px; font-size: 14px;
+}
+.admin-user-settings-page .Admin-SecurityAndPrivacy-Container {
+  display: grid; grid-template-columns: 22px minmax(0,1fr); align-items: center;
+  gap: 12px 10px; margin: 28px 0 0; padding-top: 24px; border-top: 1px solid #dfe5e3;
+}
+.admin-user-settings-page .Admin-SecurityAndPrivacy-Container > svg.svg-inline--fa:first-child {
+  display: block; position: static; width: 22px; height: 22px;
+}
+.admin-user-settings-page .Admin-SecurityAndPrivacy-Container > h2 { margin: 0; }
+.admin-user-settings-page .Admin-SecurityAndPrivacy-Container > .admin-settings-security-row {
+  grid-column: 1 / -1; min-width: 0; min-height: 48px; height: auto;
+  margin: 0; padding: 12px 16px; gap: 12px; border: 1px solid #dce5e2;
+  border-radius: 8px; box-shadow: none; background: #f7f9f9; font-size: 14px;
+}
+.admin-user-settings-page .admin-settings-security-row > span {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0;
+}
+.admin-user-settings-page .admin-settings-security-row > span > small { margin: 0; font-size: 12px; }
+.admin-user-settings-page .admin-settings-security-row > svg { flex: 0 0 16px; }
+.admin-user-settings-page .Admin-UserSettings-container > .logout-button {
+  width: min(100%, 221px); min-height: 44px; height: auto;
+  margin: 24px auto 0; padding: 10px 16px; border-radius: 8px; font-size: 14px;
+  background: #fff; box-shadow: none;
+}
+@media (max-width: 900px) {
+  .admin-user-settings-page .Admin-UserSettings-container > form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .admin-user-settings-page .Admin-Profile-Header { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 104px minmax(0,1fr); grid-template-rows: auto auto; justify-items: start; text-align: left; }
+  .admin-user-settings-page .Admin-Profile-Photo-Container { grid-column: 1; grid-row: 1 / 3; }
+  .admin-user-settings-page .Admin-Profile-Description { grid-column: 2; grid-row: 1; }
+  .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn { grid-column: 2; grid-row: 2; justify-self: start; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(1) { grid-column: 1 / -1; grid-row: 3; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(2) { grid-column: 1; grid-row: 4; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(3) { grid-column: 2; grid-row: 4; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(4) { grid-column: 1 / -1; grid-row: 5; }
+  .admin-user-settings-page .Admin-UserSettings-container > form > button[type="submit"] { grid-row: 6; }
+}
+@media (max-width: 560px) {
+  main.admin-user-settings-page { padding: 16px 10px 32px; }
+  .admin-user-settings-page .Admin-UserSettings-container > form { grid-template-columns: minmax(0,1fr); }
+  .admin-user-settings-page .Admin-Profile-Header { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; justify-items: center; text-align: center; }
+  .admin-user-settings-page .Admin-Profile-Photo-Container { grid-column: 1; grid-row: 1; }
+  .admin-user-settings-page .Admin-Profile-Description { grid-column: 1; grid-row: 2; }
+  .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn { grid-column: 1; grid-row: 3; justify-self: center; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(n) { grid-column: 1; grid-row: auto; }
+  .admin-user-settings-page .Admin-UserSettings-container > form > button[type="submit"] { grid-column: 1; grid-row: auto; justify-self: stretch; }
+  .admin-user-settings-page .Admin-UserSettings-container > h1 { font-size: 24px; }
+}
+}
+
+
+/* ADMIN PART 11 — COMPACT SETTINGS (Resident-aligned layout) */
+@media screen {
+  .admin-user-settings-page .Admin-UserSettings-container > form {
+    grid-template-columns: minmax(260px, 30%) repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto;
+    align-content: start;
+    gap: 16px 20px;
+  }
+  .admin-user-settings-page .Admin-Profile-Header {
+    grid-column: 1; grid-row: 2 / 4;
+    align-self: start; align-content: start; align-items: center;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px; padding: 14px; text-align: left;
+  }
+  .admin-user-settings-page .Admin-Profile-Photo-Container {
+    grid-column: 1; grid-row: 1; width: 84px; height: 84px;
+  }
+  .admin-user-settings-page .Admin-Profile-Description {
+    grid-column: 2; grid-row: 1; align-self: center;
+  }
+  .admin-user-settings-page .Admin-Profile-Description > h3 { font-size: 14px; margin: 0 0 5px; }
+  .admin-user-settings-page .Admin-Profile-Description > p { font-size: 12px; line-height: 1.4; margin: 0 0 4px; }
+  .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn {
+    grid-column: 1 / -1; grid-row: 2; justify-self: stretch;
+    width: 100%; min-height: 40px;
+  }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(4) {
+    grid-column: 1 / -1; grid-row: 4;
+  }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(n) { row-gap: 6px; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div > input { box-sizing: border-box; }
+  .admin-user-settings-page .Admin-UserSettings-container > h1 { margin-bottom: 20px; }
+  .admin-user-settings-page .Admin-SecurityAndPrivacy-Container { margin-top: 24px; padding-top: 20px; }
+  .admin-user-settings-page .Admin-UserSettings-container > .logout-button { margin-top: 20px; }
+}
+@media screen and (max-width: 900px) {
+  .admin-user-settings-page .Admin-UserSettings-container > form { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; gap: 16px; }
+  .admin-user-settings-page .Admin-Profile-Header { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 84px minmax(0,1fr); }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(4) { grid-column: 1 / -1; grid-row: 5; }
+}
+@media screen and (max-width: 560px) {
+  .admin-user-settings-page .Admin-UserSettings-container > form { grid-template-columns: minmax(0,1fr); }
+  .admin-user-settings-page .Admin-Profile-Header { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; text-align: center; }
+  .admin-user-settings-page .Admin-Profile-Photo-Container { grid-column: 1; grid-row: 1; }
+  .admin-user-settings-page .Admin-Profile-Description { grid-column: 1; grid-row: 2; }
+  .admin-user-settings-page .Admin-Edit-Profile-Photo-Bttn { grid-column: 1; grid-row: 3; }
+  .admin-user-settings-page .Admin-Top-Account-Information-Container > div:nth-child(n) { grid-column: 1; grid-row: auto; }
+}
+
+/* =========================================================
+   ADMIN PART 12 — HELP AND FAQ NORMALIZATION
+   ========================================================= */
+@media screen {
+  main:has(> .admin-header-help-container), main.admin-help-guide-page {
+    min-width: 0; width: 100%; padding: 24px clamp(12px, 3vw, 32px) 40px;
+    box-sizing: border-box; background: #f4f5f5;
+  }
+  main:has(> .admin-header-help-container) { gap: 20px; }
+  main:has(> .admin-header-help-container) > .admin-header-help-container { margin: 0; }
+  main:has(> .admin-header-help-container) > *,
+  .admin-help-guide-page .admin-header-help-guide-container { max-width: 1000px; min-width: 0; }
+  main:has(> .admin-header-help-container) > .admin-header-help-container h1,
+  .admin-help-guide-page .admin-header-help-guide-container > h1 { font-size: 26px; line-height: 1.25; color: #1f4f4b; }
+  main:has(> .admin-header-help-container) > .admin-header-help-container p { font-size: 14px; line-height: 1.5; }
+  main:has(> .admin-header-help-container) > :is(.admin-first-help-container,.admin-second-help-container,.admin-third-help-container,.admin-fourth-help-container),
+  .admin-help-guide-page .admin-faq-container { padding: clamp(16px, 2.5vw, 24px); border-radius: 12px; border: 1px solid #dce5e2; box-shadow: 0 2px 6px #1f4f4b0a; min-width: 0; }
+  main:has(> .admin-header-help-container) :is(.admin-first-help-container,.admin-second-help-container,.admin-third-help-container) > h2,
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div:first-child > h2,
+  .admin-help-guide-page .admin-faq-header > h2,
+  .admin-help-guide-page .admin-faq-title > h3 { font-size: 20px; line-height: 1.35; color: #1f4f4b; }
+  main:has(> .admin-header-help-container) :is(.admin-first-help-container,.admin-second-help-container,.admin-third-help-container) > p,
+  main:has(> .admin-header-help-container) .admin-first-help-container > div > p,
+  main:has(> .admin-header-help-container) .admin-second-help-container :is(th,td),
+  main:has(> .admin-header-help-container) .admin-third-help-container :is(a,div) > p,
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div > p { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+  main:has(> .admin-header-help-container) .admin-first-help-container > div { padding: 10px 4px; min-height: 44px; box-sizing: border-box; }
+  main:has(> .admin-header-help-container) .admin-third-help-container > a > div { min-height: 48px; }
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div { min-width: 0; box-sizing: border-box; }
+  .admin-help-guide-page .admin-help-back-button { min-height: 40px; font-size: 14px; margin-bottom: 4px; }
+  .admin-help-guide-description { font-size: 14px; margin-bottom: 16px; }
+  .admin-help-faq-list { gap: 10px; }
+  .admin-help-faq-question { font-size: 14px; min-height: 52px; padding: 12px 16px; box-sizing: border-box; }
+  .admin-help-faq-answer { padding: 16px 20px; }
+  .admin-help-faq-answer > p { font-size: 14px; line-height: 1.65; }
+  .admin-help-faq-note > :is(strong,p) { font-size: 13px; line-height: 1.6; }
+}
+@media screen and (max-width: 560px) {
+  main:has(> .admin-header-help-container) { gap: 14px; }
+  main:has(> .admin-header-help-container) .admin-second-help-container thead { display: none; }
+  main:has(> .admin-header-help-container) .admin-second-help-container tbody tr { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) { flex-direction: column; align-items: flex-start; }
+  main:has(> .admin-header-help-container) .admin-fourth-help-container > div:nth-child(n + 7) > p:last-child { text-align: left; }
+  .admin-help-faq-question { padding: 12px; gap: 8px; }
+  .admin-help-faq-answer { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-help-guide-page :is(.admin-help-faq-item,.admin-help-faq-question,.admin-help-faq-arrow,.admin-help-faq-answer-wrapper) { transition: none; }
+}
+
+
+/* CROSS-ROLE VISUAL POLISH — screen only; no geometry changes outside navigation. */
+@media screen {
+    .admin-layout .admin-header .admin-navigation { box-shadow: 0 3px 8px rgba(31,79,75,.16), 0 9px 22px rgba(20,30,45,.16); }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link { transition: flex-grow 220ms cubic-bezier(.2,.75,.25,1), flex-basis 220ms cubic-bezier(.2,.75,.25,1), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link:focus-visible { outline: 2px solid #347573; outline-offset: 2px; }
+    .admin-layout :is(.overview-statistics > div,.overview-current-cases-container,.overview-cases-container,.overview-recent-reports-container,.create-case-section,.user-accounts-table-container,.report-records-table-container,.Admin-UserSettings-container,.admin-first-help-container,.admin-second-help-container,.admin-third-help-container,.admin-fourth-help-container,.admin-faq-container) { box-shadow: 0 2px 5px rgba(20,30,45,.05), 0 7px 22px rgba(20,30,45,.075); }
+    .admin-layout :is(.view-details-bttn,.view-profile-bttn,.report-record-view-bttn,.upload-case-bttn,.discard-case-bttn,.Admin-Edit-Profile-Photo-Bttn,.report-records-page-button,.user-accounts-refresh-bttn,.verification-account-tabs button,.admin-menu-button,.admin-user-services-option) { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+    .admin-layout .system-layout-content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):focus-visible { outline: 2px solid #347573; outline-offset: 1px; }
+    .admin-layout :is(.user-accounts-table,.report-records-table) tbody tr { transition: background-color 180ms ease; }
+    .admin-layout :is(.overview-unassigned-card,.assigned-report-card,.compact-report-card,.create-case-type-card) { transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    dialog.resident-profile-modal-overlay[open], dialog.report-confirm-overlay[open] { animation: ta-dialog-fade 200ms cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes ta-dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+    :is(.admin-layout :is(.view-details-bttn,.view-profile-bttn,.report-record-view-bttn,.upload-case-bttn,.discard-case-bttn,.Admin-Edit-Profile-Photo-Bttn,.report-records-page-button,.user-accounts-refresh-bttn,.verification-account-tabs button,.admin-menu-button,.admin-user-services-option)):not(:disabled):hover { box-shadow: 0 3px 9px rgba(31,79,75,.18); }
+    .admin-layout :is(.user-accounts-table,.report-records-table) tbody tr:hover { background-color: rgba(31,79,75,.045); }
+    .admin-layout :is(.overview-unassigned-card,.assigned-report-card,.compact-report-card,.create-case-type-card):hover { box-shadow: 0 3px 9px rgba(31,79,75,.13); }
+}
+@media screen {
+    .admin-layout > .admin-header .admin-header-top { background: linear-gradient(115deg,#3d817e,#285e5c 90%); }
+    .admin-layout .admin-header .admin-navigation { display:flex; flex-flow:row nowrap; align-items:center; justify-content:center; gap:8px; padding:6px; border-radius:999px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link { flex:1 1 0; width:auto; height:44px; min-height:44px; padding:0 8px; white-space:nowrap; gap:7px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link.active { flex-grow:1.22; background:#1f4f4b; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+}
+@media screen and (max-width:760px) {
+    .admin-layout .admin-header .admin-navigation { width:calc(100% - 12px); gap:4px; padding:5px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link { flex:0 0 40px; width:40px; height:44px; padding:0; flex-direction:row; border-radius:999px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link:not(.active) > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link.active { flex:1 1 0; width:auto; min-width:0; padding:0 6px; gap:5px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link.active > span { position:static; width:auto; height:auto; clip-path:none; }
+}
+@media screen and (max-width:360px) {
+    .admin-layout .admin-header .admin-navigation { gap:3px; }
+    .admin-layout .admin-header .admin-navigation .admin-nav-link:not(.active) { flex-basis:36px; width:36px; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .admin-layout .admin-header .admin-navigation .admin-nav-link,
+    .admin-layout :is(.view-details-bttn,.view-profile-bttn,.report-record-view-bttn,.upload-case-bttn,.discard-case-bttn,.Admin-Edit-Profile-Photo-Bttn,.report-records-page-button,.user-accounts-refresh-bttn,.verification-account-tabs button,.admin-menu-button,.admin-user-services-option),
+    .admin-layout :is(.user-accounts-table,.report-records-table) tbody tr,
+    .admin-layout :is(.overview-unassigned-card,.assigned-report-card,.compact-report-card,.create-case-type-card),
+    dialog.resident-profile-modal-overlay[open], dialog.report-confirm-overlay[open] { transition: none !important; animation: none !important; }
+}
+
+
+/* Resident-inspired header alignment; screen only. */
+@media screen {
+.admin-layout > .admin-header { position:relative; z-index:100; display:block; width:100%; flex-shrink:0; overflow:visible; margin:0; padding:0; }
+.admin-layout > .admin-header .admin-header-top { height:80px; min-height:80px; padding:14px 28px; gap:14px; align-items:center; box-sizing:border-box; }
+.admin-layout > .admin-header .admin-header-brand { min-width:0; gap:14px; flex:1 1 auto; }
+.admin-layout > .admin-header .admin-logo { width:52px; height:52px; max-width:52px; flex-shrink:0; border-radius:50%; object-fit:contain; }
+.admin-layout > .admin-header .admin-header-text { min-width:0; gap:2px; padding:0; }
+.admin-layout > .admin-header .admin-title { margin:0; padding:0; font-size:26px; line-height:1.2; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.admin-layout > .admin-header .admin-subtitle { margin:0; font-size:12px; line-height:1.3; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
+.admin-layout > .admin-header .admin-navigation { position:relative; inset:auto; transform:none; box-sizing:border-box; display:flex; flex-flow:row nowrap; align-items:center; justify-content:center; width:min(1100px,calc(100% - 32px)); min-width:0; max-width:none; height:64px; min-height:64px; padding:8px 16px; gap:16px; margin:-30px auto 0; border:0; border-radius:999px; background:#fff; box-shadow:0 3px 8px rgba(20,30,45,.16),0 9px 22px rgba(20,30,45,.16); }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link { position:relative; box-sizing:border-box; display:flex; flex:1 1 0; flex-direction:row; align-items:center; justify-content:center; width:auto; min-width:0; max-width:none; height:44px; min-height:44px; margin:0; padding:0 12px; gap:10px; font-size:15px; font-weight:600; line-height:1.2; white-space:nowrap; border-radius:999px; transform:none; transition:flex-grow 220ms cubic-bezier(.2,.75,.25,1),flex-basis 220ms cubic-bezier(.2,.75,.25,1),background-color 180ms ease,box-shadow 180ms ease,color 180ms ease; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link > svg { display:block; width:16px; height:16px; flex:0 0 16px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link > span { position:static; width:auto; height:auto; min-width:0; margin:0; padding:0; clip:auto; clip-path:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link:is(.active,[aria-current]) { flex-grow:1.12; height:50px; min-height:50px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link:hover, .admin-layout > .admin-header .admin-navigation .admin-nav-link:active { transform:none; }
+.admin-layout > .admin-header + .system-layout-content > main { margin-top:0; padding-top:26px; }
+.admin-layout > .admin-header .admin-header-actions { display:flex; flex-shrink:0; align-items:center; gap:12px; }
+.admin-layout > .admin-header .admin-menu-button { width:36px; height:36px; padding:0; }
+}
+@media screen and (max-width:1000px) {
+.admin-layout > .admin-header .admin-navigation { gap:8px; padding-inline:10px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link { font-size:13px; gap:6px; padding-inline:6px; }
+}
+@media screen and (max-width:760px) {
+.admin-layout > .admin-header .admin-header-top { height:80px; min-height:80px; padding:10px 12px 28px; gap:9px; }
+.admin-layout > .admin-header .admin-header-brand { gap:9px;  }
+.admin-layout > .admin-header .admin-logo { width:36px; height:36px; max-width:36px; }
+.admin-layout > .admin-header .admin-title { font-size:clamp(16px,4vw,21px); }
+.admin-layout > .admin-header .admin-subtitle { font-size:10px; }
+.admin-layout > .admin-header .admin-navigation { width:calc(100% - 12px); height:50px; min-height:50px; margin-top:-22px; gap:5px; padding:5px 6px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link { flex:0 0 40px; width:40px; height:40px; min-height:40px; padding:0; gap:0; font-size:12px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link:not(.active):not([aria-current]) > span { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link:is(.active,[aria-current]) { flex:1 1 0; width:auto; min-width:0; height:44px; min-height:44px; padding:0 6px; gap:5px; }
+.admin-layout > .admin-header + .system-layout-content > main { padding-top:20px; }
+.admin-layout > .admin-header .admin-header-actions { gap:4px; }
+}
+@media screen and (max-width:360px) {
+.admin-layout > .admin-header .admin-navigation { gap:3px; padding-inline:5px; }
+.admin-layout > .admin-header .admin-navigation .admin-nav-link:not(.active):not([aria-current]) { flex-basis:36px; width:36px; height:36px; min-height:36px; }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+.admin-layout > .admin-header .admin-navigation .admin-nav-link, .admin-layout > .admin-header .admin-navigation .admin-nav-link > svg { transition:none !important; animation:none !important; }
+}
+
+
+/* Header collision fix — reserve a separate branding row at narrower widths. */
+@media screen {
+  .admin-layout > .admin-header .admin-header-top { height:auto; min-height:90px; padding:10px 28px 28px; align-items:center; }
+  .admin-layout > .admin-header .admin-navigation { margin-top:-26px; }
+}
+@media screen and (max-width:1500px) {
+  .admin-layout > .admin-header .admin-header-top { height:auto; min-height:106px; padding:12px 20px 42px; gap:12px; }
+  .admin-layout > .admin-header .admin-logo { width:40px; height:40px; max-width:40px; }
+  .admin-layout > .admin-header .admin-header-text { gap:2px; }
+  .admin-layout > .admin-header .admin-title { font-size:26px; line-height:1.2; }
+  .admin-layout > .admin-header .admin-subtitle { display:block; max-width:none; font-size:12px; line-height:1.3; }
+  .admin-layout > .admin-header .admin-navigation { margin-top:-34px; }
+}
+@media screen and (max-width:760px) {
+  .admin-layout > .admin-header .admin-header-top { min-height:90px; height:auto; padding:10px 12px 34px; gap:8px; }
+  .admin-layout > .admin-header .admin-logo { width:36px; height:36px; max-width:36px; }
+  .admin-layout > .admin-header .admin-title { font-size:clamp(16px,4vw,21px); }
+  .admin-layout > .admin-header .admin-subtitle { font-size:10px; line-height:1.3; }
+  .admin-layout > .admin-header .admin-navigation { margin-top:-24px; }
+}
+@media screen and (max-width:1500px) {
+  .admin-layout > .admin-header .admin-header-brand { gap:12px; }
+  .admin-layout > .admin-header .admin-header-text { flex:1 1 auto; overflow:hidden; }
+}
+@media screen and (max-width:760px) {
+  .admin-layout > .admin-header .admin-header-brand { gap:8px; }
+  .admin-layout > .admin-header .admin-header-actions { gap:4px; }
 }

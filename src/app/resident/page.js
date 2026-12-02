@@ -1,26 +1,47 @@
-
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
+
 import { createClient } from "@/lib/supabase/client";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faLock } from "@fortawesome/free-solid-svg-icons";
+import {
+    faSearch,
+    faLock
+} from "@fortawesome/free-solid-svg-icons";
+
 import Link from "next/link";
+import Image from "next/image";
+
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
 import ResidentFilter from "@/components/modals/ResidentFilter/page";
 import CancelReportModal from "@/components/modals/Resident/cancelReport/page";
 
-import Image from "next/image";
+/* =========================================================
+   BARANGAY ID VERIFICATION
+   ========================================================= */
+
 async function readVerificationStatus(supabase, userId) {
     const { data, error } = await supabase
         .from("resident_verifications")
         .select("status")
         .eq("resident_id", userId)
         .maybeSingle();
+
     if (error) throw error;
+
     return data?.status || "missing";
 }
+
+/* =========================================================
+   VERIFICATION NOTICE
+   ========================================================= */
 
 function VerificationNotice({ status }) {
     const messages = {
@@ -85,112 +106,302 @@ function VerificationNotice({ status }) {
     );
 }
 
+/* =========================================================
+   REPORT SEARCH AND FILTERING
+   ========================================================= */
+
+function filterReports(reports, search, filters) {
+    const term = search.trim().toLowerCase();
+
+    const typeMap = {
+        Complaint: "community_complaint",
+        Disaster: "disaster_report"
+    };
+
+    const selectedType = filters.type[0];
+
+    const selectedStatus = filters.status[0]
+        ?.toLowerCase()
+        .replace(/\s+/g, "_");
+
+    return reports
+        .filter(report => {
+            const matchesSearch =
+                !term ||
+                [
+                    report.title,
+                    report.category,
+                    report.location,
+                    report.report_number,
+                    report.description,
+                    report.status?.replace(/_/g, " ")
+                ].some(value =>
+                    String(value ?? "")
+                        .toLowerCase()
+                        .includes(term)
+                );
+
+            const matchesType =
+                !selectedType ||
+                report.report_type === typeMap[selectedType];
+
+            const matchesStatus =
+                !selectedStatus ||
+                report.status?.toLowerCase() === selectedStatus;
+
+            return (
+                matchesSearch &&
+                matchesType &&
+                matchesStatus
+            );
+        })
+        .sort((a, b) => {
+            if (filters.sort === "A-Z") {
+                return (a.title || "").localeCompare(
+                    b.title || ""
+                );
+            }
+
+            const difference =
+                new Date(a.created_at) -
+                new Date(b.created_at);
+
+            return filters.sort === "Oldest"
+                ? difference
+                : -difference;
+        });
+}
+
+/* =========================================================
+   RESIDENT HOME PAGE
+   ========================================================= */
 
 export default function ResidentPage() {
-    const supabase = useMemo(() => createClient(), []);
+    const supabase = useMemo(
+        () => createClient(),
+        []
+    );
+
+    /* =====================================================
+       REPORT STATES
+       ===================================================== */
 
     const [reports, setReports] = useState([]);
     const [search, setSearch] = useState("");
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [selectedReport, setSelectedReport] = useState(null);
-    const [cancelReport, setCancelReport] = useState(null);
-    const [cancelLoading, setCancelLoading] = useState(false);
 
-    
-    const [verificationStatus, setVerificationStatus] = useState("loading");
-    const [verificationRetry, setVerificationRetry] = useState(0);
+    const [selectedReport, setSelectedReport] =
+        useState(null);
+
+    const [cancelReport, setCancelReport] =
+        useState(null);
+
+    const [cancelLoading, setCancelLoading] =
+        useState(false);
+
+    const [reportRetry, setReportRetry] =
+        useState(0);
+
+    /* =====================================================
+       VERIFICATION STATE
+       ===================================================== */
+
+    const [verificationStatus, setVerificationStatus] =
+        useState("loading");
+
+    const canCreateReports =
+        verificationStatus === "verified";
+
+    /* =====================================================
+       FILTER STATES
+       ===================================================== */
+
+    const [appliedFilters, setAppliedFilters] =
+        useState({
+            sort: "Newest",
+            type: [],
+            status: []
+        });
+
+    /* =====================================================
+       OPERATION LOCK
+       ===================================================== */
+
+    const cancelLock = useRef(false);
+
+    /* =====================================================
+       CHECK BARANGAY ID VERIFICATION
+       ===================================================== */
 
     useEffect(() => {
         let cancelled = false;
         let requestId = 0;
+
         async function checkVerification() {
             const id = ++requestId;
+
             try {
-                const { data: { user }, error } = await supabase.auth.getUser();
-                if (error || !user) throw error || new Error("Please log in.");
-                const status = await readVerificationStatus(supabase, user.id);
-                if (!cancelled && id === requestId) setVerificationStatus(status);
-            } catch (error) {
-                console.error("Verification status check failed:", error);
-                if (!cancelled && id === requestId) setVerificationStatus("error");
+                const {
+                    data: { user },
+                    error
+                } = await supabase.auth.getUser();
+
+                if (error || !user) {
+                    throw error ||
+                        new Error("Please log in.");
+                }
+
+                const status =
+                    await readVerificationStatus(
+                        supabase,
+                        user.id
+                    );
+
+                if (
+                    !cancelled &&
+                    id === requestId
+                ) {
+                    setVerificationStatus(status);
+                }
+
+            } catch {
+                if (
+                    !cancelled &&
+                    id === requestId
+                ) {
+                    setVerificationStatus("error");
+                }
             }
         }
+
         checkVerification();
-        window.addEventListener("focus", checkVerification);
+
+        window.addEventListener(
+            "focus",
+            checkVerification
+        );
+
         const timer = window.setInterval(() => {
-            if (document.visibilityState === "visible") checkVerification();
+            if (
+                document.visibilityState === "visible"
+            ) {
+                checkVerification();
+            }
         }, 30000);
+
         return () => {
             cancelled = true;
-            window.removeEventListener("focus", checkVerification);
+
+            window.removeEventListener(
+                "focus",
+                checkVerification
+            );
+
             window.clearInterval(timer);
         };
-    }, [supabase, verificationRetry]);
 
-    const canCreateReports = verificationStatus === "verified";
+    }, [supabase]);
 
-    // Fetch resident reports
+    /* =====================================================
+       FETCH RESIDENT REPORTS
+       ===================================================== */
+
     useEffect(() => {
+        let active = true;
+
         async function fetchReports() {
+            setLoading(true);
+            setError("");
+
             try {
                 const {
                     data: { user },
                     error: authError
                 } = await supabase.auth.getUser();
 
-                if (authError) throw authError;
-                if (!user) throw new Error("Please log in.");
+                if (authError) {
+                    throw authError;
+                }
 
-                const { data, error: fetchError } = await supabase
+                if (!user) {
+                    throw new Error("Please log in.");
+                }
+
+                const {
+                    data,
+                    error: fetchError
+                } = await supabase
                     .from("reports")
                     .select("*")
                     .eq("resident_id", user.id)
                     .is("archived_at", null)
-                    .order("created_at", { ascending: false });
+                    .order("created_at", {
+                        ascending: false
+                    });
 
-                    console.log("Current User ID:", user.id);
-                    console.log("Reports from Supabase:", data);
-                    console.log("Supabase Error:", fetchError);
+                if (fetchError) {
+                    throw fetchError;
+                }
 
-                if (fetchError) throw fetchError;
+                if (active) {
+                    setReports(data || []);
+                }
 
-                setReports(data || []);
+            } catch {
+                if (active) {
+                    setError(
+                        "Unable to load your reports. Please try again."
+                    );
+                }
 
-            } catch (err) {
-                console.error("Report fetching error:", err);
-                setError(err.message || "Unable to load reports.");
             } finally {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         }
+
         fetchReports();
-    }, []);
 
-    const [appliedFilters, setAppliedFilters] = useState({
-    sort: "Newest",
-    type: [],
-    status: [],
-    });
+        return () => {
+            active = false;
+        };
 
-    // Handle navigation to blur active elements
-    function handleNavigation() {
-    document.activeElement?.blur();
-    }
-        // Handle report cancellation
+    }, [supabase, reportRetry]);
+
+    /* =====================================================
+       CANCEL REPORT
+       ===================================================== */
+
     async function handleCancelReport() {
-        if (!cancelReport || cancelLoading) return;
+        if (
+            !cancelReport ||
+            cancelLock.current
+        ) {
+            return;
+        }
+
+        cancelLock.current = true;
+
+        setCancelLoading(true);
 
         try {
-            setCancelLoading(true);
-
             const {
                 data: { user },
                 error: authError
             } = await supabase.auth.getUser();
 
-            if (authError) throw authError;
-            if (!user) throw new Error("Please log in again.");
+            if (authError) {
+                throw authError;
+            }
+
+            if (!user) {
+                throw new Error(
+                    "Please log in again."
+                );
+            }
 
             const { data, error } = await supabase
                 .from("reports")
@@ -203,7 +414,9 @@ export default function ResidentPage() {
                 .is("archived_at", null)
                 .select("id");
 
-            if (error) throw error;
+            if (error) {
+                throw error;
+            }
 
             if (!data || data.length === 0) {
                 throw new Error(
@@ -212,168 +425,305 @@ export default function ResidentPage() {
             }
 
             setReports(previous =>
-                previous.filter(report => report.id !== cancelReport.id)
+                previous.filter(
+                    report =>
+                        report.id !== cancelReport.id
+                )
+            );
+
+            setSelectedReport(previous =>
+                previous?.id === cancelReport.id
+                    ? null
+                    : previous
             );
 
             setCancelReport(null);
 
-        } catch (err) {
-            console.error("Report archiving error:", err);
-            alert(err.message || "Unable to cancel report.");
+        } catch {
+            alert(
+                "Unable to cancel this report. It may have already been processed. Please refresh and try again."
+            );
+
         } finally {
+            cancelLock.current = false;
+
             setCancelLoading(false);
         }
     }
 
+    /* =====================================================
+       UPDATE SAVED REPORT
+       ===================================================== */
 
+    function handleReportSaved(updatedReport) {
+        if (!updatedReport?.id) return;
 
-    
-    const filteredReports = reports
-    .filter((report) => {
-        const term = search.toLowerCase();
+        setReports(previous =>
+            previous.map(report =>
+                report.id === updatedReport.id
+                    ? {
+                        ...report,
+                        ...updatedReport
+                    }
+                    : report
+            )
+        );
+    }
 
-        const matchesSearch =
-            report.title?.toLowerCase().includes(term) ||
-            report.category?.toLowerCase().includes(term) ||
-            report.location?.toLowerCase().includes(term) ||
-            String(report.report_number).includes(term);
+    /* =====================================================
+       FILTERED REPORTS
+       ===================================================== */
 
-        const selectedType = appliedFilters.type[0];
-        const selectedStatus = appliedFilters.status[0];
+    const filteredReports = useMemo(
+        () =>
+            filterReports(
+                reports,
+                search,
+                appliedFilters
+            ),
+        [
+            reports,
+            search,
+            appliedFilters
+        ]
+    );
 
-        const typeMap = {
-            Complaint: "community_complaint",
-            Disaster: "disaster_report",
-        };
+    const hasFilters = Boolean(
+        search.trim() ||
+        appliedFilters.type.length ||
+        appliedFilters.status.length
+    );
 
-        const matchesType =
-            !selectedType ||
-            report.report_type === typeMap[selectedType];
+    /* =====================================================
+       REPORT CREATION CARDS
+       ===================================================== */
 
-        const matchesStatus =
-            !selectedStatus ||
-            report.status?.toLowerCase() ===
-                selectedStatus.toLowerCase().replace(" ", "_");
-
-        return matchesSearch && matchesType && matchesStatus;
-    })
-    .sort((a, b) => {
-        switch (appliedFilters.sort) {
-            case "Oldest":
-                return new Date(a.created_at) - new Date(b.created_at);
-
-            case "A-Z":
-                return (a.title || "").localeCompare(b.title || "");
-
-            case "Newest":
-            default:
-                return new Date(b.created_at) - new Date(a.created_at);
+    const creationCards = [
+        {
+            href: "/resident/Complaint",
+            className: "community_complaint_create_bttn",
+            image: "/images/CC%20image.jpg",
+            label: "File Community Complaint"
+        },
+        {
+            href: "/resident/Disaster",
+            className: "disaster_report_create_bttn",
+            image: "/images/DR%20image.jpg",
+            label: "File Disaster Report"
         }
-    });
+    ];
 
+    /* =====================================================
+       PAGE INTERFACE
+       ===================================================== */
 
     return (
-    <main>
+        <main>
 
-        {!canCreateReports && (
-            <VerificationNotice status={verificationStatus} />
-        )}
-        <div className="Create_bttn_container">
-            {[
-                { href: "/resident/Complaint", className: "community_complaint_create_bttn", image: "/images/CC%20image.jpg", label: "File Community Complaint" },
-                { href: "/resident/Disaster", className: "disaster_report_create_bttn", image: "/images/DR%20image.jpg", label: "File Disaster Report" }
-            ].map(item => {
-                const card = <div className={item.className}>
-                    <Image src={item.image} alt="" width={300} height={200} />
-                    <span className="resident-create-card-label">{!canCreateReports && <FontAwesomeIcon icon={faLock} />} {item.label}</span>
-                </div>;
-                return canCreateReports ? (
-                    <Link key={item.href} href={item.href}>{card}</Link>
-                ) : (
-                    <div key={item.href} className="resident-create-disabled" aria-disabled="true">{card}</div>
-                );
-            })}
-        </div>
+            {/* =============================================
+               BARANGAY ID VERIFICATION NOTICE
+               ============================================= */}
 
-            {/* Recent Complaints / Reports Header */}
+            {!canCreateReports && (
+                <VerificationNotice
+                    status={verificationStatus}
+                />
+            )}
+
+            {/* =============================================
+               REPORT CREATION BUTTONS
+               ============================================= */}
+
+            <div className="Create_bttn_container">
+
+                {creationCards.map(item => {
+                    const card = (
+                        <div className={item.className}>
+
+                            <Image
+                                src={item.image}
+                                alt=""
+                                width={300}
+                                height={200}
+                            />
+
+                            <span className="resident-create-card-label">
+
+                                {!canCreateReports && (
+                                    <FontAwesomeIcon
+                                        icon={faLock}
+                                        aria-hidden="true"
+                                    />
+                                )}
+
+                                {" "}
+
+                                {item.label}
+
+                            </span>
+
+                        </div>
+                    );
+
+                    return canCreateReports ? (
+
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                        >
+                            {card}
+                        </Link>
+
+                    ) : (
+
+                        <div
+                            key={item.href}
+                            className="resident-create-disabled"
+                            aria-disabled="true"
+                        >
+                            {card}
+                        </div>
+
+                    );
+                })}
+
+            </div>
+
+            {/* =============================================
+               RECENT COMPLAINTS / REPORTS HEADER
+               ============================================= */}
+
             <div className="Recent_complaint_report_header">
 
                 <h1>Recent Complaints/Reports</h1>
 
+                {/* Search Reports */}
+
                 <div className="Search-container">
+
                     <input
                         type="text"
                         id="recent-search-bar"
                         placeholder="Search reports..."
+                        aria-label="Search your reports"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={event =>
+                            setSearch(event.target.value)
+                        }
                     />
 
-                    <FontAwesomeIcon icon={faSearch} />
+                    <FontAwesomeIcon
+                        icon={faSearch}
+                        aria-hidden="true"
+                    />
+
                 </div>
 
-               <ResidentFilter onApplyFilters={setAppliedFilters} />
+                {/* Report Filters */}
+
+                <ResidentFilter
+                    onApplyFilters={setAppliedFilters}
+                />
 
             </div>
-            
-            {/* Recent Reports Container */}
+
+            {/* =============================================
+               RECENT REPORTS CONTAINER
+               ============================================= */}
+
             <div className="recent-reports-container">
 
                 <div className="recent-reports-list">
 
                     {loading ? (
-                        <p>Loading reports...</p>
+
+                        <p role="status">
+                            Loading reports...
+                        </p>
+
                     ) : error ? (
-                        <p className="error-message">{error}</p>
+
+                        <div
+                            className="error-message"
+                            role="alert"
+                        >
+
+                            <p>{error}</p>
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setReportRetry(
+                                        value => value + 1
+                                    )
+                                }
+                            >
+                                Retry
+                            </button>
+
+                        </div>
+
                     ) : filteredReports.length > 0 ? (
 
-                        filteredReports.map((report) => (
+                        filteredReports.map(report => (
+
                             <RecentReports
                                 key={report.id}
                                 report={report}
                                 onViewDetails={setSelectedReport}
                                 onCancel={setCancelReport}
                             />
+
                         ))
 
                     ) : (
+
                         <p className="recent-reports-message">
-                            {search
+
+                            {hasFilters
                                 ? "No matching reports found."
                                 : "You haven't submitted any reports yet."}
+
                         </p>
+
                     )}
 
                 </div>
 
             </div>
-        
-        {/* Edit Report Modal */}
-        {selectedReport && (
+
+            {/* =============================================
+               RECENT REPORT DETAILS MODAL
+               ============================================= */}
+
+            {selectedReport && (
+
                 <RecentReportDetailsModal
+                    key={selectedReport.id}
                     report={selectedReport}
-                    onClose={() => setSelectedReport(null)}
+                    onClose={() =>
+                        setSelectedReport(null)
+                    }
+                    onSaved={handleReportSaved}
+                />
 
+            )}
 
-                    onSaved={(updatedReport) => {
-                        setReports((previous) =>
-                            previous.map((report) =>
-                                report.id === updatedReport.id
-                                    ? updatedReport
-                                    : report
-                          )
-                      );
-                  }}
-              />
-          )}
+            {/* =============================================
+               CANCEL REPORT CONFIRMATION MODAL
+               ============================================= */}
 
+            <CancelReportModal
+                isOpen={Boolean(cancelReport)}
+                loading={cancelLoading}
+                onKeep={() => {
+                    if (!cancelLock.current) {
+                        setCancelReport(null);
+                    }
+                }}
+                onConfirm={handleCancelReport}
+            />
 
-        <CancelReportModal
-            isOpen={!!cancelReport}
-            loading={cancelLoading}
-            onKeep={() => setCancelReport(null)}
-            onConfirm={handleCancelReport}
-        />
         </main>
     );
 }

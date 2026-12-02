@@ -10,21 +10,374 @@ import {
     REMEMBER_SESSION
 } from "@/lib/supabase/session-policy";
 
-/* =====================================================
-   DYNAMIC PAGE RENDERING
-   ===================================================== */
+import {
+    reportingSteps,
+    reportStatuses,
+    residentFAQs
+} from "@/lib/resident/helpContent";
 
-// export const dynamic = "force-dynamic";
+import {
+    getReportCategories,
+    getReportPriority,
+    getPriorityLabel,
+    getPriorityColors
+} from "@/lib/reports/priorityManager";
 
-/* =====================================================
-   LANDING PAGE
-   ===================================================== */
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import {
+    faClock,
+    faSpinner,
+    faCircleCheck,
+    faFileCircleXmark,
+    faLocationDot,
+    faCalendarDays,
+    faComment,
+    faTriangleExclamation
+} from "@fortawesome/free-solid-svg-icons";
+
+
+/* =========================================================
+   SYSTEM REPORT CATEGORIES
+   ========================================================= */
+
+const COMMUNITY_CATEGORIES =
+    getReportCategories("community_complaint");
+
+const DISASTER_CATEGORIES =
+    getReportCategories("disaster_report");
+
+
+/* =========================================================
+   REPORT STATUS PRESENTATION
+   ========================================================= */
+
+const STATUS_PRESENTATION = {
+    pending: {
+        icon: faClock,
+        text: "#94600D",
+        background: "#FFF1DB",
+        border: "#E7C78E"
+    },
+    "in-progress": {
+        icon: faSpinner,
+        text: "#315A9F",
+        background: "#E8F0FF",
+        border: "#B5CBF0"
+    },
+    resolved: {
+        icon: faCircleCheck,
+        text: "#287B50",
+        background: "#E5F6EC",
+        border: "#A9CEB8"
+    },
+    rejected: {
+        icon: faFileCircleXmark,
+        text: "#B42318",
+        background: "#FDEAEA",
+        border: "#E6B5B5"
+    }
+};
+
+
+/* =========================================================
+   ILLUSTRATIVE REPORT PREVIEWS
+
+   These represent the actual system's report structure.
+
+   No private resident records are retrieved or exposed.
+   ========================================================= */
+
+const REPORT_EXAMPLES = [
+    {
+        report_number: "0001",
+        report_type: "disaster_report",
+        title: "Road Flooding",
+        category: "Flooding",
+        status: "in_progress",
+        location: "Example location, Barangay Sabutan",
+        description:
+            "Floodwater affecting road accessibility and public safety.",
+        created_at: "2026-11-20T08:00:00+08:00"
+    },
+    {
+        report_number: "0002",
+        report_type: "community_complaint",
+        title: "Illegal Dumping",
+        category: "Environment & Sanitation",
+        status: "pending",
+        location: "Example location, Barangay Sabutan",
+        description:
+            "Improper waste disposal affecting neighborhood cleanliness.",
+        created_at: "2026-11-21T09:00:00+08:00"
+    },
+    {
+        report_number: "0003",
+        report_type: "community_complaint",
+        title: "Streetlight Outage",
+        category: "Utilities & Public Service",
+        status: "resolved",
+        location: "Example location, Barangay Sabutan",
+        description:
+            "A damaged or non-functioning streetlight requiring maintenance.",
+        created_at: "2026-11-22T10:00:00+08:00"
+    }
+];
+
+
+/* =========================================================
+   REPORTING STEP DESCRIPTIONS
+   ========================================================= */
+
+const STEP_DESCRIPTIONS = {
+    "Complete your Barangay ID verification":
+        "Submit your Barangay ID through User Settings and wait for verification.",
+
+    "Choose a report type":
+        "Choose between Community Complaint and Disaster Report.",
+
+    "Enter the required information":
+        "Complete the required details about the incident.",
+
+    "Provide the incident location":
+        "Enter the incident address or select its location on the map.",
+
+    "Attach supporting photos when available":
+        "Provide relevant supporting photos when available. Photos are optional.",
+
+    "Review your report and provide consent":
+        "Check your information and agree to the consent declaration.",
+
+    "Submit your report":
+        "Send your completed report to the barangay for review.",
+
+    "Track your report through Report History":
+        "Monitor your report status and check notifications for updates."
+};
+
+
+/* =========================================================
+   DATE FORMATTING
+   ========================================================= */
+
+function formatDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+    }
+
+    return date.toLocaleDateString("en-PH", {
+        month: "2-digit",
+        day: "2-digit",
+        year: "numeric",
+        timeZone: "Asia/Manila"
+    });
+}
+
+
+/* =========================================================
+   REPORT STATUS CHIP
+   ========================================================= */
+
+function StatusChip({ status }) {
+
+    const normalizedStatus = String(status || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_]+/g, "-");
+
+    const statusInfo = reportStatuses.find(
+        item => item.className === normalizedStatus
+    );
+
+    const appearance =
+        STATUS_PRESENTATION[normalizedStatus];
+
+    return (
+        <span
+            className="landing-preview-chip"
+            style={{
+                "--preview-text":
+                    appearance?.text || "#52647C",
+
+                "--preview-bg":
+                    appearance?.background || "#EDF1F8",
+
+                "--preview-border":
+                    appearance?.border || "#B5C5DF"
+            }}
+        >
+
+            {appearance?.icon && (
+                <FontAwesomeIcon
+                    icon={appearance.icon}
+                    aria-hidden="true"
+                />
+            )}
+
+            {statusInfo?.name || "Unknown"}
+
+        </span>
+    );
+}
+
+
+/* =========================================================
+   AUTOMATIC PRIORITY CHIP
+   ========================================================= */
+
+function PriorityChip({ category }) {
+
+    const priority = getReportPriority(category);
+
+    const colors = getPriorityColors(priority);
+
+    return (
+        <span
+            className="landing-preview-chip"
+            style={{
+                "--preview-text":
+                    colors?.text || "#52647C",
+
+                "--preview-bg":
+                    colors?.background || "#EDF1F8",
+
+                "--preview-border":
+                    colors?.border || "#B5C5DF"
+            }}
+        >
+
+            {getPriorityLabel(priority)}
+
+        </span>
+    );
+}
+
+
+/* =========================================================
+   PUBLIC REPORT PREVIEW
+   ========================================================= */
+
+function ReportPreview({ report }) {
+
+    const typeLabel =
+        report.report_type === "disaster_report"
+            ? "Disaster Report"
+            : "Community Complaint";
+
+    return (
+
+        <article className="landing-example-card">
+
+            {/* Status and Priority */}
+
+            <div className="landing-preview-meta">
+
+                <StatusChip status={report.status} />
+
+                <PriorityChip
+                    category={report.category}
+                />
+
+                <span className="landing-preview-sample">
+                    Sample report
+                </span>
+
+            </div>
+
+
+            {/* Report Title */}
+
+            <h3 className="landing-reports-title">
+
+                {report.title}
+
+            </h3>
+
+
+            {/* Report Type and Category */}
+
+            <p className="landing-reports-category">
+
+                {typeLabel} · {report.category}
+
+            </p>
+
+
+            {/* Incident Location */}
+
+            <p className="landing-preview-line">
+
+                <FontAwesomeIcon
+                    icon={faLocationDot}
+                    aria-hidden="true"
+                />
+
+                <span>
+                    {report.location}
+                </span>
+
+            </p>
+
+
+            {/* Report Description */}
+
+            <p className="landing-preview-line">
+
+                <FontAwesomeIcon
+                    icon={faComment}
+                    aria-hidden="true"
+                />
+
+                <span>
+                    {report.description}
+                </span>
+
+            </p>
+
+
+            {/* Submission Date */}
+
+            <p className="landing-preview-line">
+
+                <FontAwesomeIcon
+                    icon={faCalendarDays}
+                    aria-hidden="true"
+                />
+
+                <span>
+                    {formatDate(report.created_at)}
+                </span>
+
+            </p>
+
+
+            {/* Report Reference */}
+
+            <p className="landing-preview-reference">
+
+                Report no: {report.report_number}
+
+            </p>
+
+        </article>
+
+    );
+}
+
+
+/* =========================================================
+   MAIN LANDING PAGE
+   ========================================================= */
 
 export default async function Landing() {
 
-    /* =================================================
+    /* =====================================================
        RESIDENT REMEMBER ME AUTHENTICATION
-       ================================================= */
+       ===================================================== */
 
     const supabase = await createClient();
 
@@ -33,6 +386,7 @@ export default async function Landing() {
     const rememberedSession = cookieStore.get(
         REMEMBER_SESSION
     )?.value;
+
 
     if (rememberedSession) {
 
@@ -46,8 +400,6 @@ export default async function Landing() {
             claims?.sub &&
             claims.session_id === rememberedSession
         ) {
-
-            /* Retrieve account roles */
 
             const [roleResult, profileResult] =
                 await Promise.all([
@@ -66,7 +418,6 @@ export default async function Landing() {
 
                 ]);
 
-            /* Remember Me is exclusive to residents */
 
             const isResident =
                 !roleResult.error &&
@@ -74,9 +425,8 @@ export default async function Landing() {
                 roleResult.data?.role === "resident" &&
                 profileResult.data?.role === "resident";
 
-            if (isResident) {
 
-                /* Preserve MFA security requirements */
+            if (isResident) {
 
                 const {
                     data: aal,
@@ -99,8 +449,6 @@ export default async function Landing() {
 
                     }
 
-                    /* Automatically return to dashboard */
-
                     redirect("/resident");
 
                 }
@@ -111,19 +459,28 @@ export default async function Landing() {
 
     }
 
-    /* =================================================
+
+    /* Emergency guidance from Resident Help */
+
+    const emergencyGuidance = residentFAQs.find(
+        item => item.id === "faq-11"
+    )?.answer;
+
+
+    /* =====================================================
        LANDING PAGE INTERFACE
-       ================================================= */
+       ===================================================== */
 
     return (
 
-        <main>
+        <main className="landing-page">
 
-            {/* =========================================
-                NAVIGATION BAR
-                ========================================= */}
 
-            <nav className="landing-navbar">
+            {/* =============================================
+                PUBLIC HEADER
+                ============================================= */}
+
+            <header className="landing-navbar">
 
                 <div className="landing-navbar-logo">
 
@@ -136,349 +493,457 @@ export default async function Landing() {
                         priority
                     />
 
-                    <h1 className="landing-navbar-title">
+                    <div className="landing-navbar-brand">
 
-                        Tugon't Agapay
+                        <p className="landing-navbar-title">
 
+                            Tugon&apos;t Agapay
+
+                        </p>
+
+                        <p className="landing-navbar-subtitle">
+
+                            Community Complaint and
+                            Disaster Report System
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <div className="landing-content">
+
+
+                {/* =========================================
+                    FULL-SCREEN HERO
+
+                    Existing design and animation retained.
+                    ========================================= */}
+
+                <section
+                    className="landing-welcome-container"
+                    aria-labelledby="landing-welcome-title"
+                >
+
+                    <span className="landing-eyebrow">
+
+                        Barangay-verified reporting
+
+                    </span>
+
+                    <h1 id="landing-welcome-title">
+                        <span className="landing-title-line">
+                            Your community&apos;s
+                        </span>{" "}
+                        <span className="landing-title-line">
+                            voice, answered faster.
+                        </span>
                     </h1>
-
-                    <p className="landing-navbar-subtitle">
-
-                        Community Complaint and Disaster Report System
-
-                    </p>
-
-                </div>
-
-            </nav>
-
-            {/* =========================================
-                WELCOME CONTAINER
-                ========================================= */}
-
-            <div className="landing-welcome-container">
-
-                <div>
-
-                    <h3>Barangay-verified reporting</h3>
-
-                </div>
-
-                <h1>
-
-                    Your community's voice, answered faster
-
-                </h1>
-
-                <p className="landing-typing-description">
-
-                    <span className="typing-line typing-line-1">
-
-                        Report community complaints and disaster reports in one place.
-
-                    </span>
-
-                    <span className="typing-line typing-line-2">
-
-                        Tell us what happened, pin the location, and track every update
-
-                    </span>
-
-                    <span className="typing-line typing-line-3">
-
-                        until it is resolved.
-
-                    </span>
-
-                </p>
-
-                {/* Create Account Button */}
-
-                <Link
-                    href="/register"
-                    className="landing-register-link"
-                >
-
-                    <button className="landing-create-account-bttn">
-
-                        Create Account
-
-                    </button>
-
-                </Link>
-
-                {/* Login Button */}
-
-                <Link
-                    href="/login"
-                    className="landing-login-link"
-                >
-
-                    <button className="landing-login-bttn">
-
-                        Login
-
-                    </button>
-
-                </Link>
-
-            </div>
-
-            {/* =========================================
-                RECENT REPORT EXAMPLES
-                ========================================= */}
-
-            <div className="landing-reports-example-container">
-
-                <div>
-
-                    <h2>Recent Complaints/Reports</h2>
-
-                </div>
-
-                {/* First Report */}
-
-                <div>
-
-                    <p className="landing-reports-title">
-
-                        Flooding on M.H. Del Pilar St.
-
-                    </p>
-
-                    <p className="landing-reports-category">
-
-                        Disaster Report · Disasters & Public Safety: Flooding.
-
-                    </p>
-
-                    <p className="landing-reports-location">
-
-                        M.H. Del Pilar St., Barangay 123
-
-                    </p>
-
-                </div>
-
-                {/* Second Report */}
-
-                <div>
-
-                    <p className="landing-reports-title">
-
-                        Illegal Dumping in Barangay 123
-
-                    </p>
-
-                    <p className="landing-reports-category">
-
-                        Community Complaint · Environment & Sanitation: Illegal Dumping.
-
-                    </p>
-
-                    <p className="landing-reports-location">
-
-                        Barangay 123, City of Manila
-
-                    </p>
-
-                </div>
-
-                {/* Third Report */}
-
-                <div>
-
-                    <p className="landing-reports-title">
-
-                        Streetlight Outage on M.H. Del Pilar St.
-
-                    </p>
-
-                    <p className="landing-reports-category">
-
-                        Community Complaint · Public Utilities: Streetlight Outage.
-
-                    </p>
-
-                    <p className="landing-reports-location">
-
-                        M.H. Del Pilar St., Barangay 123
-
-                    </p>
-
-                </div>
-
-                {/* =====================================
-                    HOW IT WORKS
-                    ===================================== */}
-
-                <div className="landing-guide-container">
-
-                    <h2>How It Works</h2>
-
-                    <p>Steps from problem to solution:</p>
-
-                    {/* Step 1 */}
-
-                    <div className="landing-1st-guide-steps">
-
-                        <h3>Choose a report type</h3>
-
-                        <p>
-
-                            Pick the category that best fits the problem you want to report.
-
-                        </p>
-
-                    </div>
-
-                    {/* Step 2 */}
-
-                    <div className="landing-2nd-guide-steps">
-
-                        <h3>Enter the required information</h3>
-
-                        <p>
-
-                            Describe what happened and fill in the required details.
-
-                        </p>
-
-                    </div>
-
-                    {/* Step 3 */}
-
-                    <div className="landing-3rd-guide-steps">
-
-                        <h3>Add a photo/location if needed</h3>
-
-                        <p>
-                            Attach photos and pin the location on the map to help barangay officials locate the reported issue.
-                        </p>
-
-                    </div>
-
-                    {/* Step 4 */}
-
-                    <div className="landing-4th-guide-steps">
-
-                        <h3>Review your report</h3>
-
-                        <p>
-
-                            Check that everything is correct before you send it.
-
-                        </p>
-
-                    </div>
-
-                    {/* Step 5 */}
-
-                    <div className="landing-5th-guide-steps">
-
-                        <h3>Submit your report</h3>
-
-                        <p>
-
-                            Send your report to the barangay for review.
-
-                        </p>
-
-                    </div>
-
-                    {/* Step 6 */}
-
-                    <div className="landing-6th-guide-steps">
-
-                        <h3>Track its status</h3>
-
-                        <p>
-
-                            Follow your report history and see its urgency tag and status change as the barangay responds.
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {/* =====================================
-                    REPORT CATEGORY GUIDE
-                    ===================================== */}
-
-                <div className="landing-category-guide-container">
-
-                    <h2>What you can report</h2>
 
                     <p>
 
-                        Two report types, each sorted by urgency.
+                        Report community complaints and
+                        disaster incidents in one place.
+                        Tell us what happened, provide
+                        the location, and track updates
+                        as your barangay responds.
 
                     </p>
 
-                    {/* Community Complaints */}
+                    <div className="landing-actions">
 
-                    <div className="landing-community-complaints">
+                        <Link
+                            href="/register"
+                            className="landing-create-account-bttn"
+                        >
 
-                        <h3>Community Complaints</h3>
+                            Create Account
 
-                        <p>
+                        </Link>
 
-                            Everyday issues that affect your neighborhood.
+                        <Link
+                            href="/login"
+                            className="landing-login-bttn"
+                        >
 
-                        </p>
+                            Log In
 
-                        <ul>
-
-                            <li>Infrastructure & Roads</li>
-
-                            <li>Environment & Sanitation</li>
-
-                            <li>Animals & Community Complaints</li>
-
-                            <li>Utilities & Public Service</li>
-
-                            <li>Accidents</li>
-
-                            <li>Others</li>
-
-                        </ul>
+                        </Link>
 
                     </div>
 
-                    {/* Disaster Reports */}
+                </section>
 
-                    <div className="landing-disaster-reports">
 
-                        <h3>Disaster Report</h3>
+                {/* =========================================
+                    REPORT PREVIEWS
+                    ========================================= */}
 
-                        <p>
+                <section
+                    className="landing-reports-example-container"
+                    aria-labelledby="landing-examples-title"
+                >
 
-                            Disasters and public safety emergencies.
+                    <h2 id="landing-examples-title">
 
-                        </p>
+                        Report Preview
 
-                        <ul>
+                    </h2>
 
-                            <li>Flooding</li>
+                    <p className="landing-section-description">
 
-                            <li>Fire Hazards</li>
+                        Explore illustrative examples of
+                        how reports and their progress
+                        appear in the system.
 
-                            <li>Fallen trees</li>
+                    </p>
 
-                            <li>Earthquake</li>
+                    <div className="landing-report-grid">
 
-                            <li>Landslide</li>
+                        {REPORT_EXAMPLES.map(report => (
 
-                            <li>Storm Damage</li>
+                            <ReportPreview
+                                key={report.report_number}
+                                report={report}
+                            />
 
-                        </ul>
+                        ))}
 
                     </div>
 
-                </div>
+                </section>
+
+
+                {/* =========================================
+                    HOW IT WORKS
+
+                    Uses the actual Resident Help steps.
+                    ========================================= */}
+
+                <section
+                    className="landing-guide-container"
+                    aria-labelledby="landing-guide-title"
+                >
+
+                    <h2 id="landing-guide-title">
+
+                        How It Works
+
+                    </h2>
+
+                    <p className="landing-section-description">
+
+                        Follow these {reportingSteps.length} steps
+                        to submit and track your reports.
+
+                    </p>
+
+                    <ol className="landing-guide-grid">
+
+                        {reportingSteps.map((step, index) => (
+
+                            <li
+                                key={step}
+                                className="landing-guide-step"
+                            >
+
+                                <span
+                                    className="landing-step-number"
+                                    aria-hidden="true"
+                                >
+
+                                    {String(index + 1)
+                                        .padStart(2, "0")}
+
+                                </span>
+
+                                <h3>
+
+                                    {step}
+
+                                </h3>
+
+                                {STEP_DESCRIPTIONS[step] && (
+
+                                    <p>
+
+                                        {STEP_DESCRIPTIONS[step]}
+
+                                    </p>
+
+                                )}
+
+                            </li>
+
+                        ))}
+
+                    </ol>
+
+                </section>
+
+
+                {/* =========================================
+                    REPORT CATEGORY GUIDE
+
+                    Uses the same categories as the actual
+                    Community Complaint and Disaster forms.
+                    ========================================= */}
+
+                <section
+                    className="landing-category-guide-container"
+                    aria-labelledby="landing-category-title"
+                >
+
+                    <h2 id="landing-category-title">
+
+                        What You Can Report
+
+                    </h2>
+
+                    <p className="landing-section-description">
+
+                        Choose the appropriate report type
+                        based on the nature of your concern.
+
+                    </p>
+
+                    <div className="landing-category-grid">
+
+
+                        {/* Community Complaints */}
+
+                        <article className="landing-community-complaints">
+
+                            <h3>
+
+                                Community Complaints
+
+                            </h3>
+
+                            <p>
+
+                                Everyday issues that affect
+                                the community and neighborhood.
+
+                            </p>
+
+                            <ul>
+
+                                {COMMUNITY_CATEGORIES.map(category => (
+
+                                    <li key={category}>
+
+                                        {category}
+
+                                    </li>
+
+                                ))}
+
+                            </ul>
+
+                        </article>
+
+
+                        {/* Disaster Reports */}
+
+                        <article className="landing-disaster-reports">
+
+                            <h3>
+
+                                Disaster Reports
+
+                            </h3>
+
+                            <p>
+
+                                Disaster-related incidents
+                                and public safety concerns.
+
+                            </p>
+
+                            <ul>
+
+                                {DISASTER_CATEGORIES.map(category => (
+
+                                    <li key={category}>
+
+                                        {category}
+
+                                    </li>
+
+                                ))}
+
+                            </ul>
+
+                        </article>
+
+                    </div>
+
+
+                    {/* Emergency Guidance */}
+
+                    {emergencyGuidance && (
+
+                        <aside className="landing-emergency-note">
+
+                            <strong>
+
+                                <FontAwesomeIcon
+                                    icon={faTriangleExclamation}
+                                    aria-hidden="true"
+                                />
+
+                                {" "}Emergency Assistance
+
+                            </strong>
+
+                            <p>
+
+                                {emergencyGuidance}
+
+                            </p>
+
+                        </aside>
+
+                    )}
+
+                </section>
+
+
+                {/* =========================================
+                    REPORT STATUS GUIDE
+
+                    Uses actual Resident Help definitions.
+                    ========================================= */}
+
+                <section
+                    className="landing-status-guide"
+                    aria-labelledby="landing-status-title"
+                >
+
+                    <h2 id="landing-status-title">
+
+                        Understanding Report Statuses
+
+                    </h2>
+
+                    <p className="landing-section-description">
+
+                        Understand what each status means
+                        as your report progresses through
+                        the barangay&apos;s review process.
+
+                    </p>
+
+                    <div className="landing-status-grid">
+
+                        {reportStatuses.map(status => (
+
+                            <article
+                                key={status.className}
+                                className="landing-status-card"
+                            >
+
+                                <StatusChip
+                                    status={status.className}
+                                />
+
+                                <p>
+
+                                    {status.description}
+
+                                </p>
+
+                            </article>
+
+                        ))}
+
+                    </div>
+
+                </section>
+
+
+                {/* =========================================
+                    FINAL CALL TO ACTION
+                    ========================================= */}
+
+                <section
+                    className="landing-final-cta"
+                    aria-labelledby="landing-cta-title"
+                >
+
+                    <h2 id="landing-cta-title">
+
+                        A safer and more responsive community
+                        starts with you.
+
+                    </h2>
+
+                    <p className="landing-section-description">
+
+                        Create an account, complete your
+                        Barangay ID verification, and start
+                        reporting your community concerns.
+
+                    </p>
+
+                    <div className="landing-actions">
+
+                        <Link
+                            href="/register"
+                            className="landing-create-account-bttn"
+                        >
+
+                            Get Started
+
+                        </Link>
+
+                        <Link
+                            href="/login"
+                            className="landing-login-bttn"
+                        >
+
+                            Log In
+
+                        </Link>
+
+                    </div>
+
+                </section>
 
             </div>
+
+
+            {/* =============================================
+                PUBLIC FOOTER
+                ============================================= */}
+
+            <footer className="landing-footer">
+
+                <p>
+
+                    Tugon&apos;t Agapay
+
+                </p>
+
+                <p>
+
+                    Community Complaint and
+                    Disaster Report System
+
+                </p>
+
+                <p>
+
+                    Barangay Sabutan, Silang, Cavite
+
+                </p>
+
+            </footer>
 
         </main>
 

@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+    useEffect,
+    useRef,
+    useState
+} from "react";
 
 import Link from "next/link";
-
-import "@/app/style/resident.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -13,118 +15,44 @@ import {
     faChevronDown
 } from "@fortawesome/free-solid-svg-icons";
 
+import {
+    residentFAQs
+} from "@/lib/resident/helpContent";
+
 /* =========================================================
-   RESIDENT FAQ DATA
+   FAQ UTILITIES
    ========================================================= */
 
-const faqs = [
+function getFAQFromHash() {
 
-    {
-        id: "faq-1",
+    const hash =
+        window.location.hash.slice(1);
 
-        question: "How to file a report?",
+    const exists = residentFAQs.some(
+        faq => faq.id === hash
+    );
 
-        answer:
-            "Go to the New Report section and choose between Community Complaint and Disaster Report. Complete the required information, provide the incident location, attach supporting photos when available, review your report, and click Submit."
-    },
+    return exists ? hash : null;
+}
 
-    {
-        id: "faq-2",
+function scrollToFAQ(faqId) {
 
-        question: "How to check report status?",
+    const element =
+        document.getElementById(faqId);
 
-        answer:
-            "Go to the Report History page to view your submitted reports and their current statuses. Click View Details to see additional information about a report. You can also check the notification bell for updates regarding official assignments, resolutions, and rejections."
-    },
+    if (!element) return;
 
-    {
-        id: "faq-3",
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-        question: "How to edit my report?",
-
-        answer:
-            "Open Report History and select the report you want to edit. Reports can only be edited while their status is Pending. Update the necessary information and save your changes. Once the report is accepted and marked as In Progress, editing will no longer be available."
-    },
-
-    {
-        id: "faq-4",
-
-        question: "How to delete my report?",
-
-        answer:
-            "Go to Report History and open the pending report you wish to cancel. Select the cancellation option, if available, and confirm your decision. Reports that are already being processed or have been finalized cannot be canceled or deleted to maintain the integrity and accuracy of the barangay's official records."
-    },
-
-    {
-        id: "faq-5",
-
-        question: "How to change my password?",
-
-        answer:
-            "Go to User Settings and select Change Password. Follow the required verification steps, enter your new password, and confirm the changes. Always use a secure password and avoid sharing your login credentials."
-    },
-
-    {
-        id: "faq-6",
-
-        question: "How to update my profile information?",
-
-        answer:
-            "Go to User Settings and select the edit option beside the information you want to update. You may update your available personal information, such as your name, contact number, address, and profile picture. Save your changes once you are finished."
-    },
-
-    {
-        id: "faq-7",
-
-        question: "What are the report status meanings?",
-
-        answer:
-            "Each report has a status that indicates its current progress.",
-
-        statuses: [
-
-            {
-                name: "Pending",
-                className: "pending",
-                description:
-                    "Your report has been submitted and is awaiting review."
-            },
-
-            {
-                name: "In Progress",
-                className: "in-progress",
-                description:
-                    "A barangay official has accepted or been assigned to your report. Action is currently being taken."
-            },
-
-            {
-                name: "Resolved",
-                className: "resolved",
-                description:
-                    "The reported concern has been addressed and the resolution has been approved by the Super Admin."
-            },
-
-            {
-                name: "Rejected",
-                className: "rejected",
-                description:
-                    "The rejection request has been approved by the Super Admin. Check your report details for further information."
-            }
-
-        ]
-    },
-
-    {
-        id: "faq-8",
-
-        question: "Who can access this system?",
-
-        answer:
-            "Tugon't Agapay is designed for registered residents and authorized barangay personnel. Residents can submit community complaints and disaster reports, monitor their progress, and receive updates. Access to system features and functionalities is determined by each user's assigned role to ensure secure and organized operations."
-    }
-
-];
-
+    element.scrollIntoView({
+        behavior: reducedMotion
+            ? "auto"
+            : "smooth",
+        block: "start"
+    });
+}
 
 /* =========================================================
    RESIDENT HELP GUIDE PAGE
@@ -132,10 +60,14 @@ const faqs = [
 
 export default function HelpGuide() {
 
-    const [expandedFAQ, setExpandedFAQ] = useState(null);
+    const [expandedFAQ, setExpandedFAQ] =
+        useState(null);
 
-    const scrollTargetRef = useRef(null);
+    const scrollTargetRef =
+        useRef(null);
 
+    const animationFrameRef =
+        useRef(null);
 
     /* =====================================================
        DETECT SELECTED FAQ FROM URL
@@ -146,33 +78,43 @@ export default function HelpGuide() {
         function handleHashChange() {
 
             const selectedFAQ =
-                window.location.hash.replace("#", "");
+                getFAQFromHash();
 
-            const faqExists = faqs.some(
-                faq => faq.id === selectedFAQ
-            );
+            scrollTargetRef.current =
+                selectedFAQ;
 
-            if (faqExists) {
+            setExpandedFAQ(selectedFAQ);
 
-                scrollTargetRef.current = selectedFAQ;
+            /*
+             * Handle repeated navigation to the
+             * same FAQ even when its state has
+             * not changed.
+             */
 
-                setExpandedFAQ(selectedFAQ);
+            if (animationFrameRef.current !== null) {
 
-            } else {
+                cancelAnimationFrame(
+                    animationFrameRef.current
+                );
 
-                scrollTargetRef.current = null;
+            }
 
-                setExpandedFAQ(null);
+            if (selectedFAQ) {
+
+                animationFrameRef.current =
+                    requestAnimationFrame(() => {
+
+                        scrollToFAQ(selectedFAQ);
+
+                        animationFrameRef.current = null;
+
+                    });
 
             }
 
         }
 
-        // Detect FAQ when opening the page
-
         handleHashChange();
-
-        // Detect changes in URL hash
 
         window.addEventListener(
             "hashchange",
@@ -196,13 +138,20 @@ export default function HelpGuide() {
                 handleHashChange
             );
 
+            if (animationFrameRef.current !== null) {
+
+                cancelAnimationFrame(
+                    animationFrameRef.current
+                );
+
+            }
+
         };
 
     }, []);
 
-
     /* =====================================================
-       AUTOMATICALLY SCROLL TO SELECTED FAQ
+       SCROLL AFTER EXPANDING THE LINKED FAQ
        ===================================================== */
 
     useEffect(() => {
@@ -214,26 +163,19 @@ export default function HelpGuide() {
             return;
         }
 
+        if (animationFrameRef.current !== null) {
+
+            cancelAnimationFrame(
+                animationFrameRef.current
+            );
+
+            animationFrameRef.current = null;
+
+        }
+
         const frame = requestAnimationFrame(() => {
 
-            const selectedElement =
-                document.getElementById(expandedFAQ);
-
-            if (selectedElement) {
-
-                const reducedMotion =
-                    window.matchMedia(
-                        "(prefers-reduced-motion: reduce)"
-                    ).matches;
-
-                selectedElement.scrollIntoView({
-                    behavior: reducedMotion
-                        ? "auto"
-                        : "smooth",
-                    block: "start"
-                });
-
-            }
+            scrollToFAQ(expandedFAQ);
 
             scrollTargetRef.current = null;
 
@@ -246,7 +188,6 @@ export default function HelpGuide() {
         };
 
     }, [expandedFAQ]);
-
 
     /* =====================================================
        EXPAND AND COLLAPSE FAQ
@@ -261,9 +202,22 @@ export default function HelpGuide() {
 
         scrollTargetRef.current = null;
 
+        if (animationFrameRef.current !== null) {
+
+            cancelAnimationFrame(
+                animationFrameRef.current
+            );
+
+            animationFrameRef.current = null;
+
+        }
+
         setExpandedFAQ(nextFAQ);
 
-        // Update the URL without refreshing the page
+        /*
+         * Keep the selected FAQ reflected in the URL
+         * without creating an additional history entry.
+         */
 
         const currentURL = new URL(
             window.location.href
@@ -279,39 +233,46 @@ export default function HelpGuide() {
 
     }
 
-
     /* =====================================================
-       PAGE CONTENT
+       PAGE INTERFACE
        ===================================================== */
 
     return (
-
         <main className="resident-help-guide-page">
 
             <div className="resident-header-help-guide-container">
 
-                {/* Back Button */}
+                {/* =========================================
+                   BACK BUTTON
+                   ========================================= */}
 
                 <Link
                     href="/resident/Help"
                     className="resident-help-back-button"
                 >
 
-                    <FontAwesomeIcon icon={faArrowLeft} />
+                    <FontAwesomeIcon
+                        icon={faArrowLeft}
+                        aria-hidden="true"
+                    />
 
                     <span>Back</span>
 
                 </Link>
 
-
-                {/* Page Header */}
+                {/* =========================================
+                   PAGE HEADER
+                   ========================================= */}
 
                 <h1>Help</h1>
 
-                <h3>Frequently Asked Questions</h3>
+                <h3>
+                    Frequently Asked Questions
+                </h3>
 
-
-                {/* FAQ Container */}
+                {/* =========================================
+                   FAQ CONTAINER
+                   ========================================= */}
 
                 <div className="resident-help-guide-container">
 
@@ -324,42 +285,48 @@ export default function HelpGuide() {
 
                     </p>
 
-
-                    {/* FAQ List */}
+                    {/* =====================================
+                       FAQ LIST
+                       ===================================== */}
 
                     <div className="resident-help-faq-list">
 
-                        {faqs.map((faq, index) => {
+                        {residentFAQs.map((faq, index) => {
 
                             const isExpanded =
                                 expandedFAQ === faq.id;
+
+                            const buttonId =
+                                `${faq.id}-button`;
+
+                            const answerId =
+                                `${faq.id}-answer`;
 
                             return (
 
                                 <article
                                     key={faq.id}
                                     id={faq.id}
-                                    className={`
-                                        resident-help-faq-item
-                                        ${isExpanded
+                                    className={`resident-help-faq-item ${
+                                        isExpanded
                                             ? "expanded"
-                                            : ""}
-                                    `}
+                                            : ""
+                                    }`}
                                 >
 
-                                    {/* FAQ QUESTION */}
+                                    {/* FAQ Question */}
 
                                     <h4 className="resident-help-faq-heading">
 
                                         <button
                                             type="button"
-                                            id={`${faq.id}-button`}
+                                            id={buttonId}
                                             className="resident-help-faq-question"
                                             onClick={() =>
                                                 handleFAQClick(faq.id)
                                             }
                                             aria-expanded={isExpanded}
-                                            aria-controls={`${faq.id}-answer`}
+                                            aria-controls={answerId}
                                         >
 
                                             <span className="resident-help-faq-number">
@@ -376,42 +343,43 @@ export default function HelpGuide() {
 
                                             <FontAwesomeIcon
                                                 icon={faChevronDown}
-                                                className={`
-                                                    resident-help-faq-arrow
-                                                    ${isExpanded
+                                                aria-hidden="true"
+                                                className={`resident-help-faq-arrow ${
+                                                    isExpanded
                                                         ? "rotated"
-                                                        : ""}
-                                                `}
+                                                        : ""
+                                                }`}
                                             />
 
                                         </button>
 
                                     </h4>
 
-
-                                    {/* FAQ ANSWER */}
+                                    {/* FAQ Answer */}
 
                                     <div
-                                        id={`${faq.id}-answer`}
+                                        id={answerId}
                                         role="region"
-                                        aria-labelledby={`${faq.id}-button`}
+                                        aria-labelledby={buttonId}
                                         aria-hidden={!isExpanded}
-                                        className={`
-                                            resident-help-faq-answer-wrapper
-                                            ${isExpanded
+                                        className={`resident-help-faq-answer-wrapper ${
+                                            isExpanded
                                                 ? "expanded"
-                                                : ""}
-                                        `}
+                                                : ""
+                                        }`}
                                     >
 
                                         <div className="resident-help-faq-answer-inner">
 
                                             <div className="resident-help-faq-answer">
 
-                                                <p>{faq.answer}</p>
+                                                <p>
+                                                    {faq.answer}
+                                                </p>
 
-
-                                                {/* Status Guide for FAQ 7 */}
+                                                {/* =====================
+                                                   REPORT STATUS GUIDE
+                                                   ===================== */}
 
                                                 {faq.statuses && (
 
@@ -426,10 +394,7 @@ export default function HelpGuide() {
                                                                 >
 
                                                                     <span
-                                                                        className={`
-                                                                            resident-help-status
-                                                                            ${status.className}
-                                                                        `}
+                                                                        className={`resident-help-status ${status.className}`}
                                                                     >
 
                                                                         {status.name}
@@ -468,7 +433,5 @@ export default function HelpGuide() {
             </div>
 
         </main>
-
     );
-
 }

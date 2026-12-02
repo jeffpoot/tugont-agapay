@@ -1,67 +1,123 @@
-
 "use client";
 
 import Link from "next/link";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
     faBookOpen,
     faGear,
     faCircleQuestion
 } from "@fortawesome/free-solid-svg-icons";
 
-export default function AdminUserServices({ onClose }) {
+/* =========================================================
+   USER SERVICES CONFIGURATION
+   ========================================================= */
+
+const services = [
+    {
+        title: "Help & Support",
+        description:
+            "FAQs, reporting guides, and contact information",
+        href: "/admin/Admin_Help",
+        icon: faBookOpen,
+        overlayIcon: faCircleQuestion
+    },
+    {
+        title: "Account Settings",
+        description:
+            "Profile, notifications, privacy, and preferences",
+        href: "/admin/Admin_User_Settings",
+        icon: faGear
+    }
+];
+
+/* =========================================================
+   ADMIN USER SERVICES
+   ========================================================= */
+
+export default function AdminUserServices({
+    onClose
+}) {
+
     return (
-        <div
+
+        <section
             className="admin-user-services-modal"
             id="admin-user-services-menu"
-            role="menu"
-            aria-label="User Services"
+            aria-labelledby="admin-user-services-heading"
         >
-            <h2 className="admin-user-services-title">
+
+            <h2
+                id="admin-user-services-heading"
+                className="admin-user-services-title"
+            >
+
                 User Services
+
             </h2>
 
-            <Link
-                href="/admin/Admin_Help"
-                className="admin-user-services-option"
-                role="menuitem"
-                onClick={onClose}
-            >
-                <div className="admin-user-services-icon">
-                    <FontAwesomeIcon icon={faBookOpen} />
-                    <FontAwesomeIcon
-                        icon={faCircleQuestion}
-                        className="admin-user-services-icon-overlay"
-                    />
+            {services.map((service, index) => (
+
+                <div key={service.href}>
+
+                    {index > 0 && (
+
+                        <div
+                            className="admin-user-services-divider"
+                            aria-hidden="true"
+                        />
+
+                    )}
+
+                    <Link
+                        href={service.href}
+                        className="admin-user-services-option"
+                        onClick={onClose}
+                    >
+
+                        <div className="admin-user-services-icon">
+
+                            <FontAwesomeIcon
+                                icon={service.icon}
+                                aria-hidden="true"
+                            />
+
+                            {service.overlayIcon && (
+
+                                <FontAwesomeIcon
+                                    icon={service.overlayIcon}
+                                    className="admin-user-services-icon-overlay"
+                                    aria-hidden="true"
+                                />
+
+                            )}
+
+                        </div>
+
+                        <div className="admin-user-services-text">
+
+                            <h3>
+
+                                {service.title}
+
+                            </h3>
+
+                            <p>
+
+                                {service.description}
+
+                            </p>
+
+                        </div>
+
+                    </Link>
+
                 </div>
 
-                <div className="admin-user-services-text">
-                    <h3>Help &amp; Support</h3>
-                    <p>
-                        FAQs, reporting guides, and contact information
-                    </p>
-                </div>
-            </Link>
+            ))}
 
-            <div className="admin-user-services-divider" />
+        </section>
 
-            <Link
-                href="/admin/Admin_User_Settings"
-                className="admin-user-services-option"
-                role="menuitem"
-                onClick={onClose}
-            >
-                <div className="admin-user-services-icon">
-                    <FontAwesomeIcon icon={faGear} />
-                </div>
-
-                <div className="admin-user-services-text">
-                    <h3>Account Settings</h3>
-                    <p>
-                        Profile, notifications, privacy, and preferences
-                    </p>
-                </div>
-            </Link>
-        </div>
     );
 }

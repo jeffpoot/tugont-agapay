@@ -1,203 +1,1613 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faIdCard, faEye, faUpload, faArrowsRotate } from "@fortawesome/free-solid-svg-icons";
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState
+} from "react";
 
-const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+import { createClient } from "@/lib/supabase/client";
+import useScrollLock from "@/hooks/useScrollLock";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import {
+    faIdCard,
+    faEye,
+    faUpload,
+    faArrowsRotate
+} from "@fortawesome/free-solid-svg-icons";
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+
+const TYPES = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+};
+
 const MAX_SIZE = 5 * 1024 * 1024;
-const LABELS = { missing: "Not Submitted", pending: "Pending Verification", verified: "Verified", rejected: "Rejected" };
+
+const LABELS = {
+    missing: "Not Submitted",
+    pending: "Pending Verification",
+    verified: "Verified",
+    rejected: "Rejected"
+};
+
+const STATUS_MESSAGES = {
+    missing:
+        "Submit your Barangay ID to complete account verification.",
+
+    pending:
+        "Your ID is awaiting review. Report submission remains unavailable until verification is complete.",
+
+    verified:
+        "Your Barangay ID has been verified. You may submit reports.",
+
+    rejected:
+        "Your Barangay ID could not be verified. Review the feedback and submit a replacement."
+};
+
+const CONFIRMED_STATUSES = [
+    "pending",
+    "verified",
+    "rejected"
+];
+
+/* =========================================================
+   UTILITY FUNCTIONS
+   ========================================================= */
+
+function formatDate(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleString("en-PH", {
+        timeZone: "Asia/Manila"
+    });
+}
+
+function validImage(file) {
+    return Boolean(
+        file &&
+        Object.hasOwn(TYPES, file.type) &&
+        file.size > 0 &&
+        file.size <= MAX_SIZE
+    );
+}
+
+/* =========================================================
+   BARANGAY ID VERIFICATION COMPONENT
+   ========================================================= */
 
 export default function BarangayID({ userId }) {
-    const supabase = useMemo(() => createClient(), []);
-    const [record, setRecord] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [loadFailed, setLoadFailed] = useState(false);
-    const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
-    const [file, setFile] = useState(null);
-    const [preview, setPreview] = useState("");
-    const [url, setUrl] = useState("");
-    const [viewing, setViewing] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [zoom, setZoom] = useState(false);
-    const [dragging, setDragging] = useState(false);
+
+    const supabase = useMemo(
+        () => createClient(),
+        []
+    );
+
+    /* =====================================================
+       REFERENCES
+       ===================================================== */
+
     const input = useRef(null);
     const dialog = useRef(null);
+
+    const mountedRef = useRef(false);
+
     const lock = useRef(false);
+    const viewLock = useRef(false);
+
     const revision = useRef(0);
+    const viewRevision = useRef(0);
+
     const uploaded = useRef(null);
+
     const dragDepth = useRef(0);
+
+    /* =====================================================
+       VERIFICATION STATES
+       ===================================================== */
+
+    const [record, setRecord] = useState(null);
+
+    const [loading, setLoading] = useState(true);
+
+    const [loadFailed, setLoadFailed] =
+        useState(false);
+
+    const [refreshError, setRefreshError] =
+        useState("");
+
+    /* =====================================================
+       FILE STATES
+       ===================================================== */
+
+    const [file, setFile] = useState(null);
+
+    const [preview, setPreview] = useState("");
+
+    const [pendingUpload, setPendingUpload] =
+        useState(false);
+
+    const [dragging, setDragging] =
+        useState(false);
+
+    /* =====================================================
+       VIEWER STATES
+       ===================================================== */
+
+    const [url, setUrl] = useState("");
+
+    const [viewing, setViewing] =
+        useState(false);
+
+    const [viewerOpen, setViewerOpen] =
+        useState(false);
+
+    const [zoom, setZoom] = useState(false);
+
+    /* =====================================================
+       SUBMISSION AND FEEDBACK STATES
+       ===================================================== */
+
+    const [saving, setSaving] = useState(false);
+
+    const [error, setError] = useState("");
+
+    const [notice, setNotice] = useState("");
+
+    /* =====================================================
+       SHARED SCROLL LOCK
+       ===================================================== */
+
+    useScrollLock(viewerOpen);
+
+    /* =====================================================
+       DERIVED VALUES
+       ===================================================== */
+
     const status = record?.status || "missing";
-    const editable = !loading && !loadFailed && ["missing", "rejected"].includes(status);
 
-    const readRecord = useCallback(async () => {
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError || !user || user.id !== userId) throw new Error("Your session is unavailable. Please sign in again.");
-        const { data, error } = await supabase.from("resident_verifications")
-            .select("resident_id, barangay_id_path, status, submitted_at, verified_at, rejection_reason")
-            .eq("resident_id", user.id).maybeSingle();
-        if (error) throw error;
-        return data;
-    }, [supabase, userId]);
+    const busy =
+        loading ||
+        saving ||
+        viewing ||
+        viewerOpen;
 
-    const refresh = useCallback(async (initial = false) => {
-        if (!userId || lock.current) return;
-        const request = ++revision.current;
-        if (initial) setLoading(true);
-        try {
-            const next = await readRecord();
-            if (request !== revision.current) return;
-            setRecord(next);
-            setLoadFailed(false);
-            if (next && !["rejected"].includes(next.status)) {
-                setFile(null);
-                uploaded.current = null;
-            }
-        } catch {
-            if (request === revision.current) {
-                setLoadFailed(true);
-                setError("Unable to retrieve verification status. Please refresh and try again.");
-            }
-        } finally {
-            if (request === revision.current) setLoading(false);
-        }
-    }, [readRecord, userId]);
+    const editable =
+        Boolean(userId) &&
+        !loading &&
+        !loadFailed &&
+        ["missing", "rejected"].includes(status);
+
+    const fileSelectionDisabled =
+        !editable ||
+        busy ||
+        pendingUpload;
+
+    const submittedDate =
+        formatDate(record?.submitted_at);
+
+    /* =====================================================
+       COMPONENT LIFECYCLE
+       ===================================================== */
 
     useEffect(() => {
-        if (!userId) return;
-        refresh(true);
-        const onFocus = () => refresh();
-        window.addEventListener("focus", onFocus);
-        const timer = window.setInterval(() => {
-            if (document.visibilityState === "visible") refresh();
-        }, 30000);
+
+        mountedRef.current = true;
+
+        const currentDialog = dialog.current;
+
         return () => {
-            revision.current++;
-            window.removeEventListener("focus", onFocus);
-            window.clearInterval(timer);
+
+            mountedRef.current = false;
+
+            revision.current += 1;
+            viewRevision.current += 1;
+
+            if (currentDialog?.open) {
+                currentDialog.close();
+            }
+
         };
-    }, [refresh, userId]);
 
-    useEffect(() => {
-        if (!file) { setPreview(""); return; }
-        const local = URL.createObjectURL(file);
-        setPreview(local);
-        return () => URL.revokeObjectURL(local);
-    }, [file]);
-
-    useEffect(() => {
-        setUrl("");
-        setZoom(false);
-        if (dialog.current?.open) dialog.current.close();
-    }, [record?.barangay_id_path, userId]);
-
-    useEffect(() => {
-        if (window.location.hash === "#barangay-id-verification") {
-            document.getElementById("barangay-id-verification")?.scrollIntoView({ block: "start" });
-        }
     }, []);
 
-    function selectFiles(files) {
-        if (!editable || saving || lock.current || uploaded.current) return;
-        if (!files.length) return;
-        setError(""); setNotice("");
-        if (files.length !== 1) { setError("Please upload only one Barangay ID image."); return; }
-        const next = files[0];
-        if (!Object.hasOwn(TYPES, next.type) || next.size === 0 || next.size > MAX_SIZE) {
-            setError("Select a valid JPG, PNG or WebP image no larger than 5 MB."); return;
+    /* =====================================================
+       READ AUTHENTICATED VERIFICATION RECORD
+       ===================================================== */
+
+    const readRecord = useCallback(async () => {
+
+        const {
+            data: { user },
+            error: authError
+        } = await supabase.auth.getUser();
+
+        if (
+            authError ||
+            !user ||
+            user.id !== userId
+        ) {
+
+            throw new Error(
+                "Your session is unavailable. Please sign in again."
+            );
+
         }
+
+        const {
+            data,
+            error
+        } = await supabase
+            .from("resident_verifications")
+            .select(`
+                resident_id,
+                barangay_id_path,
+                status,
+                submitted_at,
+                verified_at,
+                rejection_reason
+            `)
+            .eq("resident_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+
+            throw new Error(
+                "Unable to retrieve your verification record."
+            );
+
+        }
+
+        return data;
+
+    }, [supabase, userId]);
+
+    /* =====================================================
+       REFRESH VERIFICATION STATUS
+       ===================================================== */
+
+    const refresh = useCallback(async (
+        initial = false
+    ) => {
+
+        if (
+            !userId ||
+            !mountedRef.current ||
+            lock.current ||
+            viewLock.current
+        ) {
+            return;
+        }
+
+        const request = ++revision.current;
+
+        if (initial) {
+            setLoading(true);
+        }
+
+        try {
+
+            const next = await readRecord();
+
+            if (
+                !mountedRef.current ||
+                request !== revision.current
+            ) {
+                return;
+            }
+
+            setRecord(next);
+
+            setLoadFailed(false);
+            setRefreshError("");
+
+            /*
+             * A previous submission may have succeeded even
+             * though its original response was interrupted.
+             */
+
+            if (
+                uploaded.current &&
+                next?.barangay_id_path === uploaded.current &&
+                CONFIRMED_STATUSES.includes(next.status)
+            ) {
+
+                uploaded.current = null;
+
+                setPendingUpload(false);
+                setFile(null);
+                setError("");
+
+                setNotice(
+                    next.status === "rejected"
+                        ? "Your ID has already been reviewed. Please check the rejection reason."
+                        : "Your Barangay ID submission has been confirmed."
+                );
+
+                return;
+            }
+
+            /*
+             * Pending and verified records must not accept
+             * replacement uploads through the Resident page.
+             */
+
+            if (
+                next &&
+                next.status !== "rejected"
+            ) {
+
+                setFile(null);
+
+                uploaded.current = null;
+
+                setPendingUpload(false);
+
+            }
+
+        } catch {
+
+            if (
+                mountedRef.current &&
+                request === revision.current
+            ) {
+
+                setLoadFailed(true);
+
+                setRefreshError(
+                    "Unable to retrieve verification status. Please refresh and try again."
+                );
+
+            }
+
+        } finally {
+
+            if (
+                mountedRef.current &&
+                request === revision.current
+            ) {
+
+                setLoading(false);
+
+            }
+
+        }
+
+    }, [readRecord, userId]);
+
+    /* =====================================================
+       AUTOMATIC VERIFICATION REFRESH
+       ===================================================== */
+
+    useEffect(() => {
+
+        if (!userId) {
+
+            setLoading(false);
+            setLoadFailed(true);
+
+            setRefreshError(
+                "Your account could not be identified."
+            );
+
+            return;
+        }
+
+        refresh(true);
+
+        function onFocus() {
+            refresh();
+        }
+
+        window.addEventListener(
+            "focus",
+            onFocus
+        );
+
+        const timer = window.setInterval(() => {
+
+            if (
+                document.visibilityState === "visible"
+            ) {
+
+                refresh();
+
+            }
+
+        }, 30000);
+
+        return () => {
+
+            revision.current += 1;
+
+            window.removeEventListener(
+                "focus",
+                onFocus
+            );
+
+            window.clearInterval(timer);
+
+        };
+
+    }, [refresh, userId]);
+
+    /* =====================================================
+       LOCAL IMAGE PREVIEW
+       ===================================================== */
+
+    useEffect(() => {
+
+        if (!file) {
+
+            setPreview("");
+
+            return;
+
+        }
+
+        const localUrl =
+            URL.createObjectURL(file);
+
+        setPreview(localUrl);
+
+        return () => {
+
+            URL.revokeObjectURL(localUrl);
+
+        };
+
+    }, [file]);
+
+    /* =====================================================
+       RESET VIEWER WHEN RECORD CHANGES
+       ===================================================== */
+
+    useEffect(() => {
+
+        viewRevision.current += 1;
+
+        viewLock.current = false;
+
+        if (dialog.current?.open) {
+
+            dialog.current.close();
+
+        }
+
+        setUrl("");
+        setZoom(false);
+        setViewing(false);
+        setViewerOpen(false);
+
+    }, [
+        record?.barangay_id_path,
+        userId
+    ]);
+
+    /* =====================================================
+       SCROLL TO VERIFICATION SECTION
+       ===================================================== */
+
+    useEffect(() => {
+
+        if (
+            window.location.hash ===
+            "#barangay-id-verification"
+        ) {
+
+            document
+                .getElementById(
+                    "barangay-id-verification"
+                )
+                ?.scrollIntoView({
+                    block: "start"
+                });
+
+        }
+
+    }, []);
+
+    /* =====================================================
+       SELECT BARANGAY ID IMAGE
+       ===================================================== */
+
+    function selectFiles(files) {
+
+        if (
+            fileSelectionDisabled ||
+            lock.current ||
+            viewLock.current ||
+            uploaded.current
+        ) {
+            return;
+        }
+
+        if (!files.length) return;
+
+        setError("");
+        setNotice("");
+
+        if (files.length !== 1) {
+
+            setError(
+                "Please upload only one Barangay ID image."
+            );
+
+            return;
+        }
+
+        const next = files[0];
+
+        if (!Object.hasOwn(TYPES, next.type)) {
+
+            setError(
+                "Please select a JPG, PNG, or WebP image."
+            );
+
+            return;
+        }
+
+        if (next.size === 0) {
+
+            setError(
+                "The selected image is empty."
+            );
+
+            return;
+        }
+
+        if (next.size > MAX_SIZE) {
+
+            setError(
+                "Your Barangay ID image must not exceed 5 MB."
+            );
+
+            return;
+        }
+
         setFile(next);
+
     }
+
+    /* =====================================================
+       REMOVE SELECTED IMAGE
+       ===================================================== */
+
+    function removeSelectedPhoto() {
+
+        if (
+            fileSelectionDisabled ||
+            lock.current ||
+            uploaded.current
+        ) {
+            return;
+        }
+
+        setFile(null);
+        setError("");
+        setNotice("");
+
+        if (input.current) {
+            input.current.value = "";
+        }
+
+    }
+
+    /* =====================================================
+       HANDLE FILE INPUT
+       ===================================================== */
+
+    function handleFileChange(event) {
+
+        const selectedFiles = Array.from(
+            event.target.files || []
+        );
+
+        event.target.value = "";
+
+        selectFiles(selectedFiles);
+
+    }
+
+    /* =====================================================
+       DRAG AND DROP HANDLERS
+       ===================================================== */
+
+    function handleDragEnter(event) {
+
+        event.preventDefault();
+
+        if (fileSelectionDisabled) return;
+
+        dragDepth.current += 1;
+
+        setDragging(true);
+
+    }
+
+    function handleDragOver(event) {
+
+        event.preventDefault();
+
+        event.dataTransfer.dropEffect =
+            fileSelectionDisabled
+                ? "none"
+                : "copy";
+
+    }
+
+    function handleDragLeave(event) {
+
+        event.preventDefault();
+
+        dragDepth.current = Math.max(
+            0,
+            dragDepth.current - 1
+        );
+
+        if (dragDepth.current === 0) {
+
+            setDragging(false);
+
+        }
+
+    }
+
+    function handleDrop(event) {
+
+        event.preventDefault();
+
+        dragDepth.current = 0;
+
+        setDragging(false);
+
+        if (fileSelectionDisabled) return;
+
+        selectFiles(
+            Array.from(
+                event.dataTransfer.files || []
+            )
+        );
+
+    }
+
+    /* =====================================================
+       RESET VIEWER STATE
+       ===================================================== */
+
+    function resetViewer() {
+
+        viewRevision.current += 1;
+
+        viewLock.current = false;
+
+        setUrl("");
+        setZoom(false);
+        setViewing(false);
+        setViewerOpen(false);
+
+    }
+
+    /* =====================================================
+       CLOSE BARANGAY ID VIEWER
+       ===================================================== */
+
+    function closeViewer() {
+
+        if (dialog.current?.open) {
+
+            dialog.current.close();
+
+        }
+
+        resetViewer();
+
+    }
+
+    /* =====================================================
+       OPEN BARANGAY ID VIEWER
+       ===================================================== */
 
     async function viewId() {
-        if (!record?.barangay_id_path || viewing || saving || loadFailed) return;
-        setViewing(true); setError("");
+
+        if (
+            !record?.barangay_id_path ||
+            loadFailed ||
+            busy ||
+            viewLock.current ||
+            lock.current
+        ) {
+            return;
+        }
+
+        viewLock.current = true;
+
+        const request =
+            ++viewRevision.current;
+
+        const expectedPath =
+            record.barangay_id_path;
+
+        /*
+         * Prevent an older refresh request from changing
+         * the record while the viewer is opening.
+         */
+
+        revision.current += 1;
+
+        setViewing(true);
+        setError("");
+
+        function isCurrentRequest() {
+
+            return (
+                mountedRef.current &&
+                request === viewRevision.current
+            );
+
+        }
+
         try {
+
+            /* Verify account ownership and current record. */
+
             const current = await readRecord();
-            if (!current?.barangay_id_path) throw new Error("No submitted ID.");
-            if (current.barangay_id_path !== record.barangay_id_path) {
-                setRecord(current); setError("Your ID has changed. Please open it again."); return;
+
+            if (!isCurrentRequest()) return;
+
+            if (!current?.barangay_id_path) {
+
+                throw new Error(
+                    "No submitted Barangay ID is available."
+                );
+
             }
-            const { data, error } = await supabase.storage.from("Barangay-ID")
-                .createSignedUrl(current.barangay_id_path, 120);
-            if (error || !data?.signedUrl) throw new Error("Unable to open ID.");
-            setUrl(data.signedUrl); setZoom(false);
-            if (dialog.current && !dialog.current.open) dialog.current.showModal();
-        } catch { setError("Unable to open your Barangay ID. Please try again."); }
-        finally { setViewing(false); }
+
+            if (
+                current.barangay_id_path !== expectedPath
+            ) {
+
+                setRecord(current);
+
+                setError(
+                    "Your Barangay ID has changed. Please open it again."
+                );
+
+                return;
+            }
+
+            /* Generate a temporary private image URL. */
+
+            const {
+                data,
+                error: signedError
+            } = await supabase.storage
+                .from("Barangay-ID")
+                .createSignedUrl(
+                    current.barangay_id_path,
+                    120
+                );
+
+            if (!isCurrentRequest()) return;
+
+            if (
+                signedError ||
+                !data?.signedUrl
+            ) {
+
+                throw new Error(
+                    "Unable to open your Barangay ID."
+                );
+
+            }
+
+            if (
+                !dialog.current ||
+                !dialog.current.isConnected
+            ) {
+
+                return;
+
+            }
+
+            setUrl(data.signedUrl);
+            setZoom(false);
+
+            if (!dialog.current.open) {
+
+                dialog.current.showModal();
+
+            }
+
+            setViewerOpen(true);
+
+        } catch {
+
+            if (isCurrentRequest()) {
+
+                setUrl("");
+                setViewerOpen(false);
+
+                setError(
+                    "Unable to open your Barangay ID. Please try again."
+                );
+
+            }
+
+        } finally {
+
+            if (isCurrentRequest()) {
+
+                viewLock.current = false;
+
+                setViewing(false);
+
+            }
+
+        }
+
     }
+
+    /* =====================================================
+       SUBMIT BARANGAY ID
+       ===================================================== */
 
     async function submitId() {
-        if (!editable || lock.current || (!file && !uploaded.current)) return;
-        lock.current = true; revision.current++; setSaving(true); setError(""); setNotice("");
+
+        if (
+            !editable ||
+            busy ||
+            lock.current ||
+            viewLock.current ||
+            (!file && !uploaded.current)
+        ) {
+            return;
+        }
+
+        if (
+            !uploaded.current &&
+            !validImage(file)
+        ) {
+
+            setError(
+                "Please select a valid Barangay ID image."
+            );
+
+            return;
+        }
+
+        lock.current = true;
+
+        revision.current += 1;
+
+        setSaving(true);
+        setError("");
+        setNotice("");
+
+        const selectedFile = file;
+
         try {
+
+            /* =============================================
+               STEP 1 — CHECK CURRENT VERIFICATION RECORD
+               ============================================= */
+
             const current = await readRecord();
-            if (current && current.status !== "rejected") {
-                setRecord(current); setFile(null); uploaded.current = null;
-                throw new Error("Your current ID is already awaiting review or verified.");
+
+            if (!mountedRef.current) return;
+
+            /*
+             * Check whether an earlier submission was
+             * already committed before retrying.
+             */
+
+            if (
+                uploaded.current &&
+                current?.barangay_id_path ===
+                    uploaded.current &&
+                CONFIRMED_STATUSES.includes(
+                    current.status
+                )
+            ) {
+
+                setRecord(current);
+
+                uploaded.current = null;
+
+                setPendingUpload(false);
+                setFile(null);
+                setLoadFailed(false);
+                setRefreshError("");
+
+                setNotice(
+                    current.status === "rejected"
+                        ? "Your submission has already been reviewed. Please check the rejection reason."
+                        : "Your Barangay ID submission has been confirmed."
+                );
+
+                return;
             }
+
+            /*
+             * Only residents without an ID or with a rejected
+             * ID are allowed to submit a replacement.
+             */
+
+            if (
+                current &&
+                current.status !== "rejected"
+            ) {
+
+                setRecord(current);
+
+                setFile(null);
+
+                uploaded.current = null;
+
+                setPendingUpload(false);
+
+                throw new Error(
+                    "Your current ID is already awaiting review or verified."
+                );
+
+            }
+
+            /* =============================================
+               STEP 2 — UPLOAD THE PRIVATE IMAGE
+               ============================================= */
+
             if (!uploaded.current) {
-                const path = `${userId}/${crypto.randomUUID()}.${TYPES[file.type]}`;
-                const { error } = await supabase.storage.from("Barangay-ID")
-                    .upload(path, file, { contentType: file.type, upsert: false });
-                if (error) throw new Error("Unable to upload the image. Please try again.");
+
+                const extension =
+                    TYPES[selectedFile.type];
+
+                const path =
+                    `${userId}/${crypto.randomUUID()}.${extension}`;
+
+                const {
+                    error: uploadError
+                } = await supabase.storage
+                    .from("Barangay-ID")
+                    .upload(path, selectedFile, {
+                        contentType:
+                            selectedFile.type,
+
+                        upsert: false
+                    });
+
+                if (uploadError) {
+
+                    throw new Error(
+                        "Unable to upload the image. Please try again."
+                    );
+
+                }
+
+                /*
+                 * Retain the uploaded path so a failed RPC
+                 * does not require another image upload.
+                 */
+
                 uploaded.current = path;
+
+                if (mountedRef.current) {
+
+                    setPendingUpload(true);
+
+                }
+
             }
+
+            if (!mountedRef.current) return;
+
+            /* =============================================
+               STEP 3 — SUBMIT VERIFICATION REQUEST
+               ============================================= */
+
             const path = uploaded.current;
-            const { error: submitError } = await supabase.rpc("submit_barangay_id", { p_file_path: path });
+
+            const {
+                error: submitError
+            } = await supabase.rpc(
+                "submit_barangay_id",
+                {
+                    p_file_path: path
+                }
+            );
+
+            /* =============================================
+               STEP 4 — CONFIRM DATABASE RECORD
+               ============================================= */
+
             const updated = await readRecord();
+
+            if (!mountedRef.current) return;
+
             setRecord(updated);
-            if (updated?.barangay_id_path !== path || !["pending", "verified", "rejected"].includes(updated?.status)) {
-                throw new Error(submitError ? "Unable to submit your ID. Please retry." : "Submission could not be confirmed. Please retry.");
+
+            const confirmed =
+                updated?.barangay_id_path === path &&
+                CONFIRMED_STATUSES.includes(
+                    updated?.status
+                );
+
+            if (!confirmed) {
+
+                throw new Error(
+                    submitError
+                        ? "Unable to complete your ID submission. Please retry."
+                        : "Your submission could not be confirmed. Please retry."
+                );
+
             }
-            uploaded.current = null; setFile(null); setUrl(""); setLoadFailed(false);
-            setNotice(updated.status === "rejected" ? "Your submission has already been reviewed. Please check the rejection reason." : "Your Barangay ID has been submitted successfully.");
-        } catch (err) { setError(err.message || "Unable to submit your ID."); }
-        finally { lock.current = false; setSaving(false); }
+
+            /* =============================================
+               STEP 5 — COMPLETE SUBMISSION
+               ============================================= */
+
+            uploaded.current = null;
+
+            setPendingUpload(false);
+            setFile(null);
+
+            setUrl("");
+            setZoom(false);
+
+            setLoadFailed(false);
+            setRefreshError("");
+
+            setNotice(
+                updated.status === "rejected"
+                    ? "Your submission has already been reviewed. Please check the rejection reason."
+                    : "Your Barangay ID has been submitted successfully."
+            );
+
+        } catch (err) {
+
+            if (mountedRef.current) {
+
+                setPendingUpload(
+                    Boolean(uploaded.current)
+                );
+
+                setError(
+                    err.message ||
+                    "Unable to submit your Barangay ID."
+                );
+
+            }
+
+        } finally {
+
+            lock.current = false;
+
+            if (mountedRef.current) {
+
+                setSaving(false);
+
+            }
+
+        }
+
     }
 
-    function closeViewer() { dialog.current?.close(); setUrl(""); setZoom(false); }
+    /* =====================================================
+       MANUAL STATUS REFRESH
+       ===================================================== */
+
+    function handleRefresh() {
+
+        if (
+            busy ||
+            lock.current ||
+            viewLock.current
+        ) {
+            return;
+        }
+
+        setError("");
+
+        refresh(true);
+
+    }
+
+    /* =====================================================
+       PAGE INTERFACE
+       ===================================================== */
 
     return (
-        <section id="barangay-id-verification" 
-        className="resident-own-id"
+        <section
+            id="barangay-id-verification"
+            className="resident-own-id"
+            aria-busy={loading || saving}
         >
+
+            {/* =============================================
+               SECTION HEADING
+               ============================================= */}
+
             <div className="resident-own-id-heading">
-                <FontAwesomeIcon icon={faIdCard} />
+
+                <FontAwesomeIcon
+                    icon={faIdCard}
+                    aria-hidden="true"
+                />
+
                 <h2>Barangay ID Verification</h2>
+
             </div>
 
+            {/* =============================================
+               VERIFICATION CONTENT
+               ============================================= */}
+
             <div className="resident-own-id-content">
-                {loading ? <p>Loading verification status...</p> : <>
-                    <div className="resident-own-id-status-row">
-                        <span className="resident-own-id-badge" data-status={loadFailed ? "unknown" : status}>{loadFailed ? "Status unavailable" : LABELS[status] || "Unknown"}</span>
-                        <button type="button" disabled={saving || viewing} onClick={() => { setError(""); refresh(true); }}><FontAwesomeIcon icon={faArrowsRotate} /> Refresh Status</button>
-                    </div>
-                    {!loadFailed && <>
-                        <p>{({ missing: "Submit your Barangay ID to complete account verification.", pending: "Your ID is awaiting review. Report submission remains unavailable until verification is complete.", verified: "Your Barangay ID has been verified. You may submit reports.", rejected: "Your Barangay ID could not be verified. Review the feedback and submit a replacement." })[status]}</p>
-                        {record?.submitted_at && <p className="resident-own-id-date">Submitted: {new Date(record.submitted_at).toLocaleString("en-PH")}</p>}
-                        {status === "rejected" && <div className="resident-own-id-feedback"><strong>Rejection Reason</strong><p>{record.rejection_reason || "No explanation was provided. Contact the barangay office for assistance."}</p></div>}
-                        {record?.barangay_id_path && <button type="button" disabled={viewing || saving} onClick={viewId}><FontAwesomeIcon icon={faEye} /> {viewing ? "Opening..." : "View Barangay ID"}</button>}
-                        {editable && <div className="resident-own-id-edit">
-                            <h3>{status === "rejected" ? "Upload Replacement ID" : "Upload Barangay ID"}</h3>
-                            <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={saving || !!uploaded.current} onChange={e => { selectFiles(Array.from(e.target.files || [])); e.target.value = ""; }} />
-                            <div className={`resident-own-id-drop ${dragging ? "is-dragging" : ""}`} onDragEnter={e => { e.preventDefault(); if (!saving && !uploaded.current) { dragDepth.current++; setDragging(true); } }} onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = saving || uploaded.current ? "none" : "copy"; }} onDragLeave={e => { e.preventDefault(); dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setDragging(false); }} onDrop={e => { e.preventDefault(); dragDepth.current = 0; setDragging(false); selectFiles(Array.from(e.dataTransfer.files || [])); }}>
-                                {preview ? <img src={preview} alt="Replacement Barangay ID preview" /> : <><FontAwesomeIcon icon={faUpload} /><p>Drag and drop your Barangay ID here</p></>}
-                                <p>One image only · JPG, PNG or WebP · Maximum 5 MB</p>
-                                <div className="resident-own-id-actions"><button type="button" disabled={saving || !!uploaded.current} onClick={() => input.current?.click()}>{file ? "Replace Photo" : "Select Photo"}</button>{file && <button type="button" disabled={saving || !!uploaded.current} onClick={() => { setFile(null); setError(""); }}>Remove Photo</button>}</div>
-                            </div>
-                            <button type="button" className="resident-own-id-primary" disabled={saving || (!file && !uploaded.current)} onClick={submitId}>{saving ? "Submitting..." : uploaded.current ? "Retry Submission" : status === "rejected" ? "Resubmit for Verification" : "Submit for Verification"}</button>
-                        </div>}
-                    </>}
-                </>}
+
+                {loading ? (
+
+                    <p role="status">
+                        Loading verification status...
+                    </p>
+
+                ) : (
+
+                    <>
+
+                        {/* =============================
+                           VERIFICATION STATUS
+                           ============================= */}
+
+                        <div className="resident-own-id-status-row">
+
+                            <span
+                                className="resident-own-id-badge"
+                                data-status={
+                                    loadFailed
+                                        ? "unknown"
+                                        : status
+                                }
+                                role="status"
+                            >
+
+                                {loadFailed
+                                    ? "Status unavailable"
+                                    : LABELS[status] || "Unknown"}
+
+                            </span>
+
+                            <button
+                                type="button"
+                                disabled={busy}
+                                onClick={handleRefresh}
+                            >
+
+                                <FontAwesomeIcon
+                                    icon={faArrowsRotate}
+                                    aria-hidden="true"
+                                />
+
+                                {" "}Refresh Status
+
+                            </button>
+
+                        </div>
+
+                        {!loadFailed && (
+
+                            <>
+
+                                {/* Status Description */}
+
+                                <p>
+
+                                    {STATUS_MESSAGES[status] ||
+                                        "Your verification status could not be determined."}
+
+                                </p>
+
+                                {/* Submission Date */}
+
+                                {submittedDate && (
+
+                                    <p className="resident-own-id-date">
+
+                                        Submitted: {submittedDate}
+
+                                    </p>
+
+                                )}
+
+                                {/* Rejection Feedback */}
+
+                                {status === "rejected" && (
+
+                                    <div className="resident-own-id-feedback">
+
+                                        <strong>
+                                            Rejection Reason
+                                        </strong>
+
+                                        <p>
+
+                                            {record?.rejection_reason ||
+                                                "No explanation was provided. Contact the barangay office for assistance."}
+
+                                        </p>
+
+                                    </div>
+
+                                )}
+
+                                {/* View Submitted ID */}
+
+                                {record?.barangay_id_path && (
+
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={viewId}
+                                        aria-haspopup="dialog"
+                                    >
+
+                                        <FontAwesomeIcon
+                                            icon={faEye}
+                                            aria-hidden="true"
+                                        />
+
+                                        {" "}
+
+                                        {viewing
+                                            ? "Opening..."
+                                            : "View Barangay ID"}
+
+                                    </button>
+
+                                )}
+
+                                {/* =====================
+                                   UPLOAD AND RESUBMISSION
+                                   ===================== */}
+
+                                {editable && (
+
+                                    <div className="resident-own-id-edit">
+
+                                        <h3>
+
+                                            {status === "rejected"
+                                                ? "Upload Replacement ID"
+                                                : "Upload Barangay ID"}
+
+                                        </h3>
+
+                                        {/* Hidden File Input */}
+
+                                        <input
+                                            ref={input}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            aria-label="Select Barangay ID image"
+                                            hidden
+                                            disabled={
+                                                fileSelectionDisabled
+                                            }
+                                            onChange={
+                                                handleFileChange
+                                            }
+                                        />
+
+                                        {/* Drop Zone */}
+
+                                        <div
+                                            className={`resident-own-id-drop ${
+                                                dragging
+                                                    ? "is-dragging"
+                                                    : ""
+                                            }`}
+                                            onDragEnter={
+                                                handleDragEnter
+                                            }
+                                            onDragOver={
+                                                handleDragOver
+                                            }
+                                            onDragLeave={
+                                                handleDragLeave
+                                            }
+                                            onDrop={handleDrop}
+                                        >
+
+                                            {preview ? (
+
+                                                <img
+                                                    src={preview}
+                                                    alt="Selected Barangay ID preview"
+                                                    draggable={false}
+                                                />
+
+                                            ) : (
+
+                                                <>
+
+                                                    <FontAwesomeIcon
+                                                        icon={faUpload}
+                                                        aria-hidden="true"
+                                                    />
+
+                                                    <p>
+                                                        Drag and drop
+                                                        your Barangay ID
+                                                        here
+                                                    </p>
+
+                                                </>
+
+                                            )}
+
+                                            <p>
+
+                                                One image only ·
+                                                JPG, PNG or WebP ·
+                                                Maximum 5 MB
+
+                                            </p>
+
+                                            <div className="resident-own-id-actions">
+
+                                                <button
+                                                    type="button"
+                                                    disabled={
+                                                        fileSelectionDisabled
+                                                    }
+                                                    onClick={() =>
+                                                        input.current?.click()
+                                                    }
+                                                >
+
+                                                    {file
+                                                        ? "Replace Photo"
+                                                        : "Select Photo"}
+
+                                                </button>
+
+                                                {file && (
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={
+                                                            fileSelectionDisabled
+                                                        }
+                                                        onClick={
+                                                            removeSelectedPhoto
+                                                        }
+                                                    >
+
+                                                        Remove Photo
+
+                                                    </button>
+
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                        {/* Pending Upload Notice */}
+
+                                        {pendingUpload && (
+
+                                            <p role="status">
+
+                                                Your image has been uploaded,
+                                                but its verification request
+                                                has not been confirmed.
+                                                Retry the submission without
+                                                uploading another image.
+
+                                            </p>
+
+                                        )}
+
+                                        {/* Submit Button */}
+
+                                        <button
+                                            type="button"
+                                            className="resident-own-id-primary"
+                                            disabled={
+                                                busy ||
+                                                (
+                                                    !file &&
+                                                    !pendingUpload
+                                                )
+                                            }
+                                            onClick={submitId}
+                                        >
+
+                                            {saving
+                                                ? "Submitting..."
+                                                : pendingUpload
+                                                    ? "Retry Submission"
+                                                    : status === "rejected"
+                                                        ? "Resubmit for Verification"
+                                                        : "Submit for Verification"}
+
+                                        </button>
+
+                                    </div>
+
+                                )}
+
+                            </>
+
+                        )}
+
+                    </>
+
+                )}
+
             </div>
-            {error && <p className="resident-own-id-error" role="alert">{error}</p>}
-            {notice && <p className="resident-own-id-success" role="status">{notice}</p>}
-            <dialog ref={dialog} className="resident-own-id-dialog" aria-label="Barangay ID viewer" onCancel={e => { e.preventDefault(); closeViewer(); }} onClick={e => { if (e.target === e.currentTarget) closeViewer(); }}>
-                <div className="resident-own-id-viewer"><div className="resident-own-id-toolbar"><h2>Barangay ID</h2><div className="resident-own-id-actions"><button type="button" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Fit to Screen" : "Zoom In"}</button><button type="button" onClick={closeViewer} autoFocus>Close ×</button></div></div><div className={`resident-own-id-image ${zoom ? "is-zoomed" : ""}`}>{url && <img src={url} alt="Your submitted Barangay ID" draggable={false} onError={() => { closeViewer(); setError("Unable to load your ID. Please reopen the viewer."); }} />}</div></div>
+
+            {/* =============================================
+               ERROR AND SUCCESS FEEDBACK
+               ============================================= */}
+
+            {refreshError && (
+
+                <p
+                    className="resident-own-id-error"
+                    role="alert"
+                >
+
+                    {refreshError}
+
+                </p>
+
+            )}
+
+            {error && (
+
+                <p
+                    className="resident-own-id-error"
+                    role="alert"
+                >
+
+                    {error}
+
+                </p>
+
+            )}
+
+            {notice && (
+
+                <p
+                    className="resident-own-id-success"
+                    role="status"
+                >
+
+                    {notice}
+
+                </p>
+
+            )}
+
+            {/* =============================================
+               PRIVATE BARANGAY ID VIEWER
+               ============================================= */}
+
+            <dialog
+                ref={dialog}
+                className="resident-own-id-dialog"
+                aria-label="Barangay ID viewer"
+                onClose={resetViewer}
+                onCancel={event => {
+
+                    event.preventDefault();
+
+                    closeViewer();
+
+                }}
+                onClick={event => {
+
+                    if (
+                        event.target ===
+                        event.currentTarget
+                    ) {
+
+                        closeViewer();
+
+                    }
+
+                }}
+            >
+
+                <div className="resident-own-id-viewer">
+
+                    {/* Viewer Toolbar */}
+
+                    <div className="resident-own-id-toolbar">
+
+                        <h2>Barangay ID</h2>
+
+                        <div className="resident-own-id-actions">
+
+                            <button
+                                type="button"
+                                aria-pressed={zoom}
+                                onClick={() =>
+                                    setZoom(
+                                        previous => !previous
+                                    )
+                                }
+                            >
+
+                                {zoom
+                                    ? "Fit to Screen"
+                                    : "Zoom In"}
+
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={closeViewer}
+                                autoFocus
+                            >
+
+                                Close ×
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    {/* Private Image */}
+
+                    <div
+                        className={`resident-own-id-image ${
+                            zoom
+                                ? "is-zoomed"
+                                : ""
+                        }`}
+                    >
+
+                        {url && (
+
+                            <img
+                                src={url}
+                                alt="Your submitted Barangay ID"
+                                draggable={false}
+                                onError={() => {
+
+                                    closeViewer();
+
+                                    setError(
+                                        "Unable to load your ID. Please reopen the viewer."
+                                    );
+
+                                }}
+                            />
+
+                        )}
+
+                    </div>
+
+                </div>
+
             </dialog>
+
         </section>
     );
 }

@@ -29,7 +29,6 @@ p{
   font-size: 12px;
 }
 
-/* Font awesome icons */
 /* Font Awesome icons */
 svg.svg-inline--fa {
     width: 18px;
@@ -79,7 +78,7 @@ svg.svg-inline--fa {
 
 
 body {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-inter, sans-serif), sans-serif;
 }
 
 button,

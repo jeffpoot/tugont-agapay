@@ -1954,12 +1954,18 @@ main.superadmin-reports {
     text-align: center;
 }
 
-.report-reject-modal .report-reject-header { background: #9b1c1c; }
+.report-reject-modal .report-reject-header {
+    background: #9b1c1c;
+    flex-direction: row;
+    gap: 10px;
+    min-height: 76px;
+    padding: 16px 20px;
+}
 .report-resolved-modal .report-resolved-header { background: #347573; min-height: 76px; }
 
 .report-reject-modal .report-reject-header > svg {
-    width: 42px;
-    height: 42px;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
     color: #ffffff;
 }
@@ -1996,7 +2002,11 @@ main.superadmin-reports {
     box-sizing: border-box;
 }
 
-.report-reject-modal .report-reject-message { padding-bottom: 18px; }
+.report-reject-modal .report-reject-message {
+    gap: 8px;
+    padding-top: 18px;
+    padding-bottom: 14px;
+}
 
 .report-reject-modal .report-reject-message > p,
 .report-resolved-modal .report-resolved-message > p {
@@ -2023,6 +2033,10 @@ main.superadmin-reports {
     color: #374151;
 }
 
+.report-reject-modal .report-reject-message > p:has(strong) {
+    padding: 8px 12px;
+}
+
 .report-resolved-modal .report-resolved-message > p:last-child:not(.report-resolved-error):not(:has(strong)) {
     padding: 14px 16px;
     background: #eaf4f2;
@@ -2030,6 +2044,15 @@ main.superadmin-reports {
     border-left: 4px solid #347573;
     border-radius: 6px;
     color: #285e5c;
+}
+
+.report-reject-modal .report-reject-message > p:not(:first-child):not(:has(strong)):not(.report-reject-error) {
+    padding: 10px 12px;
+    background: #fff4f4;
+    border: 1px solid #e7baba;
+    border-left: 4px solid #9b1c1c;
+    border-radius: 6px;
+    color: #842626;
 }
 
 /* Reason for returning */
@@ -2054,7 +2077,8 @@ main.superadmin-reports {
     display: block;
     width: 100%;
     min-width: 0;
-    min-height: 130px;
+    height: 100px;
+    min-height: 100px;
     margin: 0;
     padding: 12px 14px;
     background: #ffffff;
@@ -2163,12 +2187,13 @@ main.superadmin-reports {
     border-color: #7a1414;
 }
 .report-resolved-modal .report-resolved-actions > button:last-child {
-    background: #6fa984;
-    border-color: #5f9574;
-    color: #173b25;
+    background: #347573;
+    border-color: #347573;
+    color: #ffffff;
 }
 .report-resolved-modal .report-resolved-actions > button:last-child:hover:not(:disabled) {
-    background: #81b794;
+    background: #285E5C;
+    border-color: #285E5C;
 }
 .report-reject-modal .report-reject-actions > button:focus-visible,
 .report-resolved-modal .report-resolved-actions > button:focus-visible {
@@ -2213,11 +2238,11 @@ main.superadmin-reports {
     .report-resolved-modal .report-resolved-header { padding: 18px 14px; }
     .report-reject-modal .report-reject-header h2,
     .report-resolved-modal .report-resolved-header h2 { font-size: 18px; }
-    .report-reject-modal .report-reject-header > svg { width: 34px; height: 34px; }
+    .report-reject-modal .report-reject-header > svg { width: 22px; height: 22px; }
     .report-reject-modal .report-reject-message,
     .report-resolved-modal .report-resolved-message { padding: 16px; gap: 10px; }
     .report-reject-modal .report-reject-explanation { padding: 0 16px 16px; }
-    .report-reject-modal .report-reject-textarea { min-height: 110px; font-size: 16px; }
+    .report-reject-modal .report-reject-textarea { min-height: 100px; font-size: 16px; }
     .report-reject-modal .report-reject-actions,
     .report-resolved-modal .report-resolved-actions { padding: 14px 16px 16px; gap: 10px; }
     .report-reject-modal .report-reject-error,
@@ -2520,8 +2545,8 @@ main.superadmin-reports {
 .report-reject-confirmation-overlay
 .report-reject-confirmation-modal {
 
-    --confirmation-accent: #4d8a63;
-    --confirmation-soft: #eaf4ed;
+    --confirmation-accent: #287B50;
+    --confirmation-soft: #E6F2EB;
 
     position: relative;
 
@@ -2568,8 +2593,8 @@ main.superadmin-reports {
 .report-reject-confirmation-overlay
 .report-reject-confirmation-modal {
 
-    --confirmation-accent: #a65c08;
-    --confirmation-soft: #fff4e3;
+    --confirmation-accent: #287B50;
+    --confirmation-soft: #E6F2EB;
 
 }
 
@@ -2590,8 +2615,8 @@ main.superadmin-reports {
 
     flex-shrink: 0;
 
-    width: 88px;
-    height: 88px;
+    width: 76px;
+    height: 76px;
 
     border-radius: 50%;
 
@@ -2606,8 +2631,8 @@ main.superadmin-reports {
 .report-resolved-confirmation-icon > svg,
 .report-reject-confirmation-icon > svg {
 
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
 
     color: inherit;
 
@@ -2729,7 +2754,7 @@ main.superadmin-reports {
     border: 1px solid transparent;
     border-radius: 7px;
 
-    background: var(--confirmation-accent);
+    background: #347573;
     color: #ffffff;
 
     font-family: inherit;
@@ -2753,7 +2778,8 @@ main.superadmin-reports {
 .report-reject-confirmation-actions
 > button:hover:not(:disabled) {
 
-    filter: brightness(0.9);
+    background: #285E5C;
+    filter: none;
 
 }
 
@@ -2763,7 +2789,7 @@ main.superadmin-reports {
 .report-resolved-confirmation-actions > button:focus-visible,
 .report-reject-confirmation-actions > button:focus-visible {
 
-    outline: 2px solid var(--confirmation-accent);
+    outline: 2px solid #347573;
     outline-offset: 3px;
 
 }
@@ -3043,3 +3069,683 @@ main.superadmin-reports {
 .superadmin-header .superadmin-nav-link { box-sizing: border-box; }
 @media (max-width: 760px) { .add-official-form { grid-template-columns: minmax(0, 1fr); gap: 20px; } .superadmin-header .superadmin-navigation { gap: 8px; padding: 10px; } .superadmin-header .superadmin-nav-link { min-width: 0; width: auto; flex: 1 1 auto; padding: 0 12px; } }
 @media (max-width: 480px) { .add-official-name-row { grid-template-columns: minmax(0, 1fr); } .add-official-actions > * { flex: 1; } }
+
+
+/* Super Admin success dialogs — native backdrop and status text */
+.superadmin-native-review-dialog::backdrop { background: transparent; }
+.superadmin-native-review-dialog .review-success-status[data-status="resolved"] strong { color: #287B50; }
+.superadmin-native-review-dialog .review-success-status[data-status="rejected"] strong { color: #B52C35; }
+.superadmin-native-review-dialog .review-success-status[data-status="in_progress"] strong { color: #315E9D; }
+
+/* =====================================================================
+   SUPER ADMIN PART 01 — HEADER AND NAVIGATION NORMALIZATION
+   Existing header markup, navigation and logout logic retained.
+   ===================================================================== */
+@media screen {
+    .superadmin-header .superadmin-header-top {
+        min-height: 140px;
+        padding: 20px clamp(16px, 3vw, 40px) 48px;
+        gap: 16px;
+    }
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo {
+        width: 72px;
+        height: 72px;
+    }
+    .superadmin-header .superadmin-header-text {
+        min-width: 0;
+        padding-right: 158px;
+        overflow-wrap: anywhere;
+    }
+    .superadmin-header .superadmin-title {
+        font-size: 26px;
+        line-height: 1.2;
+    }
+    .superadmin-header .superadmin-subtitle {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    .superadmin-header .superadmin-navigation {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: min(620px, calc(100% - 32px));
+        max-width: none;
+        gap: 12px;
+        padding: 10px 18px;
+        margin: -30px auto 0;
+        border-radius: 999px;
+    }
+    .superadmin-header .superadmin-nav-link {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        height: auto;
+        padding: 10px 12px;
+        gap: 8px;
+        font-size: 14px;
+        line-height: 1.3;
+        white-space: normal;
+        background: #ee8a0c;
+        color: #1d2430;
+        font-weight: 600;
+    }
+    .superadmin-header .superadmin-nav-link:hover {
+        background: #f6a532;
+        color: #1d2430;
+    }
+    .superadmin-header .superadmin-nav-link.active,
+    .superadmin-header .superadmin-nav-link[aria-current="page"] {
+        background: #a94a08;
+        color: #fff;
+    }
+    .superadmin-header .superadmin-logout-button {
+        top: 34px;
+        right: clamp(16px, 3vw, 40px);
+        width: 140px;
+        min-width: 0;
+        height: 44px;
+        color: #a94a08;
+    }
+    .superadmin-header .superadmin-nav-link:focus-visible,
+    .superadmin-header .superadmin-logout-button:focus-visible {
+        outline: 3px solid #275d9c;
+        outline-offset: 3px;
+    }
+    .superadmin-header .superadmin-logout-button:focus-visible {
+        outline-color: #ffc477;
+    }
+    .superadmin-header .superadmin-logout-button:disabled {
+        opacity: .65;
+        cursor: wait;
+    }
+}
+@media screen and (max-width: 760px) {
+    .superadmin-header .superadmin-header-top {
+        min-height: 128px;
+        padding: 16px 16px 42px;
+        gap: 12px;
+    }
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo { width: 56px; height: 56px; }
+    .superadmin-header .superadmin-header-text { padding-right: 110px; }
+    .superadmin-header .superadmin-title { font-size: 23px; }
+    .superadmin-header .superadmin-logout-button {
+        top: 24px; right: 16px; width: 100px; height: 44px; padding: 0 8px;
+        font-size: 12px;
+    }
+    .superadmin-header .superadmin-navigation { gap: 8px; padding: 8px 12px; margin-top: -28px; }
+    .superadmin-header .superadmin-nav-link { font-size: 13px; padding: 9px 8px; }
+}
+@media screen and (max-width: 480px) {
+    .superadmin-header .superadmin-header-top {
+        align-items: flex-start;
+        min-height: 0;
+        padding: 16px 12px 88px;
+        gap: 10px;
+    }
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo { width: 48px; height: 48px; }
+    .superadmin-header .superadmin-header-text { padding-right: 0; }
+    .superadmin-header .superadmin-title { font-size: 21px; }
+    .superadmin-header .superadmin-subtitle { font-size: 12px; }
+    .superadmin-header .superadmin-logout-button {
+        top: auto; bottom: 91px; right: 12px; width: 100px;
+    }
+    .superadmin-header .superadmin-navigation {
+        width: calc(100% - 24px); padding: 8px; gap: 6px;
+        margin-top: -28px; border-radius: 18px;
+    }
+    .superadmin-header .superadmin-nav-link {
+        flex-direction: column; gap: 5px; min-height: 58px;
+        padding: 7px 3px; border-radius: 12px; font-size: 12px;
+    }
+    .superadmin-header .superadmin-nav-link svg.svg-inline--fa { width: 16px; height: 16px; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .superadmin-header .superadmin-nav-link,
+    .superadmin-header .superadmin-logout-button { transition: none; }
+}
+
+/* SUPER ADMIN PART 01 — Resident-inspired navigation and subtle depth */
+@media screen {
+    .superadmin-header .superadmin-header-top {
+        min-height: 126px;
+        padding: 18px clamp(12px, 3vw, 40px) 42px;
+        background: linear-gradient(115deg, #263343, #1d2430 75%);
+        align-items: center;
+    }
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo { width: 62px; height: 62px; }
+    .superadmin-header .superadmin-header-text { padding-right: 150px; gap: 4px; }
+    .superadmin-header .superadmin-navigation {
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: center;
+        align-items: center;
+        width: min(670px, calc(100% - 24px));
+        min-width: 0;
+        max-width: none;
+        gap: 8px;
+        padding: 6px;
+        margin: -27px auto 0;
+        border: 1px solid #e0e3e7;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(29,36,48,.23), 0 2px 5px rgba(29,36,48,.12);
+    }
+    .superadmin-header .superadmin-nav-link {
+        position: relative;
+        display: inline-flex;
+        flex: 1 1 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        min-width: 0;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 12px;
+        gap: 8px;
+        border-radius: 999px;
+        background: linear-gradient(145deg, #f6a32e, #ee8a0c);
+        color: #1d2430;
+        white-space: nowrap;
+        box-shadow: 0 2px 5px rgba(140,75,8,.18);
+        transition: flex-grow 220ms ease, background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+    }
+    .superadmin-header .superadmin-nav-link:is(.active,[aria-current="page"]) {
+        flex-grow: 1.22;
+        background: linear-gradient(135deg,#a94a08,#873804);
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 10px rgba(117,53,9,.32);
+    }
+    .superadmin-header .superadmin-nav-link > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .superadmin-header .superadmin-logout-button {
+        top: 29px; bottom: auto; right: clamp(12px,3vw,40px);
+        width: 132px; height: 42px; min-width: 0;
+        box-shadow: 0 3px 10px rgba(0,0,0,.15);
+        transition: background-color 160ms ease, box-shadow 160ms ease;
+    }
+    /* Depth without moving table cells or changing map/dialog stacking. */
+    .superadmin-reports .manage-reports-table-container,
+    .superadmin-add-official .add-official-form {
+        box-shadow: 0 2px 5px rgba(29,36,48,.05), 0 8px 24px rgba(29,36,48,.07);
+    }
+    .superadmin-add-official .add-official-photo {
+        background: linear-gradient(145deg,#2c3948,#1d2430);
+        box-shadow: 0 5px 14px rgba(29,36,48,.12);
+    }
+    .superadmin-reports .manage-reports-table tbody tr { transition: background-color 150ms ease; }
+    .superadmin-reports .manage-reports-search:focus-within,
+    .superadmin-add-official .add-official-fields :is(input,textarea):focus {
+        box-shadow: 0 0 0 3px rgba(232,124,0,.14);
+    }
+    .superadmin-reports .manage-reports-controls button,
+    .superadmin-reports .manage-reports-pagination button,
+    .superadmin-add-official .add-official-actions > * {
+        transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+    .superadmin-header .superadmin-nav-link:not(.active):not([aria-current]):hover {
+        background: #ffb54a;
+        box-shadow: 0 3px 9px rgba(140,75,8,.25);
+    }
+    .superadmin-reports .manage-reports-table tbody tr:hover { background-color: #fff8ef; }
+    .superadmin-add-official .add-official-actions button:not(:disabled):hover,
+    .superadmin-reports .manage-reports-controls button:not(:disabled):hover {
+        box-shadow: 0 3px 9px rgba(29,36,48,.13);
+    }
+}
+@media screen and (max-width: 700px) {
+    .superadmin-header .superadmin-header-top {
+        min-height: 80px;
+        padding: 10px 12px 29px;
+        gap: 9px;
+        align-items: center;
+    }
+    .superadmin-header .superadmin-header-brand,
+    .superadmin-header .superadmin-logo { width: 36px; height: 36px; }
+    .superadmin-header .superadmin-header-text { padding-right: 75px; gap: 3px; }
+    .superadmin-header .superadmin-title { font-size: clamp(16px, 4vw, 21px); }
+    .superadmin-header .superadmin-subtitle { font-size: 10px; line-height: 1.35; }
+    .superadmin-header .superadmin-logout-button {
+        top: 9px; bottom: auto; right: 10px; width: 70px; height: 36px; padding: 0 5px;
+        font-size: 11px;
+    }
+    .superadmin-header .superadmin-navigation {
+        width: calc(100% - 12px); margin-top: -22px; padding: 5px; gap: 5px;
+    }
+    .superadmin-header .superadmin-nav-link {
+        flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0;
+        font-size: 13px; gap: 0; border-radius: 999px;
+    }
+    /* Keep the text in the accessibility tree on icon-only destinations. */
+    .superadmin-header .superadmin-nav-link:not(.active):not([aria-current]) > span {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap;
+    }
+    .superadmin-header .superadmin-nav-link:is(.active,[aria-current="page"]) {
+        flex: 1 1 0; width: auto; min-width: 0; height: 46px; padding: 0 10px; gap: 7px;
+    }
+    .superadmin-header .superadmin-nav-link:is(.active,[aria-current="page"]) > span {
+        position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none;
+    }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .superadmin-header .superadmin-nav-link,
+    .superadmin-header .superadmin-logout-button,
+    .superadmin-reports .manage-reports-table tbody tr,
+    .superadmin-reports .manage-reports-controls button,
+    .superadmin-reports .manage-reports-pagination button,
+    .superadmin-add-official .add-official-actions > * {
+        transition: none; animation: none;
+    }
+}
+
+
+/* CROSS-ROLE VISUAL POLISH — screen only; no geometry changes outside navigation. */
+@media screen {
+    .superadmin-header .superadmin-navigation { box-shadow: 0 3px 8px rgba(169,74,8,.16), 0 9px 22px rgba(20,30,45,.16); }
+    .superadmin-header .superadmin-nav-link { transition: flex-grow 220ms cubic-bezier(.2,.75,.25,1), flex-basis 220ms cubic-bezier(.2,.75,.25,1), background-color 180ms ease, box-shadow 180ms ease, color 180ms ease; }
+    .superadmin-header .superadmin-nav-link:focus-visible { outline: 2px solid #E87C00; outline-offset: 2px; }
+    .superadmin-reports .manage-reports-table-container, .superadmin-add-official .add-official-form { box-shadow: 0 2px 5px rgba(20,30,45,.05), 0 7px 22px rgba(20,30,45,.075); }
+    .superadmin-reports :is(.manage-reports-controls button,.manage-reports-pagination button), .superadmin-add-official .add-official-actions button { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+    .superadmin-reports .manage-reports-table tbody tr { transition: background-color 180ms ease; }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+    :is(.superadmin-reports :is(.manage-reports-controls button,.manage-reports-pagination button), .superadmin-add-official .add-official-actions button):not(:disabled):hover { box-shadow: 0 3px 9px rgba(169,74,8,.18); }
+    .superadmin-reports .manage-reports-table tbody tr:hover { background-color: rgba(169,74,8,.045); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .superadmin-header .superadmin-nav-link,
+    .superadmin-reports :is(.manage-reports-controls button,.manage-reports-pagination button), .superadmin-add-official .add-official-actions button,
+    .superadmin-reports .manage-reports-table tbody tr { transition: none !important; animation: none !important; }
+}
+
+
+/* Resident-inspired header alignment; screen only. */
+@media screen {
+.system-layout > .superadmin-header { position:relative; z-index:100; display:block; width:100%; flex-shrink:0; overflow:visible; margin:0; padding:0; }
+.system-layout > .superadmin-header .superadmin-header-top { height:80px; min-height:80px; padding:14px 28px; gap:14px; align-items:center; box-sizing:border-box; }
+.system-layout > .superadmin-header .superadmin-header-brand { min-width:0; gap:14px; flex:0 0 52px; width:52px; height:52px; }
+.system-layout > .superadmin-header .superadmin-logo { width:52px; height:52px; max-width:52px; flex-shrink:0; border-radius:50%; object-fit:contain; }
+.system-layout > .superadmin-header .superadmin-header-text { min-width:0; gap:2px; padding-right:124px; }
+.system-layout > .superadmin-header .superadmin-title { margin:0; padding:0; font-size:26px; line-height:1.2; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.system-layout > .superadmin-header .superadmin-subtitle { margin:0; font-size:12px; line-height:1.3; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
+.system-layout > .superadmin-header .superadmin-navigation { position:relative; inset:auto; transform:none; box-sizing:border-box; display:flex; flex-flow:row nowrap; align-items:center; justify-content:center; width:min(660px,calc(100% - 32px)); min-width:0; max-width:none; height:64px; min-height:64px; padding:8px 16px; gap:16px; margin:-30px auto 0; border:0; border-radius:999px; background:#fff; box-shadow:0 3px 8px rgba(20,30,45,.16),0 9px 22px rgba(20,30,45,.16); }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link { position:relative; box-sizing:border-box; display:flex; flex:1 1 0; flex-direction:row; align-items:center; justify-content:center; width:auto; min-width:0; max-width:none; height:44px; min-height:44px; margin:0; padding:0 12px; gap:10px; font-size:15px; font-weight:600; line-height:1.2; white-space:nowrap; border-radius:999px; transform:none; transition:flex-grow 220ms cubic-bezier(.2,.75,.25,1),flex-basis 220ms cubic-bezier(.2,.75,.25,1),background-color 180ms ease,box-shadow 180ms ease,color 180ms ease; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link > svg { display:block; width:16px; height:16px; flex:0 0 16px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link > span { position:static; width:auto; height:auto; min-width:0; margin:0; padding:0; clip:auto; clip-path:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:is(.active,[aria-current]) { flex-grow:1.12; height:50px; min-height:50px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:hover, .system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:active { transform:none; }
+.system-layout > .superadmin-header + .system-layout-content > main { margin-top:0; padding-top:26px; }
+.system-layout > .superadmin-header .superadmin-logout-button { top:20px; right:28px; bottom:auto; width:112px; min-width:0; height:40px; padding:0 10px; font-size:13px; }
+}
+@media screen and (max-width:1000px) {
+.system-layout > .superadmin-header .superadmin-navigation { gap:8px; padding-inline:10px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link { font-size:13px; gap:6px; padding-inline:6px; }
+}
+@media screen and (max-width:760px) {
+.system-layout > .superadmin-header .superadmin-header-top { height:80px; min-height:80px; padding:10px 12px 28px; gap:9px; }
+.system-layout > .superadmin-header .superadmin-header-brand { gap:9px; flex-basis:36px; width:36px; height:36px; }
+.system-layout > .superadmin-header .superadmin-logo { width:36px; height:36px; max-width:36px; }
+.system-layout > .superadmin-header .superadmin-title { font-size:clamp(16px,4vw,21px); }
+.system-layout > .superadmin-header .superadmin-subtitle { font-size:10px; }
+.system-layout > .superadmin-header .superadmin-navigation { width:calc(100% - 12px); height:50px; min-height:50px; margin-top:-22px; gap:5px; padding:5px 6px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link { flex:0 0 40px; width:40px; height:40px; min-height:40px; padding:0; gap:0; font-size:12px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:not(.active):not([aria-current]) > span { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:is(.active,[aria-current]) { flex:1 1 0; width:auto; min-width:0; height:44px; min-height:44px; padding:0 6px; gap:5px; }
+.system-layout > .superadmin-header + .system-layout-content > main { padding-top:20px; }
+.system-layout > .superadmin-header .superadmin-header-text { padding-right:78px; }
+.system-layout > .superadmin-header .superadmin-logout-button { top:12px; right:12px; width:70px; height:36px; font-size:11px; padding:0 4px; }
+}
+@media screen and (max-width:360px) {
+.system-layout > .superadmin-header .superadmin-navigation { gap:3px; padding-inline:5px; }
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link:not(.active):not([aria-current]) { flex-basis:36px; width:36px; height:36px; min-height:36px; }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+.system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link, .system-layout > .superadmin-header .superadmin-navigation .superadmin-nav-link > svg { transition:none !important; animation:none !important; }
+}
+
+
+/* Header collision fix — reserve a separate branding row at narrower widths. */
+@media screen {
+  .system-layout > .superadmin-header .superadmin-header-top { height:auto; min-height:90px; padding:10px 28px 28px; align-items:center; }
+  .system-layout > .superadmin-header .superadmin-navigation { margin-top:-26px; }
+}
+@media screen and (max-width:1500px) {
+  .system-layout > .superadmin-header .superadmin-header-top { height:auto; min-height:106px; padding:12px 20px 42px; gap:12px; }
+  .system-layout > .superadmin-header .superadmin-logo { width:40px; height:40px; max-width:40px; }
+  .system-layout > .superadmin-header .superadmin-header-text { gap:2px; }
+  .system-layout > .superadmin-header .superadmin-title { font-size:26px; line-height:1.2; }
+  .system-layout > .superadmin-header .superadmin-subtitle { display:block; max-width:none; font-size:12px; line-height:1.3; }
+  .system-layout > .superadmin-header .superadmin-navigation { margin-top:-34px; }
+}
+@media screen and (max-width:760px) {
+  .system-layout > .superadmin-header .superadmin-header-top { min-height:90px; height:auto; padding:10px 12px 34px; gap:8px; }
+  .system-layout > .superadmin-header .superadmin-logo { width:36px; height:36px; max-width:36px; }
+  .system-layout > .superadmin-header .superadmin-title { font-size:clamp(16px,4vw,21px); }
+  .system-layout > .superadmin-header .superadmin-subtitle { font-size:10px; line-height:1.3; }
+  .system-layout > .superadmin-header .superadmin-navigation { margin-top:-24px; }
+}
+@media screen and (max-width:1500px) {
+  .system-layout > .superadmin-header .superadmin-header-brand { flex:0 0 40px; width:40px; height:40px; }
+  .system-layout > .superadmin-header .superadmin-logout-button { top:12px; right:20px; }
+}
+@media screen and (max-width:760px) {
+  .system-layout > .superadmin-header .superadmin-header-brand { flex-basis:36px; width:36px; height:36px; }
+  .system-layout > .superadmin-header .superadmin-logout-button { right:12px; }
+}
+
+
+/* SUPER ADMIN PART 02 — REPORT RECORDS (screen only) */
+@media screen {
+  main.superadmin-reports .manage-reports-container {
+    min-height: 0; padding: 16px; gap: 16px; border: 1px solid #dfe3e7;
+    border-radius: 12px; background: #fff; box-shadow: 0 2px 5px #1d24300a, 0 8px 24px #1d24300d;
+    container-type: inline-size;
+  }
+  main.superadmin-reports .manage-reports-controls { padding: 0; gap: 12px; }
+  main.superadmin-reports .manage-reports-search { flex: 1 1 580px; max-width: 580px; }
+  main.superadmin-reports .manage-reports-search input { height: 44px; font-size: 14px; border-color: #ccd1d6; }
+  main.superadmin-reports .manage-reports-search input:focus { border-color: #a94a08; box-shadow: 0 0 0 3px #a94a081a; }
+  main.superadmin-reports .manage-reports-filter { height: 44px; min-width: 110px; font-size: 14px; background: #a94a08; border-color: #a94a08; color: white; }
+  main.superadmin-reports .manage-reports-filter:hover { background: #873b06; }
+  main.superadmin-reports .manage-reports-table-container { border: 1px solid #e2e5e8; border-radius: 10px; box-shadow: none; overflow-x: auto; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table { min-width: 0; width: 100%; border-spacing: 0; table-layout: fixed; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table thead th { height: 46px; padding: 10px 8px; background: #f0f1f3; font-size: 13px; color: #39414c; border-bottom: 1px solid #dfe3e7; border-radius: 0; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table tbody td { height: 69px; padding: 10px 8px; font-size: 14px; border-bottom: 1px solid #edf0f2; border-radius: 0; }
+  main.superadmin-reports .manage-reports-table tbody tr:last-child td { border-bottom: 0; }
+  main.superadmin-reports .manage-reports-table :is(th,td):nth-child(2), main.superadmin-reports .manage-reports-table :is(th,td):nth-child(3) { text-align: left; }
+  main.superadmin-reports .manage-reports-table td.manage-report-title { font-weight: 600; }
+  main.superadmin-reports .manage-reports-table .report-type-label { width: auto; min-height: 32px; font-size: 12px; }
+  main.superadmin-reports .manage-reports-table .report-type-label.type-community_complaint { background: #fff0df; color: #874000; }
+  main.superadmin-reports .manage-reports-table .report-status { font-size: 12px; padding: 5px 8px; text-transform: none; white-space: normal; }
+  main.superadmin-reports .manage-reports-table .status-pending { color: #87530c; }
+  main.superadmin-reports .manage-reports-table .status-in_progress { color: #2458a4; }
+  main.superadmin-reports .manage-reports-table .status-resolved { color: #276341; }
+  main.superadmin-reports .manage-report-view-bttn { width: auto; min-height: 40px; padding: 8px; font-size: 13px; border-color: #a94a08; color: #a94a08; }
+  main.superadmin-reports .manage-report-view-bttn:hover { background: #a94a08; color: white; }
+  main.superadmin-reports .manage-reports-table tbody tr.selected { background: #fff0df; }
+  main.superadmin-reports .manage-reports-footer { padding: 0; margin: 0; }
+  main.superadmin-reports .manage-reports-footer > p, main.superadmin-reports .manage-reports-pagination .manage-reports-page-label { font-size: 13px; color: #4b5563; }
+  main.superadmin-reports .manage-reports-pagination button { width: 40px; height: 40px; min-width: 40px; }
+  main.superadmin-reports .manage-reports-pagination .manage-reports-page-label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  main.superadmin-reports .manage-reports-container :is(button,a,input,tr[tabindex]):focus-visible { outline: 2px solid #a94a08; outline-offset: 2px; }
+  main.superadmin-reports .manage-reports-table :is(.manage-reports-empty,.manage-reports-error) { height: 220px; text-align: center; }
+}
+/* Adapt to the TABLE width, including when the review panel is open. */
+@container (max-width: 1000px) {
+  main.superadmin-reports .manage-reports-table thead th:nth-child(6),
+  main.superadmin-reports .manage-reports-table .manage-report-date { display: none; }
+}
+@container (max-width: 760px) {
+  main.superadmin-reports .manage-reports-table thead th:nth-child(4),
+  main.superadmin-reports .manage-reports-table .manage-report-type { display: none; }
+}
+@container (max-width: 560px) {
+  main.superadmin-reports .manage-reports-table thead th:nth-child(3),
+  main.superadmin-reports .manage-reports-table .manage-report-resident { display: none; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(1) { width: 13%; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(2) { width: 38%; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(5) { width: 25%; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(7) { width: 24%; }
+  main.superadmin-reports .manage-reports-layout .manage-reports-table tbody td { font-size: 13px; padding: 8px 4px; }
+  main.superadmin-reports .manage-report-view-bttn { white-space: normal; font-size: 12px; }
+  main.superadmin-reports .manage-report-view-bttn svg { display: none; }
+  main.superadmin-reports .manage-reports-table .report-status { font-size: 11px; padding: 4px 5px; }
+  main.superadmin-reports .manage-reports-footer { flex-wrap: wrap; justify-content: space-between; }
+}
+@container (max-width: 340px) {
+  main.superadmin-reports .manage-reports-table thead th:first-child,
+  main.superadmin-reports .manage-reports-table .manage-report-number { display: none; }
+  main.superadmin-reports .manage-reports-controls { flex-wrap: wrap; }
+  main.superadmin-reports .manage-reports-search { flex-basis: 100%; }
+  main.superadmin-reports .manage-reports-filter-wrapper { margin-left: auto; }
+}
+
+/* SUPER ADMIN PART 03 — Report Preview / chic review surface */
+@media screen {
+  /* Accept both the original layout class and the Part 02 replacement. */
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) {
+    grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);
+    gap:16px;
+  }
+  .superadmin-reports .report-review-overlay.report-review-inline {
+    container: sa-review / inline-size;
+  }
+  .superadmin-reports .report-review-inline .report-review-modal {
+    box-sizing:border-box; padding:18px; gap:16px; border:1px solid #dfe3e7;
+    border-radius:12px; background:#fff; color:#27313d; font-size:14px;
+    box-shadow:0 2px 5px #1d24300a,0 8px 24px #1d243012;
+    scrollbar-color:#b7bec6 transparent;
+    animation:sa-review-appear 250ms ease-out both;
+  }
+  .superadmin-reports .report-review-inline p {font-size:13px;line-height:1.55;}
+  .superadmin-reports .report-review-header {padding-bottom:12px;border-bottom:1px solid #e4e7eb;}
+  .superadmin-reports .report-review-id {background:#fff0df;color:#874000;border:1px solid #f0d5b4;border-radius:6px;font-size:12px;font-weight:600;min-height:28px;}
+  .superadmin-reports .report-review-close-bttn {width:40px;height:40px;flex-shrink:0;background:#f3f4f6;border-radius:9px;color:#39414c;transition:background-color 180ms,box-shadow 180ms;}
+  .superadmin-reports .report-review-close-bttn:hover {background:#e7eaee;}
+  .superadmin-reports .report-review-title-section {gap:10px;}
+  .superadmin-reports .report-review-title-section h2 {font-size:22px;line-height:1.3;color:#1d2430;font-weight:700;}
+  .superadmin-reports .report-review-labels :is(.report-status,.report-priority) {font-size:12px;min-height:28px;padding:5px 9px;text-transform:none;white-space:normal;}
+  .superadmin-reports .report-review-labels .priority-attention_needed {color:#87530c;}
+  .superadmin-reports .report-review-labels .priority-non_urgent {color:#315a86;}
+  .superadmin-reports .report-review-section {gap:14px;padding:14px;border:1px solid #e1e5e9;border-radius:10px;background:#fff;box-shadow:0 2px 5px #1d243008;}
+  .superadmin-reports .report-review-section-header {padding:9px 11px;background:#fff3e5;border-left:3px solid #a94a08;border-radius:6px;box-shadow:none;}
+  .superadmin-reports .report-review-section-header h3 {font-size:15px;line-height:1.4;color:#713707;font-weight:650;}
+  .superadmin-reports .report-review-information,.superadmin-reports .report-review-official-information {gap:14px;padding:4px 0;}
+  .superadmin-reports .report-review-avatar {width:48px;height:48px;outline:2px solid #e4e7eb;outline-offset:2px;}
+  .superadmin-reports .report-review-resident-details p,.superadmin-reports .report-review-metadata p,.superadmin-reports .report-review-checked-by p,.superadmin-reports .report-review-date-checked p {font-size:13px;color:#303b48;line-height:1.5;}
+  .superadmin-reports .report-review-resident-details p:first-child {font-size:14px;font-weight:600;}
+  .superadmin-reports .report-review-metadata label,.superadmin-reports .report-review-checked-by > label,.superadmin-reports .report-review-date-checked label {font-size:12px;color:#626c78;font-weight:500;}
+  .superadmin-reports :is(.report-review-description,.report-review-explanation) {gap:7px;}
+  .superadmin-reports :is(.report-review-description,.report-review-explanation) label {font-size:13px;font-weight:600;color:#27313d;}
+  .superadmin-reports :is(.report-review-description,.report-review-explanation) p {padding:12px;border:1px solid #e0e5e9;border-radius:8px;background:#f8f9fa;box-shadow:none;font-size:14px;line-height:1.6;}
+  .superadmin-reports .report-review-evidence {padding:12px;background:#f8f9fa;border:1px solid #e0e5e9;border-radius:8px;box-shadow:none;}
+  .superadmin-reports .report-review-evidence h3 {font-size:13px;}
+  .superadmin-reports .report-review-photos {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;}
+  .superadmin-reports .report-review-photos img {height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;transition:opacity 180ms,box-shadow 180ms;}
+  .superadmin-reports .report-review-photos img:hover {opacity:.92;box-shadow:0 3px 10px #1d243025;}
+  .superadmin-reports .report-review-document {min-height:96px;border-radius:8px;padding:10px;}
+  .superadmin-reports .report-review-document span {font-size:12px;}
+  .superadmin-reports .report-review-submission {padding:14px;gap:12px;background:#f4f8f7;border-color:#d8e6e2;border-radius:10px;}
+  .superadmin-reports .report-review-submission > h3 {font-size:15px;color:#1f4f4b;}
+  .superadmin-reports .report-review-notice {padding:12px;border-radius:8px;color:#44566e;background:#f1f5fa;}
+  .superadmin-reports .report-review-notice p,.superadmin-reports .report-review-error {font-size:13px;}
+  .superadmin-reports .report-review-actions {grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:14px;border-top:1px solid #e4e7eb;}
+  .superadmin-reports .report-review-actions :is(.report-review-reject-bttn,.report-review-confirm-bttn) {min-height:44px;padding:10px 12px;line-height:1.4;font-size:13px;font-weight:600;border-radius:8px;white-space:normal;transition:background-color 180ms,box-shadow 180ms,scale 100ms;}
+  .superadmin-reports .report-review-actions .report-review-confirm-bttn {background:#347573;border-color:#347573;color:white;}
+  .superadmin-reports .report-review-actions .report-review-confirm-bttn:not(:disabled):hover {background:#285e5c;box-shadow:0 4px 10px #34757335;}
+  .superadmin-reports .report-review-actions .report-review-reject-bttn {background:white;border-color:#9b1c1c;color:#9b1c1c;}
+  .superadmin-reports .report-review-actions .report-review-reject-bttn:not(:disabled):hover {background:#fff2f2;}
+  .superadmin-reports .report-review-actions button:not(:disabled):active {scale:.98;}
+  .superadmin-reports .report-review-actions button:disabled {opacity:1;background:#edf0f2;color:#68717c;border-color:#dce0e4;box-shadow:none;cursor:not-allowed;}
+  .superadmin-reports .report-review-inline :is(button,a):focus-visible {outline:2px solid #a94a08;outline-offset:2px;}
+}
+@keyframes sa-review-appear {from{opacity:.35}to{opacity:1}}
+@media screen and (max-width:1100px) {
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) {grid-template-columns:minmax(0,1fr);}
+  .superadmin-reports .report-review-inline .report-review-modal {max-height:none;overflow-y:visible;}
+}
+@container sa-review (max-width:490px) {
+  .superadmin-reports .report-review-inline .report-review-modal {padding:12px;gap:12px;}
+  .superadmin-reports .report-review-section {padding:12px;}
+  .superadmin-reports .report-review-information,.superadmin-reports .report-review-official-information {grid-template-columns:minmax(0,1fr);}
+  .superadmin-reports .report-review-metadata,.superadmin-reports .report-review-date-checked {padding:12px 0 0;border-left:0;border-top:1px solid #e4e7eb;}
+  .superadmin-reports .report-review-photos {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .superadmin-reports .report-review-actions {grid-template-columns:minmax(0,1fr);}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  .superadmin-reports .report-review-inline .report-review-modal {animation:none;}
+  .superadmin-reports .report-review-inline :is(button,img,a) {transition:none;}
+  .superadmin-reports .report-review-actions button:not(:disabled):active {scale:1;}
+}
+
+/* Part 04 — Add Official: scoped, responsive surface refinement. */
+@media screen {
+    .system-layout .superadmin-add-official {
+        max-width: 1100px;
+        padding: 24px clamp(16px, 3vw, 36px) 40px;
+        min-width: 0;
+    }
+    .superadmin-add-official .add-official-heading { margin-bottom: 20px; }
+    .superadmin-add-official .add-official-heading h1 {
+        color: #1d2430; font-size: 26px; line-height: 1.25; font-weight: 700;
+        letter-spacing: -.025em;
+    }
+    .superadmin-add-official .add-official-heading p { font-size: 14px; line-height: 1.55; color: #5c6672; }
+    .system-layout .system-layout-content .superadmin-add-official .add-official-form {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        gap: 24px 32px; padding: clamp(18px, 3vw, 32px);
+        border: 1px solid #dce0e5; border-radius: 12px;
+        background: linear-gradient(155deg, #fff 65%, #fcfaf7);
+        box-shadow: 0 2px 5px rgb(29 36 48 / 4%), 0 8px 24px rgb(29 36 48 / 7%);
+    }
+    .superadmin-add-official .add-official-fields { gap: 16px; }
+    .superadmin-add-official :is(.add-official-fields, .add-official-photo) h2 {
+        font-size: 18px; line-height: 1.35; font-weight: 650;
+    }
+    .superadmin-add-official .add-official-fields h2 { padding-bottom: 12px; border-bottom: 1px solid #e6e8eb; }
+    .superadmin-add-official .add-official-fields label { font-size: 14px; line-height: 1.4; gap: 7px; color: #303944; }
+    .superadmin-add-official .add-official-fields :is(input,textarea) {
+        min-height: 44px; font-size: 14px; line-height: 1.5; padding: 10px 12px;
+        border-radius: 8px; background: #fafbfc; border-color: #cdd3da;
+        transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .superadmin-add-official .add-official-fields textarea { min-height: 88px; resize: vertical; }
+    .superadmin-add-official .add-official-fields :is(input,textarea):focus {
+        background: white; border-color: #a94a08; box-shadow: 0 0 0 3px rgb(169 74 8 / 12%);
+    }
+    .superadmin-add-official .add-official-fields :is(input,textarea):disabled { background: #eef0f2; cursor: not-allowed; }
+    .superadmin-add-official :is(.add-official-role,.add-official-setup) {
+        padding: 14px 16px; border-radius: 10px; border: 1px solid #e5e7eb;
+        background: #f8f9fa; min-width: 0;
+    }
+    .superadmin-add-official .add-official-role { background: #fff6ea; border-color: #f1d9bb; }
+    .superadmin-add-official :is(.add-official-role,.add-official-setup) h3 { font-size: 14px; line-height: 1.4; color: #303944; }
+    .superadmin-add-official .add-official-role p { font-size: 14px; color: #874000; font-weight: 600; }
+    .superadmin-add-official .add-official-setup p { font-size: 13px; color: #515b68; line-height: 1.6; }
+    .superadmin-add-official .add-official-photo {
+        padding: 24px; gap: 12px; border-radius: 12px;
+        background: linear-gradient(145deg,#2b3746,#1d2430 80%);
+        border: 1px solid #34404f; box-shadow: 0 5px 16px rgb(29 36 48 / 13%);
+    }
+    .superadmin-add-official .add-official-photo > p { font-size: 13px; line-height: 1.5; }
+    .superadmin-add-official .add-official-avatar {
+        box-sizing: border-box; width: 112px; height: 112px; max-width: 100%;
+        margin: 16px auto 20px; border: 3px solid #fff;
+        background: linear-gradient(145deg,#ffb550,#e98000); color: #1d2430;
+        box-shadow: 0 0 0 6px rgb(255 255 255 / 9%), 0 6px 16px rgb(0 0 0 / 17%);
+    }
+    .superadmin-add-official .add-official-upload {
+        padding: 22px 12px; gap: 10px; border-radius: 10px;
+        background: #fffaf4; border: 1px dashed #d58b42;
+        transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .superadmin-add-official .add-official-upload strong { font-size: 14px; line-height: 1.4; color: #303944; }
+    .superadmin-add-official .add-official-upload span { font-size: 12px; line-height: 1.5; color: #5c6672; }
+    .superadmin-add-official .add-official-upload svg { color: #a94a08; }
+    .superadmin-add-official .add-official-footer { padding-top: 20px; border-top: 1px solid #e1e4e8; gap: 14px; }
+    .superadmin-add-official .add-official-actions > :is(button,a) {
+        min-height: 44px; box-sizing: border-box; border-radius: 8px; font-size: 14px;
+        font-weight: 600; padding: 10px 20px; line-height: 1.4;
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, scale 100ms ease;
+    }
+    .superadmin-add-official .add-official-actions button {
+        background: linear-gradient(180deg,#a94a08,#934006); border-color: #934006; color: white;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 15%), 0 2px 5px rgb(169 74 8 / 14%);
+    }
+    .superadmin-add-official .add-official-actions .add-official-cancel { background: #fff; border-color: #cdd3da; color: #374151; }
+    .superadmin-add-official .add-official-actions button:disabled { opacity: .65; cursor: wait; }
+    .superadmin-add-official .add-official-actions > :is(button:not(:disabled),a):active { scale: .98; }
+    .superadmin-add-official :is(.add-official-success,.add-official-error) {
+        font-size: 14px; line-height: 1.5; border: 1px solid currentColor; border-radius: 8px; overflow-wrap: anywhere;
+    }
+    .superadmin-add-official .add-official-form :is(input,textarea,button,a):focus-visible { outline-color: #a94a08; }
+}
+@media screen and (hover: hover) and (pointer: fine) {
+    .superadmin-add-official .add-official-upload:not(:has(input:disabled)):hover { background: #fff0df; border-color: #a94a08; box-shadow: 0 3px 10px rgb(0 0 0 / 9%); }
+    .superadmin-add-official .add-official-actions button:not(:disabled):hover { background: #873905; }
+    .superadmin-add-official .add-official-actions .add-official-cancel:hover { background: #f3f5f7; border-color: #a8b0ba; }
+}
+@media screen and (max-width: 760px) {
+    .system-layout .system-layout-content .superadmin-add-official .add-official-form { grid-template-columns: minmax(0,1fr); gap: 20px; }
+    .superadmin-add-official .add-official-photo { padding: 20px; }
+}
+@media screen and (max-width: 480px) {
+    .system-layout .superadmin-add-official { padding-inline: 12px; }
+    .superadmin-add-official .add-official-heading h1 { font-size: 22px; }
+    .superadmin-add-official .add-official-name-row { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .superadmin-add-official .add-official-fields :is(input,textarea) { font-size: 16px; }
+    .superadmin-add-official .add-official-actions { flex-direction: column-reverse; }
+    .superadmin-add-official .add-official-actions > * { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .superadmin-add-official .add-official-form :is(input,textarea,button,a,.add-official-upload) { transition: none !important; }
+    .superadmin-add-official .add-official-actions > *:active { scale: 1 !important; }
+}
+
+/* PART 06 — Final responsive compatibility; screen only. */
+@media screen {
+  /* Support the filter class used by the complete Part 02 JSX. */
+  main.superadmin-reports .manage-reports-filter-button {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:8px 14px; border:1px solid #a94a08;
+    border-radius:10px; background:#a94a08; color:#fff;
+    font-family:inherit; font-size:14px; font-weight:600;
+    cursor:pointer; transition:background-color 180ms,box-shadow 180ms;
+  }
+  main.superadmin-reports .manage-reports-filter-button:is(:hover,.active) {background:#873b06;}
+  main.superadmin-reports .manage-reports-container {box-sizing:border-box; min-width:0;}
+  main.superadmin-reports .manage-reports-controls {min-width:0; position:relative; flex-wrap:wrap;}
+  main.superadmin-reports .manage-reports-search {min-width:0; flex:1 1 160px;}
+  main.superadmin-reports .manage-reports-filter-wrapper {margin-left:auto;}
+  main.superadmin-reports .manage-reports-table :is(th,td) {overflow-wrap:anywhere;}
+  main.superadmin-reports .manage-reports-table :is(.report-status,.report-type-label,.manage-report-view-bttn) {max-width:100%; box-sizing:border-box; white-space:normal; overflow-wrap:anywhere;}
+  main.superadmin-reports .manage-reports-table .report-status svg {flex-shrink:0;}
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-report-row[tabindex] {cursor:pointer;}
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-reports-table {min-width:0;}
+  main.superadmin-reports .manage-reports-footer {flex-wrap:wrap; gap:12px;}
+  main.superadmin-reports .manage-reports-pagination {flex-wrap:wrap; justify-content:center; max-width:100%;}
+  main.superadmin-reports .report-review-inline :is(p,h2,h3,label,a) {overflow-wrap:anywhere;}
+  main.superadmin-reports .report-review-inline :is(.report-review-information,.report-review-official-information,.report-review-metadata,.report-review-resident-details) {min-width:0;}
+  .superadmin-add-official :is(.add-official-fields,.add-official-photo,.add-official-name-row,.add-official-actions) {min-width:0;}
+  .superadmin-add-official .add-official-fields :is(input,textarea) {box-sizing:border-box;max-width:100%;min-width:0;}
+  .superadmin-add-official .add-official-upload {overflow-wrap:anywhere;}
+}
+@container (max-width:560px) {
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-reports-table :is(th,td):nth-child(2) {width:58%;}
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-reports-table :is(th,td):nth-child(5) {width:29%;}
+}
+@container (max-width:340px) {
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(2) {width:43%;}
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(5) {width:29%;}
+  main.superadmin-reports .manage-reports-layout .manage-reports-table :is(th,td):nth-child(7) {width:28%;}
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-reports-table :is(th,td):nth-child(2) {width:65%;}
+  main.superadmin-reports .manage-reports-layout:is(.preview-open,.has-preview) .manage-reports-table :is(th,td):nth-child(5) {width:35%;}
+  main.superadmin-reports .manage-reports-filter-wrapper > .superadmin-filter-popup {width:min(300px,calc(100vw - 64px));}
+}
+@media screen and (max-width:480px) {
+  main.superadmin-reports .manage-reports-container {padding:10px;}
+  main.superadmin-reports .manage-reports-filter-button {font-size:13px;padding-inline:10px;}
+  main.superadmin-reports .manage-reports-search input {font-size:16px;}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  main.superadmin-reports .manage-reports-filter-button {transition:none;animation:none;}
+}
+
+/* Continuous Statistics canvas beneath the floating navigation.
+   Keep the reserved navigation space, but remove its white background band. */
+@media screen {
+  .system-layout:has(> .superadmin-header):has(> .system-layout-content > main.statistics-page),
+  .system-layout:has(> .superadmin-header):has(> .system-layout-content > main.statistics-page) > .superadmin-header,
+  .system-layout > .superadmin-header + .system-layout-content:has(> main.statistics-page) {
+    background-color: #f4f5f5;
+  }
+  .system-layout > .superadmin-header + .system-layout-content > main.statistics-page {
+    margin-top: 0;
+    background-color: #f4f5f5;
+  }
+}
