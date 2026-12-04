@@ -8342,7 +8342,7 @@ dialog.report-full-photo-viewer::backdrop { background: rgba(0,0,0,.8); }
 .resident-upload-target:focus-within { outline:2px solid var(--blue); border-radius:6px; }
 .resident-upload-box:has(.Complaint-selected-images,.Disaster-selected-images) .resident-upload-target { min-height:85px; }
 .resident-upload-box:has(.Complaint-selected-images,.Disaster-selected-images) .resident-upload-target > label::before { width:30px; height:30px; font-size:20px; }
-.resident-upload-box :is(.Complaint-selected-images,.Disaster-selected-images) { margin:0; width:100%; min-width:0(); }
+.resident-upload-box :is(.Complaint-selected-images,.Disaster-selected-images) { margin:0; width:100%; min-width:0; }
 .resident-creation-right > .resident-current-location-container { align-self:stretch; margin-top:-36px; }
 .resident-creation-right > :is(.Complaint-map-container,.Disaster-map-container) { min-width:0; }
 @media(max-width:1080px){ .LeftSidePanel-container > form.resident-creation-form { gap:24px; } }
@@ -8723,4 +8723,126 @@ dialog.resident-native-confirm .resident-confirm-error {
     .resident-layout :is(.recent-filter-bttn,.filter-option,.filter-reset-button,.filter-apply-button,.Complaint-submit-bttn,.Disaster-submit-bttn,.Resident-Edit-Profile-Photo-Bttn,.resident-faq-link),
     .resident-layout :is(.recent-report-card,.resident-location-suggestion),
     dialog.resident-native-confirm[open] { transition: none !important; animation: none !important; }
+}
+
+
+/* =========================================================
+   RESIDENT UI — SIX TARGETED ALIGNMENT AND COLOR CORRECTIONS
+   ========================================================= */
+
+/* 1. Home: use a geometric plus, independent of font baselines.
+   Preserve the existing circle dimensions and hover animation. */
+.resident-layout :is(.community_complaint_create_bttn,
+                     .disaster_report_create_bttn)::after {
+    content: "";
+    left: 50%;
+    right: auto;
+    margin-left: -28px;
+    padding: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='white' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 24px 24px;
+}
+.resident-layout :is(.community_complaint_create_bttn,
+                     .disaster_report_create_bttn):hover::after {
+    background-color: var(--blue-dark, #1b306b);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='white' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+@media (max-width: 480px) {
+    .resident-layout :is(.community_complaint_create_bttn,
+                         .disaster_report_create_bttn)::after {
+        margin-left: -24px;
+        background-size: 22px 22px;
+    }
+}
+
+/* 2. Report creation: center the plus in the upload circle. */
+.resident-creation-form .resident-upload-target > label::before {
+    content: "";
+    padding: 0;
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23333' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 21px 21px;
+}
+.resident-creation-form .resident-upload-box:has(.Complaint-selected-images,.Disaster-selected-images) .resident-upload-target > label::before {
+    background-size: 16px 16px;
+}
+
+/* 3–4. Photo removal: centered geometric cross; keep all buttons
+   within the thumbnail so a scrolling/clipping ancestor cannot cut them off. */
+.resident-creation-form :is(.Complaint-remove-image,.Disaster-remove-image),
+.resident-layout .report-details-modal .report-photo-item > button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    bottom: auto;
+    left: auto;
+    z-index: 4;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
+    max-width: 26px;
+    max-height: 26px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    font-size: 0;
+    line-height: 1;
+    color: #fff;
+    background-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='white' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 14px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.22);
+    transform: none;
+}
+.resident-creation-form :is(.Complaint-remove-image,.Disaster-remove-image):hover:not(:disabled),
+.resident-layout .report-details-modal .report-photo-item > button:hover:not(:disabled) {
+    background-color: #b02a37;
+    transform: none;
+}
+.resident-creation-form :is(.Complaint-remove-image,.Disaster-remove-image):focus-visible,
+.resident-layout .report-details-modal .report-photo-item > button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+.resident-layout .report-details-modal .report-photo-item {
+    position: relative;
+}
+
+/* 5. Help Guide: keep the back link below the fixed navigation. */
+.resident-layout main.resident-help-guide-page {
+    padding-top: max(150px, calc(var(--page-top, 140px) + 10px));
+}
+.resident-layout .resident-help-guide-page .resident-help-back-button {
+    position: static;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+/* 6. Emergency contacts: style the actual anchors, not only their
+   parent paragraphs. Match the administrative Help accent. */
+.resident-layout main:has(> .resident-header-help-container)
+.resident-fourth-help-container > div:nth-child(n + 7) a {
+    color: #c52e36;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.resident-layout main:has(> .resident-header-help-container)
+.resident-fourth-help-container > div:nth-child(n + 7) a:visited {
+    color: #c52e36;
+}
+.resident-layout main:has(> .resident-header-help-container)
+.resident-fourth-help-container > div:nth-child(n + 7) a:hover {
+    color: #a32428;
 }

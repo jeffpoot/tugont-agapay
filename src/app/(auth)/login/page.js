@@ -1003,15 +1003,11 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleGoogleLogin}
                     disabled={isLoading}
-                    aria-label="Sign in with Google"
+                    aria-label={googleLoading
+                        ? "Connecting to Google"
+                        : "Sign in with Google"}
                 >
-
                     <FontAwesomeIcon icon={faGoogle} />
-
-                    {googleLoading
-                        ? " Connecting..."
-                        : ""}
-
                 </button>
 
 
@@ -1021,15 +1017,11 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleFacebookLogin}
                     disabled={isLoading}
-                    aria-label="Sign in with Facebook"
+                    aria-label={facebookLoading
+                        ? "Connecting to Facebook"
+                        : "Sign in with Facebook"}
                 >
-
                     <FontAwesomeIcon icon={faFacebook} />
-
-                    {facebookLoading
-                        ? " Connecting..."
-                        : ""}
-
                 </button>
 
             </form>

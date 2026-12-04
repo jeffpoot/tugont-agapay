@@ -11789,3 +11789,55 @@ main.admin-user-settings-page {
   .admin-layout > .admin-header .admin-header-brand { gap:8px; }
   .admin-layout > .admin-header .admin-header-actions { gap:4px; }
 }
+
+
+/* =========================================================
+   ADMIN UI — OVERVIEW HOVER AND CREATE CASE SPACING
+   Scoped to Admin Overview and Report Creation only.
+   ========================================================= */
+@media screen {
+    /* Preserve the existing 3px hover lift, but ease it in and out. */
+    .system-layout .admin-overview-page .overview-statistics > div[data-status-link-card] {
+        transition:
+            transform 420ms cubic-bezier(.2,.75,.25,1),
+            box-shadow 420ms cubic-bezier(.2,.75,.25,1),
+            border-color 420ms ease,
+            background-color 420ms ease;
+    }
+
+    /* Keep the native date/time picker; align its icon like Resident. */
+    .create-case-page .create-case-field input[type="datetime-local"] {
+        color-scheme: light;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .create-case-page .create-case-field input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        order: -1;
+        flex-shrink: 0;
+        margin: 0 10px 0 0;
+        opacity: .65;
+        cursor: pointer;
+    }
+    .create-case-page .create-case-field input[type="datetime-local"]::-webkit-datetime-edit {
+        padding: 0;
+        min-width: 0;
+    }
+
+    /* Left-hand sections previously had no internal padding, unlike the right. */
+    .create-case-page .create-case-left > .create-case-section {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px 18px;
+        border-radius: 10px;
+    }
+}
+@media screen and (max-width: 600px) {
+    .create-case-page .create-case-left > .create-case-section {
+        padding: 12px;
+    }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .system-layout .admin-overview-page .overview-statistics > div[data-status-link-card] {
+        transition: none !important;
+    }
+}
