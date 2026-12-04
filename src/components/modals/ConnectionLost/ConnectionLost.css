@@ -1,0 +1,354 @@
+/* =========================================================
+   CONNECTION LOST — GLOBAL DIALOG
+   ========================================================= */
+
+.ConnectionLost-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: min(460px, calc(100% - 32px));
+    max-width: 460px;
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    background: #ffffff;
+
+    border: 1px solid #ced8e7;
+    border-radius: 20px;
+
+    box-sizing: border-box;
+    overflow-y: auto;
+
+    font-family: var(--font-inter, Arial), sans-serif;
+
+    box-shadow:
+        0 4px 12px rgba(30, 58, 138, 0.08),
+        0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.ConnectionLost-dialog:not([open]) {
+    display: none;
+}
+
+.ConnectionLost-dialog[open] {
+    display: block;
+    animation: ConnectionLost-entrance 250ms ease-out;
+}
+
+.ConnectionLost-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+/* =========================================================
+   CARD
+   ========================================================= */
+
+.ConnectionLost-card {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 42px 34px;
+    box-sizing: border-box;
+
+    text-align: center;
+}
+
+/* =========================================================
+   NETWORK ICON
+   ========================================================= */
+
+.ConnectionLost-icon {
+    position: relative;
+
+    width: 84px;
+    height: 84px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 24px;
+
+    background: linear-gradient(
+        145deg,
+        #edf2ff,
+        #dfe8fa
+    );
+
+    border: 1px solid #cedbf3;
+    border-radius: 50%;
+
+    color: #1e3a8a;
+}
+
+.ConnectionLost-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+/* Diagonal disconnected indicator */
+
+.ConnectionLost-icon::after {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 45px;
+    height: 4px;
+
+    background: #1e3a8a;
+
+    border-radius: 999px;
+
+    box-shadow: 0 0 0 2px #e6edfc;
+
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* =========================================================
+   TEXT CONTENT
+   ========================================================= */
+
+.ConnectionLost-error-code {
+    margin-bottom: 8px;
+
+    color: #718096;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.ConnectionLost-card h1 {
+    margin: 0 0 14px;
+
+    color: #1e3a8a;
+
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+}
+
+.ConnectionLost-description {
+    margin: 0 0 24px;
+
+    color: #64748b;
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* =========================================================
+   CONNECTION STATUS
+   ========================================================= */
+
+.ConnectionLost-status {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-bottom: 14px;
+    padding: 14px 12px;
+
+    background: #f0f4fb;
+
+    border: 1px solid #dce5f3;
+    border-radius: 10px;
+
+    box-sizing: border-box;
+
+    color: #34509a;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ConnectionLost-status svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   RETRY BUTTON
+   ========================================================= */
+
+.ConnectionLost-retry {
+    width: 100%;
+    min-height: 46px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin: 0;
+    padding: 12px 20px;
+
+    background: linear-gradient(
+        145deg,
+        #4162ac,
+        #1e3a8a
+    );
+
+    border: 1px solid #1e3a8a;
+    border-radius: 999px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 12px rgba(30, 58, 138, 0.15);
+
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
+}
+
+.ConnectionLost-retry svg {
+    width: 14px;
+    height: 14px;
+}
+
+.ConnectionLost-retry:hover:not(:disabled) {
+    background: linear-gradient(
+        145deg,
+        #34549e,
+        #172d70
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 16px rgba(30, 58, 138, 0.22);
+}
+
+.ConnectionLost-retry:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.ConnectionLost-retry:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.ConnectionLost-retry:focus-visible {
+    outline: 3px solid #91ace4;
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   SYSTEM FOOTER
+   ========================================================= */
+
+.ConnectionLost-footer {
+    width: 100%;
+
+    margin-top: 28px;
+    padding-top: 22px;
+
+    border-top: 1px solid #e2e8f0;
+}
+
+.ConnectionLost-footer h2 {
+    margin: 0 0 6px;
+
+    color: #1e3a8a;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ConnectionLost-footer p {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+
+@keyframes ConnectionLost-entrance {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    .ConnectionLost-card {
+        padding: 32px 24px;
+    }
+
+    .ConnectionLost-dialog {
+        border-radius: 16px;
+    }
+
+    .ConnectionLost-icon {
+        width: 72px;
+        height: 72px;
+    }
+
+    .ConnectionLost-card h1 {
+        font-size: 26px;
+    }
+
+    .ConnectionLost-description {
+        font-size: 13px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ConnectionLost-dialog[open] {
+        animation: none;
+    }
+
+    .ConnectionLost-card .fa-spin {
+        animation: none;
+    }
+
+    .ConnectionLost-retry {
+        transition: none;
+    }
+
+    .ConnectionLost-retry:hover:not(:disabled),
+    .ConnectionLost-retry:active:not(:disabled) {
+        transform: none;
+    }
+}
