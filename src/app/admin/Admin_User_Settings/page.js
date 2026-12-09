@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 import ChangePassword from "@/components/modals/ChangePassword/page";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import TwoFactorAuth from "@/components/modals/TwoFactorAuth/page";
+import { cleanName, isValidName } from "@/lib/name-validation";
+import LogoutConfirmation from "@/components/modals/LogoutConfirmation/page";
 
 import {
     faIdCard,
@@ -39,6 +41,11 @@ export default function UserSettings() {
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
+
+    const [showLogoutConfirmation, setShowLogoutConfirmation] =
+        useState(false);
+
+    const [logoutError, setLogoutError] = useState("");
 
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
@@ -144,8 +151,8 @@ export default function UserSettings() {
         const firstName = nameParts.shift() || "";
         const lastName = nameParts.join(" ");
 
-        if (!firstName) {
-            setError("Please enter your full name.");
+        if (!isValidName(fullname)) {
+            setError("Please enter a valid full name without numbers or unsupported special characters.");
             setSaving(false);
             return;
         }
@@ -293,21 +300,48 @@ export default function UserSettings() {
     };
 
     
+    // Logout confirmation
+    function openLogoutConfirmation() {
+        if (loggingOut) return;
+
+        setLogoutError("");
+        setShowLogoutConfirmation(true);
+    }
+
+    function closeLogoutConfirmation() {
+        if (loggingOut) return;
+
+        setLogoutError("");
+        setShowLogoutConfirmation(false);
+    }
+
     // Sign out
     const handleLogout = async () => {
+        if (loggingOut) return;
+
         setLoggingOut(true);
+        setLogoutError("");
         setError("");
 
-        const { error: logoutError } =
-            await supabase.auth.signOut();
+        try {
+            const { error: signOutError } =
+                await supabase.auth.signOut();
 
-        if (logoutError) {
-            setError(logoutError.message);
+            if (signOutError) {
+                throw signOutError;
+            }
+
+            setShowLogoutConfirmation(false);
+            router.replace("/login");
+
+        } catch (error) {
+            setLogoutError(
+                error?.message ||
+                "Unable to log out. Please try again."
+            );
+
             setLoggingOut(false);
-            return;
         }
-
-        router.replace("/login");
     };
 
     if (loading) {
@@ -434,9 +468,10 @@ export default function UserSettings() {
                                 placeholder="Enter your full name"
                                 className="admin-settings-input"
                                 value={fullname}
-                                onChange={(e) =>
-                                    setFullname(e.target.value)
+                                onChange={e =>
+                                    setFullname(cleanName(e.target.value))
                                 }
+                                autoComplete="name"
                                 required
                             />
                             <FontAwesomeIcon icon={faPencil} />
@@ -587,7 +622,7 @@ export default function UserSettings() {
                 <button
                     type="button"
                     className="logout-button"
-                    onClick={handleLogout}
+                    onClick={openLogoutConfirmation}
                     disabled={busy}
                 >
                     {loggingOut ? "Logging out..." : "Logout"}
@@ -613,6 +648,17 @@ export default function UserSettings() {
                     setShowTwoFactor(false)
                 }
                 onStatusChange={setMfaEnabled}
+                role="admin"
+            />
+
+            {/* Logout Confirmation Modal */}
+
+            <LogoutConfirmation
+                isOpen={showLogoutConfirmation}
+                onClose={closeLogoutConfirmation}
+                onConfirm={handleLogout}
+                loading={loggingOut}
+                error={logoutError}
                 role="admin"
             />
         </main>

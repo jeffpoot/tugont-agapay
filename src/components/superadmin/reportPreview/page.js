@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
-
+import { getReportReference } from "@/lib/reports/reportSearch";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -1338,16 +1338,7 @@ export default function ReportPreview({
                 <div className="report-review-header">
 
                     <span className="report-review-id">
-
-                        Report ID: #{
-                            report.report_number != null
-
-                                ? String(report.report_number)
-                                    .padStart(3, "0")
-
-                                : "—"
-                        }
-
+                        Reference No.: {getReportReference(report)}
                     </span>
 
                     <button

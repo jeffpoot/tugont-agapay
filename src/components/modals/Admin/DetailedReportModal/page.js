@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import useScrollLock from "@/hooks/useScrollLock";
-
+import { getReportReference } from "@/lib/reports/reportSearch";
 import ReportPhoto from "@/components/reports/ReportPhoto/page";
 import { createClient } from "@/lib/supabase/client";
 
@@ -1714,17 +1714,10 @@ export default function ReportDetailsModal({
 
                                         <div className="report-information-item">
 
-                                            <label>
-
-                                                {isDisasterReport
-                                                    ? "Report ID"
-                                                    : "Complaint ID"}
-
-                                            </label>
+                                            <label>Reference No.</label>
 
                                             <p>
-                                                {report.report_number ||
-                                                    report.id}
+                                                {getReportReference(report)}
                                             </p>
 
                                         </div>
@@ -2718,11 +2711,9 @@ export default function ReportDetailsModal({
 
                         <div className="official-print-meta">
 
-                            <span>
+                           <span>
 
-                                Report No. #
-                                {report.report_number ??
-                                    "Not assigned"}
+                                Reference No.: {getReportReference(report)}
 
                             </span>
 

@@ -11,7 +11,7 @@ import {
 import useScrollLock from "@/hooks/useScrollLock";
 
 import BarangayIdReviewDialogs from "./BarangayIdReviewDialogs";
-
+import { matchesReportSearch } from "@/lib/reports/reportSearch";
 import RecordsAdminFilter, {
     DEFAULT_PROFILE_FILTERS
 } from "@/components/modals/Records_AdminFilter/page";
@@ -637,19 +637,10 @@ export default function ResidentProfileModal({
                 typeFilter === "all" ||
                 report.report_type === typeFilter;
 
-            const searchableText = [
-                report.title,
-                report.category,
-                report.description,
-                report.location,
-                report.report_number
-            ]
-                .filter(Boolean)
-                .join(" ")
-                .toLowerCase();
-
-            const matchesSearch =
-                searchableText.includes(search);
+            const matchesSearch = matchesReportSearch(
+                report,
+                search
+            );
 
             const matchesStatus =
                 !appliedFilters.status ||
@@ -875,7 +866,7 @@ export default function ResidentProfileModal({
         }
 
         setVerificationError(
-            "Image could not be loaded. Click Reload Barangay ID to refresh the secure link."
+            "Image could not be loaded. Click Reload Proof of Residency to refresh the secure link."
         );
     }
 
@@ -1077,9 +1068,9 @@ export default function ResidentProfileModal({
             setVerificationNotice(
                 submittedDecision === "verified"
 
-                    ? "Barangay ID confirmed successfully."
+                    ? "Proof of Residency confirmed successfully."
 
-                    : "Barangay ID rejected successfully."
+                    : "Proof of Residency rejected successfully."
             );
 
         } catch (err) {
@@ -1090,7 +1081,7 @@ export default function ResidentProfileModal({
             ) {
                 setVerificationError(
                     err.message ||
-                    "Unable to review Barangay ID. Refresh the status before retrying."
+                    "Unable to review Proof of Residency. Refresh the status before retrying."
                 );
             }
 
@@ -1426,7 +1417,7 @@ export default function ResidentProfileModal({
 
                             <section
                                 className="resident-id-review"
-                                aria-label="Barangay ID verification"
+                                aria-label="Proof of Residency verification"
                                 aria-busy={
                                     verificationLoading ||
                                     reviewing
@@ -1440,7 +1431,7 @@ export default function ResidentProfileModal({
                                         aria-hidden="true"
                                     />
 
-                                    Barangay ID Verification
+                                    Residency Verification
 
                                 </h4>
 
@@ -1493,7 +1484,7 @@ export default function ResidentProfileModal({
 
                                                 <p>
 
-                                                    No Barangay ID has been submitted yet.
+                                                    No Proof of Residency has been submitted yet.
 
                                                 </p>
 
@@ -1544,9 +1535,9 @@ export default function ResidentProfileModal({
 
                                                     : idUrl
 
-                                                        ? "Reload Barangay ID"
+                                                        ? "Reload Proof of Residency"
 
-                                                        : "View Barangay ID"}
+                                                        : "View Proof of Residency"}
 
                                             </button>
 
@@ -1563,7 +1554,7 @@ export default function ResidentProfileModal({
                                                 <button
                                                     type="button"
                                                     className="resident-id-expand-button"
-                                                    aria-label="Open full Barangay ID photo"
+                                                    aria-label="Open full Proof of Residency photo"
                                                     aria-haspopup="dialog"
                                                     disabled={
                                                         reviewing ||
@@ -1579,7 +1570,7 @@ export default function ResidentProfileModal({
 
                                                     <img
                                                         src={idUrl}
-                                                        alt="Submitted Barangay ID"
+                                                        alt="Submitted Proof of Residency"
                                                         onLoad={() =>
                                                             setImageViewed(true)
                                                         }
@@ -1937,7 +1928,7 @@ export default function ResidentProfileModal({
                 <dialog
                     ref={idViewerRef}
                     className="resident-id-full-viewer"
-                    aria-label="Full Barangay ID photo"
+                    aria-label="Full Proof of Residency photo"
                     onCancel={event => {
 
                         event.preventDefault();
@@ -1967,7 +1958,7 @@ export default function ResidentProfileModal({
 
                             <h2>
 
-                                Barangay ID — {displayName}
+                                Proof of Residency — {displayName}
 
                             </h2>
 
@@ -2022,7 +2013,7 @@ export default function ResidentProfileModal({
 
                             <img
                                 src={idUrl}
-                                alt="Full submitted Barangay ID"
+                                alt="Full submitted Proof of Residency"
                                 draggable={false}
                                 onError={() => {
 

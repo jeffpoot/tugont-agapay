@@ -1,0 +1,35 @@
+.logout-confirmation {
+    --logout-accent: #1f3c88;
+    --logout-tint: #eef2fb;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    border: 0;
+    border-top: 5px solid var(--logout-accent);
+    border-radius: 16px;
+    background: #fff;
+    color: #27313c;
+    box-shadow: 0 16px 48px rgba(0,0,0,.22);
+    font-family: Inter, sans-serif;
+    box-sizing: border-box;
+    overflow: auto;
+}
+.logout-confirmation--admin { --logout-accent: #347573; --logout-tint: #edf5f4; }
+.logout-confirmation--superadmin { --logout-accent: #a94a08; --logout-tint: #fff3e6; border-top-color: #1d2430; }
+.logout-confirmation::backdrop { background: rgba(15,23,42,.52); }
+.logout-confirmation .logout-confirmation-content { padding: 28px; text-align: center; }
+.logout-confirmation .logout-confirmation-icon { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 50%; background: var(--logout-tint); color: var(--logout-accent); font-size: 25px; }
+.logout-confirmation h2 { margin: 0 0 10px; color: var(--logout-accent); font-size: 22px; line-height: 1.3; font-weight: 700; }
+.logout-confirmation p { margin: 0; color: #56616f; font-size: 14px; line-height: 1.6; }
+.logout-confirmation .logout-confirmation-error { margin-top: 12px; color: #b42318; }
+.logout-confirmation .logout-confirmation-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+.logout-confirmation .logout-confirmation-actions button { min-height: 44px; padding: 10px 14px; border: 1px solid transparent; border-radius: 8px; font: 600 14px Inter,sans-serif; cursor: pointer; }
+.logout-confirmation .logout-confirmation-cancel { background: #fff; border-color: #cdd3db !important; color: #374151; }
+.logout-confirmation .logout-confirmation-submit { background: var(--logout-accent); color: #fff; }
+.logout-confirmation .logout-confirmation-actions button:hover:not(:disabled) { filter: brightness(.94); }
+.logout-confirmation .logout-confirmation-actions button:focus-visible { outline: 3px solid var(--logout-accent); outline-offset: 3px; }
+.logout-confirmation .logout-confirmation-actions button:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 360px) { .logout-confirmation .logout-confirmation-content { padding: 20px; } .logout-confirmation .logout-confirmation-actions { grid-template-columns: 1fr; } }

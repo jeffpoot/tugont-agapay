@@ -8,7 +8,9 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
-
+import {
+    matchesReportSearch
+} from "@/lib/reports/reportSearch";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faSearch,
@@ -46,23 +48,23 @@ async function readVerificationStatus(supabase, userId) {
 function VerificationNotice({ status }) {
     const messages = {
         loading: [
-            "Checking Barangay ID",
+            "Checking Residency Status",
             "Your verification status is being retrieved."
         ],
 
         missing: [
-            "Barangay ID Required",
-            "Submit your Barangay ID through User Settings to complete your account verification."
+            "Proof of Residency Required",
+            "Submit your Proof of Residency through User Settings to complete your account verification."
         ],
 
         pending: [
-            "Barangay ID Verification Pending",
-            "Your Barangay ID is currently awaiting review. Report submission will become available once your account has been verified."
+            "Residency Verification Pending",
+            "Your Proof of Residency is currently awaiting review. Report submission will become available once your account has been verified."
         ],
 
         rejected: [
-            "Barangay ID Rejected",
-            "Your submitted Barangay ID could not be verified. Visit User Settings to review the rejection reason and submit a replacement."
+            "Proof of Residency Rejected",
+            "Your submitted Proof of Residency could not be verified. Visit User Settings to review the rejection reason and submit a replacement."
         ],
 
         error: [
@@ -98,7 +100,7 @@ function VerificationNotice({ status }) {
                     {status === "rejected"
                         ? "Review and Resubmit"
                         : status === "missing"
-                            ? "Upload Barangay ID"
+                            ? "Upload Proof of Residency"
                             : "Check Status"}
                 </Link>
             )}
@@ -126,20 +128,10 @@ function filterReports(reports, search, filters) {
 
     return reports
         .filter(report => {
-            const matchesSearch =
-                !term ||
-                [
-                    report.title,
-                    report.category,
-                    report.location,
-                    report.report_number,
-                    report.description,
-                    report.status?.replace(/_/g, " ")
-                ].some(value =>
-                    String(value ?? "")
-                        .toLowerCase()
-                        .includes(term)
-                );
+            const matchesSearch = matchesReportSearch(
+                report,
+                term
+            );
 
             const matchesType =
                 !selectedType ||
@@ -604,8 +596,7 @@ export default function ResidentPage() {
                     <input
                         type="text"
                         id="recent-search-bar"
-                        placeholder="Search reports..."
-                        aria-label="Search your reports"
+                        placeholder="Search title, reference no., date..."                        aria-label="Search your reports"
                         value={search}
                         onChange={event =>
                             setSearch(event.target.value)

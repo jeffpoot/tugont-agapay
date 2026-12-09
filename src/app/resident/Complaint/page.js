@@ -86,10 +86,10 @@ async function readVerificationStatus(supabase, userId) {
 
 function VerificationNotice({ status, onRetry }) {
     const messages = {
-        loading: ["Checking Barangay ID", "Please wait while your verification status is checked."],
-        missing: ["Barangay ID Required", "You can browse your account, but you must submit a Barangay ID and have it verified before filing reports."],
-        pending: ["Barangay ID Verification Pending", "Your ID is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
-        rejected: ["Barangay ID Not Verified", "Your ID was not accepted. Contact your barangay office for assistance with verification."],
+        loading: ["Checking Residency Status", "Please wait while your verification status is checked."],
+        missing: ["Proof of Residency Required", "You can browse your account, but you must submit a Proof of Residency and have it verified before filing reports."],
+        pending: ["Residency Verification Pending", "Your proof of residency is awaiting review by a barangay official. You can browse your account, but report submission is locked."],
+        rejected: ["Proof of Residency Not Verified", "Your proof of residency was not accepted. Contact your barangay office for assistance with verification."],
         error: ["Unable to Check Verification", "Report creation is locked until your verification status can be confirmed."]
     };
     const [heading, message] = messages[status] || messages.error;
@@ -889,7 +889,7 @@ export default function CreateComplaint() {
             // Recheck immediately before insertion; the database RLS is the final authority.
             const latestVerification = await readVerificationStatus(supabase, user.id);
             if (latestVerification !== "verified") {
-                throw new Error("Your Barangay ID is not verified. Report submission is unavailable. Your draft has been kept.");
+                throw new Error("Your Proof of Residency is not verified. Report submission is unavailable. Your draft has been kept.");
             }
 
             const submissionCoordinates = await resolveSubmissionCoordinates(location, selectedCoordinates);

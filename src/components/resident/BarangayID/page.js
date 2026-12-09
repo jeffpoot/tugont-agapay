@@ -41,16 +41,16 @@ const LABELS = {
 
 const STATUS_MESSAGES = {
     missing:
-        "Submit your Barangay ID to complete account verification.",
+        "Submit your Proof of Residency to complete account verification.",
 
     pending:
-        "Your ID is awaiting review. Report submission remains unavailable until verification is complete.",
+        "Your proof of residency is awaiting review. Report submission remains unavailable until verification is complete.",
 
     verified:
-        "Your Barangay ID has been verified. You may submit reports.",
+        "Your Proof of Residency has been verified. You may submit reports.",
 
     rejected:
-        "Your Barangay ID could not be verified. Review the feedback and submit a replacement."
+        "Your Proof of Residency could not be verified. Review the feedback and submit a replacement."
 };
 
 const CONFIRMED_STATUSES = [
@@ -335,7 +335,7 @@ export default function BarangayID({ userId }) {
                 setNotice(
                     next.status === "rejected"
                         ? "Your ID has already been reviewed. Please check the rejection reason."
-                        : "Your Barangay ID submission has been confirmed."
+                        : "Your Proof of Residency submission has been confirmed."
                 );
 
                 return;
@@ -544,7 +544,7 @@ export default function BarangayID({ userId }) {
         if (files.length !== 1) {
 
             setError(
-                "Please upload only one Barangay ID image."
+                "Please upload only one Proof of Residency image."
             );
 
             return;
@@ -573,7 +573,7 @@ export default function BarangayID({ userId }) {
         if (next.size > MAX_SIZE) {
 
             setError(
-                "Your Barangay ID image must not exceed 5 MB."
+                "Your Proof of Residency image must not exceed 5 MB."
             );
 
             return;
@@ -772,7 +772,7 @@ export default function BarangayID({ userId }) {
             if (!current?.barangay_id_path) {
 
                 throw new Error(
-                    "No submitted Barangay ID is available."
+                    "No submitted Proof of Residency is available."
                 );
 
             }
@@ -784,7 +784,7 @@ export default function BarangayID({ userId }) {
                 setRecord(current);
 
                 setError(
-                    "Your Barangay ID has changed. Please open it again."
+                    "Your Proof of Residency has changed. Please open it again."
                 );
 
                 return;
@@ -810,7 +810,7 @@ export default function BarangayID({ userId }) {
             ) {
 
                 throw new Error(
-                    "Unable to open your Barangay ID."
+                    "Unable to open your Proof of Residency."
                 );
 
             }
@@ -843,7 +843,7 @@ export default function BarangayID({ userId }) {
                 setViewerOpen(false);
 
                 setError(
-                    "Unable to open your Barangay ID. Please try again."
+                    "Unable to open your Proof of Residency. Please try again."
                 );
 
             }
@@ -884,7 +884,7 @@ export default function BarangayID({ userId }) {
         ) {
 
             setError(
-                "Please select a valid Barangay ID image."
+                "Please select a valid Proof of Residency image."
             );
 
             return;
@@ -936,7 +936,7 @@ export default function BarangayID({ userId }) {
                 setNotice(
                     current.status === "rejected"
                         ? "Your submission has already been reviewed. Please check the rejection reason."
-                        : "Your Barangay ID submission has been confirmed."
+                        : "Your Proof of Residency submission has been confirmed."
                 );
 
                 return;
@@ -1073,7 +1073,7 @@ export default function BarangayID({ userId }) {
             setNotice(
                 updated.status === "rejected"
                     ? "Your submission has already been reviewed. Please check the rejection reason."
-                    : "Your Barangay ID has been submitted successfully."
+                    : "Your Proof of Residency has been submitted successfully."
             );
 
         } catch (err) {
@@ -1086,7 +1086,7 @@ export default function BarangayID({ userId }) {
 
                 setError(
                     err.message ||
-                    "Unable to submit your Barangay ID."
+                    "Unable to submit your Proof of Residency."
                 );
 
             }
@@ -1147,7 +1147,7 @@ export default function BarangayID({ userId }) {
                     aria-hidden="true"
                 />
 
-                <h2>Barangay ID Verification</h2>
+                <h2>Residency Verification</h2>
 
             </div>
 
@@ -1272,7 +1272,7 @@ export default function BarangayID({ userId }) {
 
                                         {viewing
                                             ? "Opening..."
-                                            : "View Barangay ID"}
+                                            : "View Proof of Residency"}
 
                                     </button>
 
@@ -1290,7 +1290,7 @@ export default function BarangayID({ userId }) {
 
                                             {status === "rejected"
                                                 ? "Upload Replacement ID"
-                                                : "Upload Barangay ID"}
+                                                : "Upload Proof of Residency"}
 
                                         </h3>
 
@@ -1300,7 +1300,7 @@ export default function BarangayID({ userId }) {
                                             ref={input}
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp"
-                                            aria-label="Select Barangay ID image"
+                                            aria-label="Select Proof of Residency image"
                                             hidden
                                             disabled={
                                                 fileSelectionDisabled
@@ -1334,7 +1334,7 @@ export default function BarangayID({ userId }) {
 
                                                 <img
                                                     src={preview}
-                                                    alt="Selected Barangay ID preview"
+                                                    alt="Selected Proof of Residency preview"
                                                     draggable={false}
                                                 />
 
@@ -1349,7 +1349,7 @@ export default function BarangayID({ userId }) {
 
                                                     <p>
                                                         Drag and drop
-                                                        your Barangay ID
+                                                        your Proof of Residency
                                                         here
                                                     </p>
 
@@ -1510,7 +1510,7 @@ export default function BarangayID({ userId }) {
             <dialog
                 ref={dialog}
                 className="resident-own-id-dialog"
-                aria-label="Barangay ID viewer"
+                aria-label="Proof of Residency viewer"
                 onClose={resetViewer}
                 onCancel={event => {
 
@@ -1539,7 +1539,7 @@ export default function BarangayID({ userId }) {
 
                     <div className="resident-own-id-toolbar">
 
-                        <h2>Barangay ID</h2>
+                        <h2>Proof of Residency</h2>
 
                         <div className="resident-own-id-actions">
 
@@ -1587,7 +1587,7 @@ export default function BarangayID({ userId }) {
 
                             <img
                                 src={url}
-                                alt="Your submitted Barangay ID"
+                                alt="Your submitted Proof of Residency"
                                 draggable={false}
                                 onError={() => {
 

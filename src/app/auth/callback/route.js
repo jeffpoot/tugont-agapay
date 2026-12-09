@@ -1,19 +1,11 @@
-
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export async function GET(request) {
+
     const { searchParams, origin } = new URL(request.url);
-
     const code = searchParams.get("code");
-    const next = searchParams.get("next") ?? "/resident";
-
-    // Prevent redirects to external websites.
-    const safeNext =
-        next.startsWith("/") && !next.startsWith("//")
-            ? next
-            : "/resident";
 
     const redirectToLogin = (reason) => {
         return NextResponse.redirect(
@@ -21,17 +13,20 @@ export async function GET(request) {
         );
     };
 
-    // Handle OAuth errors returned by Supabase.
+    /* =========================================================
+       OAUTH PROVIDER ERROR HANDLING
+       ========================================================= */
+
     const oauthError = searchParams.get("error");
     const oauthErrorCode = searchParams.get("error_code");
-    const oauthErrorDescription =
-        searchParams.get("error_description");
+    const oauthErrorDescription = searchParams.get("error_description");
 
     if (oauthError || oauthErrorCode) {
+
         console.error("OAuth provider error:", {
             error: oauthError,
             errorCode: oauthErrorCode,
-            description: oauthErrorDescription,
+            description: oauthErrorDescription
         });
 
         if (oauthErrorCode === "hook_rejected") {
@@ -44,6 +39,10 @@ export async function GET(request) {
     if (!code) {
         return redirectToLogin("auth_callback_failed");
     }
+
+    /* =========================================================
+       SUPABASE SERVER CLIENT
+       ========================================================= */
 
     const cookieStore = await cookies();
 
@@ -59,62 +58,59 @@ export async function GET(request) {
                     cookiesToSet.forEach(({ name, value, options }) => {
                         cookieStore.set(name, value, options);
                     });
-                },
-            },
+                }
+            }
         }
     );
 
     try {
-        // Exchange OAuth code for a session.
+
+        /* =====================================================
+           EXCHANGE AUTHORIZATION CODE
+           ===================================================== */
+
         const { error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
 
         if (exchangeError) {
+
             console.error("OAuth exchange error:", exchangeError.message);
+
             return redirectToLogin("auth_callback_failed");
         }
 
-        // Get authenticated user.
+        /* =====================================================
+           VERIFY AUTHENTICATED USER
+           ===================================================== */
+
         const {
             data: { user },
-            error: userError,
+            error: userError
         } = await supabase.auth.getUser();
 
         if (userError || !user) {
+
             console.error("OAuth user verification failed:", userError);
-            return redirectToLogin("auth_callback_failed");
-        }
-
-        // Check whether the user has a registered application profile.
-        const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("id, role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-        if (profileError) {
-            console.error("OAuth profile verification error:", profileError);
-
-            await supabase.auth.signOut();
 
             return redirectToLogin("auth_callback_failed");
         }
 
-        // Reject OAuth accounts without an existing application profile.
-        if (!profile) {
-            await supabase.auth.signOut();
+        /* =====================================================
+           CENTRALIZED ACCOUNT AUTHORIZATION
+           ===================================================== */
 
-            return redirectToLogin("google_registration_required");
-        }
-
-        // Continue to the requested page.
-        return NextResponse.redirect(`${origin}${safeNext}`);
+        return NextResponse.redirect(
+            `${origin}/auth/role-redirect`
+        );
 
     } catch (error) {
+
         console.error("Unexpected OAuth callback error:", error);
 
         await supabase.auth.signOut();
 
         return redirectToLogin("auth_callback_failed");
+
     }
+
 }

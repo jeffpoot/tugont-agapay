@@ -1,3 +1,4 @@
+"use client";
 
 import Link from "next/link";
 
@@ -6,6 +7,7 @@ import "@/app/style/auth.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
+    faXmark,
     faArrowLeft,
     faFileLines,
     faShieldHalved
@@ -41,17 +43,12 @@ export default function TermsAndConditions() {
 
             <div className="terms-container">
 
-                {/* Back to Registration */}
+                {/* Close Terms and Conditions */}
 
-                <Link
-                    href="/register"
-                    className="terms-back-link"
-                >
-                    <FontAwesomeIcon icon={faArrowLeft} />
-
-                    <p>Back to Registration</p>
-
-                </Link>
+                <button type="button" className="terms-back-link" onClick={() => window.close()}>
+                    <FontAwesomeIcon icon={faXmark} />
+                    <p>Close Terms and Conditions</p>
+                </button>
 
 
                 {/* =================================================

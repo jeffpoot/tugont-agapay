@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-
+import { getReportReference } from "@/lib/reports/reportSearch";
 
 // Default map position
 const DEFAULT_POSITION = [14.22995, 120.97434];
@@ -325,7 +325,11 @@ function buildAreaPopup(area, color) {
     const list = add(root, "div", null, "statistics-area-report-list");
     for (const report of area.reports) {
         const item = add(list, "div", null, "statistics-area-report-item");
-        add(item, "h4", `${report.report_number != null ? `#${report.report_number} — ` : ""}${report.title || "Untitled report"}`);
+        add(
+            item,
+            "h4",
+            `${getReportReference(report)} — ${report.title || "Untitled report"}`
+        );        
         add(item, "p", REPORT_TYPE_LABELS[report.report_type] || report.report_type || "Unknown");
         field(item, "Category", report.category || "Uncategorized");
         field(item, "Status", STATUS_LABELS[report.status] || "Unknown");

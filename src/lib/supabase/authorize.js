@@ -100,14 +100,36 @@ export async function getAuthorizedAccount() {
     ) {
         redirect("/unauthorized");
     }
+    
+    /* =========================================================
+       RESIDENT REGISTRATION COMPLETION
+       ========================================================= */
 
-    return {
-        supabase,
-        user,
-        profile,
-        role,
-        destination: ROLE_DESTINATIONS[role]
-    };
+        if (role === "resident") {
+
+            const { data: verification, error: verificationError } = await supabase
+                .from("resident_verifications")
+                .select("resident_id, status")
+                .eq("resident_id", user.id)
+                .maybeSingle();
+
+            if (verificationError) {
+                redirect("/unauthorized");
+            }
+
+            if (!verification) {
+                redirect("/register?complete_registration=true");
+            }
+
+        }
+
+        return {
+            supabase,
+            user,
+            profile,
+            role,
+            destination: ROLE_DESTINATIONS[role]
+        };
 }
 
 /* =========================================================

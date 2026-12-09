@@ -775,8 +775,8 @@ export default function NotificationBell({
                             <p>
 
                                 {role === "admin"
-                                    ? "Stay updated with assigned cases and ID verification requests"
-                                    : "Stay updated with your reports and ID verification"}
+                                    ? "Stay updated with assigned cases and residency verification requests"
+                                    : "Stay updated with your reports and residency verification"}
 
                             </p>
 
@@ -988,7 +988,7 @@ export default function NotificationBell({
                                             <span className={styles.message}>
                                                 {notification.message}
                                                 {role === "admin" && notification.resident_id && ["verification_requested", "verification_resubmitted"].includes(notification.type) && (
-                                                    <span style={{ display: "block", fontWeight: 600, marginTop: 5 }}>Review Barangay ID ›</span>
+                                                    <span style={{ display: "block", fontWeight: 600, marginTop: 5 }}>Review Proof of Residency ›</span>
                                                 )}
                                             </span>
 

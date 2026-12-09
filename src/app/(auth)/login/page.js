@@ -838,6 +838,16 @@ export default function LoginPage() {
 
                 <AuthHeader />
 
+                {/* Normal Login Error */}
+
+                {error && (
+                    <p
+                        className="auth-error-message login-credentials-error"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
 
                 {/* Email */}
 
@@ -948,23 +958,6 @@ export default function LoginPage() {
                     </p>
 
                 </div>
-
-
-                {/* Normal Login Error */}
-
-                {error && (
-
-                    <p
-                        className="auth-error-message"
-                        role="alert"
-                    >
-
-                        {error}
-
-                    </p>
-
-                )}
-
 
                 {/* Facebook Login Error */}
 

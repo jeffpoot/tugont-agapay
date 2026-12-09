@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import {
 import { cleanPhilippineMobile, normalizePhilippineMobile } from "@/lib/phone-number";
 import { createClient } from "@/lib/supabase/client";
 import AuthHeader from "@/components/auth/header";
+import { cleanName, isValidName } from "@/lib/name-validation";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const IMAGE_EXTENSIONS = {
@@ -47,6 +49,9 @@ const PASSWORD_REQUIREMENTS = [
 
 export default function RegisterPage() {
   const supabase = useMemo(() => createClient(), []);
+  const [existingAccount, setExistingAccount] = useState(false);
+  const [checkingAccount, setCheckingAccount] = useState(true);
+  const [accountCheckFailed, setAccountCheckFailed] = useState(false);
   const [fullName, setFullname] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -72,8 +77,8 @@ export default function RegisterPage() {
 
   const isComplete = stage === "complete";
   const accountCreated = stage !== "register";
-  const fieldsDisabled = loading || accountCreated;
-  const photoLocked = loading || isComplete || Boolean(uploadedPathRef.current);
+  const fieldsDisabled = loading || accountCreated || checkingAccount || accountCheckFailed;
+  const photoLocked = loading || isComplete || checkingAccount || accountCheckFailed || Boolean(uploadedPathRef.current);
   const passwordMeetsRequirements = PASSWORD_REQUIREMENTS.every(
       (requirement) => requirement.validate(password)
   );
@@ -83,15 +88,79 @@ const passwordsMatch =
     password === confirmPassword;
 
 const isFormValid = Boolean(
-    fullName.trim() &&
+    !checkingAccount &&
+    !accountCheckFailed &&
+    isValidName(fullName) &&
     email.trim() &&
     normalizePhilippineMobile(phoneNumber) &&
     address.trim() &&
-    passwordMeetsRequirements &&
-    passwordsMatch &&
-    idPhoto &&
+    (existingAccount || (passwordMeetsRequirements && passwordsMatch)) &&
+    (idPhoto || uploadedPathRef.current) &&
     termsAccepted
 );
+  
+  /* Existing authenticated resident registration */
+  useEffect(() => {
+    let active = true;
+
+    async function checkExistingAccount() {
+      try {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (!active) return;
+        if (userError && userError.name !== "AuthSessionMissingError") throw userError;
+        if (!user) return;
+
+        const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (!active) return;
+        if (aalError) throw aalError;
+        if (!aal?.currentLevel || !aal?.nextLevel || (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2")) {
+          window.location.replace("/auth/verify-mfa");
+          return;
+        }
+
+        const [roleResult, verificationResult, profileResult] = await Promise.all([
+          supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+          supabase.from("resident_verifications").select("resident_id, status").eq("resident_id", user.id).maybeSingle(),
+          supabase.from("profiles").select("first_name, last_name, phone_number, address, role").eq("id", user.id).maybeSingle()
+        ]);
+
+        if (!active) return;
+        if (roleResult.error || verificationResult.error || profileResult.error) {
+          throw new Error("Unable to retrieve your account information.");
+        }
+        if (!roleResult.data || !profileResult.data) throw new Error("Your account profile could not be found.");
+        if (roleResult.data.role !== "resident" || verificationResult.data) {
+          window.location.replace("/auth/role-redirect");
+          return;
+        }
+        if (profileResult.data.role !== "resident") throw new Error("Your account role could not be verified.");
+        if (!user.email) throw new Error("Your authentication account must have an email address.");
+
+        const metadata = user.user_metadata || {};
+        const profile = profileResult.data;
+        const profileName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+        const providerName = [metadata.given_name, metadata.family_name].filter(Boolean).join(" ");
+
+        accountRef.current = user.id;
+        setExistingAccount(true);
+        setFullname(cleanName(metadata.full_name || metadata.name || providerName || profileName || ""));
+        setEmail(user.email);
+        setPhoneNumber(cleanPhilippineMobile(profile.phone_number || ""));
+        setAddress(profile.address || "");
+        setPassword("");
+        setConfirmPassword("");
+      } catch (err) {
+        if (!active) return;
+        setAccountCheckFailed(true);
+        setError(err?.message || "Unable to retrieve your account information.");
+      } finally {
+        if (active) setCheckingAccount(false);
+      }
+    }
+
+    checkExistingAccount();
+    return () => { active = false; };
+  }, [supabase]);
 
   useEffect(() => {
     if (!idPhoto) {
@@ -108,7 +177,7 @@ const isFormValid = Boolean(
     if (!files?.length) return;
     setError("");
     if (files.length !== 1) {
-      setError("Please upload only one Barangay ID image.");
+      setError("Please upload only one Proof of Residency image.");
       return;
     }
     const file = files[0];
@@ -117,7 +186,7 @@ const isFormValid = Boolean(
       return;
     }
     if (file.size === 0 || file.size > MAX_FILE_SIZE) {
-      setError("The Barangay ID image must be non-empty and no larger than 5 MB.");
+      setError("The Proof of Residency image must be non-empty and no larger than 5 MB.");
       return;
     }
     // A valid new image replaces the previous image; never append files.
@@ -162,7 +231,26 @@ const isFormValid = Boolean(
     setError("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
+  function resetRegistrationForm() {
+      setFullname("");
+      setEmail("");
+      setPhoneNumber("");
+      setAddress("");
+      setPassword("");
+      setConfirmPassword("");
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setTermsAccepted(false);
+      setIdPhoto(null);
+      setPhotoPreview("");
+      setIsDragging(false);
+      setError("");
 
+      dragDepthRef.current = 0;
+      uploadedPathRef.current = null;
+
+      if (fileInputRef.current) fileInputRef.current.value = "";
+  }
   async function getOwnVerification(userId) {
     const { data, error } = await supabase
       .from("resident_verifications")
@@ -175,32 +263,37 @@ const isFormValid = Boolean(
 
   async function handleRegister(event) {
     event.preventDefault();
-    if (busyRef.current || isComplete) return;
+    if (busyRef.current || isComplete || checkingAccount || accountCheckFailed) return;
     setError("");
     setSuccess("");
 
-    if (!accountRef.current) {
+    if (!accountCreated) {
+
+      if (!isValidName(fullName)) {
+          setError("Please enter a valid full name without numbers or unsupported special characters.");
+          return;
+      }
 
       if (!normalizePhilippineMobile(phoneNumber)) {
           setError("Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).");
           return;
       }
 
-      if (!passwordMeetsRequirements) {
+      if (!existingAccount && !passwordMeetsRequirements) {
           setError(
               "Please ensure your password meets all the required security criteria."
           );
           return;
       }
 
-      if (!passwordsMatch) {
+      if (!existingAccount && !passwordsMatch) {
           setError("Passwords do not match.");
           return;
       }
 
       if (!isFormValid) {
           setError(
-              "Please complete all fields, upload your Barangay ID and accept the Terms and Conditions."
+              "Please complete all fields, upload your Proof of Residency and accept the Terms and Conditions."
           );
           return;
       }
@@ -208,7 +301,7 @@ const isFormValid = Boolean(
     }
 
     if (!idPhoto && !uploadedPathRef.current) {
-      setError("Please select your Barangay ID photo.");
+      setError("Please select your Proof of Residency photo.");
       return;
     }
 
@@ -250,7 +343,7 @@ const isFormValid = Boolean(
       const existing = await getOwnVerification(user.id);
       if (existing?.status !== "pending" && existing?.status !== "verified") {
         if (!uploadedPathRef.current) {
-          setProgress("Uploading Barangay ID...");
+          setProgress("Uploading Proof of Residency...");
           const extension = IMAGE_EXTENSIONS[idPhoto.type];
           const filePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
           const { data: uploaded, error: uploadError } = await supabase.storage
@@ -264,9 +357,17 @@ const isFormValid = Boolean(
         }
 
         setProgress("Submitting ID for Verification...");
-        const { error: submitError } = await supabase.rpc("submit_barangay_id", {
-          p_file_path: uploadedPathRef.current,
-        });
+        const { error: submitError } = existingAccount
+          ? await supabase.rpc("complete_resident_registration", {
+              p_full_name: fullName.trim(),
+              p_phone_number: normalizePhilippineMobile(phoneNumber),
+              p_address: address.trim(),
+              p_file_path: uploadedPathRef.current,
+              p_terms_accepted: termsAccepted
+            })
+          : await supabase.rpc("submit_barangay_id", {
+              p_file_path: uploadedPathRef.current
+            });
         if (submitError) {
           // Confirm the actual database state before treating an RPC error as failure.
           const current = await getOwnVerification(user.id);
@@ -282,15 +383,16 @@ const isFormValid = Boolean(
       }
       setStage("complete");
       setSuccess(verification.status === "verified"
-        ? "Your account and Barangay ID are verified. You may continue to your account."
-        : "Registration successful! Your Barangay ID is awaiting verification by a barangay official. You may access your account while waiting.");
-      setIdPhoto(null);
-      uploadedPathRef.current = null;
-      if (fileInputRef.current) fileInputRef.current.value = "";
+          ? "Your account and Proof of Residency are verified. You may continue to your account."
+          : "Registration successful! Your Proof of Residency is awaiting verification by a barangay official. You may access your account while waiting.");
+
+      resetRegistrationForm();
     } catch (err) {
       // Do not expose private file paths or authentication tokens in the UI or logs.
       const detail = err?.message || "Please try again.";
-      setError(accountRef.current
+      setError(existingAccount
+        ? `Registration could not be completed. ${detail} Please correct the information or try again.`
+        : accountRef.current
         ? `Your account has been created, but verification could not be completed. ${detail} Use Retry ID Submission without creating another account.`
         : detail);
     } finally {
@@ -305,10 +407,10 @@ const isFormValid = Boolean(
       <form className="register-form" onSubmit={handleRegister} noValidate={accountCreated}>
         <AuthHeader />
         <label htmlFor="fullname">Full Name</label>
-        <input id="fullname" type="text" placeholder="Enter your full name" className="register-input" value={fullName} onChange={e => setFullname(e.target.value)} disabled={fieldsDisabled} required />
+        <input id="fullname" type="text" placeholder="Enter your full name" className="register-input" value={fullName} onChange={e => setFullname(cleanName(e.target.value))} disabled={fieldsDisabled} required />  
 
         <label htmlFor="email">Email</label>
-        <input id="email" type="email" placeholder="Enter your email address" className="register-input" value={email} onChange={e => setEmail(e.target.value)} disabled={fieldsDisabled} required />
+        <input id="email" type="email" placeholder="Enter your email address" className="register-input" value={email} onChange={e => setEmail(e.target.value)} disabled={fieldsDisabled || existingAccount} required />
 
         <label htmlFor="phoneNumber">Phone Number</label>
         <input id="phoneNumber" type="tel" inputMode="tel" autoComplete="tel" maxLength={13} placeholder="09XXXXXXXXX or +639XXXXXXXXX" title="Enter an 11-digit Philippine mobile number starting with 09, or use +63 followed by 10 digits." aria-invalid={Boolean(phoneNumber && !normalizePhilippineMobile(phoneNumber))} className="register-input" value={phoneNumber} onChange={e => setPhoneNumber(cleanPhilippineMobile(e.target.value))} disabled={fieldsDisabled} required />
@@ -316,6 +418,7 @@ const isFormValid = Boolean(
         <label htmlFor="address">Address</label>
         <input id="address" type="text" placeholder="Enter your address" className="register-input" value={address} onChange={e => setAddress(e.target.value)} disabled={fieldsDisabled} required />
 
+        {!existingAccount && (
         <div className="password-container">
 
             {/* Password Field */}
@@ -470,8 +573,7 @@ const isFormValid = Boolean(
                                 />
                                 {passwordsMatch
                                     ? "Passwords match."
-                                    : "Passwords do not match."
-                                }
+                                    : "Passwords do not match."}
                             </>
                         )}
                     </p>
@@ -479,8 +581,10 @@ const isFormValid = Boolean(
             )}
         </div>
 
+        )}
+
         <div className="file-upload-container">
-          <label htmlFor="brgyIdPhoto">Upload Barangay ID Photo <span aria-hidden="true">*</span></label>
+          <label htmlFor="brgyIdPhoto">Upload Proof of Residency <span aria-hidden="true">*</span></label>
           <input id="brgyIdPhoto" type="file" accept="image/jpeg,image/png,image/webp" multiple={false} ref={fileInputRef} hidden onChange={handlePhotoChange} disabled={photoLocked} />
         </div>
         <div
@@ -491,16 +595,22 @@ const isFormValid = Boolean(
           onDrop={handleDrop}
         >
           {photoPreview ? (
-            <img src={photoPreview} alt="Selected Barangay ID preview" className="photo-preview" />
+            <img src={photoPreview} alt="Selected Proof of Residency preview" className="photo-preview" />
           ) : (
             <div className="photo-placeholder">
               <div className="register-id-drop-copy">
-                <p>{isComplete ? "Barangay ID submitted" : isDragging ? "Drop your image here" : "Drag and drop your Barangay ID here"}</p>
+                <p>{isComplete ? "Proof of Residency submitted" : isDragging ? "Drop your image here" : "Drag and drop your Proof of Residency here"}</p>
                 {!isComplete && <small>or select a photo below</small>}
               </div>
             </div>
           )}
-          <small className="register-id-hint">1 image only · JPG, PNG or WebP · Maximum 5 MB. Your ID is private and used for verification.</small>
+          <small className="register-id-hint">
+              Upload a valid document showing your address in Barangay Sabutan.
+              <br />
+              JPG, PNG or WebP · Maximum 5 MB
+              <br />
+              Your document is private and used for residency verification.
+          </small>          
           {!isComplete && (
             <div className="register-id-actions">
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={photoLocked}>{idPhoto ? "Replace Photo" : "Select Photo"}</button>
@@ -510,18 +620,81 @@ const isFormValid = Boolean(
         </div>
 
         <input type="checkbox" id="terms" checked={termsAccepted} onChange={e => setTermsAccepted(e.target.checked)} disabled={fieldsDisabled} required />
-        <label htmlFor="terms">I agree to the <a href="/terms-and-conditions">Terms and Conditions</a></label>
-
+        <label htmlFor="terms">I agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms and Conditions</a></label>
         {error && <p className="error-message" role="alert">{error}</p>}
         {success && <p className="success-message" role="status">{success}</p>}
+        <div className="register-form-actions">
 
-        {isComplete ? (
-          <Link href="/resident" className="register-button register-continue-link">Continue to Account</Link>
-        ) : (
-          <button type="submit" className="register-button" disabled={loading || (accountCreated ? !idPhoto && !uploadedPathRef.current : !isFormValid)}>
-            {loading ? progress || "Please wait..." : accountCreated ? "Retry ID Submission" : "Create Account"}
-          </button>
-        )}
+          {accountCheckFailed && (
+              <button
+                  type="button"
+                  className="register-button register-retry-button"
+                  onClick={() => window.location.reload()}
+              >
+                  Retry Account Check
+              </button>
+          )}
+
+          {existingAccount && !isComplete && !accountCheckFailed && (
+              <button
+                  type="button"
+                  className="register-button register-cancel-button"
+                  disabled={loading}
+                  onClick={async () => {
+                      const { error: signOutError } =
+                          await supabase.auth.signOut({
+                              scope: "local"
+                          });
+
+                      if (signOutError) {
+                          setError("Unable to sign out. Please try again.");
+                          return;
+                      }
+
+                      window.location.replace("/login");
+                  }}
+              >
+                  Cancel Registration
+              </button>
+          )}
+
+          {isComplete ? (
+              <Link
+                  href="/resident"
+                  className="register-button register-continue-link"
+              >
+                  Continue to Account
+              </Link>
+          ) : (
+              !accountCheckFailed && (
+                  <button
+                      type="submit"
+                      className="register-button register-submit-button"
+                      disabled={
+                          loading ||
+                          checkingAccount ||
+                          accountCheckFailed ||
+                          (
+                              accountCreated
+                                  ? !idPhoto && !uploadedPathRef.current
+                                  : !isFormValid
+                          )
+                      }
+                  >
+                      {checkingAccount
+                          ? "Checking Account..."
+                          : loading
+                              ? progress || "Please wait..."
+                              : accountCreated
+                                  ? "Retry ID Submission"
+                                  : existingAccount
+                                      ? "Complete Registration"
+                                      : "Create Account"}
+                  </button>
+              )
+          )}
+
+      </div>
       </form>
     </main>
   );

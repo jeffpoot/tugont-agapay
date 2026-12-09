@@ -15,7 +15,9 @@ import {
 } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/client";
-
+import {
+    matchesReportSearch
+} from "@/lib/reports/reportSearch";
 import RecentReports from "@/components/RecentReportComponents/page";
 import RecentReportDetailsModal from "@/components/modals/RecentReportDetailsModal";
 import ResidentFilter from "@/components/modals/ResidentFilter/page";
@@ -49,22 +51,10 @@ function filterReports(reports, search, filters) {
 
     return reports
         .filter(report => {
-
-            const matchesSearch =
-                !term ||
-                [
-                    report.report_number,
-                    report.title,
-                    report.category,
-                    report.location,
-                    report.description,
-                    report.status,
-                    report.status?.replace(/_/g, " ")
-                ].some(value =>
-                    String(value ?? "")
-                        .toLowerCase()
-                        .includes(term)
-                );
+            const matchesSearch = matchesReportSearch(
+                report,
+                term
+            );
 
             const matchesType =
                 !selectedType ||
@@ -637,8 +627,7 @@ function ReportHistoryContent() {
 
                 <input
                     type="text"
-                    placeholder="Search your reports..."
-                    aria-label="Search your report history"
+                    placeholder="Search title, reference no., date..."                    aria-label="Search your report history"
                     value={search}
                     onChange={event =>
                         setSearch(event.target.value)

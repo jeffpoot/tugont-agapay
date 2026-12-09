@@ -58,13 +58,13 @@ export default function BarangayIdReviewDialogs({
                 key={`id-review-${decision}`}
                 title={
                     isRejection
-                        ? "Reject Barangay ID"
-                        : "Confirm Barangay ID"
+                        ? "Reject Proof of Residency"
+                        : "Confirm Residency"
                 }
                 description={
                     isRejection
-                        ? "Provide the reason for rejecting this identification. The resident can submit a corrected ID."
-                        : "Confirm that you have reviewed the submitted Barangay ID and that the resident meets the verification requirements."
+                        ? "Provide the reason for rejecting this proof of residency. The resident can submit a new supporting document."
+                        : "Confirm that you have reviewed the submitted Proof of Residency and that the resident meets the verification requirements."
                 }
                 icon={
                     isRejection
@@ -98,7 +98,7 @@ export default function BarangayIdReviewDialogs({
                             onChange={event =>
                                 onReasonChange(event.target.value)
                             }
-                            placeholder="Explain why the submitted ID could not be verified..."
+                            placeholder="Explain why the proof of residency could not be verified..."
                             maxLength={1000}
                             required
                             disabled={reviewing}
@@ -171,7 +171,7 @@ export default function BarangayIdReviewDialogs({
                             {reviewing
                                 ? "Saving..."
                                 : isRejection
-                                    ? "Reject ID"
+                                    ? "Reject Document"
                                     : "Confirm ID"}
                         </button>
 
@@ -194,8 +194,8 @@ export default function BarangayIdReviewDialogs({
             key="id-review-result"
             title={
                 status === "rejected"
-                    ? "Barangay ID Rejected"
-                    : "Barangay ID Confirmed"
+                    ? "Proof of Residency Rejected"
+                    : "Residency Verified"
             }
             description={notice}
             icon={faCircleCheck}
