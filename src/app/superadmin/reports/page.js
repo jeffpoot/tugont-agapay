@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase/client";
+import { matchesReportSearch } from "@/lib/reports/reportSearch";
+import { attachReportReviewStatus } from "@/lib/reports/reviewStatus";
 
 import SuperAdminFilter, {
     DEFAULT_FILTERS
@@ -57,14 +59,18 @@ export default function SuperAdminReportRecords() {
        ===================================================== */
 
     const [reports, setReports] = useState([]);
-
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState("");
-
     const [search, setSearch] = useState("");
-
     const [currentPage, setCurrentPage] = useState(1);
+
+
+    /* =====================================================
+       REVIEW TAB STATE
+       ===================================================== */
+
+    const [activeReviewTab, setActiveReviewTab] =
+        useState("all");
 
 
     /* =====================================================
@@ -120,7 +126,6 @@ export default function SuperAdminReportRecords() {
     const fetchReports = useCallback(async () => {
 
         setLoading(true);
-
         setError("");
 
         try {
@@ -129,13 +134,9 @@ export default function SuperAdminReportRecords() {
                 data,
                 error: reportError
             } = await supabase
-
                 .from("reports")
-
                 .select("*")
-
                 .is("archived_at", null)
-
                 .order("created_at", {
                     ascending: false
                 });
@@ -150,21 +151,12 @@ export default function SuperAdminReportRecords() {
             /* Collect Unique Resident IDs */
 
             const residentIds = [
-
                 ...new Set(
-
                     reportList
-
-                        .map(report =>
-                            report.resident_id
-                        )
-
+                        .map(report => report.resident_id)
                         .filter(Boolean)
-
                 )
-
             ];
-
 
             let residentMap = new Map();
 
@@ -177,9 +169,7 @@ export default function SuperAdminReportRecords() {
                     data: residents,
                     error: residentError
                 } = await supabase
-
                     .from("profiles")
-
                     .select(`
                         id,
                         first_name,
@@ -188,7 +178,6 @@ export default function SuperAdminReportRecords() {
                         phone_number,
                         address
                     `)
-
                     .in("id", residentIds);
 
                 if (residentError) {
@@ -196,16 +185,13 @@ export default function SuperAdminReportRecords() {
                 }
 
                 residentMap = new Map(
-
                     (residents || []).map(
                         resident => [
                             resident.id,
                             resident
                         ]
                     )
-
                 );
-
             }
 
 
@@ -219,28 +205,18 @@ export default function SuperAdminReportRecords() {
                     );
 
                     const fullName = [
-
                         resident?.first_name,
-
                         resident?.last_name
-
                     ]
-
                         .filter(Boolean)
-
                         .join(" ")
-
                         .trim();
 
-
                     return {
-
                         ...report,
 
                         resident_name:
-
-                            report.submission_source ===
-                            "walk_in"
+                            report.submission_source === "walk_in"
 
                                 ? report.walk_in_resident_name
                                     ?.trim() ||
@@ -250,13 +226,20 @@ export default function SuperAdminReportRecords() {
                                     "Unknown Resident",
 
                         resident: resident || null
-
                     };
-
                 }
             );
 
-            setReports(formattedReports);
+
+            /* Attach Latest Valid Review Submission */
+
+            const reportsWithReviewStatus =
+                await attachReportReviewStatus(
+                    supabase,
+                    formattedReports
+                );
+
+            setReports(reportsWithReviewStatus);
 
         } catch (err) {
 
@@ -266,11 +249,8 @@ export default function SuperAdminReportRecords() {
             );
 
             setError(
-
                 err?.message ||
-
                 "Unable to load report records."
-
             );
 
         } finally {
@@ -300,16 +280,67 @@ export default function SuperAdminReportRecords() {
     const selectedReport = useMemo(() => {
 
         return reports.find(
-
             report =>
                 report.id === selectedReportId
-
         ) || null;
 
     }, [
         reports,
         selectedReportId
     ]);
+
+
+    /* =====================================================
+       REVIEW DASHBOARD SUMMARY
+       ===================================================== */
+
+    const reviewSummary = useMemo(() => {
+
+        return {
+
+            total: reports.length,
+
+            pending: reports.filter(report =>
+                report.status === "in_progress" &&
+                report.review_status === "pending"
+            ).length,
+
+            returned: reports.filter(report =>
+                report.status === "in_progress" &&
+                report.review_status === "returned"
+            ).length
+
+        };
+
+    }, [reports]);
+
+
+    /* =====================================================
+       REVIEW TAB CONTROLS
+       ===================================================== */
+
+    function handleReviewTabChange(tab) {
+
+        if (
+            actionLock.current ||
+            actionLoading ||
+            actionModal
+        ) {
+            return;
+        }
+
+        setActiveReviewTab(tab);
+
+        setCurrentPage(1);
+
+        setSelectedReportId(null);
+
+        setRecommendedStatus(null);
+
+        setActionError("");
+
+        setShowFilters(false);
+    }
 
 
     /* =====================================================
@@ -323,92 +354,56 @@ export default function SuperAdminReportRecords() {
 
         let result = reports.filter(report => {
 
-            const reportTypeLabel =
-
-                report.report_type === "disaster_report"
-
-                    ? "Disaster Report"
-
-                    : "Community Complaint";
-
-
-            /* Searchable Report Information */
-
-            const searchableValues = [
-
-                report.title,
-
-                report.resident_name,
-
-                report.report_number,
-
-                report.category,
-
-                report.location,
-
-                reportTypeLabel,
-
-                report.status?.replaceAll("_", " "),
-
-                report.priority?.replaceAll("_", " ")
-
-            ];
-
 
             /* Search Matching */
 
-            const matchesSearch =
-
-                !searchValue ||
-
-                searchableValues.some(value =>
-
-                    String(value || "")
-
-                        .toLowerCase()
-
-                        .includes(searchValue)
-
-                );
+            const matchesSearch = matchesReportSearch(
+                report,
+                searchValue,
+                [
+                    report.resident_name,
+                    report.priority,
+                    report.priority?.replaceAll("_", " ")
+                ]
+            );
 
 
             /* Report Type Filter */
 
             const matchesType =
-
                 !filters.type ||
-
                 report.report_type === filters.type;
 
 
             /* Status Filter */
 
             const matchesStatus =
-
                 !filters.status ||
-
                 report.status === filters.status;
 
 
             /* Priority Filter */
 
             const matchesPriority =
-
                 !filters.priority ||
-
                 report.priority === filters.priority;
 
 
+            /* Review Workflow Filter */
+
+            const matchesReviewTab =
+                activeReviewTab === "all" ||
+                (
+                    report.status === "in_progress" &&
+                    report.review_status === activeReviewTab
+                );
+
             return (
-
                 matchesSearch &&
-
                 matchesType &&
-
                 matchesStatus &&
-
-                matchesPriority
-
+                matchesPriority &&
+                matchesReviewTab
             );
 
         });
@@ -434,15 +429,11 @@ export default function SuperAdminReportRecords() {
                 return String(
                     a.title || ""
                 ).localeCompare(
-
                     String(b.title || ""),
-
                     undefined,
-
                     {
                         sensitivity: "base"
                     }
-
                 );
 
             }
@@ -455,15 +446,11 @@ export default function SuperAdminReportRecords() {
                 return String(
                     b.title || ""
                 ).localeCompare(
-
                     String(a.title || ""),
-
                     undefined,
-
                     {
                         sensitivity: "base"
                     }
-
                 );
 
             }
@@ -472,9 +459,7 @@ export default function SuperAdminReportRecords() {
             /* Sort By Date */
 
             return filters.sort === "oldest"
-
                 ? dateA - dateB
-
                 : dateB - dateA;
 
         });
@@ -484,71 +469,48 @@ export default function SuperAdminReportRecords() {
     }, [
         reports,
         search,
-        filters
+        filters,
+        activeReviewTab
     ]);
 
 
     /* =====================================================
        PAGINATION
-
-       10 reports per page.
-       Page indicator is consistent with Admin Records.
        ===================================================== */
 
     const totalReports =
         filteredReports.length;
 
-
     const totalPages = Math.max(
-
         1,
-
         Math.ceil(
             totalReports / REPORTS_PER_PAGE
         )
-
     );
 
-
     const activePage = Math.max(
-
         1,
-
         Math.min(
             currentPage,
             totalPages
         )
-
     );
-
 
     const startIndex =
-
         (activePage - 1) * REPORTS_PER_PAGE;
 
-
     const paginatedReports = filteredReports.slice(
-
         startIndex,
-
         startIndex + REPORTS_PER_PAGE
-
     );
 
-
     const firstReport = totalReports > 0
-
         ? startIndex + 1
-
         : 0;
 
-
     const lastReport = Math.min(
-
         startIndex + REPORTS_PER_PAGE,
-
         totalReports
-
     );
 
 
@@ -557,12 +519,10 @@ export default function SuperAdminReportRecords() {
     useEffect(() => {
 
         setCurrentPage(previous =>
-
             Math.max(
                 1,
                 Math.min(previous, totalPages)
             )
-
         );
 
     }, [totalPages]);
@@ -582,9 +542,7 @@ export default function SuperAdminReportRecords() {
         }
 
         setCurrentPage(activePage - 1);
-
     }
-
 
     function handleNextPage() {
 
@@ -596,7 +554,6 @@ export default function SuperAdminReportRecords() {
         }
 
         setCurrentPage(activePage + 1);
-
     }
 
 
@@ -609,7 +566,6 @@ export default function SuperAdminReportRecords() {
         setSearch(event.target.value);
 
         setCurrentPage(1);
-
     }
 
 
@@ -630,9 +586,7 @@ export default function SuperAdminReportRecords() {
         setShowFilters(previous =>
             !previous
         );
-
     }
-
 
     function handleApplyFilters() {
 
@@ -643,9 +597,7 @@ export default function SuperAdminReportRecords() {
         setCurrentPage(1);
 
         setShowFilters(false);
-
     }
-
 
     function handleResetFilters() {
 
@@ -660,7 +612,6 @@ export default function SuperAdminReportRecords() {
         setCurrentPage(1);
 
         setShowFilters(false);
-
     }
 
 
@@ -684,9 +635,7 @@ export default function SuperAdminReportRecords() {
         setActionError("");
 
         setShowFilters(false);
-
     }
-
 
     function handleClosePreview() {
 
@@ -702,7 +651,6 @@ export default function SuperAdminReportRecords() {
         setRecommendedStatus(null);
 
         setActionError("");
-
     }
 
 
@@ -719,15 +667,10 @@ export default function SuperAdminReportRecords() {
     ) {
 
         if (
-
             actionLock.current ||
-
             actionLoading ||
-
             actionModal ||
-
             !selectedReport
-
         ) {
             return;
         }
@@ -736,21 +679,15 @@ export default function SuperAdminReportRecords() {
         /* Validate Report Status */
 
         if (
-
             selectedReport.status !== "in_progress" ||
-
             selectedReport.archived_at
-
         ) {
 
             setActionError(
-
                 "Only active reports in progress can be reviewed."
-
             );
 
             return;
-
         }
 
 
@@ -766,30 +703,23 @@ export default function SuperAdminReportRecords() {
         /* Validate Recommended Final Status */
 
         if (
-
             !["resolved", "rejected"].includes(
                 finalStatus
             )
-
         ) {
 
             setActionError(
-
                 "No eligible official submission was found."
-
             );
 
             return;
-
         }
-
 
         setActionError("");
 
         setRecommendedStatus(finalStatus);
 
         setActionModal(action);
-
     }
 
 
@@ -800,11 +730,8 @@ export default function SuperAdminReportRecords() {
     function handleCancelAction() {
 
         if (
-
             actionLock.current ||
-
             actionLoading
-
         ) {
             return;
         }
@@ -814,7 +741,6 @@ export default function SuperAdminReportRecords() {
         setRecommendedStatus(null);
 
         setActionError("");
-
     }
 
 
@@ -831,28 +757,20 @@ export default function SuperAdminReportRecords() {
     async function handleFinalizeReport() {
 
         if (
-
             !selectedReport ||
-
             actionLoading ||
-
             actionLock.current ||
-
             actionModal !== "approve" ||
-
             !["resolved", "rejected"].includes(
                 recommendedStatus
             )
-
         ) {
             return;
         }
 
-
         const reportId = selectedReport.id;
 
         const requestedStatus = recommendedStatus;
-
 
         actionLock.current = true;
 
@@ -860,28 +778,21 @@ export default function SuperAdminReportRecords() {
 
         setActionError("");
 
-
         let approvalCompleted = false;
-
 
         try {
 
-            /* =============================================
-               FINALIZE REPORT THROUGH SUPABASE RPC
-               ============================================= */
+
+            /* Finalize Report Through Supabase RPC */
 
             const {
                 error: finalizeError
             } = await supabase.rpc(
-
                 "finalize_report",
-
                 {
                     p_report_id: reportId,
-
                     p_final_status: requestedStatus
                 }
-
             );
 
             if (finalizeError) {
@@ -891,60 +802,44 @@ export default function SuperAdminReportRecords() {
             approvalCompleted = true;
 
 
-            /* =============================================
-               FETCH ACTUAL FINAL REPORT STATUS
-               ============================================= */
+            /* Fetch Actual Final Report Status */
 
             const {
                 data: updatedReport,
                 error: fetchError
             } = await supabase
-
                 .from("reports")
-
                 .select(`
                     id,
                     report_number,
+                    report_reference,
                     title,
                     status
                 `)
-
                 .eq("id", reportId)
-
                 .single();
 
             if (fetchError) {
                 throw fetchError;
             }
 
-
             const actualFinalStatus = String(
-
                 updatedReport?.status || ""
-
             )
-
                 .trim()
-
                 .toLowerCase();
 
 
-            /* =============================================
-               VERIFY FINAL STATUS
-               ============================================= */
+            /* Verify Final Status */
 
             if (
-
                 !["resolved", "rejected"].includes(
                     actualFinalStatus
                 )
-
             ) {
 
                 throw new Error(
-
                     "The approval completed, but the final report status could not be verified."
-
                 );
 
             }
@@ -957,23 +852,17 @@ export default function SuperAdminReportRecords() {
             ) {
 
                 console.warn(
-
                     "Report status mismatch:",
-
                     {
                         requestedStatus,
-
                         actualFinalStatus
                     }
-
                 );
 
             }
 
 
-            /* =============================================
-               CLOSE ACTION MODAL AND PREVIEW
-               ============================================= */
+            /* Close Action Modal And Preview */
 
             setActionModal(null);
 
@@ -982,34 +871,24 @@ export default function SuperAdminReportRecords() {
             setSelectedReportId(null);
 
 
-            /* =============================================
-               DISPLAY ACTUAL APPROVED OUTCOME
-               ============================================= */
+            /* Display Actual Approved Outcome */
 
             setSuccessModal(actualFinalStatus);
 
 
-            /* =============================================
-               REFRESH REPORT RECORDS
-               ============================================= */
+            /* Refresh Records And Review Counters */
 
             await fetchReports();
-
 
         } catch (err) {
 
             console.error(
-
                 "Report approval error:",
-
                 err?.message || err,
-
                 {
                     details: err?.details,
-
                     code: err?.code
                 }
-
             );
 
 
@@ -1024,9 +903,7 @@ export default function SuperAdminReportRecords() {
                 setSelectedReportId(null);
 
                 setActionError(
-
                     "The approval request succeeded, but its final status could not be verified. Please check the report records."
-
                 );
 
                 await fetchReports();
@@ -1034,11 +911,8 @@ export default function SuperAdminReportRecords() {
             } else {
 
                 setActionError(
-
                     err?.message ||
-
                     "Unable to approve the official's submission."
-
                 );
 
             }
@@ -1050,7 +924,6 @@ export default function SuperAdminReportRecords() {
             setActionLoading(false);
 
         }
-
     }
 
 
@@ -1067,26 +940,17 @@ export default function SuperAdminReportRecords() {
     async function handleReturnReport(explanation) {
 
         if (
-
             !selectedReport ||
-
             actionLoading ||
-
             actionLock.current ||
-
             actionModal !== "return"
-
         ) {
             return;
         }
 
-
         const returnExplanation =
-
             typeof explanation === "string"
-
                 ? explanation.trim()
-
                 : "";
 
 
@@ -1095,18 +959,13 @@ export default function SuperAdminReportRecords() {
         if (!returnExplanation) {
 
             setActionError(
-
                 "Please provide a reason for returning this submission."
-
             );
 
             return;
-
         }
 
-
         const reportId = selectedReport.id;
-
 
         actionLock.current = true;
 
@@ -1114,25 +973,19 @@ export default function SuperAdminReportRecords() {
 
         setActionError("");
 
-
         try {
 
-            /* =============================================
-               RETURN SUBMISSION THROUGH SUPABASE RPC
-               ============================================= */
+
+            /* Return Submission Through Supabase RPC */
 
             const {
                 error: returnError
             } = await supabase.rpc(
-
                 "return_report_submission",
-
                 {
                     p_report_id: reportId,
-
                     p_explanation: returnExplanation
                 }
-
             );
 
             if (returnError) {
@@ -1154,32 +1007,24 @@ export default function SuperAdminReportRecords() {
             setSuccessModal("returned");
 
 
-            /* Refresh Report Records */
+            /* Refresh Records And Review Counters */
 
             await fetchReports();
 
         } catch (err) {
 
             console.error(
-
                 "Return submission error:",
-
                 err?.message || err,
-
                 {
                     details: err?.details,
-
                     code: err?.code
                 }
-
             );
 
             setActionError(
-
                 err?.message ||
-
                 "Unable to return the official's submission."
-
             );
 
         } finally {
@@ -1189,8 +1034,30 @@ export default function SuperAdminReportRecords() {
             setActionLoading(false);
 
         }
-
     }
+
+
+    /* =====================================================
+       EMPTY STATE MESSAGE
+       ===================================================== */
+
+    const emptyMessage =
+        search.trim() ||
+        filters.type ||
+        filters.status ||
+        filters.priority
+
+            ? "No matching reports found."
+
+            : activeReviewTab === "pending"
+
+                ? "No reports awaiting review."
+
+                : activeReviewTab === "returned"
+
+                    ? "No reports returned for revision."
+
+                    : "No reports found.";
 
 
     /* =====================================================
@@ -1241,6 +1108,159 @@ export default function SuperAdminReportRecords() {
 
 
                     {/* =====================================
+                        REVIEW DASHBOARD SUMMARY
+                        ===================================== */}
+
+                    <div
+                        className="review-summary"
+                        aria-label="Report review summary"
+                        aria-live="polite"
+                    >
+
+                        {/* Total Reports */}
+
+                        <div
+                            className="review-summary-card"
+                            data-kind="all"
+                        >
+
+                            <span>
+                                Total Reports
+                            </span>
+
+                            <strong>
+                                {loading || error
+                                    ? "—"
+                                    : reviewSummary.total}
+                            </strong>
+
+                        </div>
+
+
+                        {/* Awaiting Review */}
+
+                        <div
+                            className="review-summary-card"
+                            data-kind="pending"
+                        >
+
+                            <span>
+                                Awaiting Review
+                            </span>
+
+                            <strong>
+                                {loading || error
+                                    ? "—"
+                                    : reviewSummary.pending}
+                            </strong>
+
+                        </div>
+
+
+                        {/* Returned Reports */}
+
+                        <div
+                            className="review-summary-card"
+                            data-kind="returned"
+                        >
+
+                            <span>
+                                Returned
+                            </span>
+
+                            <strong>
+                                {loading || error
+                                    ? "—"
+                                    : reviewSummary.returned}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    {/* =====================================
+                        REPORT REVIEW TABS
+                        ===================================== */}
+
+                    <div
+                        className="review-tabs"
+                        role="group"
+                        aria-label="Report review filters"
+                    >
+
+                        {/* All Reports */}
+
+                        <button
+                            type="button"
+                            aria-pressed={
+                                activeReviewTab === "all"
+                            }
+                            disabled={
+                                actionLoading ||
+                                Boolean(actionModal)
+                            }
+                            onClick={() =>
+                                handleReviewTabChange("all")
+                            }
+                        >
+
+                            All Reports
+
+                        </button>
+
+
+                        {/* Awaiting Review */}
+
+                        <button
+                            type="button"
+                            aria-pressed={
+                                activeReviewTab === "pending"
+                            }
+                            disabled={
+                                actionLoading ||
+                                Boolean(actionModal)
+                            }
+                            onClick={() =>
+                                handleReviewTabChange("pending")
+                            }
+                        >
+
+                            Awaiting Review
+
+                            {!loading && !error &&
+                                ` (${reviewSummary.pending})`}
+
+                        </button>
+
+
+                        {/* Returned Reports */}
+
+                        <button
+                            type="button"
+                            aria-pressed={
+                                activeReviewTab === "returned"
+                            }
+                            disabled={
+                                actionLoading ||
+                                Boolean(actionModal)
+                            }
+                            onClick={() =>
+                                handleReviewTabChange("returned")
+                            }
+                        >
+
+                            Returned
+
+                            {!loading && !error &&
+                                ` (${reviewSummary.returned})`}
+
+                        </button>
+
+                    </div>
+
+
+                    {/* =====================================
                         SEARCH AND FILTER CONTROLS
                         ===================================== */}
 
@@ -1252,25 +1272,16 @@ export default function SuperAdminReportRecords() {
                         <div className="manage-reports-search">
 
                             <input
-
                                 type="search"
-
-                                placeholder="Search reports..."
-
+                                placeholder="Search name, reference no., date..."
                                 aria-label="Search report records"
-
                                 value={search}
-
                                 onChange={handleSearchChange}
-
                             />
 
                             <FontAwesomeIcon
-
                                 icon={faMagnifyingGlass}
-
                                 aria-hidden="true"
-
                             />
 
                         </div>
@@ -1281,7 +1292,6 @@ export default function SuperAdminReportRecords() {
                         <div className="manage-reports-filter-wrapper">
 
                             <button
-
                                 type="button"
 
                                 className={`manage-reports-filter-button ${
@@ -1293,15 +1303,11 @@ export default function SuperAdminReportRecords() {
                                 aria-expanded={showFilters}
 
                                 onClick={handleToggleFilters}
-
                             >
 
                                 <FontAwesomeIcon
-
                                     icon={faFilter}
-
                                     aria-hidden="true"
-
                                 />
 
                                 <span>
@@ -1352,7 +1358,7 @@ export default function SuperAdminReportRecords() {
                                 <tr>
 
                                     <th scope="col">
-                                        #
+                                        Reference No.
                                     </th>
 
                                     <th scope="col">
@@ -1400,17 +1406,13 @@ export default function SuperAdminReportRecords() {
                                     <tr>
 
                                         <td
-
                                             colSpan={
                                                 selectedReport
                                                     ? 6
                                                     : 7
                                             }
-
                                             className="manage-reports-empty"
-
                                             role="status"
-
                                         >
 
                                             Loading reports...
@@ -1427,15 +1429,12 @@ export default function SuperAdminReportRecords() {
                                     <tr>
 
                                         <td
-
                                             colSpan={
                                                 selectedReport
                                                     ? 6
                                                     : 7
                                             }
-
                                             className="manage-reports-error"
-
                                         >
 
                                             <p role="alert">
@@ -1443,11 +1442,8 @@ export default function SuperAdminReportRecords() {
                                             </p>
 
                                             <button
-
                                                 type="button"
-
                                                 onClick={fetchReports}
-
                                             >
 
                                                 Try Again
@@ -1466,18 +1462,15 @@ export default function SuperAdminReportRecords() {
                                     <tr>
 
                                         <td
-
                                             colSpan={
                                                 selectedReport
                                                     ? 6
                                                     : 7
                                             }
-
                                             className="manage-reports-empty"
-
                                         >
 
-                                            No reports found.
+                                            {emptyMessage}
 
                                         </td>
 
@@ -1528,8 +1521,6 @@ export default function SuperAdminReportRecords() {
 
                     {/* =====================================
                         PAGINATION FOOTER
-
-                        Consistent with Admin Report Records
                         ===================================== */}
 
                     <div className="manage-reports-footer">
@@ -1540,7 +1531,6 @@ export default function SuperAdminReportRecords() {
                         <p>
 
                             Showing {firstReport}–{lastReport} of{" "}
-
                             {totalReports} reports
 
                         </p>
@@ -1549,20 +1539,15 @@ export default function SuperAdminReportRecords() {
                         {/* Pagination Controls */}
 
                         <div
-
                             className="manage-reports-pagination"
-
                             role="navigation"
-
                             aria-label="Report records pagination"
-
                         >
 
 
                             {/* Previous Page */}
 
                             <button
-
                                 type="button"
 
                                 aria-label="Previous page"
@@ -1575,15 +1560,11 @@ export default function SuperAdminReportRecords() {
                                 }
 
                                 onClick={handlePreviousPage}
-
                             >
 
                                 <FontAwesomeIcon
-
                                     icon={faChevronLeft}
-
                                     aria-hidden="true"
-
                                 />
 
                             </button>
@@ -1592,11 +1573,8 @@ export default function SuperAdminReportRecords() {
                             {/* Current Page Indicator */}
 
                             <span
-
                                 className="manage-reports-page-label"
-
                                 aria-live="polite"
-
                             >
 
                                 Page {activePage} of {totalPages}
@@ -1607,7 +1585,6 @@ export default function SuperAdminReportRecords() {
                             {/* Next Page */}
 
                             <button
-
                                 type="button"
 
                                 aria-label="Next page"
@@ -1620,15 +1597,11 @@ export default function SuperAdminReportRecords() {
                                 }
 
                                 onClick={handleNextPage}
-
                             >
 
                                 <FontAwesomeIcon
-
                                     icon={faChevronRight}
-
                                     aria-hidden="true"
-
                                 />
 
                             </button>
@@ -1658,30 +1631,20 @@ export default function SuperAdminReportRecords() {
                         /* Return For Revision */
 
                         onReject={finalStatus =>
-
                             handleOpenAction(
-
                                 "return",
-
                                 finalStatus
-
                             )
-
                         }
 
 
                         /* Approve Official Submission */
 
                         onConfirm={finalStatus =>
-
                             handleOpenAction(
-
                                 "approve",
-
                                 finalStatus
-
                             )
-
                         }
 
                     />
@@ -1698,11 +1661,8 @@ export default function SuperAdminReportRecords() {
             {!actionModal && actionError && (
 
                 <p
-
                     className="manage-reports-error"
-
                     role="alert"
-
                 >
 
                     {actionError}
@@ -1802,5 +1762,4 @@ export default function SuperAdminReportRecords() {
         </main>
 
     );
-
 }

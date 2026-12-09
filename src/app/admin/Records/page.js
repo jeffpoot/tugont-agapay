@@ -18,7 +18,10 @@ import { createClient } from "@/lib/supabase/client";
 import RecordsAdminFilter, {
     DEFAULT_RECORD_FILTERS
 } from "@/components/modals/Records_AdminFilter/page";
-
+import {
+    getReportReference,
+    matchesReportSearch
+} from "@/lib/reports/reportSearch";
 import ReportDetailsModal from "@/components/modals/Admin/DetailedReportModal/page";
 
 import ResidentProfileModal from "@/components/modals/Admin/ResidentProfileModal/page";
@@ -449,6 +452,25 @@ function ReportRecordsContent({ onViewDetails }) {
 
             result = result.filter(report => {
 
+                if (
+                    matchesReportSearch(
+                        report,
+                        searchTerm,
+                        [
+                            report.submission_source,
+                            report.submission_source === "walk_in"
+                                ? "Walk-in"
+                                : report.submission_source === "online"
+                                    ? "Online"
+                                    : "",
+                            report.walk_in_resident_name,
+                            getActionTaken(report)
+                        ]
+                    )
+                ) {
+                    return true;
+                }
+
                 const searchableValues = [
 
                     report.report_number,
@@ -797,8 +819,7 @@ function ReportRecordsContent({ onViewDetails }) {
 
                     <input
                         type="text"
-                        placeholder="Search by date, report or action..."
-                        value={search}
+                        placeholder="Search reference, report, date or source..."                        value={search}
                         onChange={event =>
                             setSearch(event.target.value)
                         }
@@ -900,22 +921,22 @@ function ReportRecordsContent({ onViewDetails }) {
             {notificationError && <div role="alert" className="overview-error-message">{notificationError} <button type="button" onClick={closeNotificationReport}>Dismiss</button></div>}
             <div className="report-records-table-container">
 
-                <table className="report-records-table">
-
+            <table className="report-records-table report-records-table--with-source">
 
                     {/* TABLE HEADER */}
 
                     <thead>
-
                         <tr>
 
-                            <th>No.</th>
+                            <th>Reference No.</th>
 
                             <th>Date</th>
 
                             <th>Report</th>
 
                             <th>Type</th>
+
+                            <th>Source</th>
 
                             <th>Status</th>
 
@@ -924,7 +945,6 @@ function ReportRecordsContent({ onViewDetails }) {
                             <th>Details</th>
 
                         </tr>
-
                     </thead>
 
 
@@ -942,7 +962,7 @@ function ReportRecordsContent({ onViewDetails }) {
                             <tr>
 
                                 <td
-                                    colSpan={7}
+                                    colSpan={8}
                                     style={{
                                         textAlign: "center",
                                         padding: "40px 20px"
@@ -974,7 +994,7 @@ function ReportRecordsContent({ onViewDetails }) {
                             <tr>
 
                                 <td
-                                    colSpan={7}
+                                    colSpan={8}
                                     style={{
                                         textAlign: "center",
                                         padding: "40px 20px"
@@ -1027,7 +1047,7 @@ function ReportRecordsContent({ onViewDetails }) {
                             <tr>
 
                                 <td
-                                    colSpan={7}
+                                    colSpan={8}
                                     style={{
                                         textAlign: "center",
                                         padding: "40px 20px"
@@ -1054,11 +1074,11 @@ function ReportRecordsContent({ onViewDetails }) {
                                 <tr key={report.id}>
 
 
-                                    {/* ROW NUMBER */}
+                                   {/* REPORT REFERENCE NUMBER */}
 
                                     <td>
 
-                                        {startIndex + index + 1}
+                                        {getReportReference(report)}
 
                                     </td>
 
@@ -1092,6 +1112,28 @@ function ReportRecordsContent({ onViewDetails }) {
 
                                     </td>
 
+                                    {/* REPORT SUBMISSION SOURCE */}
+
+                                    <td>
+
+                                        <span
+                                            className="report-source-label"
+                                            data-source={report.submission_source}
+                                        >
+
+                                            {report.submission_source === "walk_in"
+
+                                                ? "Walk-in"
+
+                                                : report.submission_source === "online"
+
+                                                    ? "Online"
+
+                                                    : "Unknown"}
+
+                                        </span>
+
+                                    </td>        
 
                                     {/* REPORT STATUS */}
 

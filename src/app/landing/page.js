@@ -130,8 +130,8 @@ const REPORT_EXAMPLES = [
    ========================================================= */
 
 const STEP_DESCRIPTIONS = {
-    "Complete your Barangay ID verification":
-        "Submit your Barangay ID through User Settings and wait for verification.",
+    "Complete your Proof of Residency verification":
+        "Submit your Proof of Residency through User Settings and wait for verification.",
 
     "Choose a report type":
         "Choose between Community Complaint and Disaster Report.",
@@ -886,7 +886,7 @@ export default async function Landing() {
                     <p className="landing-section-description">
 
                         Create an account, complete your
-                        Barangay ID verification, and start
+                        Proof of Residency verification, and start
                         reporting your community concerns.
 
                     </p>

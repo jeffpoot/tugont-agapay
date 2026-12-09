@@ -34,7 +34,7 @@ export const reportStatuses = [
    ========================================================= */
 
 export const reportingSteps = [
-    "Complete your Barangay ID verification",
+    "Complete your Proof of Residency verification",
     "Choose a report type",
     "Enter the required information",
     "Provide the incident location",
@@ -53,13 +53,13 @@ export const residentFAQs = [
         id: "faq-1",
         question: "How to file a report?",
         answer:
-            "Before filing a report, submit your Barangay ID through User Settings and wait for verification. Once verified, go to the New section and choose between Community Complaint and Disaster Report. Complete the required information, provide the incident address or select a location on the map, and attach supporting photos when available. Review your information, agree to the consent declaration, and submit your report. Supporting photos are optional."
+            "Before filing a report, submit your Proof of Residency through User Settings and wait for verification. Once verified, go to the New section and choose between Community Complaint and Disaster Report. Complete the required information, provide the incident address or select a location on the map, and attach supporting photos when available. Review your information, agree to the consent declaration, and submit your report. Supporting photos are optional."
     },
     {
         id: "faq-2",
         question: "How to check report status?",
         answer:
-            "Go to Report History to view your submitted reports and their current statuses. Use the search and filter options to locate a particular report. Select View Details to see its information and assigned barangay official, when available. You can also check the notification bell for updates about assignments, resolutions, rejections, and Barangay ID verification."
+            "Go to Report History to view your submitted reports and their current statuses. Use the search and filter options to locate a particular report. Select View Details to see its information and assigned barangay official, when available. You can also check the notification bell for updates about assignments, resolutions, rejections, and Proof of Residency verification."
     },
     {
         id: "faq-3",
@@ -96,13 +96,13 @@ export const residentFAQs = [
         id: "faq-8",
         question: "Who can access this system?",
         answer:
-            "Tugon't Agapay is designed for residents and authorized barangay personnel. Public registration is available only to residents. Admin and Super Admin accounts are provisioned separately for authorized personnel. Residents must complete Barangay ID verification before submitting reports. Access to system features is determined by the authenticated user's assigned role."
+            "Tugon't Agapay is designed for residents and authorized barangay personnel. Public registration is available only to residents. Admin and Super Admin accounts are provisioned separately for authorized personnel. Residents must complete Proof of Residency verification before submitting reports. Access to system features is determined by the authenticated user's assigned role."
     },
     {
         id: "faq-9",
-        question: "How to verify my Barangay ID?",
+        question: "How to verify my Proof of Residency?",
         answer:
-            "Go to User Settings and locate the Barangay ID Verification section. Upload one clear image of your Barangay ID in JPG, PNG, or WebP format, with a maximum file size of 5 MB. Submit it for review and wait for the verification result. If your ID is rejected, review the rejection reason and submit a replacement. Report submission becomes available once your ID is verified."
+            "Go to User Settings and locate the Residency Verification section. Upload one clear image of your Proof of Residency in JPG, PNG, or WebP format, with a maximum file size of 5 MB. Submit it for review and wait for the verification result. If your ID is rejected, review the rejection reason and submit a replacement. Report submission becomes available once your ID is verified."
     },
     {
         id: "faq-10",

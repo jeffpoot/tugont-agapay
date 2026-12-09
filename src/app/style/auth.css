@@ -3145,3 +3145,195 @@ html:has(.auth-layout :is(.login-form,.register-form)) { scrollbar-gutter: stabl
 @media(prefers-reduced-motion:reduce) {
     .terms-page *, .terms-page *::before, .terms-page *::after { animation:none !important; transition:none !important; }
 }
+
+/* AUTH-01: Login error above the email field */
+
+.auth-error-message.login-credentials-error {
+    color: #DC2626 !important;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.login-credentials-error + label[for="email"] {
+    margin-top: 4px;
+}
+
+.terms-back-link {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* =========================================================
+   REGISTER PAGE — ACTION BUTTON LAYOUT FIX
+   ========================================================= */
+.auth-layout .register-form > .register-form-actions {
+    grid-column: 1 / -1;
+    grid-row: 13;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+    margin: 22px 0 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.auth-layout .register-form-actions .register-button {
+    position: static;
+    grid-column: auto;
+    grid-row: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 180px;
+    max-width: 100%;
+    height: 56px;
+    min-height: 56px;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    font-family: var(--font-inter, Arial), sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease,
+        border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-layout .register-form-actions :is(.register-submit-button, .register-continue-link, .register-retry-button) {
+    min-width: 210px;
+    background: linear-gradient(135deg, #34509a, #203b83);
+    color: #ffffff;
+    border: 1px solid transparent;
+    box-shadow: 0 4px 8px rgba(52, 80, 154, 0.25);
+}
+
+.auth-layout .register-form-actions .register-cancel-button {
+    background: #ffffff;
+    color: #34509a;
+    border: 1px solid #34509a;
+    box-shadow: none;
+}
+
+.auth-layout .register-form-actions .register-cancel-button:hover:not(:disabled) {
+    background: #eef2fb;
+    color: #203b83;
+    border-color: #203b83;
+    box-shadow: none;
+}
+
+.auth-layout .register-form-actions .register-button:disabled {
+    background: #e2e8f3;
+    color: #65738b;
+    border: 1px solid #c5d2e7;
+    opacity: 1;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+    scale: 1;
+}
+
+.auth-layout .register-form-actions .register-button:focus-visible {
+    outline: 2px solid #34509a;
+    outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+    .auth-layout .register-form > .register-form-actions {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 520px) {
+    .auth-layout .register-form > .register-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .auth-layout .register-form-actions .register-button {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 48px;
+        font-size: 13px;
+        padding: 12px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-layout .register-form-actions .register-button {
+        transition: none;
+    }
+}
+
+/* Proof of residency: keep preview, instructions and actions in normal flow. */
+.auth-layout .register-form .photo-panel.register-id-dropzone {
+    padding: 14px !important;
+    gap: 10px;
+    justify-content: center;
+    min-height: 0;
+}
+.auth-layout .register-form .register-id-dropzone .photo-preview {
+    flex: 0 1 auto;
+    width: 100%;
+    height: auto;
+    max-height: clamp(120px, 25dvh, 250px);
+    min-height: 0;
+    margin: 0;
+    object-fit: contain;
+}
+.auth-layout .register-form .register-id-dropzone .photo-placeholder {
+    flex: 1 1 auto;
+    min-height: 90px;
+}
+.auth-layout .register-form .register-id-dropzone .register-id-hint {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0;
+    width: 100%;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.auth-layout .register-form .register-id-actions {
+    position: static;
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0;
+}
+@media (min-width: 1001px) and (max-height: 1000px) {
+    .auth-layout main:has(.register-form) { padding: 10px 20px; }
+    .auth-layout .register-form {
+        min-height: 0 !important;
+        padding-top: 20px;
+        padding-bottom: 20px;
+        row-gap: 4px;
+    }
+    .auth-layout .register-form > .auth-header .logo { width: 72px; height: 72px; }
+    .auth-layout .register-form > .auth-header .subtitle { margin-bottom: 12px; }
+    .auth-layout .register-form .auth-switch-container { height: 54px; }
+    .auth-layout .register-form .auth-switch-container a { height: 42px; }
+    .auth-layout .register-form > .register-form-actions { margin-top: 10px; }
+    .auth-layout .register-form-actions .register-button { height: 46px; min-height: 46px; }
+}
+@media (max-width: 800px) {
+    .auth-layout .register-form .photo-panel.register-id-dropzone { min-height: 260px; }
+}

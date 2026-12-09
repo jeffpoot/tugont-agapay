@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-
+import { getReportReference } from "@/lib/reports/reportSearch";
 import ReviewDialog from
     "@/components/superadmin/ReviewDialog/ReviewDialog";
 
@@ -216,23 +216,13 @@ export default function ReportResolved({
 
                         )}
 
-                        {/* Report Number */}
+                        {/* Report Reference Number */}
 
-                        {report?.report_number != null && (
-
+                        {report && (
                             <p>
-
-                                <strong>
-                                    Report No.:{" "}
-                                </strong>
-
-                                #{
-                                    String(report.report_number)
-                                        .padStart(3, "0")
-                                }
-
+                                <strong>Reference No.: </strong>
+                                {getReportReference(report)}
                             </p>
-
                         )}
 
                         {/* Submission Type */}

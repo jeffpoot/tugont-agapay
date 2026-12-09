@@ -21,6 +21,11 @@ import { createClient } from "@/lib/supabase/client";
 
 import ReportDetailsModal from "@/components/modals/Admin/DetailedReportModal/page";
 import ResidentProfileModal from "@/components/modals/Admin/ResidentProfileModal/page";
+import {
+    getCurrentReportMonth,
+    isReportInMonth,
+    matchesReportSearch
+} from "@/lib/reports/reportSearch";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -166,7 +171,9 @@ function matchesSearch(report, search) {
 
     const query = normalizeText(search);
 
-    if (!query) return true;
+    if (matchesReportSearch(report, search)) {
+        return true;
+    }
 
     const reportTypeLabel =
         report.report_type === "community_complaint"
@@ -180,6 +187,8 @@ function matchesSearch(report, search) {
                 : report.report_type;
 
     const searchableFields = [
+
+        report.report_reference,
 
         report.report_number,
 
@@ -1404,47 +1413,47 @@ export default function Overview() {
 
 
     /* =================================================================
-       STATISTICS - OVERALL REPORT COUNTS
-       ================================================================= */
+    STATISTICS - CURRENT MONTH REPORT COUNTS
+    ================================================================= */
+
+    const currentReportMonth = getCurrentReportMonth();
+
+    const monthlyReports = useMemo(
+        () => reports.filter(report =>
+            isReportInMonth(
+                report.created_at,
+                currentReportMonth.key
+            )
+        ),
+        [reports, currentReportMonth.key]
+    );
 
     const pendingCount = useMemo(
-
-        () => reports.filter(report =>
+        () => monthlyReports.filter(report =>
             report.status === "pending"
         ).length,
-
-        [reports]
-
+        [monthlyReports]
     );
 
     const inProgressCount = useMemo(
-
-        () => reports.filter(report =>
+        () => monthlyReports.filter(report =>
             report.status === "in_progress"
         ).length,
-
-        [reports]
-
+        [monthlyReports]
     );
 
     const resolvedCount = useMemo(
-
-        () => reports.filter(report =>
+        () => monthlyReports.filter(report =>
             report.status === "resolved"
         ).length,
-
-        [reports]
-
+        [monthlyReports]
     );
 
     const rejectedCount = useMemo(
-
-        () => reports.filter(report =>
+        () => monthlyReports.filter(report =>
             report.status === "rejected"
         ).length,
-
-        [reports]
-
+        [monthlyReports]
     );
 
 
@@ -3117,6 +3126,10 @@ export default function Overview() {
                         }
                     }
                 `}</style>
+
+                <h2 className="overview-month-heading">
+                    {currentReportMonth.monthName} Reports
+                </h2>
 
                 <div className="overview-statistics">
 

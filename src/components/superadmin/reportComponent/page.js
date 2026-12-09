@@ -1,6 +1,6 @@
-
 "use client";
 
+import { getReportReference } from "@/lib/reports/reportSearch";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -8,8 +8,13 @@ import {
     faSpinner,
     faClock,
     faCircleCheck,
-    faCircleXmark
+    faCircleXmark,
+    faTriangleExclamation
 } from "@fortawesome/free-solid-svg-icons";
+
+/* =========================================================
+   REPORT STATUS CONFIGURATION
+   ========================================================= */
 
 const STATUS_LABELS = {
     pending: "PENDING",
@@ -29,6 +34,11 @@ const TYPE_LABELS = {
     community_complaint: "Community Complaint",
     disaster_report: "Disaster Report"
 };
+
+
+/* =========================================================
+   DATE FORMATTING
+   ========================================================= */
 
 function formatDate(value) {
     if (!value) return "Not available";
@@ -64,12 +74,62 @@ function formatTime(value) {
     });
 }
 
+
+/* =========================================================
+   REVIEW STATUS INDICATOR
+   ========================================================= */
+
+function ReviewIndicator({ report }) {
+
+    if (report.status !== "in_progress") {
+        return null;
+    }
+
+    if (report.review_status === "pending") {
+        return (
+            <div className="review-indicator review-indicator--pending">
+
+                <FontAwesomeIcon
+                    icon={faClock}
+                    aria-hidden="true"
+                />
+
+                <span>Awaiting Review</span>
+
+            </div>
+        );
+    }
+
+    if (report.review_status === "returned") {
+        return (
+            <div className="review-indicator review-indicator--returned">
+
+                <FontAwesomeIcon
+                    icon={faTriangleExclamation}
+                    aria-hidden="true"
+                />
+
+                <span>Returned for Revision</span>
+
+            </div>
+        );
+    }
+
+    return null;
+}
+
+
+/* =========================================================
+   REPORT TABLE ROW
+   ========================================================= */
+
 export default function ReportRow({
     report,
     onViewDetails,
     isSelected = false,
     hideAction = false
 }) {
+
     if (!report) return null;
 
     const statusIcon = STATUS_ICONS[report.status];
@@ -96,30 +156,35 @@ export default function ReportRow({
             }}
         >
 
-            {/* Report Number */}
+            {/* Report Reference Number */}
+
             <td className="manage-report-number">
 
-                {report.report_number != null
-                    ? String(report.report_number).padStart(3, "0")
-                    : "—"}
+                {getReportReference(report)}
 
             </td>
 
+
             {/* Report Title */}
+
             <td className="manage-report-title">
 
                 {report.title || "Untitled Report"}
 
             </td>
 
+
             {/* Resident Name */}
+
             <td className="manage-report-resident">
 
                 {report.resident_name || "Unknown Resident"}
 
             </td>
 
+
             {/* Report Type */}
+
             <td className="manage-report-type">
 
                 <span
@@ -134,7 +199,9 @@ export default function ReportRow({
 
             </td>
 
+
             {/* Report Status */}
+
             <td className="manage-report-status">
 
                 <span
@@ -142,7 +209,10 @@ export default function ReportRow({
                 >
 
                     {statusIcon && (
-                        <FontAwesomeIcon icon={statusIcon} />
+                        <FontAwesomeIcon
+                            icon={statusIcon}
+                            aria-hidden="true"
+                        />
                     )}
 
                     {STATUS_LABELS[report.status] ||
@@ -150,9 +220,15 @@ export default function ReportRow({
 
                 </span>
 
+                {/* Official Submission Review Status */}
+
+                <ReviewIndicator report={report} />
+
             </td>
 
+
             {/* Report Date */}
+
             <td className="manage-report-date">
 
                 <span>
@@ -165,7 +241,9 @@ export default function ReportRow({
 
             </td>
 
+
             {/* Report Action */}
+
             {!hideAction && (
 
                 <td className="manage-report-action">
@@ -179,7 +257,10 @@ export default function ReportRow({
                         }}
                     >
 
-                        <FontAwesomeIcon icon={faEye} />
+                        <FontAwesomeIcon
+                            icon={faEye}
+                            aria-hidden="true"
+                        />
 
                         View Details
 

@@ -9,7 +9,7 @@ import CaseDiscard, {
 } from "@/components/modals/Admin/CreateCase/CaseDiscard/page";
 
 import CaseUpload from "@/components/modals/Admin/CreateCase/CaseUpload/page";
-
+import { getReportReference } from "@/lib/reports/reportSearch";
 import MapModal from "@/components/map/page";
 import MapPreviewWrapper from "@/components/map/MapPreviewWrapper";
 
@@ -1479,6 +1479,7 @@ export default function CreateCase() {
                 .select(`
                     id,
                     report_number,
+                    report_reference,
                     priority
                 `)
                 .single();
@@ -1571,9 +1572,8 @@ export default function CreateCase() {
             resetForm();
 
             setSuccess(
-                `Report #${report.report_number} has been successfully uploaded. The information has been saved and the case is now pending review.`
+                `Report ${getReportReference(report)} has been successfully uploaded. The information has been saved and the case is now pending review.`
             );
-
         } catch (err) {
 
             console.error(
@@ -1597,8 +1597,7 @@ export default function CreateCase() {
                         error: verificationError
                     } = await supabase
                         .from("reports")
-                        .select("id, report_number")
-                        .eq("id", reportId)
+                        .select("id, report_number, report_reference")                        .eq("id", reportId)
                         .maybeSingle();
 
                     if (verificationError) {
@@ -1686,8 +1685,8 @@ export default function CreateCase() {
 
                 resetForm();
 
-                setSuccess(
-                    `Report #${createdReport.report_number} was created.`
+               setSuccess(
+                    `Report ${getReportReference(createdReport)} was created.`
                 );
 
                 setCaseWarning(

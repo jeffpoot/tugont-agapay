@@ -143,23 +143,23 @@ async function readVerificationStatus(supabase, userId) {
 function VerificationNotice({ status, onRetry }) {
     const messages = {
         loading: [
-            "Checking Barangay ID",
+            "Checking Residency Status",
             "Please wait while your verification status is checked."
         ],
 
         missing: [
-            "Barangay ID Required",
-            "You must submit a Barangay ID and have it verified before filing reports."
+            "Proof of Residency Required",
+            "You must submit a Proof of Residency and have it verified before filing reports."
         ],
 
         pending: [
-            "Barangay ID Verification Pending",
-            "Your ID is awaiting review by a barangay official. Report submission remains unavailable."
+            "Residency Verification Pending",
+            "Your proof of residency is awaiting review by a barangay official. Report submission remains unavailable."
         ],
 
         rejected: [
-            "Barangay ID Not Verified",
-            "Your ID was not accepted. Visit User Settings to review the rejection reason and submit a replacement."
+            "Proof of Residency Not Verified",
+            "Your proof of residency was not accepted. Visit User Settings to review the rejection reason and submit a replacement."
         ],
 
         error: [
@@ -1507,7 +1507,7 @@ export default function CreateDisaster() {
                     latestVerification;
 
                 throw new Error(
-                    "Your Barangay ID is not verified. Your draft has been retained."
+                    "Your Proof of Residency is not verified. Your draft has been retained."
                 );
 
             }
@@ -1801,7 +1801,7 @@ export default function CreateDisaster() {
                 );
 
                 setError(
-                    "Your Barangay ID must be verified before submitting. Your draft has been retained."
+                    "Your Proof of Residency must be verified before submitting. Your draft has been retained."
                 );
 
             } else {

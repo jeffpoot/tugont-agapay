@@ -20,7 +20,8 @@ import { createClient } from "@/lib/supabase/client";
 import BarangayID from "@/components/resident/BarangayID/page";
 import ChangePassword from "@/components/modals/ChangePassword/page";
 import TwoFactorAuth from "@/components/modals/TwoFactorAuth/page";
-
+import { cleanName, isValidName } from "@/lib/name-validation";
+import LogoutConfirmation from "@/components/modals/LogoutConfirmation/page";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -117,6 +118,11 @@ export default function UserSettings() {
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
+
+    const [showLogoutConfirmation, setShowLogoutConfirmation] =
+        useState(false);
+
+    const [logoutError, setLogoutError] = useState("");
 
     const [profileLoaded, setProfileLoaded] =
         useState(false);
@@ -513,6 +519,11 @@ export default function UserSettings() {
 
         setError("");
         setMessage("");
+
+        if (!isValidName(fullname)) {
+            setError("Please enter a valid full name without numbers or unsupported special characters.");
+            return;
+        }
 
         let preparedName;
 
@@ -997,65 +1008,82 @@ export default function UserSettings() {
     }
 
     /* =====================================================
-       LOGOUT
-       ===================================================== */
+        LOGOUT CONFIRMATION
+        ===================================================== */
 
-    async function handleLogout() {
+        function openLogoutConfirmation() {
+            if (
+                busy ||
+                operationLock.current ||
+                showChangePassword ||
+                showTwoFactor
+            ) {
+                return;
+            }
 
-        if (
-            busy ||
-            operationLock.current ||
-            showChangePassword ||
-            showTwoFactor
-        ) {
-            return;
+            setLogoutError("");
+            setShowLogoutConfirmation(true);
         }
 
-        operationLock.current = true;
+        function closeLogoutConfirmation() {
+            if (loggingOut) return;
 
-        setLoggingOut(true);
-        setError("");
-        setMessage("");
-
-        try {
-
-            const {
-                error: logoutError
-            } = await supabase.auth.signOut();
-
-            if (logoutError) {
-
-                throw new Error(
-                    "Unable to log out. Please try again."
-                );
-
-            }
-
-            router.replace("/login");
-            router.refresh();
-
-        } catch (err) {
-
-            if (mountedRef.current) {
-
-                setError(
-                    err.message ||
-                    "Unable to log out."
-                );
-
-            }
-
-        } finally {
-
-            operationLock.current = false;
-
-            if (mountedRef.current) {
-                setLoggingOut(false);
-            }
-
+            setLogoutError("");
+            setShowLogoutConfirmation(false);
         }
 
-    }
+        /* =====================================================
+        LOGOUT
+        ===================================================== */
+
+        async function handleLogout() {
+            if (
+                busy ||
+                operationLock.current ||
+                showChangePassword ||
+                showTwoFactor
+            ) {
+                return;
+            }
+
+            operationLock.current = true;
+
+            setLoggingOut(true);
+            setLogoutError("");
+            setError("");
+            setMessage("");
+
+            try {
+                const { error: signOutError } =
+                    await supabase.auth.signOut();
+
+                if (signOutError) {
+                    throw new Error(
+                        "Unable to log out. Please try again."
+                    );
+                }
+
+                setShowLogoutConfirmation(false);
+
+                router.replace("/login");
+                router.refresh();
+
+            } catch (err) {
+                if (mountedRef.current) {
+                    setLogoutError(
+                        err.message ||
+                        "Unable to log out. Please try again."
+                    );
+                }
+
+            } finally {
+                operationLock.current = false;
+
+                if (mountedRef.current) {
+                    setLoggingOut(false);
+                }
+            }
+        }
 
     /* =====================================================
        LOADING STATE
@@ -1108,7 +1136,7 @@ export default function UserSettings() {
                     <button
                         type="button"
                         className="logout-button"
-                        onClick={handleLogout}
+                        onClick={openLogoutConfirmation}
                         disabled={loggingOut}
                     >
                         {loggingOut
@@ -1118,6 +1146,15 @@ export default function UserSettings() {
 
                 </div>
 
+                <LogoutConfirmation
+                    isOpen={showLogoutConfirmation}
+                    onClose={closeLogoutConfirmation}
+                    onConfirm={handleLogout}
+                    loading={loggingOut}
+                    error={logoutError}
+                    role="resident"
+                />
+                
             </main>
         );
 
@@ -1326,9 +1363,7 @@ export default function UserSettings() {
                                 className="register-input"
                                 value={fullname}
                                 onChange={event =>
-                                    setFullname(
-                                        event.target.value
-                                    )
+                                    setFullname(cleanName(event.target.value))
                                 }
                                 maxLength={201}
                                 disabled={controlsDisabled}
@@ -1584,7 +1619,7 @@ export default function UserSettings() {
                 <button
                     type="button"
                     className="logout-button"
-                    onClick={handleLogout}
+                    onClick={openLogoutConfirmation}
                     disabled={controlsDisabled}
                 >
                     {loggingOut
@@ -1619,6 +1654,15 @@ export default function UserSettings() {
                 role="resident"
             />
 
-        </main>
+            <LogoutConfirmation
+                isOpen={showLogoutConfirmation}
+                onClose={closeLogoutConfirmation}
+                onConfirm={handleLogout}
+                loading={loggingOut}
+                error={logoutError}
+                role="resident"
+            />
+
+            </main>
     );
-}
+}   

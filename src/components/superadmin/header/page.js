@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import Image from "next/image";
 
+import LogoutConfirmation from "@/components/modals/LogoutConfirmation/page";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -25,6 +27,10 @@ export default function SuperAdminHeader() {
     const supabase = useMemo(() => createClient(), []);
 
     const [loggingOut, setLoggingOut] = useState(false);
+    const [showLogoutConfirmation, setShowLogoutConfirmation] =
+        useState(false);
+
+    const [logoutError, setLogoutError] = useState("");
 
     /* =====================================================
        NAVIGATION LINKS
@@ -49,6 +55,28 @@ export default function SuperAdminHeader() {
     ];
 
     /* =====================================================
+       LOGOUT CONFIRMATION
+       ===================================================== */
+
+    function openLogoutConfirmation() {
+
+        if (loggingOut) return;
+
+        setLogoutError("");
+        setShowLogoutConfirmation(true);
+
+    }
+
+    function closeLogoutConfirmation() {
+
+        if (loggingOut) return;
+
+        setLogoutError("");
+        setShowLogoutConfirmation(false);
+
+    }
+
+    /* =====================================================
        LOGOUT FUNCTION
        ===================================================== */
 
@@ -56,13 +84,8 @@ export default function SuperAdminHeader() {
 
         if (loggingOut) return;
 
-        const confirmed = window.confirm(
-            "Are you sure you want to log out?"
-        );
-
-        if (!confirmed) return;
-
         setLoggingOut(true);
+        setLogoutError("");
 
         try {
 
@@ -72,6 +95,8 @@ export default function SuperAdminHeader() {
 
             if (error) throw error;
 
+            setShowLogoutConfirmation(false);
+
             router.replace("/login");
             router.refresh();
 
@@ -79,7 +104,9 @@ export default function SuperAdminHeader() {
 
             console.error("Logout error:", error);
 
-            alert("Unable to log out. Please try again.");
+            setLogoutError(
+                "Unable to log out. Please try again."
+            );
 
             setLoggingOut(false);
 
@@ -196,13 +223,24 @@ export default function SuperAdminHeader() {
                 className="superadmin-logout-button"
                 aria-label="Logout"
                 aria-busy={loggingOut}
-                onClick={handleLogout}
+                onClick={openLogoutConfirmation}
                 disabled={loggingOut}
             >
 
                 {loggingOut ? "Logging out..." : "Logout"}
 
             </button>
+
+            {/* Logout Confirmation Modal */}
+
+            <LogoutConfirmation
+                isOpen={showLogoutConfirmation}
+                onClose={closeLogoutConfirmation}
+                onConfirm={handleLogout}
+                loading={loggingOut}
+                error={logoutError}
+                role="superadmin"
+            />
 
         </header>
 

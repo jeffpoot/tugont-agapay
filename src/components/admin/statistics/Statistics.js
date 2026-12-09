@@ -548,6 +548,7 @@ export default function Statistics() {
                         .select(`
                             id,
                             report_number,
+                            report_reference,
                             report_type,
                             title,
                             category,
